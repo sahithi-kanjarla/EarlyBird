@@ -1,0 +1,368 @@
+{
+  "jobs": [
+    {
+      "absolute_url": "https://stripe.com/jobs/search?gh_jid=8499999",
+      "data_compliance": [
+        {
+          "type": "gdpr",
+          "requires_consent": false,
+          "requires_processing_consent": false,
+          "requires_retention_consent": false,
+          "retention_period": null,
+          "demographic_data_consent_applies": false
+        }
+      ],
+      "education": "education_required",
+      "internal_job_id": 3682210,
+      "location": {
+        "name": "San Francisco, NYC"
+      },
+      "metadata": null,
+      "id": 8499999,
+      "updated_at": "2026-12-21T09:00:12-05:00",
+      "requisition_id": "See Opening ID",
+      "title": "Operations Program Manager (Collections) ",
+      "company_name": "Stripe",
+      "first_published": "2026-12-21T08:10:50-05:00",
+      "language": "en",
+      "application_deadline": null,
+      "content": "&lt;h2&gt;&lt;strong&gt;Who we are &lt;/strong&gt;&lt;/h2&gt;\n&lt;h3&gt;&lt;strong&gt;About Stripe&lt;/strong&gt;&lt;/h3&gt;\n&lt;p&gt;&lt;span style=&quot;font-weight: 400;&quot;&gt;Stripe is a financial infrastructure platform for businesses. Millions of companies - from the world’s largest enterprises to the most ambitious startups - use Stripe to accept payments, grow their revenue, and accelerate new business opportunities. Our mission is to increase the GDP of the internet, and we have a staggering amount of work ahead. That means you have an unprecedented opportunity to put the global economy within everyone&#39;s reach while doing the most important work of your career.&lt;/span&gt;&lt;/p&gt;\n&lt;h3&gt;&lt;strong&gt;About the team&lt;/strong&gt;&lt;/h3&gt;\n&lt;p&gt;Our Collections team focuses on effectively recovering overdue Stripe Capital loans while maintaining a positive user experience. We are committed to balancing the necessity of efficient collections with a customer-centric approach. By aligning with Stripe&#39;s values and the PXO (Product Experience Operations) standards, we strive to enhance recovery rates and streamline our operations, ensuring clarity and support for our customers at every step.&lt;/p&gt;\n&lt;h2&gt;&lt;strong&gt;What You’ll Do&lt;/strong&gt;&lt;/h2&gt;\n&lt;p&gt;As a Collections Program Manager, you will own and evolve the programs that drive our collections operations—while staying close to the work itself. You will directly handle complex cases to build deep process knowledge and customer empathy, and use those insights to design scalable, data-driven improvements. Your work will span program strategy, hands-on casework, cross-functional collaboration, and operational scaling to improve key objectives such as recovery rates, customer experience and compliance.&lt;/p&gt;\n&lt;h2&gt;&lt;strong&gt;Responsibilities&lt;/strong&gt;&lt;/h2&gt;\n&lt;ul&gt;\n&lt;li&gt;Casework &amp;amp; Process Expertise: Own complex and escalated collections cases end-to-end, building firsthand understanding of customer pain points, process gaps, and regulatory nuances to inform program decisions.&lt;/li&gt;\n&lt;li&gt;Program Strategy &amp;amp; Execution: Design, launch, and manage collections programs aligned with business objectives, regulatory requirements, and customer experience goals.&lt;/li&gt;\n&lt;li&gt;Scaling &amp;amp; Process Optimization: Identify opportunities to automate, standardize, and scale collections operations—reducing manual effort while improving efficiency and consistency as volume grows.&lt;/li&gt;\n&lt;li&gt;Compliance &amp;amp; Quality Assurance: Ensure regulatory and policy compliance across all collections activities. Build and maintain QA frameworks—including audits and calibration—to uphold quality standards.&lt;/li&gt;\n&lt;li&gt;Data &amp;amp; Performance Management: Monitor program performance through analytics, identify trends and areas for improvement, and develop data-driven strategies to optimize outcomes.&lt;/li&gt;\n&lt;li&gt;Cross-Functional Collaboration: Partner with Product, Engineering, Compliance, and Operations teams to align collections programs with platform capabilities and drive long-term systemic improvements.&lt;/li&gt;\n&lt;li&gt;Documentation &amp;amp; Enablement: Build and maintain process documentation, playbooks, and training materials that empower the team and reduce knowledge silos.&lt;/li&gt;\n&lt;/ul&gt;\n&lt;h2&gt;&lt;strong&gt;Who You Are&lt;/strong&gt;&lt;/h2&gt;\n&lt;p&gt;We&#39;re looking for someone who is equally comfortable in the details of a complex case and in the strategic design of programs that serve thousands of customers. You are a proactive problem solver who constantly challenges the status quo and pushes for innovation in how collections operations run. If you meet the minimum requirements below, we encourage you to apply.&lt;/p&gt;\n&lt;h2&gt;&lt;strong&gt;Minimum Requirements&lt;/strong&gt;&lt;/h2&gt;\n&lt;ul&gt;\n&lt;li&gt;6+ years of program management experience, with a focus on operational process design, implementation, and scaling.&lt;/li&gt;\n&lt;li&gt;Eagerness to perform hands-on casework alongside program responsibilities.&lt;/li&gt;\n&lt;li&gt;Strong analytical skills with the ability to use data to drive decisions and measure impact.&lt;/li&gt;\n&lt;li&gt;Proven experience delivering cross-functional initiatives and influencing stakeholders without direct authority.&lt;/li&gt;\n&lt;li&gt;Excellent communication skills—comfortable conveying complex or sensitive topics to both technical and non-technical audiences.&lt;/li&gt;\n&lt;li&gt;Experience managing multiple concurrent projects in a fast-paced, high-growth environment with shifting priorities..&lt;/li&gt;\n&lt;/ul&gt;\n&lt;h2&gt;&lt;strong&gt;Preferred Qualifications&lt;/strong&gt;&lt;/h2&gt;\n&lt;ul&gt;\n&lt;li&gt;Experience in financial services or fintech, particularly in collections or lending operations.&lt;/li&gt;\n&lt;li&gt;Familiarity with automation tools and techniques, including a working knowledge of SQL.&lt;/li&gt;\n&lt;li&gt;Experience in change management—taking initiatives from conception through scaled execution.&lt;/li&gt;\n&lt;li&gt;Background in a compliance-sensitive environment with knowledge of relevant regulatory frameworks.&lt;/li&gt;\n&lt;li&gt;Experience designing or managing QA programs, including audit methodologies, scoring calibration, and quality feedback loops.&lt;/li&gt;\n&lt;/ul&gt;",
+      "departments": [
+        {
+          "id": 423234,
+          "name": "5813 Product Experience Operations S&O",
+          "child_ids": [],
+          "parent_id": 84927
+        }
+      ],
+      "offices": [
+        {
+          "id": 65234,
+          "name": "US",
+          "location": null,
+          "child_ids": [
+            89623,
+            249942,
+            249943,
+            230657,
+            433358,
+            61413,
+            80440,
+            344486,
+            83778,
+            61414,
+            83767,
+            83768,
+            83776,
+            83769,
+            83770,
+            83771,
+            83772,
+            83773,
+            83774,
+            89624,
+            83789,
+            83775,
+            83777,
+            83779,
+            83780,
+            83820,
+            83781,
+            83782,
+            83783,
+            83784,
+            83785,
+            83786,
+            83787,
+            83821,
+            83788,
+            83790,
+            83791,
+            83792,
+            83793,
+            83794,
+            83854,
+            83861,
+            83795,
+            83796,
+            83797,
+            83831,
+            83798,
+            83799,
+            83856,
+            83800,
+            83801,
+            83819,
+            83802,
+            83850,
+            83803,
+            83804,
+            83805,
+            83806,
+            83807,
+            83808,
+            83809,
+            83810,
+            83811,
+            83812,
+            83813,
+            83815,
+            83817,
+            83822,
+            83824,
+            83846,
+            83825,
+            83829,
+            83830,
+            65238,
+            83834,
+            83849,
+            83859,
+            83835,
+            83836,
+            83837,
+            83839,
+            83840,
+            83841,
+            83842,
+            83843,
+            83844,
+            83847,
+            83848,
+            83851,
+            83852,
+            83853,
+            83855,
+            83857,
+            83858,
+            83860,
+            83862,
+            83814,
+            83818,
+            83823,
+            83826,
+            83827,
+            83828,
+            83832,
+            83833,
+            83816,
+            85342,
+            83838,
+            83845,
+            440601,
+            223073,
+            265365,
+            16654
+          ],
+          "parent_id": 673
+        }
+      ],
+      "ai_disclaimer": null,
+      "include_ai_disclaimer": false,
+      "ai_opt_out_request_url": "http://app.greenhouse.io/ai_opt_out_request/job_post/8499999/ai_opt_out"
+    },
+    {
+      "absolute_url": "https://stripe.com/jobs/search?gh_jid=8496836",
+      "data_compliance": [
+        {
+          "type": "gdpr",
+          "requires_consent": false,
+          "requires_processing_consent": false,
+          "requires_retention_consent": false,
+          "retention_period": null,
+          "demographic_data_consent_applies": false
+        }
+      ],
+      "education": "education_required",
+      "internal_job_id": 3681119,
+      "location": {
+        "name": "Singapore"
+      },
+      "metadata": null,
+      "id": 8496836,
+      "updated_at": "2026-12-21T03:06:05-05:00",
+      "requisition_id": "See Opening ID",
+      "title": "Workplace Experience Manager, Singapore",
+      "company_name": "Stripe",
+      "first_published": "2026-12-21T03:06:05-05:00",
+      "language": "en",
+      "application_deadline": null,
+      "content": "&lt;h2&gt;&lt;strong&gt;Who we are&lt;/strong&gt;&lt;/h2&gt;\n&lt;h3&gt;&lt;strong&gt;About Stripe&lt;/strong&gt;&lt;/h3&gt;\n&lt;p&gt;Stripe is a financial infrastructure platform for businesses. Millions of companies—from the world’s largest enterprises to the most ambitious startups—use Stripe to accept payments, grow their revenue, and accelerate new business opportunities. Our mission is to increase the GDP of the internet, and we have a staggering amount of work ahead. That means you have an unprecedented opportunity to put the global economy within everyone’s reach while doing the most important work of your career.&lt;/p&gt;\n&lt;h3&gt;&lt;strong&gt;About the team&lt;/strong&gt;&lt;/h3&gt;\n&lt;p&gt;The Workplace team creates and supports work environments that are welcoming, comfortable, and intuitive. These spaces support collaboration, well-being, and productivity while meeting the safety, security, and confidentiality standards required of a financial services company.&lt;br&gt;The Workplace Experience team brings together operations and hospitality professionals with financial responsibilities who shape the daily experience of employees, visitors, and candidates across more than 20 offices worldwide. The team oversees facilities, daily operations, and workplace programs, including a culinary program that provides nutritious meals.&lt;/p&gt;\n&lt;h3&gt;&lt;strong&gt;What you’ll do&lt;/strong&gt;&lt;/h3&gt;\n&lt;p&gt;Based in Singapore, you’ll lead workplace operations, facilities, programs, and employee experience for our Singapore and Tokyo offices. You’ll work with site leaders, local service partners, and cross-functional teams to understand what employees need at each office. The role may expand to cover additional satellite offices in Asia-Pacific as business needs change.&lt;br&gt;You’ll need to understand how each building operates, oversee contractor performance, and be accountable for spending. You’ll set clear expectations with our integrated facilities management partner and address gaps in service. When operations are disrupted, you’ll stay calm, coordinate the response, keep stakeholders informed, and apply what you learn to prevent or better manage future incidents. Stripe sets its workplace strategy centrally. You’ll use local feedback and business context to recommend changes, flag risks early, explain trade-offs, and lead implementation and adoption at your sites.&lt;/p&gt;\n&lt;p&gt;&amp;nbsp;&lt;/p&gt;\n&lt;h3&gt;&lt;strong&gt;Responsibilities:&lt;/strong&gt;&lt;/h3&gt;\n&lt;ul&gt;\n&lt;li&gt;\n&lt;p&gt;Oversee workplace services across your sites, including building operations, front-of-house services, shipping and receiving, event support, and employee health and safety&lt;/p&gt;\n&lt;/li&gt;\n&lt;li&gt;\n&lt;p&gt;Make independent operational decisions that balance business impact, risk, cost, and employee experience, and seek agreement when a decision could affect other teams or set a precedent&lt;/p&gt;\n&lt;/li&gt;\n&lt;li&gt;\n&lt;p&gt;Build relationships with senior leaders, department heads, cross-functional teams, and local employees, and work with site leadership to help employees connect and feel included&lt;/p&gt;\n&lt;/li&gt;\n&lt;li&gt;\n&lt;p&gt;Monitor service levels and usage, identify trends and root causes, and hold workplace partners and service providers accountable for meeting contractual obligations and operational standards&lt;/p&gt;\n&lt;/li&gt;\n&lt;li&gt;\n&lt;p&gt;Work with our Finance and Strategy and integrated facilities management partners to develop and oversee budgets for facilities, operating expenses, fixed assets, and events&lt;/p&gt;\n&lt;/li&gt;\n&lt;li&gt;\n&lt;p&gt;Anticipate local business needs and use operational data and feedback to recommend improvements to workplace programs and services&lt;/p&gt;\n&lt;/li&gt;\n&lt;li&gt;\n&lt;p&gt;Implement global programs, standards, and policies developed by our Food, Space Planning, and Programs teams, adapt them to local needs while meeting company-wide objectives, communicate changes to employees, and support ad hoc Workplace projects&lt;/p&gt;\n&lt;/li&gt;\n&lt;/ul&gt;\n&lt;h3&gt;&lt;strong&gt;Who you are&lt;/strong&gt;&lt;/h3&gt;\n&lt;h3&gt;&lt;strong&gt;Minimum requirements:&lt;/strong&gt;&lt;/h3&gt;\n&lt;ul&gt;\n&lt;li&gt;\n&lt;p&gt;At least 7 years of experience in workplace or hospitality management in a fast-paced environment, with a strong customer service focus and an understanding of operational best practices&lt;/p&gt;\n&lt;/li&gt;\n&lt;li&gt;\n&lt;p&gt;Demonstrated ability to manage facilities, vendors, and budgets, and experience overseeing workplace operations across multiple offices and managing service delivery through local teams or partners when you’re not on site&lt;/p&gt;\n&lt;/li&gt;\n&lt;li&gt;\n&lt;p&gt;Ability to build relationships with internal partners and work effectively across teams&lt;/p&gt;\n&lt;/li&gt;\n&lt;li&gt;\n&lt;p&gt;Ability to combine operational data, stakeholder feedback, and business context into clear recommendations, and to develop new ways to improve workplace services and operations&lt;/p&gt;\n&lt;/li&gt;\n&lt;li&gt;\n&lt;p&gt;Strong written and verbal communication skills&lt;/p&gt;\n&lt;/li&gt;\n&lt;/ul&gt;\n&lt;h3&gt;&lt;strong&gt;Preferred qualifications:&lt;/strong&gt;&lt;/h3&gt;\n&lt;ul&gt;\n&lt;li&gt;\n&lt;p&gt;Experience overseeing workplace operations across multiple markets&lt;/p&gt;\n&lt;/li&gt;\n&lt;li&gt;\n&lt;p&gt;Proficiency in Google Workspace, Slack, and Jira&lt;/p&gt;\n&lt;/li&gt;\n&lt;li&gt;\n&lt;p&gt;Willingness to take a hands-on approach and work through operational details&lt;/p&gt;\n&lt;/li&gt;\n&lt;li&gt;\n&lt;p&gt;Demonstrated ability to influence cross-functional partners and put company-wide strategy into practice locally&lt;/p&gt;\n&lt;/li&gt;\n&lt;li&gt;\n&lt;p&gt;Ability to work independently, identify the causes of problems, and develop solutions that can work across sites&lt;/p&gt;\n&lt;/li&gt;\n&lt;li&gt;\n&lt;p&gt;Ability to work effectively when priorities change quickly&lt;/p&gt;\n&lt;/li&gt;\n&lt;li&gt;\n&lt;p&gt;Ability to use and experiment with provided artificial intelligence tools to identify opportunities to automate routine work, draw insights from workplace data, and improve the experience for employees and visitors&lt;/p&gt;\n&lt;/li&gt;\n&lt;/ul&gt;\n&lt;p&gt;&amp;nbsp;&lt;/p&gt;\n&lt;p&gt;&amp;nbsp;&lt;/p&gt;",
+      "departments": [
+        {
+          "id": 21683,
+          "name": "6620 Workplace Services",
+          "child_ids": [],
+          "parent_id": 78727
+        }
+      ],
+      "offices": [
+        {
+          "id": 86997,
+          "name": "Singapore Locations",
+          "location": null,
+          "child_ids": [
+            81542,
+            106345
+          ],
+          "parent_id": 4260
+        }
+      ],
+      "ai_disclaimer": null,
+      "include_ai_disclaimer": false,
+      "ai_opt_out_request_url": "http://app.greenhouse.io/ai_opt_out_request/job_post/8496836/ai_opt_out"
+    },
+    {
+      "absolute_url": "https://stripe.com/jobs/search?gh_jid=8429423",
+      "data_compliance": [
+        {
+          "type": "gdpr",
+          "requires_consent": false,
+          "requires_processing_consent": false,
+          "requires_retention_consent": false,
+          "retention_period": null,
+          "demographic_data_consent_applies": false
+        }
+      ],
+      "education": "education_required",
+      "internal_job_id": 3641071,
+      "location": {
+        "name": "Sydney Or Melbourne"
+      },
+      "metadata": null,
+      "id": 8429423,
+      "updated_at": "2026-12-20T21:07:32-05:00",
+      "requisition_id": "See Opening ID",
+      "title": "Account Executive, Strategic Accounts, Platforms",
+      "company_name": "Stripe",
+      "first_published": "2026-12-20T21:07:32-05:00",
+      "language": "en",
+      "application_deadline": null,
+      "content": "&lt;h2&gt;&lt;strong&gt;Who we are&lt;/strong&gt;&lt;/h2&gt;\n&lt;h2&gt;About Stripe&lt;/h2&gt;\n&lt;p&gt;Stripe is a financial infrastructure platform for businesses. Millions of companies, from the world’s largest enterprises to the most ambitious startups, use Stripe to accept payments, grow revenue, and accelerate new business opportunities. Our mission is to increase the gross domestic product of the internet.&lt;/p&gt;\n&lt;h2&gt;About the team&lt;/h2&gt;\n&lt;p&gt;The Platform Sales team works with business-to-business software platforms that embed payments and financial services into their products. We help these businesses use Stripe Connect to facilitate payments for their customers. Platforms that use Stripe include Shopify, Xero, me&amp;amp;u, and Ignition.&lt;/p&gt;\n&lt;h2&gt;What you’ll do&lt;/h2&gt;\n&lt;p&gt;As the Strategic Account Executive on the Platforms team, you’ll own and grow a named portfolio of 5–10 of Stripe’s largest and most strategic existing platform users. You’ll get to know how each platform makes money, how its customers use payments, and where Stripe can help it grow.&lt;/p&gt;\n&lt;p&gt;This is a hands-on individual contributor role. You’ll set the account strategy and do the work to move it forward: build relationships beyond your existing contacts, lead discovery and product workshops, build the business case, and negotiate complex commercial agreements. Your focus is growing a small number of important partnerships, not managing a high-volume book.&lt;/p&gt;\n&lt;h2&gt;Responsibilities&lt;/h2&gt;\n&lt;ul&gt;\n&lt;li&gt;Own the strategy and growth plan for each account, identifying where Stripe can help the platform improve its payments experience, grow revenue, or launch new financial services.&lt;/li&gt;\n&lt;li&gt;Build relationships across executive, product, engineering, finance, and operations teams. Work directly with day-to-day stakeholders and bring in Stripe executives when their involvement can move the partnership forward.&lt;/li&gt;\n&lt;li&gt;Create and own expansion opportunities from initial outreach and discovery through negotiation and close.&lt;/li&gt;\n&lt;li&gt;Lead product workshops and partner with Stripe’s Product, Engineering, and Finance teams to evaluate technical options, quantify the business impact, and develop commercial proposals.&lt;/li&gt;\n&lt;li&gt;Bring customer insights back to Product and Engineering to inform product strategy, and share what works with the wider Platforms team.&lt;/li&gt;\n&lt;li&gt;Keep account plans, pipeline, and forecasts current, and communicate deal risks and next steps clearly.&lt;/li&gt;\n&lt;/ul&gt;\n&lt;h2&gt;Who you are&lt;/h2&gt;\n&lt;p&gt;You’re a consultative salesperson who enjoys going deep with a small number of complex customers. You can discuss a platform’s growth strategy with its CFO, work through integration trade-offs with its CTO, and turn those conversations into a business case both teams can act on.&lt;/p&gt;\n&lt;p&gt;You’re as comfortable opening a new conversation inside an existing account as you are leading an executive meeting or negotiating a bespoke agreement. You bring structure to ambiguous opportunities, quantify the value of a proposed solution, and stay close to the details from discovery to close.&lt;/p&gt;\n&lt;h2&gt;Minimum qualifications&lt;/h2&gt;\n&lt;ul&gt;\n&lt;li&gt;At least 8-10 years of sales experience, preferably selling a technical product.&lt;/li&gt;\n&lt;li&gt;Experience selling technology products or services directly to large or enterprise customers, preferably at an API-first company.&lt;/li&gt;\n&lt;li&gt;A track record of identifying and closing complex, consultative sales opportunities involving multiple stakeholders.&lt;/li&gt;\n&lt;li&gt;Ability to understand customer strategy, translate technical capabilities into business outcomes, and quantify return on investment.&lt;/li&gt;\n&lt;li&gt;Experience leading complex negotiations involving bespoke commercial agreements.&lt;/li&gt;\n&lt;li&gt;Ability to work effectively in a fast-paced, ambiguous environment.&lt;/li&gt;\n&lt;li&gt;Experience with, or interest in learning about, financial technology infrastructure.&lt;/li&gt;\n&lt;li&gt;A detail-oriented approach to CRM upkeep, pipeline management, and weekly and quarterly forecasting.&lt;/li&gt;\n&lt;/ul&gt;",
+      "departments": [
+        {
+          "id": 81432,
+          "name": "1195 Account Executives (APAC)",
+          "child_ids": [],
+          "parent_id": 81963
+        }
+      ],
+      "offices": [
+        {
+          "id": 87005,
+          "name": "Australia Locations",
+          "location": null,
+          "child_ids": [
+            88000,
+            80446,
+            80441,
+            83111
+          ],
+          "parent_id": 4260
+        }
+      ],
+      "ai_disclaimer": null,
+      "include_ai_disclaimer": false,
+      "ai_opt_out_request_url": "http://app.greenhouse.io/ai_opt_out_request/job_post/8429423/ai_opt_out"
+    },
+    {
+      "absolute_url": "https://stripe.com/jobs/search?gh_jid=8496305",
+      "data_compliance": [
+        {
+          "type": "gdpr",
+          "requires_consent": false,
+          "requires_processing_consent": false,
+          "requires_retention_consent": false,
+          "retention_period": null,
+          "demographic_data_consent_applies": false
+        }
+      ],
+      "education": "education_required",
+      "internal_job_id": 3680968,
+      "location": {
+        "name": "San Francisco, New York"
+      },
+      "metadata": null,
+      "id": 8496305,
+      "updated_at": "2026-12-17T13:01:49-05:00",
+      "requisition_id": "See Opening ID",
+      "title": "Finance & Strategy Intern",
+      "company_name": "Stripe",
+      "first_published": "2026-12-17T13:01:49-05:00",
+      "language": "en",
+      "application_deadline": null,
+      "content": "&lt;h2&gt;&lt;strong&gt;Please note: application window closes on January 29, 2027.&amp;nbsp;&lt;/strong&gt;&lt;/h2&gt;\n&lt;h3&gt;&lt;strong&gt;About Stripe&lt;/strong&gt;&lt;/h3&gt;\n&lt;p&gt;Stripe is a financial infrastructure platform for businesses. Millions of companies—from the world’s largest enterprises to the most ambitious startups—use Stripe to accept payments, grow their revenue, and accelerate new business opportunities. Our mission is to increase the GDP of the internet, and we have a staggering amount of work ahead. That means you have an unprecedented opportunity to put the global economy within everyone’s reach while doing the most important work of your career.&lt;/p&gt;\n&lt;h3&gt;&lt;strong&gt;About the team&lt;/strong&gt;&lt;/h3&gt;\n&lt;p&gt;Finance &amp;amp; Strategy partners with senior leadership to inform strategy, long-range planning, and resource allocation. Work emphasizes strategic financial analysis, business modeling, and cross-functional partnership to influence product roadmap and go-to-market decisions.&lt;/p&gt;\n&lt;h2&gt;&lt;strong&gt;What you’ll do&lt;/strong&gt;&lt;/h2&gt;\n&lt;p&gt;We&#39;re looking for students who want to deliver an outsized impact while accelerating their growth in a fast paced dynamic environment.&amp;nbsp; This program is designed for students who are in pursuit of a bachelor’s degree with an emphasis in Finance, Economics, Business Administration, Business Analytics, or a related field who are eager to apply their classroom learning in practice at an industry leader in the Fintech space.&amp;nbsp;&amp;nbsp;&lt;/p&gt;\n&lt;p&gt;Our goal is to grow the GDP of the internet. As a Stripe Finance intern, you&#39;ll be tackling important projects to increase global commerce, while working alongside exceptional people who insist on doing their best work of their careers at Stripe.&lt;/p&gt;\n&lt;p&gt;Interns will be involved in and support various activities which include: planning, complex modeling (financial and cash-flow), process automation, and&amp;nbsp; building materials for our senior leadership as well as working individually or in a group setting on a case study project that you will present to your team and the wider org. The work will also involve collaboration with cross functional stakeholders, such as strategy and operations, sales, engineering, accounting and other teams across the finance organization.&lt;/p&gt;\n&lt;h3&gt;&lt;strong&gt;Responsibilities&lt;/strong&gt;&lt;/h3&gt;\n&lt;ul&gt;\n&lt;li&gt;Leverage your financial background to build financial and cash-flow analysis to drive insights and recommendations to business partners&lt;/li&gt;\n&lt;li&gt;Build and use AI tools, google sheets. SQL to assist with analysis, improve process efficiencies and automation&lt;/li&gt;\n&lt;li&gt;Build and track metrics and leading indicators of business and liquidity performance&lt;/li&gt;\n&lt;li&gt;Assist in analysis and presentation of strategic materials and treasury reporting for key management meetings&lt;/li&gt;\n&lt;li&gt;Ship a case study project&lt;/li&gt;\n&lt;/ul&gt;\n&lt;h2&gt;&lt;strong&gt;Who you are&lt;/strong&gt;&lt;/h2&gt;\n&lt;p&gt;We&#39;re looking for someone who meets the minimum requirements to be considered for the role. If you meet these requirements, you are encouraged to apply. The preferred qualifications are a bonus, not a requirement.&lt;/p&gt;\n&lt;h3&gt;&lt;strong&gt;Minimum requirements&lt;/strong&gt;&lt;/h3&gt;\n&lt;ul&gt;\n&lt;li&gt;Currently enrolled at an accredited university pursuing a Bachelor’s Degree with an emphasis in Finance or a related field&lt;/li&gt;\n&lt;li&gt;Able to commit to a 12-week internship in summer 2027 [June-August]&lt;/li&gt;\n&lt;li&gt;Graduation date of December 2027 through June 2028&lt;/li&gt;\n&lt;li&gt;Excellent communication and organizational skills, both written and verbal&lt;/li&gt;\n&lt;li&gt;Strong organizational, problem-solving, and analytical skills&lt;/li&gt;\n&lt;li&gt;The ability to bring structure to ambiguous areas of opportunity and thrive in an unstructured, fast-moving environment&lt;/li&gt;\n&lt;li&gt;A proven ability to be a self starter capable of driving results&lt;/li&gt;\n&lt;li&gt;Solution-oriented mindset with enthusiasm for establishing best practices&lt;/li&gt;\n&lt;li&gt;Proven ability to handle multiple projects and meet deadlines&lt;/li&gt;\n&lt;li&gt;Ability to build strong collaborative working relationships with business partners&lt;/li&gt;\n&lt;li&gt;Strong knowledge of GSuite tools, Salesforce and MS-Office products and experience working with/analyzing contracts and large data sets using SQL&lt;/li&gt;\n&lt;li&gt;Experience applying AI tools for financial analysis and process improvement, including verifying the accuracy of AI-generated outputs&lt;/li&gt;\n&lt;/ul&gt;\n&lt;h3&gt;&lt;strong&gt;You will also likely have (not required):&lt;/strong&gt;&lt;/h3&gt;\n&lt;ul&gt;\n&lt;li&gt;Experience with Anaplan, SQL, Python or a willingness to learn&lt;/li&gt;\n&lt;li&gt;Experience in data visualization and dashboarding such as PowerBi or Tableau&lt;/li&gt;\n&lt;/ul&gt;\n&lt;h3&gt;&lt;strong&gt;Hybrid work at Stripe&lt;/strong&gt;&lt;/h3&gt;\n&lt;p&gt;Office-assigned Stripes spend at least 50% of the time in a given month in their local office or with users. This hits a balance between bringing people together for in-person collaboration and learning from each other, while supporting flexibility about how to do this in a way that makes sense for individuals and their teams.&lt;/p&gt;",
+      "departments": [
+        {
+          "id": 73758,
+          "name": "6441 Corporate F&S",
+          "child_ids": [],
+          "parent_id": 78737
+        }
+      ],
+      "offices": [
+        {
+          "id": 65238,
+          "name": "US-SF-HQ",
+          "location": "San Francisco, California, United States",
+          "child_ids": [],
+          "parent_id": 65234
+        }
+      ],
+      "ai_disclaimer": null,
+      "include_ai_disclaimer": false,
+      "ai_opt_out_request_url": "http://app.greenhouse.io/ai_opt_out_request/job_post/8496305/ai_opt_out"
+    },
+    {
+      "absolute_url": "https://stripe.com/jobs/search?gh_jid=8421413",
+      "data_compliance": [
+        {
+          "type": "gdpr",
+          "requires_consent": false,
+          "requires_processing_consent": false,
+          "requires_retention_consent": false,
+          "retention_period": null,
+          "demographic_data_consent_applies": false
+        }
+      ],
+      "education": "education_required",
+      "internal_job_id": 3635574,
+      "location": {
+        "name": "San Francisco, CA "
+      },
+      "metadata": null,
+      "id": 8421413,
+      "updated_at": "2026-12-15T17:31:52-05:00",
+      "requisition_id": "See Opening ID",
+      "title": "Business Operations",
+      "company_name": "Stripe",
+      "first_published": "2026-11-27T15:16:14-05:00",
+      "language": "en",
+      "application_deadline": null,
+      "content": "&lt;h2&gt;&lt;strong&gt;Who we are&lt;/strong&gt;&lt;/h2&gt;\n&lt;h3&gt;&lt;strong&gt;About Stripe&amp;nbsp;&lt;/strong&gt;&lt;/h3&gt;\n&lt;p&gt;Stripe, LLC. is a financial infrastructure platform for businesses. Millions of companies - from the world’s largest enterprises to the most ambitious startups - use Stripe to accept payments, grow their revenue, and accelerate new business opportunities. Our mission is to increase the GDP of the internet, and we have a staggering amount of work ahead. That means you have an unprecedented opportunity to put the global economy within everyone&#39;s reach while doing the most important work of your career.&lt;/p&gt;\n&lt;h2&gt;&lt;strong&gt;What you’ll do&lt;/strong&gt;&lt;/h2&gt;\n&lt;h3&gt;&lt;strong&gt;Responsibilities&lt;/strong&gt;&lt;/h3&gt;\n&lt;ul&gt;\n&lt;li&gt;Analyze and troubleshoot complex technical issues through direct user interaction (Slack) and leveraging your knowledge of API documentation.&amp;nbsp;&lt;/li&gt;\n&lt;li&gt;Develop product and platform expertise, working closely with Engineering, Product, and Operations teams to diagnose and resolve user issues.&amp;nbsp;&lt;/li&gt;\n&lt;li&gt;Strategically optimize and scale support processes to enhance efficiency and improve the overall user experience, incorporating data- driven insights and metrics.&amp;nbsp;&lt;/li&gt;\n&lt;li&gt;Lead continuous improvement initiatives aimed at hitting key performance metrics.&amp;nbsp;&lt;/li&gt;\n&lt;li&gt;Create and refine documentation to empower users to resolve issues via self-service, reducing dependency on support teams.&amp;nbsp;&lt;/li&gt;\n&lt;/ul&gt;\n&lt;p&gt;&lt;strong&gt;Constantly challenge the status quo and push for innovation in user support strategies and operational processes.&lt;/strong&gt;&lt;/p&gt;\n&lt;p&gt;&lt;strong&gt;Minimum requirements&lt;/strong&gt;&lt;/p&gt;\n&lt;p&gt;Must have a Bachelor&#39;s degree or foreign equivalent in Computer Science, Software Engineering, Business administration or a related field, plus 2 years of experience in customer-facing product support roles with a focus on troubleshooting technical issues.&lt;/p&gt;\n&lt;p&gt;Must also have 2 years of experience in each of the following:&lt;/p&gt;\n&lt;ul&gt;\n&lt;li&gt;Using SQL and ability to use template or premade SQL queries as part of investigation;&lt;/li&gt;\n&lt;li&gt;Debugging HTTP request/response cycles and identifying error codes (4xx/5xx);&lt;/li&gt;\n&lt;li&gt;Using Postman, cURL, or Insomnia to test endpoints and reproduce integration issues;&lt;/li&gt;\n&lt;li&gt;Blockchain Explorers including Etherscan and Solscan to verify transaction status and finality;&lt;/li&gt;\n&lt;li&gt;On-chain Event Logs and smart contract interactions including ERC-20 or SPL token transfers;&lt;/li&gt;\n&lt;li&gt;Card Authorization flow including Auth, Capture, Reversal, and Dispute;&lt;/li&gt;\n&lt;li&gt;Troubleshooting KYC/KYB (Know Your Customer/Business) workflows via API;&lt;/li&gt;\n&lt;li&gt;IDV (Identity Verification) status mapping and document upload failure points; and&lt;/li&gt;\n&lt;li&gt;Custodial vs. non-custodial wallet architectures.&lt;/li&gt;\n&lt;/ul&gt;\n&lt;p&gt;Salary: $124,000.00 - $186,000.00/yr&lt;/p&gt;\n&lt;p&gt;This salary range represents the base salary range for the role and any sales commissions / sales bonuses targets, if applicable, would be in addition to the base salary.&lt;/p&gt;\n&lt;p&gt;40 hrs/week&lt;/p&gt;\n&lt;p&gt;50% Telecommuting permitted&lt;/p&gt;\n&lt;p&gt;Multiple positions available.&lt;/p&gt;\n&lt;p&gt;Additional benefits for this role may include: equity, company bonus or sales commissions/bonuses; 401(k) plan; medical, dental, and vision benefits; and wellness stipends.&lt;strong&gt;CA91&lt;/strong&gt;&lt;/p&gt;\n&lt;h3&gt;&lt;strong&gt;#LI-DNI&lt;/strong&gt;&lt;/h3&gt;",
+      "departments": [
+        {
+          "id": 365162,
+          "name": "Global Operations",
+          "child_ids": [],
+          "parent_id": 349230
+        }
+      ],
+      "offices": [
+        {
+          "id": 344486,
+          "name": "US-PERM",
+          "location": null,
+          "child_ids": [],
+          "parent_id": 65234
+        }
+      ],
+      "ai_disclaimer": null,
+      "include_ai_disclaimer": false,
+      "ai_opt_out_request_url": "http://app.greenhouse.io/ai_opt_out_request/job_post/8421413/ai_opt_out"
+    }
+  ],
+  "meta": {
+    "total": 735
+  }
+}

@@ -1,0 +1,139 @@
+"""Record small, real ATS responses as offline test fixtures.
+
+Run: `uv run python -m pipeline.tools.record_fixtures`
+
+Each fixture keeps the exact response shape but only a handful of jobs, picked to cover
+variety (newest, an internship, one with salary). Re-run when an ATS changes its shape.
+"""
+
+from __future__ import annotations
+
+import json
+import re
+import time
+from datetime import UTC, datetime
+from pathlib import Path
+
+import httpx
+
+from pipeline.config import load_settings
+
+FIXTURES = Path(__file__).resolve().parent.parent / "tests" / "fixtures"
+KEEP = 5
+PAUSE_S = 1.5  # be polite: Lever asks for Crawl-delay 1
+
+GREENHOUSE = "https://boards-api.greenhouse.io/v1/boards/{slug}"
+LEVER = "https://api.lever.co/v0/postings/{slug}"
+ASHBY = "https://api.ashbyhq.com/posting-api/job-board/{slug}"
+
+COMPANIES = {
+    "greenhouse": ["stripe", "razorpaysoftwareprivatelimited", "groww"],
+    "lever": ["palantir", "cred", "meesho"],
+    "ashby": ["openai", "sarvam", "ramp"],
+}
+MISSING_SLUG = "earlybird-no-such-company-404"
+INTERN = re.compile(r"\bintern(ship)?\b|co-?op", re.I)
+
+
+def pick(jobs: list[dict], date_of, title_of, has_salary) -> list[dict]:
+    """Newest jobs first, plus one internship and one with salary if the board has them."""
+    by_new = sorted(jobs, key=date_of, reverse=True)
+    chosen = by_new[:3]
+    for test in (lambda j: INTERN.search(title_of(j)), has_salary):
+        extra = next((j for j in by_new if test(j) and j not in chosen), None)
+        if extra:
+            chosen.append(extra)
+    for j in by_new:
+        if len(chosen) >= KEEP:
+            break
+        if j not in chosen:
+            chosen.append(j)
+    return chosen[:KEEP]
+
+
+def save(path: Path, data) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    print(f"  wrote {path.relative_to(FIXTURES)}")
+
+
+def get(client: httpx.Client, url: str, **params) -> httpx.Response:
+    time.sleep(PAUSE_S)
+    return client.get(url, params=params or None)
+
+
+def record_greenhouse(client: httpx.Client, slug: str) -> None:
+    base = GREENHOUSE.format(slug=slug)
+    listing = get(client, f"{base}/jobs").json()
+    full = get(client, f"{base}/jobs", content="true").json()
+    jobs = pick(
+        full["jobs"],
+        date_of=lambda j: j["first_published"],
+        title_of=lambda j: j["title"],
+        has_salary=lambda j: "salary" in (j.get("content") or "").lower(),
+    )
+    ids = {j["id"] for j in jobs}
+    save(
+        FIXTURES / "greenhouse" / f"{slug}.json",
+        {**listing, "jobs": [j for j in listing["jobs"] if j["id"] in ids]},
+    )
+    save(FIXTURES / "greenhouse" / f"{slug}.content.json", {**full, "jobs": jobs})
+    one = get(client, f"{base}/jobs/{jobs[0]['id']}").json()
+    save(FIXTURES / "greenhouse" / f"{slug}.job.json", one)
+    save(FIXTURES / "greenhouse" / f"{slug}.board.json", get(client, base).json())
+
+
+def record_lever(client: httpx.Client, slug: str) -> None:
+    jobs = get(client, LEVER.format(slug=slug), mode="json").json()
+    save(
+        FIXTURES / "lever" / f"{slug}.json",
+        pick(
+            jobs,
+            date_of=lambda j: j["createdAt"],
+            title_of=lambda j: j["text"],
+            has_salary=lambda j: bool(j.get("salaryRange") or j.get("salaryDescription")),
+        ),
+    )
+
+
+def record_ashby(client: httpx.Client, slug: str) -> None:
+    data = get(client, ASHBY.format(slug=slug), includeCompensation="true").json()
+    jobs = pick(
+        data["jobs"],
+        date_of=lambda j: j["publishedAt"],
+        title_of=lambda j: j["title"],
+        has_salary=lambda j: bool((j.get("compensation") or {}).get("summaryComponents")),
+    )
+    save(FIXTURES / "ashby" / f"{slug}.json", {**data, "jobs": jobs})
+
+
+def record_edge_cases(client: httpx.Client) -> None:
+    """Unknown slugs (404) and an empty board, so fetchers can be tested on them."""
+    cases = {
+        "greenhouse": f"{GREENHOUSE.format(slug=MISSING_SLUG)}/jobs",
+        "lever": f"{LEVER.format(slug=MISSING_SLUG)}?mode=json",
+        "ashby": ASHBY.format(slug=MISSING_SLUG),
+    }
+    for ats, url in cases.items():
+        r = get(client, url)
+        save(FIXTURES / ats / "_not_found.json", {"status": r.status_code, "body": r.text})
+    r = get(client, LEVER.format(slug="spotify"), mode="json")
+    save(FIXTURES / "lever" / "_empty.json", {"status": r.status_code, "body": r.text})
+
+
+def main() -> None:
+    settings = load_settings()
+    recorders = {"greenhouse": record_greenhouse, "lever": record_lever, "ashby": record_ashby}
+    with httpx.Client(headers={"User-Agent": settings.user_agent}, timeout=60) as client:
+        for ats, slugs in COMPANIES.items():
+            print(ats)
+            for slug in slugs:
+                recorders[ats](client, slug)
+        print("edge cases")
+        record_edge_cases(client)
+    stamp = {"recorded_at": datetime.now(UTC).isoformat(timespec="seconds"), "companies": COMPANIES}
+    save(FIXTURES / "recorded.json", stamp)
+
+
+if __name__ == "__main__":
+    main()

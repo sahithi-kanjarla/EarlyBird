@@ -1,0 +1,172 @@
+{
+  "jobs": [
+    {
+      "absolute_url": "https://job-boards.eu.greenhouse.io/groww/jobs/5079986101",
+      "data_compliance": [
+        {
+          "type": "gdpr",
+          "requires_consent": false,
+          "requires_processing_consent": false,
+          "requires_retention_consent": false,
+          "retention_period": null,
+          "demographic_data_consent_applies": false
+        }
+      ],
+      "internal_job_id": 4671220101,
+      "location": {
+        "name": "Bengaluru, India"
+      },
+      "metadata": [
+        {
+          "id": 9193480101,
+          "name": "Designation",
+          "value": "Associate",
+          "value_type": "short_text"
+        }
+      ],
+      "id": 5079986101,
+      "updated_at": "2026-12-16T11:10:34-05:00",
+      "requisition_id": "GRID-18063",
+      "title": "Associate - Enterprise Risk Management",
+      "company_name": "Groww",
+      "first_published": "2026-12-16T05:40:18-05:00",
+      "language": "en",
+      "application_deadline": null
+    },
+    {
+      "absolute_url": "https://job-boards.eu.greenhouse.io/groww/jobs/5056757101",
+      "data_compliance": [
+        {
+          "type": "gdpr",
+          "requires_consent": false,
+          "requires_processing_consent": false,
+          "requires_retention_consent": false,
+          "retention_period": null,
+          "demographic_data_consent_applies": false
+        }
+      ],
+      "internal_job_id": 4660305101,
+      "location": {
+        "name": "Bengaluru-VTP, India"
+      },
+      "metadata": [
+        {
+          "id": 9193480101,
+          "name": "Designation",
+          "value": "Associate",
+          "value_type": "short_text"
+        }
+      ],
+      "id": 5056757101,
+      "updated_at": "2026-12-16T11:10:34-05:00",
+      "requisition_id": "GRID-18032",
+      "title": "Associate - Influencer Marketing",
+      "company_name": "Groww",
+      "first_published": "2026-12-02T23:28:34-05:00",
+      "language": "en",
+      "application_deadline": null
+    },
+    {
+      "absolute_url": "https://job-boards.eu.greenhouse.io/groww/jobs/5052631101",
+      "data_compliance": [
+        {
+          "type": "gdpr",
+          "requires_consent": false,
+          "requires_processing_consent": false,
+          "requires_retention_consent": false,
+          "retention_period": null,
+          "demographic_data_consent_applies": false
+        }
+      ],
+      "internal_job_id": 4658502101,
+      "location": {
+        "name": "Bengaluru, India"
+      },
+      "metadata": [
+        {
+          "id": 9193480101,
+          "name": "Designation",
+          "value": "Associate",
+          "value_type": "short_text"
+        }
+      ],
+      "id": 5052631101,
+      "updated_at": "2026-12-16T11:10:34-05:00",
+      "requisition_id": "GRID-18018",
+      "title": "Finance Content Writer - Mutual Funds & Wealth Advisory",
+      "company_name": "Groww",
+      "first_published": "2026-12-08T02:04:53-05:00",
+      "language": "en",
+      "application_deadline": null
+    },
+    {
+      "absolute_url": "https://job-boards.eu.greenhouse.io/groww/jobs/5059901101",
+      "data_compliance": [
+        {
+          "type": "gdpr",
+          "requires_consent": false,
+          "requires_processing_consent": false,
+          "requires_retention_consent": false,
+          "retention_period": null,
+          "demographic_data_consent_applies": false
+        }
+      ],
+      "internal_job_id": 4661708101,
+      "location": {
+        "name": "Bengaluru, India"
+      },
+      "metadata": [
+        {
+          "id": 9193480101,
+          "name": "Designation",
+          "value": "Manager - NBFC Compliance",
+          "value_type": "short_text"
+        }
+      ],
+      "id": 5059901101,
+      "updated_at": "2026-12-16T11:10:34-05:00",
+      "requisition_id": "GRID-18047",
+      "title": "Manager - NBFC Compliance",
+      "company_name": "Groww",
+      "first_published": "2026-12-09T05:17:10-05:00",
+      "language": "en",
+      "application_deadline": null
+    },
+    {
+      "absolute_url": "https://job-boards.eu.greenhouse.io/groww/jobs/5080412101",
+      "data_compliance": [
+        {
+          "type": "gdpr",
+          "requires_consent": false,
+          "requires_processing_consent": false,
+          "requires_retention_consent": false,
+          "retention_period": null,
+          "demographic_data_consent_applies": false
+        }
+      ],
+      "internal_job_id": 4671392101,
+      "location": {
+        "name": "Bengaluru, India"
+      },
+      "metadata": [
+        {
+          "id": 9193480101,
+          "name": "Designation",
+          "value": "Senior Associate",
+          "value_type": "short_text"
+        }
+      ],
+      "id": 5080412101,
+      "updated_at": "2026-12-17T07:09:08-05:00",
+      "requisition_id": "GRID-18065",
+      "title": "Senior Associate - Internal Audit",
+      "company_name": "Groww",
+      "first_published": "2026-12-17T07:09:08-05:00",
+      "language": "en",
+      "application_deadline": null
+    }
+  ],
+  "meta": {
+    "total": 10
+  }
+}

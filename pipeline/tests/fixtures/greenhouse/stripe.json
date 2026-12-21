@@ -1,0 +1,142 @@
+{
+  "jobs": [
+    {
+      "absolute_url": "https://stripe.com/jobs/search?gh_jid=8429423",
+      "data_compliance": [
+        {
+          "type": "gdpr",
+          "requires_consent": false,
+          "requires_processing_consent": false,
+          "requires_retention_consent": false,
+          "retention_period": null,
+          "demographic_data_consent_applies": false
+        }
+      ],
+      "education": "education_required",
+      "internal_job_id": 3641071,
+      "location": {
+        "name": "Sydney Or Melbourne"
+      },
+      "metadata": null,
+      "id": 8429423,
+      "updated_at": "2026-12-20T21:07:32-05:00",
+      "requisition_id": "See Opening ID",
+      "title": "Account Executive, Strategic Accounts, Platforms",
+      "company_name": "Stripe",
+      "first_published": "2026-12-20T21:07:32-05:00",
+      "language": "en",
+      "application_deadline": null
+    },
+    {
+      "absolute_url": "https://stripe.com/jobs/search?gh_jid=8421413",
+      "data_compliance": [
+        {
+          "type": "gdpr",
+          "requires_consent": false,
+          "requires_processing_consent": false,
+          "requires_retention_consent": false,
+          "retention_period": null,
+          "demographic_data_consent_applies": false
+        }
+      ],
+      "education": "education_required",
+      "internal_job_id": 3635574,
+      "location": {
+        "name": "San Francisco, CA "
+      },
+      "metadata": null,
+      "id": 8421413,
+      "updated_at": "2026-12-15T17:31:52-05:00",
+      "requisition_id": "See Opening ID",
+      "title": "Business Operations",
+      "company_name": "Stripe",
+      "first_published": "2026-11-27T15:16:14-05:00",
+      "language": "en",
+      "application_deadline": null
+    },
+    {
+      "absolute_url": "https://stripe.com/jobs/search?gh_jid=8496305",
+      "data_compliance": [
+        {
+          "type": "gdpr",
+          "requires_consent": false,
+          "requires_processing_consent": false,
+          "requires_retention_consent": false,
+          "retention_period": null,
+          "demographic_data_consent_applies": false
+        }
+      ],
+      "education": "education_required",
+      "internal_job_id": 3680968,
+      "location": {
+        "name": "San Francisco, New York"
+      },
+      "metadata": null,
+      "id": 8496305,
+      "updated_at": "2026-12-17T13:01:49-05:00",
+      "requisition_id": "See Opening ID",
+      "title": "Finance & Strategy Intern",
+      "company_name": "Stripe",
+      "first_published": "2026-12-17T13:01:49-05:00",
+      "language": "en",
+      "application_deadline": null
+    },
+    {
+      "absolute_url": "https://stripe.com/jobs/search?gh_jid=8499999",
+      "data_compliance": [
+        {
+          "type": "gdpr",
+          "requires_consent": false,
+          "requires_processing_consent": false,
+          "requires_retention_consent": false,
+          "retention_period": null,
+          "demographic_data_consent_applies": false
+        }
+      ],
+      "education": "education_required",
+      "internal_job_id": 3682210,
+      "location": {
+        "name": "San Francisco, NYC"
+      },
+      "metadata": null,
+      "id": 8499999,
+      "updated_at": "2026-12-21T09:00:12-05:00",
+      "requisition_id": "See Opening ID",
+      "title": "Operations Program Manager (Collections) ",
+      "company_name": "Stripe",
+      "first_published": "2026-12-21T08:10:50-05:00",
+      "language": "en",
+      "application_deadline": null
+    },
+    {
+      "absolute_url": "https://stripe.com/jobs/search?gh_jid=8496836",
+      "data_compliance": [
+        {
+          "type": "gdpr",
+          "requires_consent": false,
+          "requires_processing_consent": false,
+          "requires_retention_consent": false,
+          "retention_period": null,
+          "demographic_data_consent_applies": false
+        }
+      ],
+      "education": "education_required",
+      "internal_job_id": 3681119,
+      "location": {
+        "name": "Singapore"
+      },
+      "metadata": null,
+      "id": 8496836,
+      "updated_at": "2026-12-21T03:06:05-05:00",
+      "requisition_id": "See Opening ID",
+      "title": "Workplace Experience Manager, Singapore",
+      "company_name": "Stripe",
+      "first_published": "2026-12-21T03:06:05-05:00",
+      "language": "en",
+      "application_deadline": null
+    }
+  ],
+  "meta": {
+    "total": 735
+  }
+}

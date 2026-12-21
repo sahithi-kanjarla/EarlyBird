@@ -1,0 +1,327 @@
+{
+  "jobs": [
+    {
+      "absolute_url": "https://job-boards.eu.greenhouse.io/groww/jobs/5080412101",
+      "data_compliance": [
+        {
+          "type": "gdpr",
+          "requires_consent": false,
+          "requires_processing_consent": false,
+          "requires_retention_consent": false,
+          "retention_period": null,
+          "demographic_data_consent_applies": false
+        }
+      ],
+      "internal_job_id": 4671392101,
+      "location": {
+        "name": "Bengaluru, India"
+      },
+      "metadata": [
+        {
+          "id": 9193480101,
+          "name": "Designation",
+          "value": "Senior Associate",
+          "value_type": "short_text"
+        }
+      ],
+      "id": 5080412101,
+      "updated_at": "2026-12-17T07:09:08-05:00",
+      "requisition_id": "GRID-18065",
+      "title": "Senior Associate - Internal Audit",
+      "company_name": "Groww",
+      "first_published": "2026-12-17T07:09:08-05:00",
+      "language": "en",
+      "application_deadline": null,
+      "content": "&lt;div&gt;&lt;strong&gt;About Groww:&lt;/strong&gt;&lt;/div&gt;\n&lt;div&gt;We are a passionate group of people focused on making financial services accessible to every Indian through a multi-product platform. Each day, we help millions of customers take charge of their financial journey. Customer obsession is in our DNA. Every product, every design, every algorithm down to the tiniest detail is executed keeping the customers’ needs and convenience in mind. Our people are our greatest strength. Everyone at Groww is driven by ownership, customer-centricity, integrity and the passion to constantly challenge the status quo.&lt;/div&gt;\n&lt;div&gt;&amp;nbsp;&lt;/div&gt;\n&lt;div&gt;Are you as passionate about defying conventions and creating something extraordinary as we are? Let’s chat.&lt;/div&gt;\n&lt;div&gt;&amp;nbsp;&lt;/div&gt;\n&lt;div&gt;&lt;strong&gt;Our Vision:&lt;/strong&gt;&lt;/div&gt;\n&lt;div&gt;Every individual deserves the knowledge, tools, and confidence to make informed financial decisions. At Groww, we are making sure every Indian feels empowered to do so through a cutting-edge multi-product platform offering a variety of financial services. Our long-term vision is to become the trusted financial partner for millions of Indians.&lt;/div&gt;\n&lt;div&gt;&amp;nbsp;&lt;/div&gt;\n&lt;div&gt;&lt;strong&gt;Our Values:&lt;/strong&gt;&lt;/div&gt;\n&lt;div&gt;Our culture enables us to be what we are — India’s fastest-growing financial services company. It fosters an environment where collaboration, transparency, and open communication take center-stage and hierarchies fade away. There is space for every individual to be themselves and feel motivated to bring their best to the table, as well as craft a promising career for themselves.&lt;/div&gt;\n&lt;div&gt;&amp;nbsp;&lt;/div&gt;\n&lt;div&gt;The values that form our foundation are:&lt;/div&gt;\n&lt;ul&gt;\n&lt;li&gt;Radical customer centricity&lt;/li&gt;\n&lt;li&gt;Ownership-driven culture&lt;/li&gt;\n&lt;li&gt;Keeping everything simple&lt;/li&gt;\n&lt;li&gt;Long-term thinking&lt;/li&gt;\n&lt;li&gt;Complete transparency&lt;/li&gt;\n&lt;/ul&gt;\n&lt;p&gt;&lt;strong&gt;Where Technology meets Risk, Security &amp;amp; Audits:&lt;/strong&gt;&lt;br&gt;&lt;br&gt;What if your technology audit experience could take you beyond traditional control testing and give you an opportunity to understand how technology powers a large, fast-growing fintech, and how we ensure it remains secure, resilient and trusted?&lt;br&gt;&lt;br&gt;At Groww, IT Internal Audit is about more than checking controls. It is about understanding how applications, cloud infrastructure, APIs, data and technology processes work together, and independently evaluating what could go wrong, how risks can be identified, whether controls are effective and where things can be made better.&lt;br&gt;&lt;br&gt;As a Senior Associate – IT Internal Audit, you will be part of the Group Internal Audit team, driving technology audits and risk assessments across IT/IS controls, cybersecurity, cloud infrastructure, DevOps, technology risk, regulatory compliance and emerging technologies in a dynamic fintech environment.&lt;br&gt;&lt;br&gt;If you are technology-driven, analytical and enjoy understanding complex systems, challenging the status quo and translating technology risks into meaningful business insights, we would love to have you on the journey.&lt;br&gt;&lt;br&gt;&lt;strong&gt;What you’ll do : Own, Build &amp;amp; Make an Impact:&lt;/strong&gt;&lt;br&gt;&lt;br&gt;&lt;strong&gt;1. Own Technology Audits End to End:&lt;/strong&gt;&lt;/p&gt;\n&lt;ul&gt;\n&lt;li&gt;Independently drive audit assignments from scoping, risk assessment and walkthroughs to control testing, reporting and closure.&lt;/li&gt;\n&lt;li&gt;Evaluate ITGC and IT/IS controls covering access management, SDLC, change management, IT operations, data security, backup, disaster recovery and system resilience.&lt;/li&gt;\n&lt;li&gt;Independently manage audit assignments, exercise professional judgement and deliver meaningful outcomes.&lt;/li&gt;\n&lt;/ul&gt;\n&lt;p&gt;&lt;strong&gt;2. Explore Modern Technology &amp;amp; Cybersecurity:&lt;/strong&gt;&lt;/p&gt;\n&lt;ul&gt;\n&lt;li&gt;Deep-dive into Groww&#39;s technology ecosystem, including applications, microservices, APIs, databases, cloud infrastructure, integrations and DevOps.&lt;/li&gt;\n&lt;li&gt;Assess cloud environments (GCP/AWS/Azure), CI/CD pipelines, Kubernetes, containerisation, third-party integrations and associated security controls.&lt;/li&gt;\n&lt;li&gt;Gain hands-on exposure to cybersecurity domains including vulnerability management, application and network security, endpoint protection, security monitoring and incident response.&lt;/li&gt;\n&lt;/ul&gt;\n&lt;p&gt;&lt;strong&gt;3. Connect Technology Risks with Business Impact:&lt;/strong&gt;&lt;/p&gt;\n&lt;ul&gt;\n&lt;li&gt;Conduct audits and risk assessments across technology platforms supporting broking, wealth management and credit operations, covering all the products and services&lt;/li&gt;\n&lt;li&gt;Analyse technical evidence, system logs and configurations to identify control gaps, investigate root causes and evaluate business, operational, financial and regulatory implications.&lt;/li&gt;\n&lt;li&gt;Apply professional scepticism to challenge existing practices and recommend practical, sustainable improvements.&lt;/li&gt;\n&lt;/ul&gt;\n&lt;p&gt;&lt;strong&gt;4. Engage, Influence &amp;amp; Drive Remediation&lt;/strong&gt;&lt;/p&gt;\n&lt;ul&gt;\n&lt;li&gt;Work directly with Engineering, DevOps, Information Security, Product, Data Security, GRC and Compliance teams.&lt;/li&gt;\n&lt;li&gt;Articulate clear, evidence-backed audit observations, evaluate management action plans and independently validate remediation.&lt;/li&gt;\n&lt;li&gt;Build strong stakeholder management, communication and problem-solving skills while driving issues through to closure.&lt;/li&gt;\n&lt;/ul&gt;\n&lt;p&gt;&lt;strong&gt;5. Build Regulatory &amp;amp; Risk Expertise:&lt;/strong&gt;&lt;/p&gt;\n&lt;ul&gt;\n&lt;li&gt;Evaluate technology and cybersecurity controls against applicable RBI, SEBI, CERT-In and data privacy requirements, including the DPDP framework.&lt;/li&gt;\n&lt;li&gt;Develop practical exposure to industry standards and frameworks such as ISO 27001, NIST, COBIT, COSO, SOC 1/SOC 2 and CIS Benchmarks.&lt;/li&gt;\n&lt;li&gt;Understand how regulatory expectations translate into technology governance, security and control practices within a regulated fintech environment.&lt;/li&gt;\n&lt;/ul&gt;\n&lt;p&gt;&lt;strong&gt;6. Shape the Future of Technology Audit:&lt;/strong&gt;&lt;/p&gt;\n&lt;ul&gt;\n&lt;li&gt;Leverage Gen AI, AI agents, automation and data analytics to enhance audit planning, evidence analysis, control testing and continuous auditing.&lt;/li&gt;\n&lt;li&gt;Experiment with emerging technologies and contribute fresh ideas to improve audit methodologies, risk coverage and audit effectiveness.&lt;/li&gt;\n&lt;li&gt;Develop future-ready skills at the intersection of technology, cybersecurity, risk and AI.&lt;/li&gt;\n&lt;/ul&gt;\n&lt;p&gt;&lt;strong&gt;7. Build, Collaborate &amp;amp; Grow:&lt;/strong&gt;&lt;/p&gt;\n&lt;ul&gt;\n&lt;li&gt;Work alongside experienced Internal Audit, Technology Risk and Cybersecurity professionals.&lt;/li&gt;\n&lt;li&gt;Gain exposure to complex technology environments, cross-functional collaboration and evolving fintech risks.&lt;/li&gt;\n&lt;li&gt;Enjoy the autonomy to take ownership, challenge conventions and contribute to building a progressive, technology-driven Internal Audit function.&lt;/li&gt;\n&lt;/ul&gt;\n&lt;p&gt;&lt;strong&gt;What Makes You a Great Fit:&lt;/strong&gt;&lt;/p&gt;\n&lt;ul&gt;\n&lt;li&gt;Bachelor&#39;s degree in Computer Science, Information Technology, Electronics, Engineering or a related discipline.&lt;/li&gt;\n&lt;li&gt;4+ years of experience in Internal Audit, IT Audit, Technology Risk, Information Security Assurance or Technology Controls, preferably in the Second or Third Line of Defence.&lt;/li&gt;\n&lt;li&gt;Hands-on experience in planning and executing IT/IS audits, technology risk assessments, control testing and evaluating control design and operating effectiveness.&lt;/li&gt;\n&lt;li&gt;Strong understanding of IT/IS controls, including:\n&lt;ul&gt;\n&lt;li&gt;Access Management and Privileged Access Management.&lt;/li&gt;\n&lt;li&gt;Change Management and SDLC controls.&lt;/li&gt;\n&lt;li&gt;IT Operations, Incident and Problem Management.&lt;/li&gt;\n&lt;li&gt;Backup, Recovery, Business Continuity and Disaster Recovery.&lt;/li&gt;\n&lt;li&gt;IT Governance, Asset Management and Configuration Management.&lt;/li&gt;\n&lt;/ul&gt;\n&lt;/li&gt;\n&lt;li&gt;Ability to understand and assess modern technology architectures, including applications, microservices, APIs, databases, networks and cloud infrastructure.&lt;/li&gt;\n&lt;li&gt;Working knowledge of GCP, AWS or Azure, including IAM, network security, logging, monitoring, encryption and cloud governance.&lt;/li&gt;\n&lt;li&gt;Exposure to DevOps and modern engineering practices, including CI/CD pipelines, GitHub, Kubernetes, containerisation, Infrastructure as Code and deployment management.&lt;/li&gt;\n&lt;li&gt;Understanding and hands-on experience in cybersecurity domains such as vulnerability management, endpoint security, network security, application security, security monitoring and incident response.&lt;/li&gt;\n&lt;li&gt;Ability to conduct risk assessments, identify control gaps, analyse root causes and develop practical recommendations.&lt;/li&gt;\n&lt;li&gt;Familiarity with financial services regulatory requirements, particularly SEBI, RBI, CERT-In and the DPDP Act.&lt;/li&gt;\n&lt;li&gt;Working knowledge of frameworks and standards such as ISO 27001, NIST CSF, NIST SP 800-53, COBIT, COSO, SOC 1/SOC 2 and CIS Benchmarks.&lt;/li&gt;\n&lt;li&gt;Ability to analyse technical evidence, system-generated logs and configurations and independently substantiate audit observations.&lt;/li&gt;\n&lt;li&gt;Strong audit report writing skills, including articulating findings, assessing root causes and business/regulatory impact, assigning risk ratings and recommending corrective actions.&lt;/li&gt;\n&lt;li&gt;Strong analytical skills with the ability to connect technical deficiencies to business, operational, financial and regulatory risks.&lt;/li&gt;\n&lt;li&gt;Proficiency in audit documentation, reporting and presentations using Excel, PowerPoint, Jira and Confluence.&lt;/li&gt;\n&lt;li&gt;Ability to engage effectively with Engineering, Infrastructure, Cybersecurity, Product and business stakeholders and drive remediation.&lt;/li&gt;\n&lt;li&gt;Familiarity with GRC platforms, audit management tools, vulnerability assessment tools and cloud security posture management solutions will be an added advantage.&lt;/li&gt;\n&lt;li&gt;Exposure and inclination in leveraging Gen AI, AI agents, automation and data analytics to transform audit planning, evidence analysis, control testing and continuous auditing.&lt;/li&gt;\n&lt;li&gt;Strong ownership, attention to detail, professional scepticism and the ability to independently manage multiple assignments in a fast-paced environment.&lt;/li&gt;\n&lt;/ul&gt;\n&lt;p&gt;&lt;/p&gt;",
+      "departments": [
+        {
+          "id": 4043270101,
+          "name": "Internal Controls",
+          "child_ids": [],
+          "parent_id": null
+        }
+      ],
+      "offices": [
+        {
+          "id": 4018978101,
+          "name": "Bengaluru-VTP",
+          "location": "Bengaluru-VTP, India",
+          "child_ids": [],
+          "parent_id": 4018977101
+        }
+      ],
+      "ai_disclaimer": null,
+      "include_ai_disclaimer": null,
+      "ai_opt_out_request_url": "http://s101.recruiting.eu.greenhouse.io/ai_opt_out_request/job_post/5080412101/ai_opt_out"
+    },
+    {
+      "absolute_url": "https://job-boards.eu.greenhouse.io/groww/jobs/5079986101",
+      "data_compliance": [
+        {
+          "type": "gdpr",
+          "requires_consent": false,
+          "requires_processing_consent": false,
+          "requires_retention_consent": false,
+          "retention_period": null,
+          "demographic_data_consent_applies": false
+        }
+      ],
+      "internal_job_id": 4671220101,
+      "location": {
+        "name": "Bengaluru, India"
+      },
+      "metadata": [
+        {
+          "id": 9193480101,
+          "name": "Designation",
+          "value": "Associate",
+          "value_type": "short_text"
+        }
+      ],
+      "id": 5079986101,
+      "updated_at": "2026-12-16T11:10:34-05:00",
+      "requisition_id": "GRID-18063",
+      "title": "Associate - Enterprise Risk Management",
+      "company_name": "Groww",
+      "first_published": "2026-12-16T05:40:18-05:00",
+      "language": "en",
+      "application_deadline": null,
+      "content": "&lt;div&gt;&lt;strong&gt;About Groww:&lt;/strong&gt;&lt;/div&gt;\n&lt;div&gt;We are a passionate group of people focused on making financial services accessible to every Indian through a multi-product platform. Each day, we help millions of customers take charge of their financial journey. Customer obsession is in our DNA. Every product, every design, every algorithm down to the tiniest detail is executed keeping the customers’ needs and convenience in mind. Our people are our greatest strength. Everyone at Groww is driven by ownership, customer-centricity, integrity and the passion to constantly challenge the status quo.&lt;/div&gt;\n&lt;div&gt;&amp;nbsp;&lt;/div&gt;\n&lt;div&gt;Are you as passionate about defying conventions and creating something extraordinary as we are? Let’s chat.&lt;/div&gt;\n&lt;div&gt;&amp;nbsp;&lt;/div&gt;\n&lt;div&gt;&lt;strong&gt;Our Vision:&lt;/strong&gt;&lt;/div&gt;\n&lt;div&gt;Every individual deserves the knowledge, tools, and confidence to make informed financial decisions. At Groww, we are making sure every Indian feels empowered to do so through a cutting-edge multi-product platform offering a variety of financial services. Our long-term vision is to become the trusted financial partner for millions of Indians.&lt;/div&gt;\n&lt;div&gt;&amp;nbsp;&lt;/div&gt;\n&lt;div&gt;&lt;strong&gt;Our Values:&lt;/strong&gt;&lt;/div&gt;\n&lt;div&gt;Our culture enables us to be what we are — India’s fastest-growing financial services company. It fosters an environment where collaboration, transparency, and open communication take center-stage and hierarchies fade away. There is space for every individual to be themselves and feel motivated to bring their best to the table, as well as craft a promising career for themselves.&lt;/div&gt;\n&lt;div&gt;&amp;nbsp;&lt;/div&gt;\n&lt;div&gt;The values that form our foundation are:&lt;/div&gt;\n&lt;ul&gt;\n&lt;li&gt;Radical customer centricity&lt;/li&gt;\n&lt;li&gt;Ownership-driven culture&lt;/li&gt;\n&lt;li&gt;Keeping everything simple&lt;/li&gt;\n&lt;li&gt;Long-term thinking&lt;/li&gt;\n&lt;li&gt;Complete transparency&lt;/li&gt;\n&lt;/ul&gt;\n&lt;p&gt;&lt;strong&gt;Role Overview:&lt;/strong&gt;&lt;br&gt;We are looking for high ownership, self motivated candidates with excellent analytical and&amp;nbsp;problem solving skills with a proven track record of result oriented performance. As a Risk&amp;nbsp;analyst you will be responsible to lead the process audits, identify and analyze critical risk&amp;nbsp;along with short term and long term improvement opportunities. In addition to these&amp;nbsp;responsibilities the candidate would also be responsible for continuous monitoring and&lt;br&gt;reporting of the key metrics, presenting the audit observation with the leadership and working&amp;nbsp;cross functionally with the respective teams to streamline processes and implement&amp;nbsp;improvements.&lt;/p&gt;\n&lt;p&gt;&lt;strong&gt;Responsibilities:&lt;/strong&gt;&lt;/p&gt;\n&lt;ul&gt;\n&lt;li&gt;Conduct risk and control assessment to identify emerging risks, non compliances and report the findings to the key stakeholders.&lt;/li&gt;\n&lt;li&gt;Create quality checklist for key process and conduct internal control reviews across various processes/ functions.&lt;/li&gt;\n&lt;li&gt;Monitor and analyze key risk indicators, providing regular reports to management and stakeholders.&lt;/li&gt;\n&lt;li&gt;Work closely with internal audit teams to ensure alignment between risk management and audit activities.&lt;/li&gt;\n&lt;li&gt;Conduct root cause analysis (5 Whys, Fishbone etc) against the audit observations to identify corrective and preventive actions.&lt;/li&gt;\n&lt;li&gt;Partner with product, engineering, operations, compliance teams to embed risk controls at process/ product level.&lt;/li&gt;\n&lt;/ul&gt;\n&lt;p&gt;&lt;strong&gt;Requirement:&lt;/strong&gt;&lt;/p&gt;\n&lt;ul&gt;\n&lt;li&gt;2-5 years of experience in enterprise risk management, preferably within the financial industry [NBFC/ Banking experience preferred].&lt;/li&gt;\n&lt;li&gt;Clear understanding of regulatory [RBI] guidelines and frameworks.&lt;/li&gt;\n&lt;li&gt;Strong knowledge of auditing principles and procedures&lt;/li&gt;\n&lt;li&gt;Strong analytical and problem-solving skills.&lt;/li&gt;\n&lt;li&gt;Effective communication and interpersonal skills to collaborate with diverse teams and stakeholders.&lt;/li&gt;\n&lt;/ul&gt;\n&lt;p&gt;&lt;strong&gt;Competencies:&lt;/strong&gt;&lt;/p&gt;\n&lt;ul&gt;\n&lt;li&gt;Strong attention to detail and structured thinking.&lt;/li&gt;\n&lt;li&gt;Ability to interpret data and translate insights into actionable recommendations.&lt;/li&gt;\n&lt;li&gt;Effective stakeholder management and communication skills.&lt;/li&gt;\n&lt;li&gt;High ownership and accountability.&lt;/li&gt;\n&lt;li&gt;Ability to work in a fast-paced, dynamic environment.&lt;/li&gt;\n&lt;/ul&gt;",
+      "departments": [
+        {
+          "id": 4033777101,
+          "name": "Risk",
+          "child_ids": [
+            4042079101,
+            4033779101,
+            4037723101,
+            4033780101,
+            4033778101,
+            4033766101,
+            4085029101,
+            4033771101,
+            4033767101,
+            4045149101,
+            4038404101,
+            4033772101,
+            4037717101,
+            4033768101,
+            4033769101,
+            4038863101,
+            4038402101,
+            4037720101,
+            4033770101,
+            4043887101,
+            4037718101,
+            4086492101,
+            4086493101
+          ],
+          "parent_id": null
+        }
+      ],
+      "offices": [
+        {
+          "id": 4018978101,
+          "name": "Bengaluru-VTP",
+          "location": "Bengaluru-VTP, India",
+          "child_ids": [],
+          "parent_id": 4018977101
+        }
+      ],
+      "ai_disclaimer": null,
+      "include_ai_disclaimer": null,
+      "ai_opt_out_request_url": "http://s101.recruiting.eu.greenhouse.io/ai_opt_out_request/job_post/5079986101/ai_opt_out"
+    },
+    {
+      "absolute_url": "https://job-boards.eu.greenhouse.io/groww/jobs/5059901101",
+      "data_compliance": [
+        {
+          "type": "gdpr",
+          "requires_consent": false,
+          "requires_processing_consent": false,
+          "requires_retention_consent": false,
+          "retention_period": null,
+          "demographic_data_consent_applies": false
+        }
+      ],
+      "internal_job_id": 4661708101,
+      "location": {
+        "name": "Bengaluru, India"
+      },
+      "metadata": [
+        {
+          "id": 9193480101,
+          "name": "Designation",
+          "value": "Manager - NBFC Compliance",
+          "value_type": "short_text"
+        }
+      ],
+      "id": 5059901101,
+      "updated_at": "2026-12-16T11:10:34-05:00",
+      "requisition_id": "GRID-18047",
+      "title": "Manager - NBFC Compliance",
+      "company_name": "Groww",
+      "first_published": "2026-12-09T05:17:10-05:00",
+      "language": "en",
+      "application_deadline": null,
+      "content": "&lt;div&gt;&lt;strong&gt;About Groww:&lt;/strong&gt;&lt;/div&gt;\n&lt;div&gt;We are a passionate group of people focused on making financial services accessible to every Indian through a multi-product platform. Each day, we help millions of customers take charge of their financial journey. Customer obsession is in our DNA. Every product, every design, every algorithm down to the tiniest detail is executed keeping the customers’ needs and convenience in mind. Our people are our greatest strength. Everyone at Groww is driven by ownership, customer-centricity, integrity and the passion to constantly challenge the status quo.&lt;/div&gt;\n&lt;div&gt;&amp;nbsp;&lt;/div&gt;\n&lt;div&gt;Are you as passionate about defying conventions and creating something extraordinary as we are? Let’s chat.&lt;/div&gt;\n&lt;div&gt;&amp;nbsp;&lt;/div&gt;\n&lt;div&gt;&lt;strong&gt;Our Vision&lt;/strong&gt;&lt;/div&gt;\n&lt;div&gt;Every individual deserves the knowledge, tools, and confidence to make informed financial decisions. At Groww, we are making sure every Indian feels empowered to do so through a cutting-edge multi-product platform offering a variety of financial services. Our long-term vision is to become the trusted financial partner for millions of Indians.&lt;/div&gt;\n&lt;div&gt;&amp;nbsp;&lt;/div&gt;\n&lt;div&gt;&lt;strong&gt;Our Values&lt;/strong&gt;&lt;/div&gt;\n&lt;div&gt;Our culture enables us to be what we are — India’s fastest-growing financial services company. It fosters an environment where collaboration, transparency, and open communication take center-stage and hierarchies fade away. There is space for every individual to be themselves and feel motivated to bring their best to the table, as well as craft a promising career for themselves.&lt;/div&gt;\n&lt;div&gt;The values that form our foundation are:&lt;/div&gt;\n&lt;ul&gt;\n&lt;li&gt;Radical customer centricity&lt;/li&gt;\n&lt;li&gt;Ownership-driven culture&lt;/li&gt;\n&lt;li&gt;Keeping everything simple&lt;/li&gt;\n&lt;li&gt;Long-term thinking&lt;/li&gt;\n&lt;li&gt;Complete transparency&lt;/li&gt;\n&lt;/ul&gt;\n&lt;div&gt;&lt;strong&gt;Role Overview:&lt;/strong&gt;&lt;/div&gt;\n&lt;div&gt;The role will be responsible for monitoring and ensuring regulatory compliance in NBFC. The candidate will oversee compliance monitoring, loan journey reviews, compliance testing, RBI Inspection and policy implementation, with a specific focus on RBI regulations, digital lending and applicable statutory requirements.&lt;/div&gt;\n&lt;div&gt;&amp;nbsp;&lt;/div&gt;\n&lt;div&gt;&lt;strong&gt;Key Responsibilities:&lt;/strong&gt;&lt;/div&gt;\n&lt;div&gt;\n&lt;ul&gt;\n&lt;li&gt;&lt;strong&gt;Compliance Monitoring:&lt;/strong&gt; Ensure day-to-day updation and maintenance of the Compliance Monitoring Software, including tracking of compliance obligations, timelines, open points and closure status.&lt;/li&gt;\n&lt;li&gt;&lt;strong&gt;Loan Journey Reviews:&lt;/strong&gt; Review and assess loan journeys of NBFC to ensure adherence to applicable RBI regulations, digital lending guidelines and internal policies.&lt;/li&gt;\n&lt;li&gt;&lt;strong&gt;Regulatory Compliance:&lt;/strong&gt; Monitor compliance with applicable RBI regulations and other statutory requirements for Digital Lending NBFC.&lt;/li&gt;\n&lt;li&gt;&lt;strong&gt;Compliance Testing &amp;amp; Reviews:&lt;/strong&gt; Conduct periodic compliance testing, thematic reviews and compliance assessments to identify regulatory gaps, process deviations and areas requiring corrective action.&lt;/li&gt;\n&lt;li&gt;&lt;strong&gt;Regulatory Knowledge:&lt;/strong&gt; Maintain a strong understanding of RBI regulations particularly Digital Lending Guidelines, applicable NBFC regulations, KYC/AML requirements and other relevant laws.&lt;/li&gt;\n&lt;li&gt;&lt;strong&gt;Policy &amp;amp; Process Management:&lt;/strong&gt; Assist in drafting, reviewing, finalising and implementing policies, SOPs and compliance frameworks. Support the development of processes and controls to monitor regulatory compliance.&lt;/li&gt;\n&lt;li&gt;&lt;strong&gt;Regulatory Reporting &amp;amp; Coordination:&lt;/strong&gt; Coordinate with internal and external stakeholders including senior management for regulatory filings, RBI data submissions, compliance-related information requests and closure of open points.&lt;/li&gt;\n&lt;li&gt;&lt;strong&gt;Regulatory Change Management:&lt;/strong&gt; Track regulatory developments and prepare impact assessments, management updates and implementation plans for regulatory changes affecting the company. For Eg. DAKSH, CIMS, Reporting to RBI etc.&lt;/li&gt;\n&lt;li&gt;&lt;strong&gt;Issue Tracking &amp;amp; Remediation:&lt;/strong&gt; Identify compliance gaps, coordinate with relevant stakeholders for corrective actions and monitor timely closure of observations arising from compliance reviews, audits and regulatory inspections.&lt;/li&gt;\n&lt;li&gt;&lt;strong&gt;AI &amp;amp; Automation:&lt;/strong&gt; Identify and drive AI-enabled automation initiatives to enhance compliance monitoring, testing, regulatory reporting and oversight, improving operational efficiency and the effectiveness of compliance controls.&lt;/li&gt;\n&lt;/ul&gt;\n&lt;/div&gt;\n&lt;div&gt;&lt;strong&gt;Desired Skills &amp;amp; Qualifications:&lt;/strong&gt;&lt;/div&gt;\n&lt;ul&gt;\n&lt;li&gt;CA, CS, LLB or relevant professional certifications&amp;nbsp;&lt;/li&gt;\n&lt;li&gt;4–7 years of experience in Regulatory Compliance, preferably in a Bank, NBFC, Fintech or Digital Lending organisation.&lt;/li&gt;\n&lt;li&gt;Good working knowledge of RBI regulations, particularly Digital Lending Guidelines and NBFC regulatory requirements.&lt;/li&gt;\n&lt;li&gt;Basic knowledge of SQL and the ability to understand and analyse data from Loan Management Systems (LMS), accounting systems and related platforms to support compliance reviews and monitoring.&lt;/li&gt;\n&lt;li&gt;Experience in compliance monitoring software, regulatory reporting, compliance testing and risk assessments.&lt;/li&gt;\n&lt;li&gt;Working knowledge of accounting processes, Expected Credit Loss (ECL) methodology and liquidity risk concepts, with the ability to assess their regulatory and compliance implications.&lt;/li&gt;\n&lt;li&gt;Ability to review digital lending journeys, identify regulatory gaps and recommend appropriate corrective actions.&lt;/li&gt;\n&lt;li&gt;Strong analytical, documentation, coordination and stakeholder management skills.&lt;/li&gt;\n&lt;li&gt;Ability to manage multiple compliance requirements and ensure timely execution and closure.&lt;/li&gt;\n&lt;/ul&gt;\n&lt;p&gt;&lt;strong&gt;Preferred Candidate:&lt;/strong&gt; A compliance professional with hands-on experience in digital lending, loan partnership arrangements and RBI regulatory compliance, capable of independently managing compliance activities and coordinating with cross-functional stakeholders.&lt;/p&gt;",
+      "departments": [
+        {
+          "id": 4034118101,
+          "name": "Compliance",
+          "child_ids": [
+            4085027101,
+            4033704101,
+            4033705101
+          ],
+          "parent_id": null
+        }
+      ],
+      "offices": [
+        {
+          "id": 4018978101,
+          "name": "Bengaluru-VTP",
+          "location": "Bengaluru-VTP, India",
+          "child_ids": [],
+          "parent_id": 4018977101
+        }
+      ],
+      "ai_disclaimer": null,
+      "include_ai_disclaimer": null,
+      "ai_opt_out_request_url": "http://s101.recruiting.eu.greenhouse.io/ai_opt_out_request/job_post/5059901101/ai_opt_out"
+    },
+    {
+      "absolute_url": "https://job-boards.eu.greenhouse.io/groww/jobs/5052631101",
+      "data_compliance": [
+        {
+          "type": "gdpr",
+          "requires_consent": false,
+          "requires_processing_consent": false,
+          "requires_retention_consent": false,
+          "retention_period": null,
+          "demographic_data_consent_applies": false
+        }
+      ],
+      "internal_job_id": 4658502101,
+      "location": {
+        "name": "Bengaluru, India"
+      },
+      "metadata": [
+        {
+          "id": 9193480101,
+          "name": "Designation",
+          "value": "Associate",
+          "value_type": "short_text"
+        }
+      ],
+      "id": 5052631101,
+      "updated_at": "2026-12-16T11:10:34-05:00",
+      "requisition_id": "GRID-18018",
+      "title": "Finance Content Writer - Mutual Funds & Wealth Advisory",
+      "company_name": "Groww",
+      "first_published": "2026-12-08T02:04:53-05:00",
+      "language": "en",
+      "application_deadline": null,
+      "content": "&lt;div&gt;&lt;strong&gt;About Groww:&lt;/strong&gt;&lt;/div&gt;\n&lt;div&gt;We are a passionate group of people focused on making financial services accessible to every Indian through a multi-product platform. Each day, we help millions of customers take charge of their financial journey. Customer obsession is in our DNA. Every product, every design, every algorithm down to the tiniest detail is executed keeping the customers’ needs and convenience in mind. Our people are our greatest strength. Everyone at Groww is driven by ownership, customer-centricity, integrity and the passion to constantly challenge the status quo.&lt;/div&gt;\n&lt;div&gt;&amp;nbsp;&lt;/div&gt;\n&lt;div&gt;Are you as passionate about defying conventions and creating something extraordinary as we are? Let’s chat.&lt;/div&gt;\n&lt;div&gt;&amp;nbsp;&lt;/div&gt;\n&lt;div&gt;&lt;strong&gt;Our Vision&lt;/strong&gt;&lt;/div&gt;\n&lt;div&gt;Every individual deserves the knowledge, tools, and confidence to make informed financial decisions. At Groww, we are making sure every Indian feels empowered to do so through a cutting-edge multi-product platform offering a variety of financial services. Our long-term vision is to become the trusted financial partner for millions of Indians.&lt;/div&gt;\n&lt;div&gt;&amp;nbsp;&lt;/div&gt;\n&lt;div&gt;&lt;strong&gt;Our Values&lt;/strong&gt;&lt;/div&gt;\n&lt;div&gt;Our culture enables us to be what we are — India’s fastest-growing financial services company. It fosters an environment where collaboration, transparency, and open communication take center-stage and hierarchies fade away. There is space for every individual to be themselves and feel motivated to bring their best to the table, as well as craft a promising career for themselves.&lt;/div&gt;\n&lt;div&gt;The values that form our foundation are:&lt;/div&gt;\n&lt;ul&gt;\n&lt;li&gt;Radical customer centricity&lt;/li&gt;\n&lt;li&gt;Ownership-driven culture&lt;/li&gt;\n&lt;li&gt;Keeping everything simple&lt;/li&gt;\n&lt;li&gt;Long-term thinking&lt;/li&gt;\n&lt;li&gt;Complete transparency&lt;/li&gt;\n&lt;/ul&gt;\n&lt;div&gt;&lt;strong&gt;About the Role:&lt;/strong&gt;&lt;/div&gt;\n&lt;div&gt;We’re looking for an experienced Finance Content Writer with deep expertise in mutual funds, wealth advisory, and financial markets. The role requires a solid grasp of investment products and the ability to turn complex financial concepts into accurate, clear, and engaging content for investors.&lt;/div&gt;\n&lt;div&gt;&amp;nbsp;&lt;/div&gt;\n&lt;div&gt;&lt;strong&gt;Key Responsibilities:&lt;/strong&gt;&lt;/div&gt;\n&lt;div&gt;\n&lt;ul&gt;\n&lt;li&gt;Research and write content on mutual funds, wealth management, and financial planning, along with stocks, ETFs, bonds, derivatives, and other investment products.&lt;/li&gt;\n&lt;li&gt;Develop content on investment strategies, portfolio construction, asset allocation, risk management, and wealth advisory.&lt;/li&gt;\n&lt;li&gt;Track financial market trends and investment developments, along with regulatory updates from SEBI, AMFI, and RBI, and explain their impact on investors.&lt;/li&gt;\n&lt;li&gt;Review and update existing content to ensure accuracy, clarity, and relevance.&lt;/li&gt;\n&lt;li&gt;Create SEO-optimised financial content that meets quality standards and complies with regulatory requirements.&lt;/li&gt;\n&lt;/ul&gt;\n&lt;/div&gt;\n&lt;div&gt;&lt;strong&gt;Requirements:&lt;/strong&gt;&lt;/div&gt;\n&lt;ul&gt;\n&lt;li&gt;Demonstrated experience in financial content writing, with a focus on mutual funds, wealth management, and investment advisory.&lt;/li&gt;\n&lt;li&gt;Strong knowledge of financial instruments, capital markets, investment strategies, and portfolio management, including mutual fund structures, categories, and performance metrics.&lt;/li&gt;\n&lt;li&gt;Excellent research, analytical, and written communication skills, with a strong emphasis on accuracy and attention to detail.&lt;/li&gt;\n&lt;li&gt;Ability to translate complex financial concepts into clear, structured, and accessible content for diverse audiences.&lt;/li&gt;\n&lt;li&gt;Familiarity with SEO best practices and SEBI regulations relevant to investment products and advisory.&lt;/li&gt;\n&lt;/ul&gt;\n&lt;p&gt;&amp;nbsp;&lt;/p&gt;",
+      "departments": [
+        {
+          "id": 4033749101,
+          "name": "Growth",
+          "child_ids": [
+            4092641101,
+            4092642101,
+            4037712101,
+            4037713101,
+            4033753101,
+            4033750101,
+            4033755101,
+            4033754101,
+            4033752101,
+            4033751101
+          ],
+          "parent_id": null
+        }
+      ],
+      "offices": [
+        {
+          "id": 4018978101,
+          "name": "Bengaluru-VTP",
+          "location": "Bengaluru-VTP, India",
+          "child_ids": [],
+          "parent_id": 4018977101
+        }
+      ],
+      "ai_disclaimer": null,
+      "include_ai_disclaimer": null,
+      "ai_opt_out_request_url": "http://s101.recruiting.eu.greenhouse.io/ai_opt_out_request/job_post/5052631101/ai_opt_out"
+    },
+    {
+      "absolute_url": "https://job-boards.eu.greenhouse.io/groww/jobs/5056757101",
+      "data_compliance": [
+        {
+          "type": "gdpr",
+          "requires_consent": false,
+          "requires_processing_consent": false,
+          "requires_retention_consent": false,
+          "retention_period": null,
+          "demographic_data_consent_applies": false
+        }
+      ],
+      "internal_job_id": 4660305101,
+      "location": {
+        "name": "Bengaluru-VTP, India"
+      },
+      "metadata": [
+        {
+          "id": 9193480101,
+          "name": "Designation",
+          "value": "Associate",
+          "value_type": "short_text"
+        }
+      ],
+      "id": 5056757101,
+      "updated_at": "2026-12-16T11:10:34-05:00",
+      "requisition_id": "GRID-18032",
+      "title": "Associate - Influencer Marketing",
+      "company_name": "Groww",
+      "first_published": "2026-12-02T23:28:34-05:00",
+      "language": "en",
+      "application_deadline": null,
+      "content": "&lt;div&gt;&lt;strong&gt;About Groww:&lt;/strong&gt;&lt;/div&gt;\n&lt;div&gt;We are a passionate group of people focused on making financial services accessible to every Indian through a multi-product platform. Each day, we help millions of customers take charge of their financial journey. Customer obsession is in our DNA. Every product, every design, every algorithm down to the tiniest detail is executed keeping the customers’ needs and convenience in mind. Our people are our greatest strength. Everyone at Groww is driven by ownership, customer-centricity, integrity and the passion to constantly challenge the status quo.&lt;/div&gt;\n&lt;div&gt;&amp;nbsp;&lt;/div&gt;\n&lt;div&gt;Are you as passionate about defying conventions and creating something extraordinary as we are? Let’s chat.&lt;/div&gt;\n&lt;div&gt;&amp;nbsp;&lt;/div&gt;\n&lt;div&gt;&lt;strong&gt;Our Vision&lt;/strong&gt;&lt;/div&gt;\n&lt;div&gt;Every individual deserves the knowledge, tools, and confidence to make informed financial decisions. At Groww, we are making sure every Indian feels empowered to do so through a cutting-edge multi-product platform offering a variety of financial services. Our long-term vision is to become the trusted financial partner for millions of Indians.&lt;/div&gt;\n&lt;div&gt;&amp;nbsp;&lt;/div&gt;\n&lt;div&gt;&lt;strong&gt;Our Values&lt;/strong&gt;&lt;/div&gt;\n&lt;div&gt;Our culture enables us to be what we are — India’s fastest-growing financial services company. It fosters an environment where collaboration, transparency, and open communication take center-stage and hierarchies fade away. There is space for every individual to be themselves and feel motivated to bring their best to the table, as well as craft a promising career for themselves.&lt;/div&gt;\n&lt;div&gt;The values that form our foundation are:&lt;/div&gt;\n&lt;ul&gt;\n&lt;li&gt;Radical customer centricity&lt;/li&gt;\n&lt;li&gt;Ownership-driven culture&lt;/li&gt;\n&lt;li&gt;Keeping everything simple&lt;/li&gt;\n&lt;li&gt;Long-term thinking&lt;/li&gt;\n&lt;li&gt;Complete transparency&lt;/li&gt;\n&lt;/ul&gt;\n&lt;p&gt;&lt;strong&gt;Job Description&lt;/strong&gt;&lt;/p&gt;\n&lt;div&gt;If your idea of a good time is discovering an underrated creator, cracking a difficult negotiation and making 10 things happen at once without dropping the ball, you sound like someone we’d love to have on the team!&lt;br&gt;&lt;br&gt;We are looking for an Influencer Marketing person who knows that this job is about a LOT more than finding creators and sending briefs.&lt;br&gt;&lt;br&gt;You should be someone who -&lt;/div&gt;\n&lt;ul&gt;\n&lt;li&gt;&lt;strong&gt;Knows how to hold a conversation&lt;/strong&gt; - Builds relationships, keeps them going and makes people actually want to work with you.&lt;/li&gt;\n&lt;li&gt;&lt;strong&gt;Can negotiate without making things awkward&lt;/strong&gt; - Because getting a good deal is an art, not just asking for a discount.&lt;/li&gt;\n&lt;li&gt;&lt;strong&gt;Has a thing for timelines&lt;/strong&gt; - Knows how to keep 15 conversations, 8 deliverables and 3 campaigns moving without losing their mind.&lt;/li&gt;\n&lt;li&gt;&lt;strong&gt;Is always in the know&lt;/strong&gt; - Knows what’s trending, who’s making interesting content, what’s working and what’s worth keeping an eye on.&lt;/li&gt;\n&lt;li&gt;&lt;strong&gt;Can think on their feet&lt;/strong&gt; - Because creator partnerships rarely go exactly as planned, and you should know how to make things work anyway.&lt;/li&gt;\n&lt;li&gt;&lt;strong&gt;Knows the difference between a good creator and a good creator fit&lt;/strong&gt; - Because that makes all the difference.&lt;/li&gt;\n&lt;/ul&gt;\n&lt;div&gt;&lt;br&gt;Basically, if you’re sharp with people, good with numbers, quick with follow-ups and curious about everything happening in the creator economy, we should talk.&lt;br&gt;&lt;br&gt;&lt;strong&gt;Experience:&lt;/strong&gt; 6 months to 1.5 Years&lt;br&gt;&lt;br&gt;Bonus points if your creators pick up your calls even when they know you’re calling to negotiate.&lt;/div&gt;",
+      "departments": [
+        {
+          "id": 4033749101,
+          "name": "Growth",
+          "child_ids": [
+            4092641101,
+            4092642101,
+            4037712101,
+            4037713101,
+            4033753101,
+            4033750101,
+            4033755101,
+            4033754101,
+            4033752101,
+            4033751101
+          ],
+          "parent_id": null
+        }
+      ],
+      "offices": [
+        {
+          "id": 4018978101,
+          "name": "Bengaluru-VTP",
+          "location": "Bengaluru-VTP, India",
+          "child_ids": [],
+          "parent_id": 4018977101
+        }
+      ],
+      "ai_disclaimer": null,
+      "include_ai_disclaimer": null,
+      "ai_opt_out_request_url": "http://s101.recruiting.eu.greenhouse.io/ai_opt_out_request/job_post/5056757101/ai_opt_out"
+    }
+  ],
+  "meta": {
+    "total": 10
+  }
+}

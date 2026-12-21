@@ -1,0 +1,217 @@
+{
+  "jobs": [
+    {
+      "absolute_url": "https://job-boards.greenhouse.io/razorpaysoftwareprivatelimited/jobs/4765710005",
+      "data_compliance": [
+        {
+          "type": "gdpr",
+          "requires_consent": false,
+          "requires_processing_consent": false,
+          "requires_retention_consent": false,
+          "retention_period": null,
+          "demographic_data_consent_applies": false
+        }
+      ],
+      "employment": "employment_required",
+      "internal_job_id": 4468031005,
+      "location": {
+        "name": "Gurugram"
+      },
+      "metadata": [
+        {
+          "id": 4731492005,
+          "name": "Job Location",
+          "value": [
+            "Delhi"
+          ],
+          "value_type": "multi_select"
+        },
+        {
+          "id": 9708137005,
+          "name": "Job Location ( Base Location )",
+          "value": "Gurugram",
+          "value_type": "single_select"
+        }
+      ],
+      "id": 4765710005,
+      "updated_at": "2026-12-21T05:42:02-05:00",
+      "requisition_id": "15106",
+      "title": "Associate Manager, Banking Alliances",
+      "company_name": "Razorpay Software Private Limited",
+      "first_published": "2026-12-21T05:42:02-05:00",
+      "language": "en",
+      "application_deadline": null
+    },
+    {
+      "absolute_url": "https://job-boards.greenhouse.io/razorpaysoftwareprivatelimited/jobs/4751749005",
+      "data_compliance": [
+        {
+          "type": "gdpr",
+          "requires_consent": false,
+          "requires_processing_consent": false,
+          "requires_retention_consent": false,
+          "retention_period": null,
+          "demographic_data_consent_applies": false
+        }
+      ],
+      "employment": "employment_required",
+      "internal_job_id": 4462631005,
+      "location": {
+        "name": "Mumbai"
+      },
+      "metadata": [
+        {
+          "id": 4731492005,
+          "name": "Job Location",
+          "value": [
+            "Bengaluru"
+          ],
+          "value_type": "multi_select"
+        },
+        {
+          "id": 9708137005,
+          "name": "Job Location ( Base Location )",
+          "value": "Bengaluru",
+          "value_type": "single_select"
+        }
+      ],
+      "id": 4751749005,
+      "updated_at": "2026-12-17T01:51:51-05:00",
+      "requisition_id": "14935",
+      "title": "Manager, Banking Alliances",
+      "company_name": "Razorpay Software Private Limited",
+      "first_published": "2026-12-17T01:51:51-05:00",
+      "language": "en",
+      "application_deadline": null
+    },
+    {
+      "absolute_url": "https://job-boards.greenhouse.io/razorpaysoftwareprivatelimited/jobs/4759463005",
+      "data_compliance": [
+        {
+          "type": "gdpr",
+          "requires_consent": false,
+          "requires_processing_consent": false,
+          "requires_retention_consent": false,
+          "retention_period": null,
+          "demographic_data_consent_applies": false
+        }
+      ],
+      "employment": "employment_required",
+      "internal_job_id": 4465601005,
+      "location": {
+        "name": "Bengaluru"
+      },
+      "metadata": [
+        {
+          "id": 4731492005,
+          "name": "Job Location",
+          "value": [
+            "Bengaluru"
+          ],
+          "value_type": "multi_select"
+        },
+        {
+          "id": 9708137005,
+          "name": "Job Location ( Base Location )",
+          "value": "Bengaluru",
+          "value_type": "single_select"
+        }
+      ],
+      "id": 4759463005,
+      "updated_at": "2026-12-10T04:21:11-05:00",
+      "requisition_id": "15024",
+      "title": "Product Manager II",
+      "company_name": "Razorpay Software Private Limited",
+      "first_published": "2026-12-10T04:20:06-05:00",
+      "language": "en",
+      "application_deadline": null
+    },
+    {
+      "absolute_url": "https://job-boards.greenhouse.io/razorpaysoftwareprivatelimited/jobs/4759465005",
+      "data_compliance": [
+        {
+          "type": "gdpr",
+          "requires_consent": false,
+          "requires_processing_consent": false,
+          "requires_retention_consent": false,
+          "retention_period": null,
+          "demographic_data_consent_applies": false
+        }
+      ],
+      "employment": "employment_required",
+      "internal_job_id": 4465602005,
+      "location": {
+        "name": "Bengaluru"
+      },
+      "metadata": [
+        {
+          "id": 4731492005,
+          "name": "Job Location",
+          "value": [
+            "Bengaluru"
+          ],
+          "value_type": "multi_select"
+        },
+        {
+          "id": 9708137005,
+          "name": "Job Location ( Base Location )",
+          "value": "Bengaluru",
+          "value_type": "single_select"
+        }
+      ],
+      "id": 4759465005,
+      "updated_at": "2026-12-16T02:05:28-05:00",
+      "requisition_id": "15025",
+      "title": "Product Manager II ",
+      "company_name": "Razorpay Software Private Limited",
+      "first_published": "2026-12-16T02:05:28-05:00",
+      "language": "en",
+      "application_deadline": null
+    },
+    {
+      "absolute_url": "https://job-boards.greenhouse.io/razorpaysoftwareprivatelimited/jobs/4762418005",
+      "data_compliance": [
+        {
+          "type": "gdpr",
+          "requires_consent": false,
+          "requires_processing_consent": false,
+          "requires_retention_consent": false,
+          "retention_period": null,
+          "demographic_data_consent_applies": false
+        }
+      ],
+      "employment": "employment_required",
+      "internal_job_id": 4466972005,
+      "location": {
+        "name": "Bengaluru"
+      },
+      "metadata": [
+        {
+          "id": 4731492005,
+          "name": "Job Location",
+          "value": [
+            "Bengaluru"
+          ],
+          "value_type": "multi_select"
+        },
+        {
+          "id": 9708137005,
+          "name": "Job Location ( Base Location )",
+          "value": "Bengaluru",
+          "value_type": "single_select"
+        }
+      ],
+      "id": 4762418005,
+      "updated_at": "2026-12-15T04:42:40-05:00",
+      "requisition_id": "15070",
+      "title": "Senior Product Marketing Manager",
+      "company_name": "Razorpay Software Private Limited",
+      "first_published": "2026-12-15T04:42:40-05:00",
+      "language": "en",
+      "application_deadline": null
+    }
+  ],
+  "meta": {
+    "total": 24
+  }
+}
