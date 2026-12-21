@@ -19,10 +19,10 @@ export function CardHeader({ title, sub, action }: { title: string; sub?: ReactN
   )
 }
 
-type Tone = 'plain' | 'dawn' | 'leaf' | 'outline'
+type Tone = 'plain' | 'fresh' | 'leaf' | 'outline'
 const TONES: Record<Tone, string> = {
   plain: 'bg-subtle text-ink-2',
-  dawn: 'bg-dawn-soft text-dawn-ink',
+  fresh: 'bg-fresh-soft text-fresh-ink',
   leaf: 'bg-leaf-soft text-leaf',
   outline: 'border border-line text-muted',
 }
@@ -35,13 +35,13 @@ export function Badge({ tone = 'plain', children }: { tone?: Tone; children: Rea
   )
 }
 
-/** How much of the 48-hour freshness window is left: a sunrise bar that shrinks as the job ages. */
+/** How much of the 48-hour freshness window is left: a coral bar that shrinks as the job ages. */
 export function FreshBar({ job, now, className }: { job: Job; now: Date; className?: string }) {
   const h = hoursAgo(job, now)
   const left = h === null ? 0 : Math.max(0, 1 - h / 48)
   return (
     <div className={cx('h-1 overflow-hidden rounded-full bg-line', className ?? 'w-16')} aria-hidden>
-      <div className="bg-sunrise h-full rounded-full" style={{ width: `${Math.round(left * 100)}%` }} />
+      <div className="bg-fresh-gradient h-full rounded-full" style={{ width: `${Math.round(left * 100)}%` }} />
     </div>
   )
 }

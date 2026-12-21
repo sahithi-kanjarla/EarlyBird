@@ -51,7 +51,7 @@ export function JobDrawer({ job, company, now, saved, onSave, onHide, onClose }:
 
   return (
     <div className="fixed inset-0 z-50">
-      <div className="animate-fade absolute inset-0 bg-night/30 backdrop-blur-[2px]" onClick={onClose} aria-hidden />
+      <div className="animate-fade absolute inset-0 bg-brand/30 backdrop-blur-[2px]" onClick={onClose} aria-hidden />
       <aside
         role="dialog"
         aria-modal="true"
@@ -121,7 +121,7 @@ export function JobDrawer({ job, company, now, saved, onSave, onHide, onClose }:
                 {details.details.verify_reasons!.map((r) => {
                   const warn = r.startsWith('Warning') || r.includes('not yet') || r.includes('unexpected')
                   return (
-                    <li key={r} className={cx('flex items-start gap-2 text-sm', warn ? 'text-dawn-ink' : 'text-ink-2')}>
+                    <li key={r} className={cx('flex items-start gap-2 text-sm', warn ? 'text-fresh-ink' : 'text-ink-2')}>
                       {warn ? <TriangleAlert className="mt-0.5 size-4 shrink-0" aria-hidden /> : <Check className="mt-0.5 size-4 shrink-0 text-leaf" aria-hidden />}
                       {r}
                     </li>
@@ -137,7 +137,7 @@ export function JobDrawer({ job, company, now, saved, onSave, onHide, onClose }:
             href={job.apply_url}
             target="_blank"
             rel="noreferrer"
-            className="inline-flex h-10 flex-1 items-center justify-center gap-1.5 rounded-lg bg-night text-sm font-semibold text-white hover:bg-ink-2"
+            className="inline-flex h-10 flex-1 items-center justify-center gap-1.5 rounded-lg bg-brand text-sm font-semibold text-white hover:bg-[#3d2fc4]"
           >
             Apply now <ArrowUpRight className="size-4" aria-hidden />
           </a>
@@ -147,10 +147,10 @@ export function JobDrawer({ job, company, now, saved, onSave, onHide, onClose }:
             aria-pressed={saved}
             className={cx(
               'inline-flex h-10 items-center gap-1.5 rounded-lg border px-3.5 text-sm font-medium',
-              saved ? 'border-sky/30 bg-sky-soft text-sky' : 'border-line text-ink hover:bg-subtle',
+              saved ? 'border-brand/30 bg-brand-soft text-brand' : 'border-line text-ink hover:bg-subtle',
             )}
           >
-            <Bookmark className={cx('size-4', saved && 'fill-sky')} aria-hidden /> {saved ? 'Saved' : 'Save'}
+            <Bookmark className={cx('size-4', saved && 'fill-brand')} aria-hidden /> {saved ? 'Saved' : 'Save'}
           </button>
           {onHide && (
             <button

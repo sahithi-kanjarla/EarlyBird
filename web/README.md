@@ -1,4 +1,4 @@
-# Earlybird web app
+# JobScoop web app
 
 Vite + React + TypeScript + Tailwind. Reads `data/*.json` (from Phase 2 on).
 
@@ -20,4 +20,4 @@ are shifted on load so the jobs look freshly fetched. The companies and roles ar
 - `src/pages/`: Overview (`Today.tsx`), Jobs, Saved and the "coming soon" pages.
 - `src/components/JobDrawer.tsx`: job details, opened by clicking a job.
 - `src/lib/`: freshness, filters, routes, stats and storage, all covered by `npm test`.
-- `public/favicon.svg` is the logo: a swift climbing above the rising sun.
+- `public/favicon.svg` is the logo: a J that has just scooped up a coral ball, the fresh job.

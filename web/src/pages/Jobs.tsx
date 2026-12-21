@@ -71,7 +71,7 @@ export function Jobs({ feed, now, saved, hidden, openJob, initial }: PageProps &
                 value={filters.query}
                 onChange={(e) => set({ query: e.target.value })}
                 placeholder="Search jobs"
-                className="h-11 w-full rounded-xl border border-line bg-surface pr-12 pl-10 text-[15px] shadow-card placeholder:text-faint focus:border-sky focus:ring-2 focus:ring-sky/15 focus:outline-none"
+                className="h-11 w-full rounded-xl border border-line bg-surface pr-12 pl-10 text-[15px] shadow-card placeholder:text-faint focus:border-brand focus:ring-2 focus:ring-brand/15 focus:outline-none"
               />
               <span className="absolute top-1/2 right-3 hidden -translate-y-1/2 sm:block">
                 {filters.query ? (
@@ -89,7 +89,7 @@ export function Jobs({ feed, now, saved, hidden, openJob, initial }: PageProps &
               className="inline-flex h-11 items-center gap-2 rounded-xl border border-line bg-surface px-3.5 text-sm font-semibold text-ink-2 shadow-card hover:bg-subtle lg:hidden"
             >
               <SlidersHorizontal className="size-4" aria-hidden /> Filters
-              {nFilters > 0 && <span className="grid size-5 place-items-center rounded-full bg-night text-[11px] text-white">{nFilters}</span>}
+              {nFilters > 0 && <span className="grid size-5 place-items-center rounded-full bg-brand text-[11px] text-white">{nFilters}</span>}
             </button>
           </div>
 
@@ -101,7 +101,7 @@ export function Jobs({ feed, now, saved, hidden, openJob, initial }: PageProps &
               {hidden.items.size > 0 && (
                 <p className="text-[13px] text-muted">
                   {hidden.items.size} hidden ·{' '}
-                  <button type="button" onClick={hidden.clear} className="font-semibold text-sky hover:underline">
+                  <button type="button" onClick={hidden.clear} className="font-semibold text-brand hover:underline">
                     Show again
                   </button>
                 </p>
@@ -118,7 +118,7 @@ export function Jobs({ feed, now, saved, hidden, openJob, initial }: PageProps &
                       Show the last 7 days
                     </button>
                   )}
-                  <button type="button" onClick={() => setFilters({ ...DEFAULT_FILTERS, hours: filters.hours })} className="h-9 rounded-lg bg-night px-3 text-[13px] font-semibold text-white hover:bg-ink-2">
+                  <button type="button" onClick={() => setFilters({ ...DEFAULT_FILTERS, hours: filters.hours })} className="h-9 rounded-lg bg-brand px-3 text-[13px] font-semibold text-white hover:bg-[#3d2fc4]">
                     Clear filters
                   </button>
                 </div>
@@ -130,7 +130,7 @@ export function Jobs({ feed, now, saved, hidden, openJob, initial }: PageProps &
 
       {sheet && (
         <div className="fixed inset-0 z-50 lg:hidden">
-          <div className="animate-fade absolute inset-0 bg-night/30 backdrop-blur-[2px]" onClick={() => setSheet(false)} aria-hidden />
+          <div className="animate-fade absolute inset-0 bg-brand/30 backdrop-blur-[2px]" onClick={() => setSheet(false)} aria-hidden />
           <aside role="dialog" aria-modal="true" aria-label="Filters" className="animate-drawer-right absolute inset-y-0 right-0 flex w-[320px] max-w-[88vw] flex-col bg-surface shadow-pop">
             <div className="flex h-14 items-center justify-between border-b border-line pr-2 pl-4">
               <h2 className="text-[15px] font-semibold">Filters</h2>
@@ -142,7 +142,7 @@ export function Jobs({ feed, now, saved, hidden, openJob, initial }: PageProps &
               <FilterPanel value={filters} onChange={setFilters} typeCounts={typeCounts} />
             </div>
             <div className="border-t border-line p-4">
-              <button type="button" onClick={() => setSheet(false)} className="h-10 w-full rounded-lg bg-night text-sm font-semibold text-white">
+              <button type="button" onClick={() => setSheet(false)} className="h-10 w-full rounded-lg bg-brand text-sm font-semibold text-white">
                 Show {jobs.length} {jobs.length === 1 ? 'role' : 'roles'}
               </button>
             </div>

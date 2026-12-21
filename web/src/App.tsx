@@ -32,8 +32,8 @@ export default function App() {
   const [menu, setMenu] = useState(false)
   const [openId, setOpenId] = useState<string | null>(null)
   const feed = useFeed()
-  const saved = useStoredSet('earlybird:saved')
-  const hidden = useStoredSet('earlybird:hidden')
+  const saved = useStoredSet('jobscoop:saved', 'earlybird:saved')
+  const hidden = useStoredSet('jobscoop:hidden', 'earlybird:hidden')
   const [now, setNow] = useState(() => new Date())
   const route = parseRoute(hash)
   const page = PAGES.find((p) => p.id === route.page)!
@@ -54,7 +54,7 @@ export default function App() {
   }, [])
 
   useEffect(() => {
-    document.title = route.page === 'today' ? 'Earlybird' : `${page.label} · Earlybird`
+    document.title = route.page === 'today' ? 'JobScoop' : `${page.label} · JobScoop`
   }, [route.page, page.label])
 
   const openJob = useCallback((j: Job) => setOpenId(j.id), [])
@@ -78,7 +78,7 @@ export default function App() {
     body = (
       <Card className="max-w-xl p-6">
         <div className="flex items-center gap-2 text-ink">
-          <CircleAlert className="size-5 text-dawn-ink" aria-hidden />
+          <CircleAlert className="size-5 text-fresh-ink" aria-hidden />
           <h1 className="text-lg font-semibold">Couldn't load jobs</h1>
         </div>
         <p className="mt-2 text-sm text-muted">The feed answered with {feed.message}. Check the pipeline ran, then reload:</p>

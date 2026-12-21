@@ -15,7 +15,7 @@ export interface JobActions {
 export function AgeLabel({ job, now }: { job: Job; now: Date }) {
   const recent = (hoursAgo(job, now) ?? 99) < 3
   return (
-    <span className={cx('text-[13px] whitespace-nowrap tabular-nums', recent ? 'font-semibold text-dawn-ink' : 'text-muted')}>
+    <span className={cx('text-[13px] whitespace-nowrap tabular-nums', recent ? 'font-semibold text-fresh-ink' : 'text-muted')}>
       {ageLabel(job, now)}
     </span>
   )
@@ -77,7 +77,7 @@ function RowActions({ job, saved, onSave, onHide }: { job: Job; saved: boolean; 
   return (
     <div className="flex items-center gap-1">
       <button type="button" onClick={onSave} aria-pressed={saved} aria-label={saved ? 'Remove from saved' : 'Save job'} title={saved ? 'Saved' : 'Save'} className={icon}>
-        <Bookmark className={cx('size-[17px]', saved && 'fill-sky text-sky')} />
+        <Bookmark className={cx('size-[17px]', saved && 'fill-brand text-brand')} />
       </button>
       {onHide && (
         <button type="button" onClick={onHide} aria-label="Hide job" title="Hide" className={icon}>
@@ -88,7 +88,7 @@ function RowActions({ job, saved, onSave, onHide }: { job: Job; saved: boolean; 
         href={job.apply_url}
         target="_blank"
         rel="noreferrer"
-        className="relative z-10 ml-1 inline-flex h-8 items-center gap-1 rounded-lg bg-night px-3 text-[13px] font-semibold text-white transition-colors hover:bg-ink-2"
+        className="relative z-10 ml-1 inline-flex h-8 items-center gap-1 rounded-lg bg-brand px-3 text-[13px] font-semibold text-white transition-colors hover:bg-[#3d2fc4]"
       >
         Apply <ArrowUpRight className="size-3.5" aria-hidden />
       </a>

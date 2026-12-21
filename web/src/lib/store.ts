@@ -6,11 +6,13 @@ export interface StoredSet {
   clear: () => void
 }
 
-/** A set of ids kept in this browser's localStorage (saved jobs, hidden jobs). */
-export function useStoredSet(key: string): StoredSet {
+/** A set of ids kept in this browser's localStorage (saved jobs, hidden jobs).
+ *  `oldKey` is read once when `key` is empty, so data saved under an earlier name is kept. */
+export function useStoredSet(key: string, oldKey?: string): StoredSet {
   const [items, setItems] = useState<Set<string>>(() => {
     try {
-      return new Set(JSON.parse(localStorage.getItem(key) ?? '[]'))
+      const raw = localStorage.getItem(key) ?? (oldKey ? localStorage.getItem(oldKey) : null)
+      return new Set(JSON.parse(raw ?? '[]'))
     } catch {
       return new Set()
     }

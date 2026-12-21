@@ -36,7 +36,7 @@ export function FilterPanel({ value, onChange, typeCounts }: { value: Filters; o
             const n = t.id === 'all' ? total : (typeCounts[t.id] ?? 0)
             return (
               <label key={t.id} className={cx('flex h-9 cursor-pointer items-center gap-2.5 rounded-lg px-2.5 text-sm transition-colors', on ? 'bg-subtle font-semibold text-ink' : 'text-ink-2 hover:bg-subtle/70')}>
-                <input type="radio" name="type" checked={on} onChange={() => set({ type: t.id })} className="size-4 accent-[#0f172a]" />
+                <input type="radio" name="type" checked={on} onChange={() => set({ type: t.id })} className="size-4 accent-[#4b3be0]" />
                 <span className="flex-1">{t.label}</span>
                 <span className="text-xs text-muted tabular-nums">{n}</span>
               </label>
@@ -53,7 +53,7 @@ export function FilterPanel({ value, onChange, typeCounts }: { value: Filters; o
             value={value.location}
             onChange={(e) => set({ location: e.target.value })}
             placeholder="City or country"
-            className="h-9 w-full rounded-lg border border-line bg-surface pr-8 pl-9 text-sm placeholder:text-faint focus:border-sky focus:ring-2 focus:ring-sky/15 focus:outline-none"
+            className="h-9 w-full rounded-lg border border-line bg-surface pr-8 pl-9 text-sm placeholder:text-faint focus:border-brand focus:ring-2 focus:ring-brand/15 focus:outline-none"
           />
           {value.location && (
             <button type="button" onClick={() => set({ location: '' })} aria-label="Clear location" className="absolute top-1/2 right-2 -translate-y-1/2 rounded p-0.5 text-faint hover:text-ink">
@@ -72,7 +72,7 @@ export function FilterPanel({ value, onChange, typeCounts }: { value: Filters; o
                 onClick={() => set({ location: on ? '' : p })}
                 className={cx(
                   'h-7 rounded-md border px-2.5 text-xs font-medium transition-colors',
-                  on ? 'border-night bg-night text-white' : 'border-line text-ink-2 hover:border-line-strong hover:bg-subtle',
+                  on ? 'border-brand bg-brand text-white' : 'border-line text-ink-2 hover:border-line-strong hover:bg-subtle',
                 )}
               >
                 {p}
@@ -87,7 +87,7 @@ export function FilterPanel({ value, onChange, typeCounts }: { value: Filters; o
           Remote only
           <span className="relative inline-flex">
             <input type="checkbox" role="switch" checked={value.remoteOnly} onChange={(e) => set({ remoteOnly: e.target.checked })} className="peer sr-only" />
-            <span className="h-5 w-9 rounded-full bg-line-strong transition-colors peer-checked:bg-night peer-focus-visible:ring-2 peer-focus-visible:ring-sky" />
+            <span className="h-5 w-9 rounded-full bg-line-strong transition-colors peer-checked:bg-brand peer-focus-visible:ring-2 peer-focus-visible:ring-brand" />
             <span className="absolute top-0.5 left-0.5 size-4 rounded-full bg-white shadow transition-transform peer-checked:translate-x-4" />
           </span>
         </label>

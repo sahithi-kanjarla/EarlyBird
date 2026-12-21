@@ -13,10 +13,10 @@ import type { PageProps } from './types'
 function Kpi({ href, label, value, sub, icon, accent }: { href: string; label: string; value: number; sub: string; icon: ReactNode; accent?: boolean }) {
   return (
     <a href={href} className="group relative overflow-hidden rounded-xl border border-line bg-surface p-4 shadow-card transition-all hover:border-line-strong hover:shadow-pop">
-      {accent && <span className="bg-sunrise absolute inset-x-0 top-0 h-0.5" aria-hidden />}
+      {accent && <span className="bg-fresh-gradient absolute inset-x-0 top-0 h-0.5" aria-hidden />}
       <div className="flex items-center justify-between">
         <span className="text-[13px] font-medium text-muted">{label}</span>
-        <span className={cx('grid size-7 place-items-center rounded-lg', accent ? 'bg-dawn-soft text-dawn-ink' : 'bg-subtle text-muted')}>{icon}</span>
+        <span className={cx('grid size-7 place-items-center rounded-lg', accent ? 'bg-fresh-soft text-fresh-ink' : 'bg-subtle text-muted')}>{icon}</span>
       </div>
       <div className="mt-2 text-[30px] leading-none font-semibold tracking-[-0.02em] text-ink tabular-nums">{value}</div>
       <div className="mt-2 flex items-center justify-between text-xs text-muted">
@@ -27,7 +27,7 @@ function Kpi({ href, label, value, sub, icon, accent }: { href: string; label: s
   )
 }
 
-/** New roles per day: a single-series bar chart. Today's bar wears the sunrise colour. */
+/** New roles per day: a single-series bar chart. Today's bar is coral, the freshness colour. */
 function WeekChart({ days }: { days: { label: string; count: number }[] }) {
   const max = Math.max(1, ...days.map((d) => d.count))
   return (
@@ -37,9 +37,9 @@ function WeekChart({ days }: { days: { label: string; count: number }[] }) {
           const today = i === days.length - 1
           return (
             <div key={d.label} className="group flex h-full flex-1 flex-col items-center justify-end gap-1.5" title={`${d.count} new on ${d.label}`}>
-              <span className={cx('text-[11px] font-semibold tabular-nums', today ? 'text-dawn-ink' : 'text-muted')}>{d.count}</span>
+              <span className={cx('text-[11px] font-semibold tabular-nums', today ? 'text-fresh-ink' : 'text-muted')}>{d.count}</span>
               <div
-                className={cx('w-full max-w-7 rounded-t-[4px] transition-opacity group-hover:opacity-80', today ? 'bg-sunrise' : 'bg-[#cbd5e1]')}
+                className={cx('w-full max-w-7 rounded-t-[4px] transition-opacity group-hover:opacity-80', today ? 'bg-fresh-gradient' : 'bg-[#d6d3ee]')}
                 style={{ height: `${Math.max(4, (d.count / max) * 100)}%` }}
               />
             </div>
@@ -75,7 +75,7 @@ function TypeMeters({ counts, total }: { counts: Record<string, number>; total: 
                 <span className="font-semibold text-ink tabular-nums">{n}</span>
               </div>
               <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-subtle">
-                <div className="h-full rounded-full bg-ink-2" style={{ width: `${total ? (n / total) * 100 : 0}%` }} />
+                <div className="h-full rounded-full bg-brand" style={{ width: `${total ? (n / total) * 100 : 0}%` }} />
               </div>
             </a>
           </li>
@@ -108,12 +108,12 @@ export function Today({ feed, now, saved, hidden, openJob }: PageProps) {
         eyebrow={`${greeting} · ${date}`}
         title={
           <>
-            <span className="text-dawn-ink tabular-nums">{s.in24h}</span> new {s.in24h === 1 ? 'role' : 'roles'} in the last 24 hours
+            <span className="text-fresh-ink tabular-nums">{s.in24h}</span> new {s.in24h === 1 ? 'role' : 'roles'} in the last 24 hours
           </>
         }
         sub={`Straight from the careers pages of ${boards} companies. Checked ${sinceLabel(feed.generated_at, now)}.`}
         actions={
-          <a href="#/jobs" className="inline-flex h-10 items-center gap-1.5 rounded-lg bg-night px-4 text-sm font-semibold text-white hover:bg-ink-2">
+          <a href="#/jobs" className="inline-flex h-10 items-center gap-1.5 rounded-lg bg-brand px-4 text-sm font-semibold text-white hover:bg-[#3d2fc4]">
             Browse jobs <ArrowRight className="size-4" aria-hidden />
           </a>
         }
@@ -132,7 +132,7 @@ export function Today({ feed, now, saved, hidden, openJob }: PageProps) {
             title="Freshest roles"
             sub="Posted in the last 48 hours, newest first"
             action={
-              <a href={jobsHref({ hours: 48 })} className="inline-flex shrink-0 items-center gap-1 text-[13px] font-semibold text-sky hover:underline">
+              <a href={jobsHref({ hours: 48 })} className="inline-flex shrink-0 items-center gap-1 text-[13px] font-semibold text-brand hover:underline">
                 View all <ArrowRight className="size-3.5" aria-hidden />
               </a>
             }
