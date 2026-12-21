@@ -27,3 +27,7 @@ web/dist/
 Thumbs.db
 .vscode/
 .idea/
+
+# Generated pipeline output (committed by GitHub Actions to a data branch from Phase 4)
+data/jobs.json
+data/state/
