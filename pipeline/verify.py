@@ -15,7 +15,8 @@ ATS_HOSTS = {
     "lever": ("jobs.lever.co", "jobs.eu.lever.co"),
     "ashby": ("jobs.ashbyhq.com",),
 }
-ATS_NAMES = {"greenhouse": "Greenhouse", "lever": "Lever", "ashby": "Ashby"}
+ATS_SUFFIXES = {"keka": ".keka.com"}  # one host per company: <slug>.keka.com
+ATS_NAMES = {"greenhouse": "Greenhouse", "lever": "Lever", "ashby": "Ashby", "keka": "Keka"}
 
 SCAM_PATTERNS = [
     (
@@ -34,6 +35,9 @@ SCAM_PATTERNS = [
 def apply_host_ok(job: Job, company: Company) -> bool:
     host = (job.apply_url.host or "").lower()
     if host in ATS_HOSTS.get(job.source, ()):
+        return True
+    suffix = ATS_SUFFIXES.get(job.source)
+    if suffix and host.endswith(suffix):
         return True
     return host == company.id or host.endswith("." + company.id)
 

@@ -57,3 +57,32 @@ def test_unknown_slugs_are_not_found(client):
     for ats in FETCHERS:
         res = FETCHERS[ats](client, company(ats, "nope-404"), NOW, set())
         assert res.status == "not_found" and not res.fetched
+
+
+def test_keka_parses_dates_salary_and_places(client):
+    res = FETCHERS["keka"](client, company("keka", "scimplify", "scimplify.com"), NOW, set())
+    assert res.status == "ok" and len(res.jobs) == 5
+    job = res.jobs[0]
+    assert job.id == "keka:scimplify:101318"
+    assert str(job.apply_url) == "https://scimplify.keka.com/careers/jobdetails/101318"
+    assert job.posted_at == datetime(2026, 12, 21, 12, 25, 4, 707000, tzinfo=UTC)
+    assert job.locations == ["Attibele, India"]
+    assert job.salary and job.salary.currency == "INR" and job.salary.max == 1_000_000
+    assert job.description and "<" not in job.description
+    assert res.jobs[1].salary is None  # Keka sends an empty range when no salary is shown
+
+
+def test_keka_short_fraction_dates():
+    from pipeline.fetchers.keka import parse_date
+
+    assert parse_date("2026-12-09T12:04:55.9Z") == datetime(2026, 12, 9, 12, 4, 55, 900000, UTC)
+    assert parse_date("2026-12-09T12:04:55Z") == datetime(2026, 12, 9, 12, 4, 55, tzinfo=UTC)
+    assert parse_date(None) is None and parse_date("soon") is None
+
+
+def test_keka_apply_host_counts_as_ats(client):
+    from pipeline.verify import apply_host_ok
+
+    c = company("keka", "bondada", "bondada.in")
+    res = FETCHERS["keka"](client, c, NOW, set())
+    assert res.jobs and all(apply_host_ok(j, c) for j in res.jobs)

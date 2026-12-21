@@ -1,6 +1,6 @@
 """Record small, real ATS responses as offline test fixtures.
 
-Run: `uv run python -m pipeline.tools.record_fixtures`
+Run: `uv run python -m pipeline.tools.record_fixtures [ats ...]` (default: all)
 
 Each fixture keeps the exact response shape but only a handful of jobs, picked to cover
 variety (newest, an internship, one with salary). Re-run when an ATS changes its shape.
@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import json
 import re
+import sys
 import time
 from datetime import UTC, datetime
 from pathlib import Path
@@ -25,11 +26,13 @@ PAUSE_S = 1.5  # be polite: Lever asks for Crawl-delay 1
 GREENHOUSE = "https://boards-api.greenhouse.io/v1/boards/{slug}"
 LEVER = "https://api.lever.co/v0/postings/{slug}"
 ASHBY = "https://api.ashbyhq.com/posting-api/job-board/{slug}"
+KEKA = "https://{slug}.keka.com/careers/api/jobs/default/active"
 
 COMPANIES = {
     "greenhouse": ["stripe", "razorpaysoftwareprivatelimited", "groww"],
     "lever": ["palantir", "cred", "meesho"],
     "ashby": ["openai", "sarvam", "ramp"],
+    "keka": ["scimplify", "bondada", "dashtech"],
 }
 MISSING_SLUG = "earlybird-no-such-company-404"
 INTERN = re.compile(r"\bintern(ship)?\b|co-?op", re.I)
@@ -108,6 +111,19 @@ def record_ashby(client: httpx.Client, slug: str) -> None:
     save(FIXTURES / "ashby" / f"{slug}.json", {**data, "jobs": jobs})
 
 
+def record_keka(client: httpx.Client, slug: str) -> None:
+    jobs = get(client, KEKA.format(slug=slug)).json()
+    save(
+        FIXTURES / "keka" / f"{slug}.json",
+        pick(
+            jobs,
+            date_of=lambda j: j["publishedOn"],
+            title_of=lambda j: j["title"],
+            has_salary=lambda j: bool((j.get("salaryRange") or {}).get("maximum")),
+        ),
+    )
+
+
 def record_edge_cases(client: httpx.Client) -> None:
     """Unknown slugs (404) and an empty board, so fetchers can be tested on them."""
     cases = {
@@ -118,22 +134,42 @@ def record_edge_cases(client: httpx.Client) -> None:
     for ats, url in cases.items():
         r = get(client, url)
         save(FIXTURES / ats / "_not_found.json", {"status": r.status_code, "body": r.text})
+    r = get(client, KEKA.format(slug="earlybird-no-such-company"))
+    save(FIXTURES / "keka" / "_not_found.json", {"status": r.status_code, "body": r.text})
     r = get(client, LEVER.format(slug="spotify"), mode="json")
     save(FIXTURES / "lever" / "_empty.json", {"status": r.status_code, "body": r.text})
 
 
 def main() -> None:
     settings = load_settings()
-    recorders = {"greenhouse": record_greenhouse, "lever": record_lever, "ashby": record_ashby}
-    with httpx.Client(headers={"User-Agent": settings.user_agent}, timeout=60) as client:
+    recorders = {
+        "greenhouse": record_greenhouse,
+        "lever": record_lever,
+        "ashby": record_ashby,
+        "keka": record_keka,
+    }
+    only = set(sys.argv[1:]) or set(recorders)
+    agent = {"User-Agent": settings.user_agent}
+    with httpx.Client(headers=agent, timeout=60, follow_redirects=True) as client:
         for ats, slugs in COMPANIES.items():
+            if ats not in only:
+                continue
             print(ats)
             for slug in slugs:
                 recorders[ats](client, slug)
-        print("edge cases")
-        record_edge_cases(client)
-    stamp = {"recorded_at": datetime.now(UTC).isoformat(timespec="seconds"), "companies": COMPANIES}
-    save(FIXTURES / "recorded.json", stamp)
+        if only == set(recorders):
+            print("edge cases")
+            record_edge_cases(client)
+        elif "keka" in only:
+            r = get(client, KEKA.format(slug="earlybird-no-such-company"))
+            body = {"status": r.status_code, "body": r.text}
+            save(FIXTURES / "keka" / "_not_found.json", body)
+    stamp_path = FIXTURES / "recorded.json"
+    stamp = json.loads(stamp_path.read_text(encoding="utf-8")) if stamp_path.exists() else {}
+    when = datetime.now(UTC).isoformat(timespec="seconds")
+    for ats in only:
+        stamp.setdefault("by_ats", {})[ats] = {"recorded_at": when, "companies": COMPANIES[ats]}
+    save(stamp_path, stamp)
 
 
 if __name__ == "__main__":

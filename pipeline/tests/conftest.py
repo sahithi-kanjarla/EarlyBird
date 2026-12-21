@@ -77,6 +77,13 @@ class FakeAts:
             if host == "api.eu.lever.co":
                 return _not_found("lever")
             return self._serve("lever", slug, FIX / "lever" / f"{slug}.json", None)
+        if host.endswith(".keka.com") and path == "/careers/api/jobs/default/active":
+            slug = host.split(".")[0]
+            p = FIX / "keka" / f"{slug}.json"
+            if not p.exists():
+                case = json.loads(_read(FIX / "keka" / "_not_found.json"))
+                return httpx.Response(case["status"], text=case["body"])
+            return self._serve("keka", slug, p, None)
         if host == "api.ashbyhq.com":
             slug = path.rsplit("/", 1)[1]
             return self._serve("ashby", slug, FIX / "ashby" / f"{slug}.json", "jobs")

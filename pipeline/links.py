@@ -21,8 +21,22 @@ PATTERNS: list[tuple[str, re.Pattern[str]]] = [
     ("lever", re.compile(r"jobs\.(?:eu\.)?lever\.co/([\w.-]+)", re.I)),
     ("ashby", re.compile(r"api\.ashbyhq\.com/posting-api/job-board/([\w.%-]+)", re.I)),
     ("ashby", re.compile(r"jobs\.ashbyhq\.com/([\w.%-]+)", re.I)),
+    ("keka", re.compile(r"//([a-z0-9-]+)\.keka\.com/careers", re.I)),
 ]
-NOT_SLUGS = {"embed", "api", "v1", "jobs", "job_board", "js", "static", "assets", "favicon.ico"}
+NOT_SLUGS = {
+    "www",
+    "cdn",
+    "app",
+    "embed",
+    "api",
+    "v1",
+    "jobs",
+    "job_board",
+    "js",
+    "static",
+    "assets",
+}
+NOT_SLUGS |= {"favicon.ico"}
 CAREER_LINK = re.compile(
     r"""href=["']([^"'#]*(?:career|jobs|join|hiring|work-with-us|openings)[^"']*)["']""", re.I
 )

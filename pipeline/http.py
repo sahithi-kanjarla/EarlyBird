@@ -22,7 +22,9 @@ from urllib.robotparser import RobotFileParser
 import httpx
 
 DEFAULT_INTERVAL = 0.25
-HOST_INTERVALS = {"api.lever.co": 1.0, "api.eu.lever.co": 1.0}
+HOST_INTERVALS = {"api.lever.co": 1.0, "api.eu.lever.co": 1.0, "keka.com": 0.5}
+# Hosts that are one service behind many subdomains share one pacing slot.
+SHARED_HOSTS = (".keka.com",)
 RETRY_STATUS = {429, 500, 502, 503, 504}
 
 
@@ -124,6 +126,7 @@ class PoliteClient:
         return parser
 
     def _pace(self, host: str) -> None:
+        host = next((s[1:] for s in SHARED_HOSTS if host.endswith(s)), host)
         with self._lock:
             lock = self._host_locks.setdefault(host, threading.Lock())
         interval = HOST_INTERVALS.get(host, DEFAULT_INTERVAL)

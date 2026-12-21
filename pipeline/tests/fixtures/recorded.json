@@ -16,5 +16,15 @@
       "sarvam",
       "ramp"
     ]
+  },
+  "by_ats": {
+    "keka": {
+      "recorded_at": "2026-12-21T15:20:56+00:00",
+      "companies": [
+        "scimplify",
+        "bondada",
+        "dashtech"
+      ]
+    }
   }
 }
