@@ -14,7 +14,7 @@ export function Soon({ page }: { page: PageInfo }) {
         </div>
         <h2 className="mt-5 text-lg font-semibold text-ink">{page.group === 'soon' ? 'Coming in a later phase' : 'Not editable here yet'}</h2>
         <p className="mt-1.5 max-w-md text-sm text-muted">{page.blurb}</p>
-        <a href="#/jobs" className="mt-6 inline-flex h-10 items-center gap-1.5 rounded-lg bg-brand px-4 text-sm font-semibold text-white hover:bg-[#3d2fc4]">
+        <a href="#/jobs" className="mt-6 inline-flex h-10 items-center gap-1.5 rounded-lg bg-brand px-4 text-sm font-semibold text-white hover:bg-[#27272a]">
           Browse fresh jobs <ArrowRight className="size-4" aria-hidden />
         </a>
       </Card>

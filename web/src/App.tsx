@@ -30,6 +30,7 @@ function Loading() {
 export default function App() {
   const [hash, setHash] = useState(() => window.location.hash)
   const [menu, setMenu] = useState(false)
+  const [collapsed, setCollapsed] = useState(() => localStorage.getItem('jobscoop:sidebar') === 'collapsed')
   const [openId, setOpenId] = useState<string | null>(null)
   const feed = useFeed()
   const saved = useStoredSet('jobscoop:saved', 'earlybird:saved')
@@ -37,6 +38,19 @@ export default function App() {
   const [now, setNow] = useState(() => new Date())
   const route = parseRoute(hash)
   const page = PAGES.find((p) => p.id === route.page)!
+
+  // Remember the sidebar choice; "[" toggles it.
+  useEffect(() => {
+    localStorage.setItem('jobscoop:sidebar', collapsed ? 'collapsed' : 'open')
+  }, [collapsed])
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      const typing = e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement
+      if (e.key === '[' && !typing && !e.metaKey && !e.ctrlKey) setCollapsed((c) => !c)
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [])
 
   useEffect(() => {
     const id = setInterval(() => setNow(new Date()), 60_000)
@@ -97,10 +111,10 @@ export default function App() {
 
   return (
     <div className="flex min-h-dvh">
-      <Sidebar info={nav} />
+      <Sidebar info={nav} collapsed={collapsed} onToggle={() => setCollapsed((c) => !c)} />
       <div className="flex min-w-0 flex-1 flex-col">
         <MobileBar info={nav} open={menu} setOpen={setMenu} />
-        <main className="mx-auto w-full max-w-[1240px] flex-1 px-4 py-6 sm:px-6 lg:px-10 lg:py-9">{body}</main>
+        <main className="mx-auto w-full max-w-[1280px] flex-1 px-4 py-6 sm:px-6 lg:px-10 lg:py-10">{body}</main>
       </div>
       <JobDrawer
         job={open}

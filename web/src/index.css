@@ -1,37 +1,37 @@
 @import "@fontsource-variable/inter";
 @import "tailwindcss";
 
-/* JobScoop design tokens.
-   Cool neutral UI with a deep indigo brand (buttons, links, the sidebar).
-   Colour carries meaning: coral = fresh (new roles, the freshness bar), green = verified. */
+/* JobScoop design tokens: black and white.
+   Near-black ink on white, greys for structure. Meaning comes from weight and icons,
+   not colour: fresh jobs get bold black labels and a black freshness bar, verified gets a check. */
 @theme {
-  --color-canvas: #f6f6fb;
+  --color-canvas: #fafafa;
   --color-surface: #ffffff;
-  --color-subtle: #f2f2f8;
-  --color-line: #e6e6f0;
-  --color-line-strong: #d2d1e2;
-  --color-ink: #16142e;
-  --color-ink-2: #3b3958;
-  --color-muted: #6b6a86;
-  --color-faint: #9b9ab3;
+  --color-subtle: #f4f4f5;
+  --color-line: #e8e8ea;
+  --color-line-strong: #d4d4d8;
+  --color-ink: #0a0a0a;
+  --color-ink-2: #3f3f46;
+  --color-muted: #71717a;
+  --color-faint: #a1a1aa;
 
-  --color-brand: #4b3be0;
-  --color-brand-hi: #7c6bff;
-  --color-brand-deep: #16142e;
-  --color-brand-soft: #efedff;
+  --color-brand: #0a0a0a;
+  --color-brand-hi: #3f3f46;
+  --color-brand-deep: #0a0a0a;
+  --color-brand-soft: #f4f4f5;
 
-  --color-fresh: #ff4d6d;
-  --color-fresh-hi: #ff9f6e;
-  --color-fresh-soft: #fff0f2;
-  --color-fresh-ink: #c4234a;
+  --color-fresh: #0a0a0a;
+  --color-fresh-hi: #52525b;
+  --color-fresh-soft: #f4f4f5;
+  --color-fresh-ink: #0a0a0a;
 
-  --color-leaf: #05875f;
-  --color-leaf-soft: #e7f7f0;
+  --color-leaf: #0a0a0a;
+  --color-leaf-soft: #f4f4f5;
 
   --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
 
-  --shadow-card: 0 1px 2px rgb(22 20 46 / 0.04), 0 1px 1px rgb(22 20 46 / 0.03);
-  --shadow-pop: 0 12px 32px -8px rgb(22 20 46 / 0.22), 0 2px 6px rgb(22 20 46 / 0.06);
+  --shadow-card: 0 1px 2px rgb(10 10 10 / 0.04);
+  --shadow-pop: 0 16px 40px -12px rgb(10 10 10 / 0.22), 0 2px 6px rgb(10 10 10 / 0.06);
 }
 
 html {
@@ -48,7 +48,7 @@ html {
   outline-offset: 2px;
 }
 
-/* Freshness bar: coral is used only here and on fresh labels. */
+/* Freshness bar: dark grey to black, shrinking as a job ages. */
 .bg-fresh-gradient {
   background: linear-gradient(90deg, var(--color-fresh-hi), var(--color-fresh));
 }

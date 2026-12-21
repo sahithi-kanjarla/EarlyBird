@@ -35,7 +35,7 @@ export function Badge({ tone = 'plain', children }: { tone?: Tone; children: Rea
   )
 }
 
-/** How much of the 48-hour freshness window is left: a coral bar that shrinks as the job ages. */
+/** How much of the 48-hour freshness window is left: a bar that shrinks as the job ages. */
 export function FreshBar({ job, now, className }: { job: Job; now: Date; className?: string }) {
   const h = hoursAgo(job, now)
   const left = h === null ? 0 : Math.max(0, 1 - h / 48)
@@ -46,15 +46,8 @@ export function FreshBar({ job, now, className }: { job: Job; now: Date; classNa
   )
 }
 
-// Muted, distinct tints for company initials. No orange or green: those mean "fresh" and "verified".
-const AVATAR_TINTS = [
-  'bg-[#e8eefc] text-[#3151a6]',
-  'bg-[#efe9fb] text-[#5b3fa0]',
-  'bg-[#e6f2f7] text-[#1f5f7a]',
-  'bg-[#fbe9f0] text-[#9a2f5a]',
-  'bg-[#eceff3] text-[#3c4a5e]',
-  'bg-[#e9eafb] text-[#3d3f9c]',
-]
+// Greys only: the app is black and white. Slight shade changes keep neighbours apart.
+const AVATAR_TINTS = ['bg-[#f4f4f5] text-[#27272a]', 'bg-[#ececee] text-[#18181b]', 'bg-[#f7f7f8] text-[#3f3f46]']
 
 function hash(s: string): number {
   let h = 0
@@ -70,7 +63,7 @@ export function CompanyAvatar({ id, name, size = 'md' }: { id: string; name: str
     .join('')
   const dims = { sm: 'size-7 text-[11px] rounded-md', md: 'size-10 text-[13px] rounded-lg', lg: 'size-12 text-base rounded-xl' }[size]
   return (
-    <span className={cx('grid shrink-0 place-items-center font-semibold', dims, AVATAR_TINTS[hash(id) % AVATAR_TINTS.length])} aria-hidden>
+    <span className={cx('grid shrink-0 place-items-center font-semibold ring-1 ring-line ring-inset', dims, AVATAR_TINTS[hash(id) % AVATAR_TINTS.length])} aria-hidden>
       {initials}
     </span>
   )

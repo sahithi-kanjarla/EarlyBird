@@ -51,7 +51,7 @@ export function JobDrawer({ job, company, now, saved, onSave, onHide, onClose }:
 
   return (
     <div className="fixed inset-0 z-50">
-      <div className="animate-fade absolute inset-0 bg-brand/30 backdrop-blur-[2px]" onClick={onClose} aria-hidden />
+      <div className="animate-fade absolute inset-0 bg-ink/25 backdrop-blur-[2px]" onClick={onClose} aria-hidden />
       <aside
         role="dialog"
         aria-modal="true"
@@ -137,7 +137,7 @@ export function JobDrawer({ job, company, now, saved, onSave, onHide, onClose }:
             href={job.apply_url}
             target="_blank"
             rel="noreferrer"
-            className="inline-flex h-10 flex-1 items-center justify-center gap-1.5 rounded-lg bg-brand text-sm font-semibold text-white hover:bg-[#3d2fc4]"
+            className="inline-flex h-10 flex-1 items-center justify-center gap-1.5 rounded-lg bg-brand text-sm font-semibold text-white hover:bg-[#27272a]"
           >
             Apply now <ArrowUpRight className="size-4" aria-hidden />
           </a>
@@ -147,10 +147,10 @@ export function JobDrawer({ job, company, now, saved, onSave, onHide, onClose }:
             aria-pressed={saved}
             className={cx(
               'inline-flex h-10 items-center gap-1.5 rounded-lg border px-3.5 text-sm font-medium',
-              saved ? 'border-brand/30 bg-brand-soft text-brand' : 'border-line text-ink hover:bg-subtle',
+              saved ? 'border-line-strong bg-subtle text-ink' : 'border-line text-ink hover:bg-subtle',
             )}
           >
-            <Bookmark className={cx('size-4', saved && 'fill-brand')} aria-hidden /> {saved ? 'Saved' : 'Save'}
+            <Bookmark className={cx('size-4', saved && 'fill-ink')} aria-hidden /> {saved ? 'Saved' : 'Save'}
           </button>
           {onHide && (
             <button

@@ -27,7 +27,7 @@ function Kpi({ href, label, value, sub, icon, accent }: { href: string; label: s
   )
 }
 
-/** New roles per day: a single-series bar chart. Today's bar is coral, the freshness colour. */
+/** New roles per day: a single-series bar chart. Today's bar is black, the rest grey. */
 function WeekChart({ days }: { days: { label: string; count: number }[] }) {
   const max = Math.max(1, ...days.map((d) => d.count))
   return (
@@ -39,7 +39,7 @@ function WeekChart({ days }: { days: { label: string; count: number }[] }) {
             <div key={d.label} className="group flex h-full flex-1 flex-col items-center justify-end gap-1.5" title={`${d.count} new on ${d.label}`}>
               <span className={cx('text-[11px] font-semibold tabular-nums', today ? 'text-fresh-ink' : 'text-muted')}>{d.count}</span>
               <div
-                className={cx('w-full max-w-7 rounded-t-[4px] transition-opacity group-hover:opacity-80', today ? 'bg-fresh-gradient' : 'bg-[#d6d3ee]')}
+                className={cx('w-full max-w-7 rounded-t-[4px] transition-opacity group-hover:opacity-80', today ? 'bg-fresh-gradient' : 'bg-[#e4e4e7]')}
                 style={{ height: `${Math.max(4, (d.count / max) * 100)}%` }}
               />
             </div>
@@ -113,7 +113,7 @@ export function Today({ feed, now, saved, hidden, openJob }: PageProps) {
         }
         sub={`Straight from the careers pages of ${boards} companies. Checked ${sinceLabel(feed.generated_at, now)}.`}
         actions={
-          <a href="#/jobs" className="inline-flex h-10 items-center gap-1.5 rounded-lg bg-brand px-4 text-sm font-semibold text-white hover:bg-[#3d2fc4]">
+          <a href="#/jobs" className="inline-flex h-10 items-center gap-1.5 rounded-lg bg-brand px-4 text-sm font-semibold text-white hover:bg-[#27272a]">
             Browse jobs <ArrowRight className="size-4" aria-hidden />
           </a>
         }

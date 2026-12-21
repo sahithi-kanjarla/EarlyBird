@@ -118,7 +118,7 @@ export function Jobs({ feed, now, saved, hidden, openJob, initial }: PageProps &
                       Show the last 7 days
                     </button>
                   )}
-                  <button type="button" onClick={() => setFilters({ ...DEFAULT_FILTERS, hours: filters.hours })} className="h-9 rounded-lg bg-brand px-3 text-[13px] font-semibold text-white hover:bg-[#3d2fc4]">
+                  <button type="button" onClick={() => setFilters({ ...DEFAULT_FILTERS, hours: filters.hours })} className="h-9 rounded-lg bg-brand px-3 text-[13px] font-semibold text-white hover:bg-[#27272a]">
                     Clear filters
                   </button>
                 </div>
@@ -130,7 +130,7 @@ export function Jobs({ feed, now, saved, hidden, openJob, initial }: PageProps &
 
       {sheet && (
         <div className="fixed inset-0 z-50 lg:hidden">
-          <div className="animate-fade absolute inset-0 bg-brand/30 backdrop-blur-[2px]" onClick={() => setSheet(false)} aria-hidden />
+          <div className="animate-fade absolute inset-0 bg-ink/25 backdrop-blur-[2px]" onClick={() => setSheet(false)} aria-hidden />
           <aside role="dialog" aria-modal="true" aria-label="Filters" className="animate-drawer-right absolute inset-y-0 right-0 flex w-[320px] max-w-[88vw] flex-col bg-surface shadow-pop">
             <div className="flex h-14 items-center justify-between border-b border-line pr-2 pl-4">
               <h2 className="text-[15px] font-semibold">Filters</h2>

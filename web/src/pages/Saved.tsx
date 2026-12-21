@@ -28,7 +28,7 @@ export function Saved(props: PageProps) {
         ) : (
           <EmptyState icon={<Bookmark className="size-5" />} title="Nothing saved yet">
             <p>Tap the bookmark on any job to keep it here while you decide.</p>
-            <a href="#/jobs" className="mt-4 inline-flex h-9 items-center rounded-lg bg-brand px-3.5 text-[13px] font-semibold text-white hover:bg-[#3d2fc4]">
+            <a href="#/jobs" className="mt-4 inline-flex h-9 items-center rounded-lg bg-brand px-3.5 text-[13px] font-semibold text-white hover:bg-[#27272a]">
               Browse jobs
             </a>
           </EmptyState>

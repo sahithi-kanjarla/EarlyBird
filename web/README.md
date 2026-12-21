@@ -20,4 +20,4 @@ are shifted on load so the jobs look freshly fetched. The companies and roles ar
 - `src/pages/`: Overview (`Today.tsx`), Jobs, Saved and the "coming soon" pages.
 - `src/components/JobDrawer.tsx`: job details, opened by clicking a job.
 - `src/lib/`: freshness, filters, routes, stats and storage, all covered by `npm test`.
-- `public/favicon.svg` is the logo: a J that has just scooped up a coral ball, the fresh job.
+- `public/logo.svg` (and `logo-white.svg`) is the JobScoop logo, traced from the owner's artwork; `favicon.svg` is the mark on a black tile. `src/components/logoPaths.ts` holds the same paths for the app.

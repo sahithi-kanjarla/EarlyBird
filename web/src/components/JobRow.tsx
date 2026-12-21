@@ -88,7 +88,7 @@ function RowActions({ job, saved, onSave, onHide }: { job: Job; saved: boolean; 
         href={job.apply_url}
         target="_blank"
         rel="noreferrer"
-        className="relative z-10 ml-1 inline-flex h-8 items-center gap-1 rounded-lg bg-brand px-3 text-[13px] font-semibold text-white transition-colors hover:bg-[#3d2fc4]"
+        className="relative z-10 ml-1 inline-flex h-8 items-center gap-1 rounded-lg border border-line-strong bg-surface px-3 text-[13px] font-semibold text-ink transition-colors hover:border-ink hover:bg-ink hover:text-white"
       >
         Apply <ArrowUpRight className="size-3.5" aria-hidden />
       </a>
