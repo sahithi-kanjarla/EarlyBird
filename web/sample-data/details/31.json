@@ -1,0 +1,20 @@
+{
+ "greenhouse:tidewell:4155433": {
+  "description": "Tidewell builds streaming data infrastructure. We are a small team that ships every week and talks to customers every day.\n\nThe role\nAs our Site Reliability Engineer, you will join the Infrastructure team and own real work from your first month. You will pair with senior engineers, write and review code, and see your work used by customers quickly.\n\nWhat you will do\n- Design, build and maintain features end to end\n- Write clear docs and tests\n- Work closely with product and design on what to build next\n\nWhat we look for\n- Strong fundamentals and curiosity\n- Clear written communication\n- Experience with the tools in this role, or the drive to learn them fast\n\nThis is sample text for the Earlybird demo feed. The company and role are fictional.",
+  "verify_reasons": [
+   "From Tidewell's own Greenhouse board",
+   "Board linked from tidewell.io",
+   "Apply link on job-boards.greenhouse.io",
+   "Live at last check"
+  ]
+ },
+ "greenhouse:fernhill:4202947": {
+  "description": "Fernhill Robotics builds warehouse robots. We are a small team that ships every week and talks to customers every day.\n\nThe internship\nAs our Robotics Software Intern, you will join the Autonomy team and own real work from your first month. You will pair with senior engineers, write and review code, and see your work used by customers quickly.\n\nWhat you will do\n- Design, build and maintain features end to end\n- Write clear docs and tests\n- Work closely with product and design on what to build next\n\nWhat we look for\n- Strong fundamentals and curiosity\n- Clear written communication\n- Experience with the tools in this role, or the drive to learn them fast\n\nThis is sample text for the Earlybird demo feed. The company and role are fictional.",
+  "verify_reasons": [
+   "From Fernhill Robotics's own Greenhouse board",
+   "Board linked from fernhillrobotics.com",
+   "Apply link on job-boards.greenhouse.io",
+   "Live at last check"
+  ]
+ }
+}

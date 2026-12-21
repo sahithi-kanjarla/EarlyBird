@@ -1,0 +1,1019 @@
+{
+ "generated_at": "2026-12-21T08:30:00Z",
+ "window_days": 7,
+ "count": 41,
+ "companies": {
+  "kitepay.in": {
+   "name": "Kitepay",
+   "ats": "ashby",
+   "ats_linked": true
+  },
+  "monsoonlabs.ai": {
+   "name": "Monsoon Labs",
+   "ats": "greenhouse",
+   "ats_linked": true
+  },
+  "tessellate.dev": {
+   "name": "Tessellate",
+   "ats": "ashby",
+   "ats_linked": true
+  },
+  "lumorahealth.com": {
+   "name": "Lumora Health",
+   "ats": "lever",
+   "ats_linked": true
+  },
+  "saffrongrid.in": {
+   "name": "Saffron Grid",
+   "ats": "keka",
+   "ats_linked": true
+  },
+  "brightpath.school": {
+   "name": "Brightpath Learning",
+   "ats": "keka",
+   "ats_linked": true
+  },
+  "orbitly.co": {
+   "name": "Orbitly",
+   "ats": "ashby",
+   "ats_linked": true
+  },
+  "tidewell.io": {
+   "name": "Tidewell",
+   "ats": "greenhouse",
+   "ats_linked": true
+  },
+  "ledgerline.app": {
+   "name": "Ledgerline",
+   "ats": "ashby",
+   "ats_linked": true
+  },
+  "nimbusforge.cloud": {
+   "name": "Nimbus Forge",
+   "ats": "greenhouse",
+   "ats_linked": true
+  },
+  "quillmark.io": {
+   "name": "Quillmark",
+   "ats": "lever",
+   "ats_linked": true
+  },
+  "fernhillrobotics.com": {
+   "name": "Fernhill Robotics",
+   "ats": "greenhouse",
+   "ats_linked": true
+  },
+  "coralcommerce.in": {
+   "name": "Coral Commerce",
+   "ats": "keka",
+   "ats_linked": true
+  },
+  "hollowoak.games": {
+   "name": "Hollow Oak Games",
+   "ats": "lever",
+   "ats_linked": true
+  },
+  "pinecrest.security": {
+   "name": "Pinecrest Security",
+   "ats": "lever",
+   "ats_linked": false
+  }
+ },
+ "jobs": [
+  {
+   "id": "ashby:kitepay:6513270e-269e-0d37-f2a7-4de452e6b438",
+   "company_id": "kitepay.in",
+   "title": "Backend Engineer, Payments",
+   "type": "full_time",
+   "level": "mid",
+   "locations": [
+    "Bengaluru, India"
+   ],
+   "remote": "hybrid",
+   "remote_scope": "unknown",
+   "department": "Engineering",
+   "apply_url": "https://jobs.ashbyhq.com/kitepay/6513270e-269e-0d37-f2a7-4de452e6b438",
+   "posted_at": "2026-12-21T07:18:00Z",
+   "first_seen_at": "2026-12-21T07:31:00Z",
+   "last_seen_at": "2026-12-21T08:18:00Z",
+   "is_repost": false,
+   "baseline": false,
+   "verified": true,
+   "source": "ashby",
+   "salary": {
+    "text": "₹28L - ₹40L per year"
+   },
+   "shard": 18
+  },
+  {
+   "id": "greenhouse:monsoonlabs:4107919",
+   "company_id": "monsoonlabs.ai",
+   "title": "Machine Learning Engineer, Speech",
+   "type": "full_time",
+   "level": "mid",
+   "locations": [
+    "Hyderabad, India"
+   ],
+   "remote": "onsite",
+   "remote_scope": "unknown",
+   "department": "Research",
+   "apply_url": "https://job-boards.greenhouse.io/monsoonlabs/jobs/4107919",
+   "posted_at": "2026-12-21T08:06:00Z",
+   "first_seen_at": "2026-12-21T08:20:00Z",
+   "last_seen_at": "2026-12-21T08:18:00Z",
+   "is_repost": false,
+   "baseline": false,
+   "verified": true,
+   "source": "greenhouse",
+   "shard": 62
+  },
+  {
+   "id": "ashby:tessellate:5d9dc9f8-1818-e811-892f-902bd23f0824",
+   "company_id": "tessellate.dev",
+   "title": "Software Engineer, Build Systems",
+   "type": "full_time",
+   "level": "senior",
+   "locations": [
+    "Remote"
+   ],
+   "remote": "remote",
+   "remote_scope": "global",
+   "department": "Engineering",
+   "apply_url": "https://jobs.ashbyhq.com/tessellate/5d9dc9f8-1818-e811-892f-902bd23f0824",
+   "posted_at": "2026-12-21T06:00:00Z",
+   "first_seen_at": "2026-12-21T06:47:00Z",
+   "last_seen_at": "2026-12-21T08:18:00Z",
+   "is_repost": false,
+   "baseline": false,
+   "verified": true,
+   "source": "ashby",
+   "salary": {
+    "min": 140000,
+    "max": 180000,
+    "currency": "USD",
+    "interval": "year"
+   },
+   "shard": 19
+  },
+  {
+   "id": "lever:lumora:36f675cc-81e7-4ef5-e8e2-5d940ed90475",
+   "company_id": "lumorahealth.com",
+   "title": "Product Designer",
+   "type": "full_time",
+   "level": "mid",
+   "locations": [
+    "Bengaluru, India",
+    "Remote"
+   ],
+   "remote": "hybrid",
+   "remote_scope": "india",
+   "department": "Design",
+   "apply_url": "https://jobs.lever.co/lumora/36f675cc-81e7-4ef5-e8e2-5d940ed90475",
+   "first_seen_at": "2026-12-21T04:54:00Z",
+   "last_seen_at": "2026-12-21T08:18:00Z",
+   "is_repost": false,
+   "baseline": false,
+   "verified": true,
+   "source": "lever",
+   "shard": 50
+  },
+  {
+   "id": "keka:saffrongrid:4131676",
+   "company_id": "saffrongrid.in",
+   "title": "Software Engineering Intern",
+   "type": "internship",
+   "level": "intern",
+   "locations": [
+    "Hyderabad, India"
+   ],
+   "remote": "onsite",
+   "remote_scope": "unknown",
+   "department": "Engineering",
+   "apply_url": "https://saffrongrid.keka.com/careers/jobdetails/4131676",
+   "posted_at": "2026-12-21T06:36:00Z",
+   "first_seen_at": "2026-12-21T06:51:00Z",
+   "last_seen_at": "2026-12-21T08:18:00Z",
+   "is_repost": false,
+   "baseline": false,
+   "verified": true,
+   "source": "keka",
+   "salary": {
+    "text": "₹50,000 per month"
+   },
+   "shard": 52
+  },
+  {
+   "id": "keka:brightpath:4139595",
+   "company_id": "brightpath.school",
+   "title": "Frontend Engineer (React)",
+   "type": "full_time",
+   "level": "junior",
+   "locations": [
+    "Bengaluru, India"
+   ],
+   "remote": "hybrid",
+   "remote_scope": "unknown",
+   "department": "Engineering",
+   "apply_url": "https://brightpath.keka.com/careers/jobdetails/4139595",
+   "posted_at": "2026-12-21T03:24:00Z",
+   "first_seen_at": "2026-12-21T04:01:00Z",
+   "last_seen_at": "2026-12-21T08:18:00Z",
+   "is_repost": false,
+   "baseline": false,
+   "verified": true,
+   "source": "keka",
+   "shard": 5
+  },
+  {
+   "id": "ashby:orbitly:1738f7d9-3d9c-1724-11e2-0b8f6b0d549b",
+   "company_id": "orbitly.co",
+   "title": "Data Analyst, New Grad",
+   "type": "new_grad",
+   "level": "entry",
+   "locations": [
+    "Pune, India"
+   ],
+   "remote": "onsite",
+   "remote_scope": "unknown",
+   "department": "Analytics",
+   "apply_url": "https://jobs.ashbyhq.com/orbitly/1738f7d9-3d9c-1724-11e2-0b8f6b0d549b",
+   "posted_at": "2026-12-21T02:12:00Z",
+   "first_seen_at": "2026-12-21T02:57:00Z",
+   "last_seen_at": "2026-12-21T08:18:00Z",
+   "is_repost": false,
+   "baseline": false,
+   "verified": true,
+   "source": "ashby",
+   "shard": 43
+  },
+  {
+   "id": "greenhouse:tidewell:4155433",
+   "company_id": "tidewell.io",
+   "title": "Site Reliability Engineer",
+   "type": "full_time",
+   "level": "senior",
+   "locations": [
+    "Remote"
+   ],
+   "remote": "remote",
+   "remote_scope": "global",
+   "department": "Infrastructure",
+   "apply_url": "https://job-boards.greenhouse.io/tidewell/jobs/4155433",
+   "posted_at": "2026-12-21T00:48:00Z",
+   "first_seen_at": "2026-12-21T01:25:00Z",
+   "last_seen_at": "2026-12-21T08:18:00Z",
+   "is_repost": false,
+   "baseline": false,
+   "verified": true,
+   "source": "greenhouse",
+   "shard": 31
+  },
+  {
+   "id": "greenhouse:monsoonlabs:4163352",
+   "company_id": "monsoonlabs.ai",
+   "title": "Research Intern, Speech Recognition",
+   "type": "internship",
+   "level": "intern",
+   "locations": [
+    "Hyderabad, India"
+   ],
+   "remote": "hybrid",
+   "remote_scope": "unknown",
+   "department": "Research",
+   "apply_url": "https://job-boards.greenhouse.io/monsoonlabs/jobs/4163352",
+   "posted_at": "2026-12-21T00:06:00Z",
+   "first_seen_at": "2026-12-21T00:19:00Z",
+   "last_seen_at": "2026-12-21T08:18:00Z",
+   "is_repost": false,
+   "baseline": false,
+   "verified": true,
+   "source": "greenhouse",
+   "salary": {
+    "text": "₹80,000 per month"
+   },
+   "shard": 19
+  },
+  {
+   "id": "ashby:kitepay:f28c105d-1fb1-7c23-90c1-92cfd3ac94af",
+   "company_id": "kitepay.in",
+   "title": "Android Engineer",
+   "type": "full_time",
+   "level": "mid",
+   "locations": [
+    "Bengaluru, India"
+   ],
+   "remote": "onsite",
+   "remote_scope": "unknown",
+   "department": "Mobile",
+   "apply_url": "https://jobs.ashbyhq.com/kitepay/f28c105d-1fb1-7c23-90c1-92cfd3ac94af",
+   "posted_at": "2026-12-20T22:54:00Z",
+   "first_seen_at": "2026-12-20T23:18:00Z",
+   "last_seen_at": "2026-12-21T08:18:00Z",
+   "is_repost": false,
+   "baseline": false,
+   "verified": true,
+   "source": "ashby",
+   "shard": 29
+  },
+  {
+   "id": "ashby:ledgerline:f29d0da9-953f-48f1-a09f-76b5a170b338",
+   "company_id": "ledgerline.app",
+   "title": "Full Stack Engineer",
+   "type": "full_time",
+   "level": "mid",
+   "locations": [
+    "Remote"
+   ],
+   "remote": "remote",
+   "remote_scope": "india",
+   "department": "Engineering",
+   "apply_url": "https://jobs.ashbyhq.com/ledgerline/f29d0da9-953f-48f1-a09f-76b5a170b338",
+   "posted_at": "2026-12-20T21:30:00Z",
+   "first_seen_at": "2026-12-20T21:43:00Z",
+   "last_seen_at": "2026-12-21T08:18:00Z",
+   "is_repost": false,
+   "baseline": false,
+   "verified": true,
+   "source": "ashby",
+   "salary": {
+    "text": "₹24L - ₹34L per year"
+   },
+   "shard": 30
+  },
+  {
+   "id": "greenhouse:nimbusforge:4187109",
+   "company_id": "nimbusforge.cloud",
+   "title": "Platform Engineer, New Grad",
+   "type": "new_grad",
+   "level": "entry",
+   "locations": [
+    "Pune, India",
+    "Bengaluru, India"
+   ],
+   "remote": "hybrid",
+   "remote_scope": "unknown",
+   "department": "Platform",
+   "apply_url": "https://job-boards.greenhouse.io/nimbusforge/jobs/4187109",
+   "posted_at": "2026-12-20T20:00:00Z",
+   "first_seen_at": "2026-12-20T20:46:00Z",
+   "last_seen_at": "2026-12-21T08:18:00Z",
+   "is_repost": false,
+   "baseline": false,
+   "verified": true,
+   "source": "greenhouse",
+   "shard": 17
+  },
+  {
+   "id": "lever:quillmark:f9ebdacc-0cb1-e29c-658c-da1495e60af5",
+   "company_id": "quillmark.io",
+   "title": "Software Engineer, Realtime Collaboration",
+   "type": "full_time",
+   "level": "senior",
+   "locations": [
+    "Remote"
+   ],
+   "remote": "remote",
+   "remote_scope": "us_only",
+   "department": "Engineering",
+   "apply_url": "https://jobs.lever.co/quillmark/f9ebdacc-0cb1-e29c-658c-da1495e60af5",
+   "first_seen_at": "2026-12-20T19:42:00Z",
+   "last_seen_at": "2026-12-21T08:18:00Z",
+   "is_repost": false,
+   "baseline": false,
+   "verified": true,
+   "source": "lever",
+   "salary": {
+    "min": 165000,
+    "max": 210000,
+    "currency": "USD",
+    "interval": "year"
+   },
+   "shard": 5
+  },
+  {
+   "id": "greenhouse:fernhill:4202947",
+   "company_id": "fernhillrobotics.com",
+   "title": "Robotics Software Intern",
+   "type": "internship",
+   "level": "intern",
+   "locations": [
+    "Austin, TX, United States"
+   ],
+   "remote": "onsite",
+   "remote_scope": "unknown",
+   "department": "Autonomy",
+   "apply_url": "https://job-boards.greenhouse.io/fernhill/jobs/4202947",
+   "posted_at": "2026-12-20T17:42:00Z",
+   "first_seen_at": "2026-12-20T17:54:00Z",
+   "last_seen_at": "2026-12-21T08:18:00Z",
+   "is_repost": false,
+   "baseline": false,
+   "verified": true,
+   "source": "greenhouse",
+   "salary": {
+    "text": "$45/hour"
+   },
+   "shard": 31
+  },
+  {
+   "id": "keka:coralcommerce:4210866",
+   "company_id": "coralcommerce.in",
+   "title": "Growth Marketing Associate",
+   "type": "full_time",
+   "level": "junior",
+   "locations": [
+    "Mumbai, India"
+   ],
+   "remote": "onsite",
+   "remote_scope": "unknown",
+   "department": "Marketing",
+   "apply_url": "https://coralcommerce.keka.com/careers/jobdetails/4210866",
+   "posted_at": "2026-12-20T16:24:00Z",
+   "first_seen_at": "2026-12-20T17:09:00Z",
+   "last_seen_at": "2026-12-21T08:18:00Z",
+   "is_repost": false,
+   "baseline": false,
+   "verified": true,
+   "source": "keka",
+   "shard": 38
+  },
+  {
+   "id": "lever:hollowoak:6b4cb242-4a23-d596-2217-beaddbc496cb",
+   "company_id": "hollowoak.games",
+   "title": "Game Developer (Unity)",
+   "type": "full_time",
+   "level": "mid",
+   "locations": [
+    "Remote"
+   ],
+   "remote": "remote",
+   "remote_scope": "global",
+   "department": "Games",
+   "apply_url": "https://jobs.lever.co/hollowoak/6b4cb242-4a23-d596-2217-beaddbc496cb",
+   "first_seen_at": "2026-12-20T14:55:00Z",
+   "last_seen_at": "2026-12-21T08:18:00Z",
+   "is_repost": false,
+   "baseline": false,
+   "verified": true,
+   "source": "lever",
+   "shard": 34
+  },
+  {
+   "id": "lever:pinecrest:4ef8aa38-9227-6658-1e27-a1c08a6a63ec",
+   "company_id": "pinecrest.security",
+   "title": "Security Engineer, Cloud",
+   "type": "full_time",
+   "level": "mid",
+   "locations": [
+    "Bengaluru, India"
+   ],
+   "remote": "hybrid",
+   "remote_scope": "unknown",
+   "department": "Security",
+   "apply_url": "https://jobs.lever.co/pinecrest/4ef8aa38-9227-6658-1e27-a1c08a6a63ec",
+   "posted_at": "2026-12-20T13:06:00Z",
+   "first_seen_at": "2026-12-20T13:51:00Z",
+   "last_seen_at": "2026-12-21T08:18:00Z",
+   "is_repost": false,
+   "baseline": false,
+   "verified": false,
+   "source": "lever",
+   "shard": 48
+  },
+  {
+   "id": "keka:brightpath:4234623",
+   "company_id": "brightpath.school",
+   "title": "Product Management Intern",
+   "type": "internship",
+   "level": "intern",
+   "locations": [
+    "Bengaluru, India"
+   ],
+   "remote": "onsite",
+   "remote_scope": "unknown",
+   "department": "Product",
+   "apply_url": "https://brightpath.keka.com/careers/jobdetails/4234623",
+   "posted_at": "2026-12-20T11:48:00Z",
+   "first_seen_at": "2026-12-20T12:09:00Z",
+   "last_seen_at": "2026-12-21T08:18:00Z",
+   "is_repost": false,
+   "baseline": false,
+   "verified": true,
+   "source": "keka",
+   "salary": {
+    "text": "₹40,000 per month"
+   },
+   "shard": 17
+  },
+  {
+   "id": "ashby:tessellate:a38fd547-923a-7369-94e3-bf911a61dbe2",
+   "company_id": "tessellate.dev",
+   "title": "Developer Advocate",
+   "type": "full_time",
+   "level": "mid",
+   "locations": [
+    "Remote"
+   ],
+   "remote": "remote",
+   "remote_scope": "global",
+   "department": "Developer Relations",
+   "apply_url": "https://jobs.ashbyhq.com/tessellate/a38fd547-923a-7369-94e3-bf911a61dbe2",
+   "posted_at": "2026-12-20T10:12:00Z",
+   "first_seen_at": "2026-12-20T10:34:00Z",
+   "last_seen_at": "2026-12-21T08:18:00Z",
+   "is_repost": false,
+   "baseline": false,
+   "verified": true,
+   "source": "ashby",
+   "shard": 28
+  },
+  {
+   "id": "keka:saffrongrid:4250461",
+   "company_id": "saffrongrid.in",
+   "title": "Backend Engineer (Python)",
+   "type": "full_time",
+   "level": "mid",
+   "locations": [
+    "Hyderabad, India"
+   ],
+   "remote": "hybrid",
+   "remote_scope": "unknown",
+   "department": "Engineering",
+   "apply_url": "https://saffrongrid.keka.com/careers/jobdetails/4250461",
+   "posted_at": "2026-12-20T09:24:00Z",
+   "first_seen_at": "2026-12-20T09:57:00Z",
+   "last_seen_at": "2026-12-21T08:18:00Z",
+   "is_repost": false,
+   "baseline": false,
+   "verified": true,
+   "source": "keka",
+   "shard": 19
+  },
+  {
+   "id": "ashby:orbitly:1012f037-b64c-e422-8c38-fb2918f135d2",
+   "company_id": "orbitly.co",
+   "title": "Software Engineer, Routing",
+   "type": "full_time",
+   "level": "senior",
+   "locations": [
+    "Bengaluru, India"
+   ],
+   "remote": "onsite",
+   "remote_scope": "unknown",
+   "department": "Engineering",
+   "apply_url": "https://jobs.ashbyhq.com/orbitly/1012f037-b64c-e422-8c38-fb2918f135d2",
+   "posted_at": "2026-12-20T06:30:00Z",
+   "first_seen_at": "2026-12-20T07:16:00Z",
+   "last_seen_at": "2026-12-21T08:18:00Z",
+   "is_repost": false,
+   "baseline": false,
+   "verified": true,
+   "source": "ashby",
+   "shard": 9
+  },
+  {
+   "id": "lever:lumora:7f150524-34b9-b5df-9e77-69b10f4205b4",
+   "company_id": "lumorahealth.com",
+   "title": "QA Automation Engineer",
+   "type": "full_time",
+   "level": "junior",
+   "locations": [
+    "Hyderabad, India"
+   ],
+   "remote": "onsite",
+   "remote_scope": "unknown",
+   "department": "Quality",
+   "apply_url": "https://jobs.lever.co/lumora/7f150524-34b9-b5df-9e77-69b10f4205b4",
+   "first_seen_at": "2026-12-20T04:44:00Z",
+   "last_seen_at": "2026-12-21T08:18:00Z",
+   "is_repost": false,
+   "baseline": false,
+   "verified": true,
+   "source": "lever",
+   "shard": 27
+  },
+  {
+   "id": "greenhouse:tidewell:4274218",
+   "company_id": "tidewell.io",
+   "title": "Software Engineer, New Grad",
+   "type": "new_grad",
+   "level": "entry",
+   "locations": [
+    "Remote"
+   ],
+   "remote": "remote",
+   "remote_scope": "india",
+   "department": "Engineering",
+   "apply_url": "https://job-boards.greenhouse.io/tidewell/jobs/4274218",
+   "posted_at": "2026-12-20T01:18:00Z",
+   "first_seen_at": "2026-12-20T01:55:00Z",
+   "last_seen_at": "2026-12-21T08:18:00Z",
+   "is_repost": false,
+   "baseline": false,
+   "verified": true,
+   "source": "greenhouse",
+   "salary": {
+    "text": "₹18L - ₹22L per year"
+   },
+   "shard": 12
+  },
+  {
+   "id": "ashby:kitepay:95e761d1-7731-af10-506b-f2efc6f87718",
+   "company_id": "kitepay.in",
+   "title": "Risk Analyst",
+   "type": "full_time",
+   "level": "junior",
+   "locations": [
+    "Bengaluru, India"
+   ],
+   "remote": "onsite",
+   "remote_scope": "unknown",
+   "department": "Risk",
+   "apply_url": "https://jobs.ashbyhq.com/kitepay/95e761d1-7731-af10-506b-f2efc6f87718",
+   "posted_at": "2026-12-19T22:30:00Z",
+   "first_seen_at": "2026-12-19T23:09:00Z",
+   "last_seen_at": "2026-12-21T08:18:00Z",
+   "is_repost": false,
+   "baseline": false,
+   "verified": true,
+   "source": "ashby",
+   "shard": 60
+  },
+  {
+   "id": "greenhouse:fernhill:4290056",
+   "company_id": "fernhillrobotics.com",
+   "title": "Embedded Software Engineer",
+   "type": "full_time",
+   "level": "mid",
+   "locations": [
+    "Boston, MA, United States"
+   ],
+   "remote": "onsite",
+   "remote_scope": "unknown",
+   "department": "Hardware",
+   "apply_url": "https://job-boards.greenhouse.io/fernhill/jobs/4290056",
+   "posted_at": "2026-12-19T18:54:00Z",
+   "first_seen_at": "2026-12-19T19:27:00Z",
+   "last_seen_at": "2026-12-21T08:18:00Z",
+   "is_repost": false,
+   "baseline": false,
+   "verified": true,
+   "source": "greenhouse",
+   "shard": 61
+  },
+  {
+   "id": "greenhouse:monsoonlabs:4297975",
+   "company_id": "monsoonlabs.ai",
+   "title": "Data Engineer",
+   "type": "full_time",
+   "level": "mid",
+   "locations": [
+    "Hyderabad, India",
+    "Bengaluru, India"
+   ],
+   "remote": "hybrid",
+   "remote_scope": "unknown",
+   "department": "Data",
+   "apply_url": "https://job-boards.greenhouse.io/monsoonlabs/jobs/4297975",
+   "posted_at": "2026-12-19T15:30:00Z",
+   "first_seen_at": "2026-12-19T15:59:00Z",
+   "last_seen_at": "2026-12-21T08:18:00Z",
+   "is_repost": false,
+   "baseline": false,
+   "verified": true,
+   "source": "greenhouse",
+   "shard": 12
+  },
+  {
+   "id": "ashby:ledgerline:b2f14c94-2e05-319a-cb5c-74273f98e277",
+   "company_id": "ledgerline.app",
+   "title": "Customer Success Intern",
+   "type": "internship",
+   "level": "intern",
+   "locations": [
+    "Remote"
+   ],
+   "remote": "remote",
+   "remote_scope": "india",
+   "department": "Customer Success",
+   "apply_url": "https://jobs.ashbyhq.com/ledgerline/b2f14c94-2e05-319a-cb5c-74273f98e277",
+   "posted_at": "2026-12-19T12:18:00Z",
+   "first_seen_at": "2026-12-19T12:43:00Z",
+   "last_seen_at": "2026-12-21T08:18:00Z",
+   "is_repost": false,
+   "baseline": false,
+   "verified": true,
+   "source": "ashby",
+   "shard": 5
+  },
+  {
+   "id": "lever:quillmark:86734721-4cdd-2055-930d-6eaf14f4733f",
+   "company_id": "quillmark.io",
+   "title": "Engineering Manager, Editor",
+   "type": "full_time",
+   "level": "lead",
+   "locations": [
+    "London, United Kingdom"
+   ],
+   "remote": "hybrid",
+   "remote_scope": "unknown",
+   "department": "Engineering",
+   "apply_url": "https://jobs.lever.co/quillmark/86734721-4cdd-2055-930d-6eaf14f4733f",
+   "first_seen_at": "2026-12-19T10:41:00Z",
+   "last_seen_at": "2026-12-21T08:18:00Z",
+   "is_repost": false,
+   "baseline": false,
+   "verified": true,
+   "source": "lever",
+   "shard": 53
+  },
+  {
+   "id": "greenhouse:nimbusforge:4321732",
+   "company_id": "nimbusforge.cloud",
+   "title": "DevOps Engineer",
+   "type": "full_time",
+   "level": "mid",
+   "locations": [
+    "Pune, India"
+   ],
+   "remote": "onsite",
+   "remote_scope": "unknown",
+   "department": "Platform",
+   "apply_url": "https://job-boards.greenhouse.io/nimbusforge/jobs/4321732",
+   "posted_at": "2026-12-19T04:30:00Z",
+   "first_seen_at": "2026-12-19T05:01:00Z",
+   "last_seen_at": "2026-12-21T08:18:00Z",
+   "is_repost": false,
+   "baseline": false,
+   "verified": true,
+   "source": "greenhouse",
+   "shard": 30
+  },
+  {
+   "id": "keka:coralcommerce:4329651",
+   "company_id": "coralcommerce.in",
+   "title": "Software Engineer, Storefront",
+   "type": "full_time",
+   "level": "mid",
+   "locations": [
+    "Mumbai, India",
+    "Remote"
+   ],
+   "remote": "hybrid",
+   "remote_scope": "india",
+   "department": "Engineering",
+   "apply_url": "https://coralcommerce.keka.com/careers/jobdetails/4329651",
+   "posted_at": "2026-12-18T20:30:00Z",
+   "first_seen_at": "2026-12-18T21:08:00Z",
+   "last_seen_at": "2026-12-21T08:18:00Z",
+   "is_repost": false,
+   "baseline": false,
+   "verified": true,
+   "source": "keka",
+   "shard": 51
+  },
+  {
+   "id": "lever:hollowoak:12bd4ace-faec-bd38-9be4-bcfc49b64a08",
+   "company_id": "hollowoak.games",
+   "title": "Game Design Intern",
+   "type": "internship",
+   "level": "intern",
+   "locations": [
+    "Remote"
+   ],
+   "remote": "remote",
+   "remote_scope": "global",
+   "department": "Design",
+   "apply_url": "https://jobs.lever.co/hollowoak/12bd4ace-faec-bd38-9be4-bcfc49b64a08",
+   "first_seen_at": "2026-12-18T10:47:00Z",
+   "last_seen_at": "2026-12-21T08:18:00Z",
+   "is_repost": false,
+   "baseline": false,
+   "verified": true,
+   "source": "lever",
+   "shard": 34
+  },
+  {
+   "id": "keka:brightpath:4345489",
+   "company_id": "brightpath.school",
+   "title": "Backend Engineer (Go)",
+   "type": "full_time",
+   "level": "senior",
+   "locations": [
+    "Bengaluru, India"
+   ],
+   "remote": "hybrid",
+   "remote_scope": "unknown",
+   "department": "Engineering",
+   "apply_url": "https://brightpath.keka.com/careers/jobdetails/4345489",
+   "posted_at": "2026-12-18T02:30:00Z",
+   "first_seen_at": "2026-12-18T03:12:00Z",
+   "last_seen_at": "2026-12-21T08:18:00Z",
+   "is_repost": false,
+   "baseline": false,
+   "verified": true,
+   "source": "keka",
+   "shard": 59
+  },
+  {
+   "id": "lever:pinecrest:5790f82e-c1d3-fcff-2a3a-f4d46b0a18e8",
+   "company_id": "pinecrest.security",
+   "title": "Graduate Security Analyst",
+   "type": "new_grad",
+   "level": "entry",
+   "locations": [
+    "Hyderabad, India"
+   ],
+   "remote": "onsite",
+   "remote_scope": "unknown",
+   "department": "Security",
+   "apply_url": "https://jobs.lever.co/pinecrest/5790f82e-c1d3-fcff-2a3a-f4d46b0a18e8",
+   "posted_at": "2026-12-17T14:30:00Z",
+   "first_seen_at": "2026-12-17T14:49:00Z",
+   "last_seen_at": "2026-12-21T08:18:00Z",
+   "is_repost": false,
+   "baseline": false,
+   "verified": false,
+   "source": "lever",
+   "shard": 7
+  },
+  {
+   "id": "ashby:tessellate:0a097c97-6bf4-6c69-7d2c-af82eeeacbe2",
+   "company_id": "tessellate.dev",
+   "title": "Technical Writer",
+   "type": "full_time",
+   "level": "mid",
+   "locations": [
+    "Remote"
+   ],
+   "remote": "remote",
+   "remote_scope": "global",
+   "department": "Documentation",
+   "apply_url": "https://jobs.ashbyhq.com/tessellate/0a097c97-6bf4-6c69-7d2c-af82eeeacbe2",
+   "posted_at": "2026-12-17T03:30:00Z",
+   "first_seen_at": "2026-12-17T03:44:00Z",
+   "last_seen_at": "2026-12-21T08:18:00Z",
+   "is_repost": false,
+   "baseline": false,
+   "verified": true,
+   "source": "ashby",
+   "shard": 38
+  },
+  {
+   "id": "keka:saffrongrid:4369246",
+   "company_id": "saffrongrid.in",
+   "title": "Hardware Test Intern",
+   "type": "internship",
+   "level": "intern",
+   "locations": [
+    "Hyderabad, India"
+   ],
+   "remote": "onsite",
+   "remote_scope": "unknown",
+   "department": "Hardware",
+   "apply_url": "https://saffrongrid.keka.com/careers/jobdetails/4369246",
+   "posted_at": "2026-12-16T13:30:00Z",
+   "first_seen_at": "2026-12-16T14:15:00Z",
+   "last_seen_at": "2026-12-21T08:18:00Z",
+   "is_repost": false,
+   "baseline": false,
+   "verified": true,
+   "source": "keka",
+   "shard": 63
+  },
+  {
+   "id": "ashby:orbitly:d17f9aca-e01f-5057-ca02-135e92b1d3f2",
+   "company_id": "orbitly.co",
+   "title": "Mobile Engineer (Flutter)",
+   "type": "full_time",
+   "level": "mid",
+   "locations": [
+    "Bengaluru, India"
+   ],
+   "remote": "onsite",
+   "remote_scope": "unknown",
+   "department": "Mobile",
+   "apply_url": "https://jobs.ashbyhq.com/orbitly/d17f9aca-e01f-5057-ca02-135e92b1d3f2",
+   "posted_at": "2026-12-16T02:30:00Z",
+   "first_seen_at": "2026-12-16T03:00:00Z",
+   "last_seen_at": "2026-12-21T08:18:00Z",
+   "is_repost": false,
+   "baseline": false,
+   "verified": true,
+   "source": "ashby",
+   "shard": 36
+  },
+  {
+   "id": "lever:lumora:98289fcd-59a5-4a7b-b1fe-e08f57124242",
+   "company_id": "lumorahealth.com",
+   "title": "Associate Product Manager",
+   "type": "new_grad",
+   "level": "entry",
+   "locations": [
+    "Bengaluru, India"
+   ],
+   "remote": "hybrid",
+   "remote_scope": "unknown",
+   "department": "Product",
+   "apply_url": "https://jobs.lever.co/lumora/98289fcd-59a5-4a7b-b1fe-e08f57124242",
+   "first_seen_at": "2026-12-15T15:11:00Z",
+   "last_seen_at": "2026-12-21T08:18:00Z",
+   "is_repost": false,
+   "baseline": false,
+   "verified": true,
+   "source": "lever",
+   "shard": 44
+  },
+  {
+   "id": "ashby:kitepay:119a72d1-74c9-df6a-cc01-1cdd9474031b",
+   "company_id": "kitepay.in",
+   "title": "Software Engineering Intern, Summer 2027",
+   "type": "internship",
+   "level": "intern",
+   "locations": [
+    "Bengaluru, India"
+   ],
+   "remote": "onsite",
+   "remote_scope": "unknown",
+   "department": "Engineering",
+   "apply_url": "https://jobs.ashbyhq.com/kitepay/119a72d1-74c9-df6a-cc01-1cdd9474031b",
+   "posted_at": "2026-12-15T02:30:00Z",
+   "first_seen_at": "2026-12-15T02:45:00Z",
+   "last_seen_at": "2026-12-21T08:18:00Z",
+   "is_repost": false,
+   "baseline": false,
+   "verified": true,
+   "source": "ashby",
+   "salary": {
+    "text": "₹1L per month"
+   },
+   "shard": 2
+  },
+  {
+   "id": "greenhouse:tidewell:4400922",
+   "company_id": "tidewell.io",
+   "title": "Solutions Engineer",
+   "type": "full_time",
+   "level": "mid",
+   "locations": [
+    "Singapore"
+   ],
+   "remote": "hybrid",
+   "remote_scope": "unknown",
+   "department": "Sales",
+   "apply_url": "https://job-boards.greenhouse.io/tidewell/jobs/4400922",
+   "posted_at": "2026-12-14T16:30:00Z",
+   "first_seen_at": "2026-12-14T16:57:00Z",
+   "last_seen_at": "2026-12-21T08:18:00Z",
+   "is_repost": false,
+   "baseline": false,
+   "verified": true,
+   "source": "greenhouse",
+   "shard": 42
+  },
+  {
+   "id": "greenhouse:monsoonlabs:4408841",
+   "company_id": "monsoonlabs.ai",
+   "title": "Applied Scientist, LLMs",
+   "type": "full_time",
+   "level": "senior",
+   "locations": [
+    "Remote"
+   ],
+   "remote": "remote",
+   "remote_scope": "india",
+   "department": "Research",
+   "apply_url": "https://job-boards.greenhouse.io/monsoonlabs/jobs/4408841",
+   "posted_at": "2026-12-21T05:30:00Z",
+   "first_seen_at": "2026-12-21T06:10:00Z",
+   "last_seen_at": "2026-12-21T08:18:00Z",
+   "is_repost": false,
+   "baseline": false,
+   "verified": true,
+   "source": "greenhouse",
+   "shard": 27
+  },
+  {
+   "id": "keka:coralcommerce:4416760",
+   "company_id": "coralcommerce.in",
+   "title": "Growth Marketing Associate",
+   "type": "full_time",
+   "level": "junior",
+   "locations": [
+    "Mumbai, India"
+   ],
+   "remote": "onsite",
+   "remote_scope": "unknown",
+   "department": "Marketing",
+   "apply_url": "https://coralcommerce.keka.com/careers/jobdetails/4416760",
+   "posted_at": "2026-12-21T06:30:00Z",
+   "first_seen_at": "2026-11-11T06:30:00Z",
+   "last_seen_at": "2026-12-21T08:18:00Z",
+   "is_repost": true,
+   "baseline": false,
+   "verified": true,
+   "source": "keka",
+   "shard": 47
+  }
+ ]
+}
