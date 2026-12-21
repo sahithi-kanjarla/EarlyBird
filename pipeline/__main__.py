@@ -14,10 +14,10 @@ COMPANIES_FILE = DATA_DIR / "companies.yaml"
 STATE_FILE = DATA_DIR / "state" / "jobs_state.json.gz"
 FEED_FILE = DATA_DIR / "jobs.json"
 PROFILE_FILE = ROOT / "profile" / "profile.yaml"
+LEADS_FILE = DATA_DIR / "state" / "leads.json.gz"
 
 # Commands that exist in the PRD but are built in later phases.
 PLANNED = {
-    "discover": "Phase 4",
     "startups": "Phase 5",
     "opportunities": "Phase 6",
     "news": "Phase 6",
@@ -123,6 +123,54 @@ def cmd_seed(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_discover(args: argparse.Namespace) -> int:
+    from pipeline import discover as d
+    from pipeline.http import PoliteClient
+
+    settings = load_settings()
+    now = datetime.now(UTC)
+    sources = {
+        "registry": d.registry_leads,
+        "commoncrawl": d.commoncrawl_leads,
+        "hn": d.hn_leads,
+    }
+    wanted = list(sources) if args.source == "all" else [args.source]
+    leads = d.load_leads(LEADS_FILE)
+    with PoliteClient(settings.user_agent, cache_dir=CACHE_DIR / "http") as client:
+        for name in wanted:
+            try:
+                found = sources[name](client)
+            except Exception as exc:  # one broken source should not stop the others
+                print(f"{name}: failed ({type(exc).__name__}: {exc})")
+                continue
+            new = d.add_leads(leads, found, now)
+            print(f"{name}: {len(found)} boards found, {new} new")
+    d.save_leads(leads, LEADS_FILE)
+    pending = sum(lead.status == "pending" for lead in leads.values())
+    print(f"Leads: {len(leads)} total, {pending} waiting for `check`")
+    return 0
+
+
+def cmd_check(args: argparse.Namespace) -> int:
+    from pipeline import discover as d
+    from pipeline.http import PoliteClient
+
+    settings = load_settings()
+    now = datetime.now(UTC)
+    if not LEADS_FILE.exists():
+        print("No leads yet. Run `python -m pipeline discover` first.")
+        return 1
+    with PoliteClient(settings.user_agent, cache_dir=CACHE_DIR / "http", timeout=20) as client:
+        report = d.run_check(client, LEADS_FILE, COMPANIES_FILE, now, args.limit, args.workers)
+    print(f"Checked {report.checked} leads: {dict(report.statuses)}")
+    print(
+        f"Added {report.verified + report.unverified} companies "
+        f"({report.verified} verified, {report.unverified} not verified yet). "
+        f"{report.remaining} leads still to check."
+    )
+    return 0
+
+
 def cmd_planned(args: argparse.Namespace) -> int:
     print(f"'{args.command}' is not built yet ({PLANNED[args.command]}).")
     return 0
@@ -147,6 +195,13 @@ def build_parser() -> argparse.ArgumentParser:
     sp.add_argument("--limit", type=int, help="check at most N companies")
     sp.add_argument("--workers", type=int, default=16)
     sp.set_defaults(func=cmd_seed)
+    dp = sub.add_parser("discover", help="collect job boards to check -> data/state/leads")
+    dp.add_argument("--source", choices=["registry", "commoncrawl", "hn", "all"], default="all")
+    dp.set_defaults(func=cmd_discover)
+    cp = sub.add_parser("check", help="check a batch of leads -> data/companies.yaml")
+    cp.add_argument("--limit", type=int, default=300, help="leads to check this run")
+    cp.add_argument("--workers", type=int, default=16)
+    cp.set_defaults(func=cmd_check)
     for name, phase in PLANNED.items():
         sub.add_parser(name, help=f"not built yet ({phase})").set_defaults(func=cmd_planned)
     return parser

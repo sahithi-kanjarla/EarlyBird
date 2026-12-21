@@ -13,7 +13,7 @@ import hashlib
 import json
 import threading
 import time
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 from urllib.parse import urlparse
@@ -25,6 +25,11 @@ DEFAULT_INTERVAL = 0.25
 HOST_INTERVALS = {"api.lever.co": 1.0, "api.eu.lever.co": 1.0, "keka.com": 0.5}
 # Hosts that are one service behind many subdomains share one pacing slot.
 SHARED_HOSTS = (".keka.com",)
+# Data hosts whose robots.txt says "Disallow: /" for crawlers but, in its own comments,
+# invites downloads and API use: "of course you are welcome to download our data via
+# https" (data.commoncrawl.org) and "doesn't mean that you should not talk to the CDX
+# API" (index.commoncrawl.org). We only read their published index files.
+ROBOTS_DATA_HOSTS = {"data.commoncrawl.org", "index.commoncrawl.org"}
 RETRY_STATUS = {429, 500, 502, 503, 504}
 
 
@@ -36,6 +41,8 @@ class Fetched:
     status: int
     text: str
     from_cache: bool = False
+    content: bytes = b""  # raw body (for binary data such as gzip blocks)
+    headers: dict[str, str] = field(default_factory=dict)
 
     def json(self) -> Any:
         return json.loads(self.text)
@@ -83,23 +90,37 @@ class PoliteClient:
 
     # ---- public -------------------------------------------------------------
 
-    def get(self, url: str, params: dict[str, str] | None = None, cache: bool = True) -> Fetched:
-        """GET with robots check, per-host pacing, retries and (optionally) ETag caching."""
+    def get(
+        self,
+        url: str,
+        params: dict[str, str] | None = None,
+        cache: bool = True,
+        headers: dict[str, str] | None = None,
+    ) -> Fetched:
+        """GET with robots check, per-host pacing, retries and (optionally) ETag caching.
+        Extra `headers` (e.g. Range) turn the cache off."""
         full = str(httpx.URL(url, params=params))
         if not self.allowed(full):
             raise RobotsBlocked(full)
+        cache = cache and not headers
         cached = self._cache_read(full) if cache else None
-        headers = {"If-None-Match": cached["etag"]} if cached and cached.get("etag") else {}
-        resp = self._request(full, headers)
+        sent = dict(headers or {})
+        if cached and cached.get("etag"):
+            sent["If-None-Match"] = cached["etag"]
+        resp = self._request(full, sent)
         if resp.status_code == 304 and cached:
             return Fetched(full, 200, cached["text"], from_cache=True)
         if cache and resp.status_code == 200 and resp.headers.get("etag"):
             self._cache_write(full, resp.headers["etag"], resp.text)
-        return Fetched(full, resp.status_code, resp.text)
+        return Fetched(
+            full, resp.status_code, resp.text, content=resp.content, headers=dict(resp.headers)
+        )
 
     def allowed(self, url: str) -> bool:
         """True if robots.txt for the URL's host lets our User-Agent fetch it."""
         parts = urlparse(url)
+        if parts.netloc in ROBOTS_DATA_HOSTS:
+            return True
         origin = f"{parts.scheme}://{parts.netloc}"
         with self._lock:
             known = origin in self._robots
