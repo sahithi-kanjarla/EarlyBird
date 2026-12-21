@@ -1,31 +1,56 @@
-import { useEffect, useState } from 'react'
-import { BottomNav, Sidebar } from './components/Nav'
-import { PAGES, type Page } from './routes'
+import { CircleAlert } from 'lucide-react'
+import { useCallback, useEffect, useState } from 'react'
+import { JobDrawer } from './components/JobDrawer'
+import { MobileBar, Sidebar, type NavInfo } from './components/Sidebar'
+import { Card } from './components/ui'
+import { isFresh } from './lib/fresh'
 import { useStoredSet } from './lib/store'
 import { Jobs } from './pages/Jobs'
+import { Saved } from './pages/Saved'
+import { Soon } from './pages/Soon'
 import { Today } from './pages/Today'
+import { PAGES, parseRoute } from './routes'
+import type { Job } from './types'
 import { useFeed } from './useFeed'
 
-function readRoute(): { page: Page; saved: boolean } {
-  const [path, query] = window.location.hash.replace(/^#\/?/, '').split('?')
-  const page = (PAGES.find((p) => p.id === path)?.id ?? 'today') as Page
-  return { page, saved: query === 'saved' }
-}
-
-const SOON: Record<string, string> = {
-  startups: 'Recently funded startups, their open roles and founders, are on the way.',
-  programs: 'GSoC, Outreachy, LFX and other paid programs with deadlines are on the way.',
-  news: 'A short daily tech news digest is on the way.',
-  tracker: 'Track saved, applied, interview and offer stages here. For now, use Saved on the Jobs page.',
-  profile: 'Set your locations, roles and must-have companies here. For now, edit profile/profile.yaml.',
+function Loading() {
+  return (
+    <div className="space-y-6" aria-label="Loading jobs">
+      <div className="h-9 w-80 max-w-full animate-pulse rounded-lg bg-line/70" />
+      <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
+        {[0, 1, 2, 3].map((i) => (
+          <div key={i} className="h-[116px] animate-pulse rounded-xl bg-line/50" />
+        ))}
+      </div>
+      <div className="h-96 animate-pulse rounded-xl bg-line/40" />
+    </div>
+  )
 }
 
 export default function App() {
-  const [route, setRoute] = useState(readRoute)
+  const [hash, setHash] = useState(() => window.location.hash)
+  const [menu, setMenu] = useState(false)
+  const [collapsed, setCollapsed] = useState(() => localStorage.getItem('jobscoop:sidebar') === 'collapsed')
+  const [openId, setOpenId] = useState<string | null>(null)
   const feed = useFeed()
-  const [saved, toggleSaved] = useStoredSet('earlybird:saved')
-  const [hidden, toggleHidden] = useStoredSet('earlybird:hidden')
+  const saved = useStoredSet('jobscoop:saved', 'earlybird:saved')
+  const hidden = useStoredSet('jobscoop:hidden', 'earlybird:hidden')
   const [now, setNow] = useState(() => new Date())
+  const route = parseRoute(hash)
+  const page = PAGES.find((p) => p.id === route.page)!
+
+  // Remember the sidebar choice; "[" toggles it.
+  useEffect(() => {
+    localStorage.setItem('jobscoop:sidebar', collapsed ? 'collapsed' : 'open')
+  }, [collapsed])
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      const typing = e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement
+      if (e.key === '[' && !typing && !e.metaKey && !e.ctrlKey) setCollapsed((c) => !c)
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [])
 
   useEffect(() => {
     const id = setInterval(() => setNow(new Date()), 60_000)
@@ -34,50 +59,72 @@ export default function App() {
 
   useEffect(() => {
     const onHash = () => {
-      setRoute(readRoute())
+      setHash(window.location.hash)
+      setOpenId(null)
       window.scrollTo(0, 0)
     }
     window.addEventListener('hashchange', onHash)
     return () => window.removeEventListener('hashchange', onHash)
   }, [])
 
-  const label = PAGES.find((p) => p.id === route.page)?.label
   useEffect(() => {
-    document.title = route.page === 'today' ? 'Earlybird' : `${label} - Earlybird`
-  }, [route.page, label])
+    document.title = route.page === 'today' ? 'JobScoop' : `${page.label} · JobScoop`
+  }, [route.page, page.label])
+
+  const openJob = useCallback((j: Job) => setOpenId(j.id), [])
+  const closeJob = useCallback(() => setOpenId(null), [])
+
+  const ready = feed.status === 'ready' ? feed : null
+  const nav: NavInfo = {
+    page: route.page,
+    now,
+    counts: {
+      jobs: ready ? ready.feed.jobs.filter((j) => isFresh(j, 24, now) && !hidden.items.has(j.id)).length : undefined,
+      saved: saved.items.size,
+    },
+    feed: ready ? { generatedAt: ready.feed.generated_at, companies: Object.keys(ready.feed.companies).length, sample: ready.sample } : undefined,
+  }
 
   let body: React.ReactNode
   if (feed.status === 'loading') {
-    body = <p className="text-slate">Loading jobs...</p>
+    body = <Loading />
   } else if (feed.status === 'error') {
     body = (
-      <div className="max-w-xl rounded-xl border border-mist bg-card p-6">
-        <h1 className="font-display text-xl font-bold">No job data yet</h1>
-        <p className="mt-2 text-slate">
-          {feed.message === 'missing'
-            ? 'Fetch jobs first, then reload this page:'
-            : `Couldn't load jobs (${feed.message}). Check the pipeline ran, then reload:`}
-        </p>
-        <code className="mt-3 block rounded-lg bg-haze px-3 py-2 text-sm">uv run python -m pipeline jobs</code>
-      </div>
+      <Card className="max-w-xl p-6">
+        <div className="flex items-center gap-2 text-ink">
+          <CircleAlert className="size-5 text-fresh-ink" aria-hidden />
+          <h1 className="text-lg font-semibold">Couldn't load jobs</h1>
+        </div>
+        <p className="mt-2 text-sm text-muted">The feed answered with {feed.message}. Check the pipeline ran, then reload:</p>
+        <code className="mt-3 block rounded-lg bg-subtle px-3 py-2 text-sm text-ink-2">uv run python -m pipeline jobs</code>
+      </Card>
     )
-  } else if (route.page === 'today' || route.page === 'jobs') {
-    const props = { feed: feed.feed, now, saved, hidden, toggleSaved, toggleHidden }
-    body = route.page === 'today' ? <Today {...props} /> : <Jobs key={String(route.saved)} {...props} startSaved={route.saved} />
   } else {
-    body = (
-      <div className="max-w-xl">
-        <h1 className="font-display text-3xl font-bold">{label}</h1>
-        <p className="mt-3 text-slate">{SOON[route.page]}</p>
-      </div>
-    )
+    const props = { feed: feed.feed, now, saved, hidden, openJob }
+    if (route.page === 'today') body = <Today {...props} />
+    else if (route.page === 'jobs') body = <Jobs key={hash} {...props} initial={route.filters} />
+    else if (route.page === 'saved') body = <Saved {...props} />
+    else body = <Soon page={page} />
   }
+
+  const open = ready && openId ? (ready.feed.jobs.find((j) => j.id === openId) ?? null) : null
 
   return (
     <div className="flex min-h-dvh">
-      <Sidebar page={route.page} />
-      <main className="min-w-0 flex-1 px-4 pt-6 pb-24 sm:px-8 md:pb-10 lg:px-12">{body}</main>
-      <BottomNav page={route.page} />
+      <Sidebar info={nav} collapsed={collapsed} onToggle={() => setCollapsed((c) => !c)} />
+      <div className="flex min-w-0 flex-1 flex-col">
+        <MobileBar info={nav} open={menu} setOpen={setMenu} />
+        <main className="mx-auto w-full max-w-[1280px] flex-1 px-4 py-6 sm:px-6 lg:px-10 lg:py-10">{body}</main>
+      </div>
+      <JobDrawer
+        job={open}
+        company={open ? ready?.feed.companies[open.company_id] : undefined}
+        now={now}
+        saved={open ? saved.items.has(open.id) : false}
+        onSave={() => open && saved.toggle(open.id)}
+        onHide={route.page === 'saved' || !open ? undefined : () => hidden.toggle(open.id)}
+        onClose={closeJob}
+      />
     </div>
   )
 }

@@ -1,105 +1,209 @@
-import { ArrowRight, Award, Newspaper, Rocket } from 'lucide-react'
+import { ArrowRight, Award, Briefcase, Globe2, MapPin, Newspaper, Rocket, Sunrise } from 'lucide-react'
+import type { ReactNode } from 'react'
 import { JobRow } from '../components/JobRow'
-import { DEFAULT_FILTERS, filterJobs, inIndia } from '../lib/filter'
+import { PageHeader } from '../components/Page'
+import { Card, CardHeader, CompanyAvatar } from '../components/ui'
+import { cx } from '../lib/cx'
+import { DEFAULT_FILTERS, filterJobs } from '../lib/filter'
 import { isFresh, sinceLabel } from '../lib/fresh'
-import type { Feed } from '../types'
+import { countBy, perDay, summary, topCompanies } from '../lib/stats'
+import { jobsHref } from '../routes'
+import type { PageProps } from './types'
 
-interface Props {
-  feed: Feed
-  now: Date
-  saved: Set<string>
-  hidden: Set<string>
-  toggleSaved: (id: string) => void
-  toggleHidden: (id: string) => void
-}
-
-function Stat({ label, value, href }: { label: string; value: number; href?: string }) {
-  const body = (
-    <>
-      <div className="font-display text-3xl font-bold tabular-nums">{value}</div>
-      <div className="mt-0.5 text-sm text-slate">{label}</div>
-    </>
-  )
-  const cls = 'rounded-xl border border-mist bg-card px-4 py-3'
-  return href ? (
-    <a href={href} className={`${cls} hover:border-slate/40`}>
-      {body}
-    </a>
-  ) : (
-    <div className={cls}>{body}</div>
-  )
-}
-
-function Upcoming({ icon: Icon, title, text }: { icon: typeof Rocket; title: string; text: string }) {
+function Kpi({ href, label, value, sub, icon, accent }: { href: string; label: string; value: number; sub: string; icon: ReactNode; accent?: boolean }) {
   return (
-    <div className="rounded-xl border border-dashed border-mist p-4">
-      <div className="flex items-center gap-2 font-display font-medium">
-        <Icon className="size-4 text-slate" aria-hidden /> {title}
+    <a href={href} className="group relative overflow-hidden rounded-xl border border-line bg-surface p-4 shadow-card transition-all hover:border-line-strong hover:shadow-pop">
+      {accent && <span className="bg-fresh-gradient absolute inset-x-0 top-0 h-0.5" aria-hidden />}
+      <div className="flex items-center justify-between">
+        <span className="text-[13px] font-medium text-muted">{label}</span>
+        <span className={cx('grid size-7 place-items-center rounded-lg', accent ? 'bg-fresh-soft text-fresh-ink' : 'bg-subtle text-muted')}>{icon}</span>
       </div>
-      <p className="mt-1 text-sm text-slate">{text}</p>
+      <div className="mt-2 text-[30px] leading-none font-semibold tracking-[-0.02em] text-ink tabular-nums">{value}</div>
+      <div className="mt-2 flex items-center justify-between text-xs text-muted">
+        <span>{sub}</span>
+        <ArrowRight className="size-3.5 -translate-x-1 opacity-0 transition-all group-hover:translate-x-0 group-hover:opacity-100" aria-hidden />
+      </div>
+    </a>
+  )
+}
+
+/** New roles per day: a single-series bar chart. Today's bar is black, the rest grey. */
+function WeekChart({ days }: { days: { label: string; count: number }[] }) {
+  const max = Math.max(1, ...days.map((d) => d.count))
+  return (
+    <div className="px-5 pb-5">
+      <div className="flex h-32 items-end gap-2" role="img" aria-label={days.map((d) => `${d.label}: ${d.count}`).join(', ')}>
+        {days.map((d, i) => {
+          const today = i === days.length - 1
+          return (
+            <div key={d.label} className="group flex h-full flex-1 flex-col items-center justify-end gap-1.5" title={`${d.count} new on ${d.label}`}>
+              <span className={cx('text-[11px] font-semibold tabular-nums', today ? 'text-fresh-ink' : 'text-muted')}>{d.count}</span>
+              <div
+                className={cx('w-full max-w-7 rounded-t-[4px] transition-opacity group-hover:opacity-80', today ? 'bg-fresh-gradient' : 'bg-[#e4e4e7]')}
+                style={{ height: `${Math.max(4, (d.count / max) * 100)}%` }}
+              />
+            </div>
+          )
+        })}
+      </div>
+      <div className="mt-2 flex gap-2 border-t border-line pt-2">
+        {days.map((d, i) => (
+          <span key={d.label} className={cx('flex-1 text-center text-[11px]', i === days.length - 1 ? 'font-semibold text-ink' : 'text-muted')}>
+            {d.label}
+          </span>
+        ))}
+      </div>
     </div>
   )
 }
 
-export function Today({ feed, now, saved, hidden, toggleSaved, toggleHidden }: Props) {
-  const fresh24 = feed.jobs.filter((j) => isFresh(j, 24, now) && !hidden.has(j.id))
-  const fresh48 = feed.jobs.filter((j) => isFresh(j, 48, now) && !hidden.has(j.id))
-  const india = fresh48.filter(inIndia).length
-  const top = filterJobs(feed.jobs, feed.companies, { ...DEFAULT_FILTERS, hours: 48 }, saved, hidden, now).slice(0, 8)
+function TypeMeters({ counts, total }: { counts: Record<string, number>; total: number }) {
+  const rows = [
+    { id: 'full_time' as const, label: 'Full-time' },
+    { id: 'internship' as const, label: 'Internships' },
+    { id: 'new_grad' as const, label: 'New grad' },
+  ]
+  return (
+    <ul className="space-y-1 px-2 pb-3">
+      {rows.map((r) => {
+        const n = counts[r.id] ?? 0
+        return (
+          <li key={r.id}>
+            <a href={jobsHref({ type: r.id, hours: 48 })} className="block rounded-lg px-3 py-2 hover:bg-subtle">
+              <div className="flex items-baseline justify-between text-sm">
+                <span className="font-medium text-ink-2">{r.label}</span>
+                <span className="font-semibold text-ink tabular-nums">{n}</span>
+              </div>
+              <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-subtle">
+                <div className="h-full rounded-full bg-brand" style={{ width: `${total ? (n / total) * 100 : 0}%` }} />
+              </div>
+            </a>
+          </li>
+        )
+      })}
+    </ul>
+  )
+}
+
+const NEXT = [
+  { icon: Rocket, title: 'Hidden startups', text: 'Funded teams that hire quietly.' },
+  { icon: Award, title: 'Programs closing soon', text: 'GSoC, Outreachy, LFX and more.' },
+  { icon: Newspaper, title: 'Tech today', text: 'Eight headlines, one line each.' },
+]
+
+export function Today({ feed, now, saved, hidden, openJob }: PageProps) {
+  const visible = feed.jobs.filter((j) => !hidden.items.has(j.id))
+  const s = summary(visible, now)
+  const top = filterJobs(feed.jobs, feed.companies, { ...DEFAULT_FILTERS, hours: 48 }, saved.items, hidden.items, now)
+  const fresh48 = visible.filter((j) => isFresh(j, 48, now))
+  const companies = topCompanies(fresh48, feed.companies)
   const hour = now.getHours()
   const greeting = hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening'
+  const date = now.toLocaleDateString('en', { weekday: 'long', day: 'numeric', month: 'long' })
   const boards = Object.keys(feed.companies).length
 
   return (
-    <div className="grid gap-8 xl:grid-cols-[minmax(0,1fr)_280px]">
-      <div className="min-w-0">
-        <p className="text-slate">{greeting}</p>
-        <h1 className="mt-1 max-w-[22ch] font-display text-3xl leading-tight font-bold sm:text-4xl">
-          {fresh24.length === 1 ? '1 role opened' : `${fresh24.length} roles opened`} in the last 24 hours
-        </h1>
-        <p className="mt-2 text-sm text-slate">
-          Checked {sinceLabel(feed.generated_at, now)}, straight from the careers pages of {boards} companies with
-          jobs this week.
-        </p>
-
-        <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
-          <Stat label="New in 24h" value={fresh24.length} href="#/jobs" />
-          <Stat label="New in 48h" value={fresh48.length} href="#/jobs" />
-          <Stat label="In India, 48h" value={india} />
-          <Stat label="Saved by you" value={saved.size} href="#/jobs?saved" />
-        </div>
-
-        <div className="mt-8 flex items-baseline justify-between">
-          <h2 className="font-display text-xl font-medium">Freshest jobs</h2>
-          <a href="#/jobs" className="inline-flex items-center gap-1 text-sm font-bold text-sky hover:underline">
-            See all jobs <ArrowRight className="size-4" aria-hidden />
+    <div className="space-y-6">
+      <PageHeader
+        eyebrow={`${greeting} · ${date}`}
+        title={
+          <>
+            <span className="text-fresh-ink tabular-nums">{s.in24h}</span> new {s.in24h === 1 ? 'role' : 'roles'} in the last 24 hours
+          </>
+        }
+        sub={`Straight from the careers pages of ${boards} companies. Checked ${sinceLabel(feed.generated_at, now)}.`}
+        actions={
+          <a href="#/jobs" className="inline-flex h-10 items-center gap-1.5 rounded-lg bg-brand px-4 text-sm font-semibold text-white hover:bg-[#27272a]">
+            Browse jobs <ArrowRight className="size-4" aria-hidden />
           </a>
-        </div>
-        {top.length ? (
-          <ul className="mt-2">
-            {top.map((j) => (
-              <JobRow
-                key={j.id}
-                job={j}
-                company={feed.companies[j.company_id]}
-                now={now}
-                saved={saved.has(j.id)}
-                onSave={() => toggleSaved(j.id)}
-                onHide={() => toggleHidden(j.id)}
-              />
-            ))}
-          </ul>
-        ) : (
-          <p className="mt-4 text-slate">Nothing new in the last 48 hours. Run the pipeline again to check for new jobs.</p>
-        )}
+        }
+      />
+
+      <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
+        <Kpi accent href={jobsHref()} label="New in 24 hours" value={s.in24h} sub={`${s.in3h} in the last 3 hours`} icon={<Sunrise className="size-4" />} />
+        <Kpi href={jobsHref({ hours: 48 })} label="New in 48 hours" value={s.in48h} sub="Still early to apply" icon={<Briefcase className="size-4" />} />
+        <Kpi href={jobsHref({ hours: 48, location: 'India' })} label="In India" value={s.india48} sub="Last 48 hours" icon={<MapPin className="size-4" />} />
+        <Kpi href={jobsHref({ hours: 48, remoteOnly: true })} label="Remote" value={s.remote48} sub="Last 48 hours" icon={<Globe2 className="size-4" />} />
       </div>
 
-      <aside className="space-y-3">
-        <h2 className="font-display text-sm font-medium text-slate">Coming next</h2>
-        <Upcoming icon={Rocket} title="Hidden startups" text="Recently funded teams that hire quietly, with their open roles." />
-        <Upcoming icon={Award} title="Programs closing soon" text="GSoC, Outreachy, LFX and paid fellowships, with deadlines." />
-        <Upcoming icon={Newspaper} title="Tech today" text="Eight headlines a day, one line each." />
-      </aside>
+      <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_340px]">
+        <Card className="min-w-0 self-start overflow-hidden">
+          <CardHeader
+            title="Freshest roles"
+            sub="Posted in the last 48 hours, newest first"
+            action={
+              <a href={jobsHref({ hours: 48 })} className="inline-flex shrink-0 items-center gap-1 text-[13px] font-semibold text-brand hover:underline">
+                View all <ArrowRight className="size-3.5" aria-hidden />
+              </a>
+            }
+          />
+          {top.length ? (
+            <ul className="border-t border-line">
+              {top.slice(0, 7).map((j) => (
+                <JobRow
+                  key={j.id}
+                  job={j}
+                  company={feed.companies[j.company_id]}
+                  now={now}
+                  saved={saved.items.has(j.id)}
+                  onSave={() => saved.toggle(j.id)}
+                  onHide={() => hidden.toggle(j.id)}
+                  onOpen={() => openJob(j)}
+                />
+              ))}
+            </ul>
+          ) : (
+            <p className="border-t border-line px-5 py-10 text-center text-sm text-muted">Nothing new in the last 48 hours. Run the pipeline again to check.</p>
+          )}
+          {top.length > 7 && (
+            <a href={jobsHref({ hours: 48 })} className="block border-t border-line px-5 py-3 text-center text-[13px] font-semibold text-ink-2 hover:bg-subtle">
+              See {top.length - 7} more from the last 48 hours
+            </a>
+          )}
+        </Card>
+
+        <div className="space-y-6">
+          <Card>
+            <CardHeader title="New roles this week" sub="By the day they were posted" />
+            <WeekChart days={perDay(visible, now)} />
+          </Card>
+          <Card>
+            <CardHeader title="By role type" sub="Last 48 hours" />
+            <TypeMeters counts={countBy(fresh48, (j) => j.type)} total={fresh48.length} />
+          </Card>
+          <Card>
+            <CardHeader title="Most active companies" sub="Most new roles in 48 hours" />
+            <ul className="px-2 pb-3">
+              {companies.map((c) => (
+                <li key={c.id}>
+                  <a href={jobsHref({ hours: 48, query: c.name })} className="flex items-center gap-3 rounded-lg px-3 py-2 hover:bg-subtle">
+                    <CompanyAvatar id={c.id} name={c.name} size="sm" />
+                    <span className="flex-1 truncate text-sm font-medium text-ink-2">{c.name}</span>
+                    <span className="text-sm font-semibold text-ink tabular-nums">{c.count}</span>
+                  </a>
+                </li>
+              ))}
+              {!companies.length && <li className="px-3 py-2 text-sm text-muted">No new roles yet.</li>}
+            </ul>
+          </Card>
+          <Card>
+            <CardHeader title="Coming next" />
+            <ul className="space-y-1 px-2 pb-3">
+              {NEXT.map(({ icon: Icon, title, text }) => (
+                <li key={title} className="flex items-start gap-3 rounded-lg px-3 py-2">
+                  <span className="grid size-7 shrink-0 place-items-center rounded-lg bg-subtle text-muted">
+                    <Icon className="size-4" aria-hidden />
+                  </span>
+                  <span>
+                    <span className="block text-sm font-medium text-ink-2">{title}</span>
+                    <span className="block text-xs text-muted">{text}</span>
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </Card>
+        </div>
+      </div>
     </div>
   )
 }

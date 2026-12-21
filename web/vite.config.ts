@@ -16,7 +16,7 @@ function feedFiles(): string[] {
 /** Serve the pipeline's data/*.json at ./data/ in dev, and copy it into the build. */
 function pipelineData(): Plugin {
   return {
-    name: 'earlybird-pipeline-data',
+    name: 'jobscoop-pipeline-data',
     configureServer(server) {
       server.middlewares.use((req, res, next) => {
         const name = req.url?.split('?')[0].replace(/^\/data\//, '')

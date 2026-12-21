@@ -1,10 +1,18 @@
 import { useCallback, useEffect, useState } from 'react'
 
-/** A set of ids kept in this browser's localStorage (saved jobs, hidden jobs). */
-export function useStoredSet(key: string): [Set<string>, (id: string) => void] {
+export interface StoredSet {
+  items: Set<string>
+  toggle: (id: string) => void
+  clear: () => void
+}
+
+/** A set of ids kept in this browser's localStorage (saved jobs, hidden jobs).
+ *  `oldKey` is read once when `key` is empty, so data saved under an earlier name is kept. */
+export function useStoredSet(key: string, oldKey?: string): StoredSet {
   const [items, setItems] = useState<Set<string>>(() => {
     try {
-      return new Set(JSON.parse(localStorage.getItem(key) ?? '[]'))
+      const raw = localStorage.getItem(key) ?? (oldKey ? localStorage.getItem(oldKey) : null)
+      return new Set(JSON.parse(raw ?? '[]'))
     } catch {
       return new Set()
     }
@@ -20,5 +28,6 @@ export function useStoredSet(key: string): [Set<string>, (id: string) => void] {
       return next
     })
   }, [])
-  return [items, toggle]
+  const clear = useCallback(() => setItems(new Set()), [])
+  return { items, toggle, clear }
 }
