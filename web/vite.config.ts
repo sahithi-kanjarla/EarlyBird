@@ -1,9 +1,43 @@
+import { existsSync, readFileSync } from 'node:fs'
+import { resolve } from 'node:path'
 import tailwindcss from '@tailwindcss/vite'
 import react from '@vitejs/plugin-react'
-import { defineConfig } from 'vite'
+import { defineConfig, type Plugin } from 'vite'
+
+const DATA_DIR = resolve(import.meta.dirname, '../data')
+const FEEDS = ['jobs.json']
+
+/** Serve the pipeline's data/*.json at ./data/ in dev, and copy it into the build. */
+function pipelineData(): Plugin {
+  return {
+    name: 'earlybird-pipeline-data',
+    configureServer(server) {
+      server.middlewares.use((req, res, next) => {
+        const name = req.url?.split('?')[0].replace(/^\/data\//, '')
+        if (!req.url?.startsWith('/data/') || !name || !FEEDS.includes(name)) return next()
+        const file = resolve(DATA_DIR, name)
+        if (!existsSync(file)) {
+          res.statusCode = 404
+          res.end('Run `uv run python -m pipeline jobs` first.')
+          return
+        }
+        res.setHeader('Content-Type', 'application/json')
+        res.end(readFileSync(file))
+      })
+    },
+    generateBundle() {
+      for (const name of FEEDS) {
+        const file = resolve(DATA_DIR, name)
+        if (existsSync(file)) {
+          this.emitFile({ type: 'asset', fileName: `data/${name}`, source: readFileSync(file) })
+        }
+      }
+    },
+  }
+}
 
 // base './' so the build works under any GitHub Pages sub-path or on Vercel.
 export default defineConfig({
   base: './',
-  plugins: [react(), tailwindcss()],
+  plugins: [react(), tailwindcss(), pipelineData()],
 })
