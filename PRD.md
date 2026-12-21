@@ -120,7 +120,7 @@ Configurable. Default signals: raised under about $5M or seed stage, team under 
 - `JobPosting` structured data (JSON-LD) on any careers page.
 - Last resort for pages with nothing above: Crawl4AI or Firecrawl Local, run locally.
 
-**Company discovery:** yc-oss API (hiring companies), Common Crawl index (pages under ATS domains reveal company slugs), crt.sh certificate search (subdomain-based ATS like `*.keka.com`, `*.darwinbox.in`, `*.myworkdayjobs.com`), official free job board APIs used only to discover new companies, user submissions.
+**Company discovery:** yc-oss API (hiring companies), the career-ops employer registry (CC BY 4.0), Hacker News "Who is hiring?" threads (board and company links only), Common Crawl index (pages under ATS domains reveal company slugs), crt.sh certificate search (subdomain-based ATS like `*.keka.com`, `*.darwinbox.in`, `*.myworkdayjobs.com`), official free job board APIs used only to discover new companies, user submissions.
 
 **Startups / funding:** funding news RSS (TechCrunch, Crunchbase News, Inc42, Entrackr, YourStory), Google News RSS search queries ("raises seed", "Series A" + region), SEC EDGAR Form D filings, accelerator and VC portfolio pages (YC, Techstars, Antler, Peak XV/Surge, Accel, Lightspeed, Elevation, Sequoia, a16z), regional incubators (for the owner: **T-Hub, T-Works**, WE Hub, IIIT-H incubator; make the list configurable per user), Product Hunt API, company blogs/press pages. A free LLM extracts company, round, amount, investors and date from news, batched and cached. Founders: public names and profile links from YC pages and company team pages only. Never build a database of personal emails.
 
@@ -161,6 +161,12 @@ Example fields: name, grad year, degree, locations, remote rules (e.g. "US remot
 - Crawl4AI (Apache-2.0) and Firecrawl Local: fallback page extraction.
 
 ## 11. Phases (build in this order, stop after each)
+
+> **Order change (agreed 2026-12-21):** company discovery from Phase 4 (Keka fetcher,
+> discovery and checking of new companies, the checking schedule) was moved up to run
+> right after Phase 2, before Phase 3. The rest of Phase 4 (more ATS fetchers, scheduled
+> GitHub runs) stays where it is. Darwinbox is skipped for now: its job lists sit behind
+> a bot check and answer "not allowed" even in a normal browser.
 
 ### Phase 0: Research and scaffold
 - Read the reference repos above (README, structure, how data flows). Write `docs/research.md`: what to learn from each, what to avoid.

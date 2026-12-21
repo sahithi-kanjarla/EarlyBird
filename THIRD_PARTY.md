@@ -3,7 +3,22 @@
 Code or data adapted from other projects is listed here with its license.
 Reference repos studied for ideas only are listed in `docs/research.md`.
 
-No third-party code or data has been copied into this repo yet.
+## Data
+
+- **What:** company names and job board ids in `data/companies.yaml` that carry the source
+  `career-ops` (read at run time by `python -m pipeline discover`, then checked by us)
+- **From:** career-ops employer registry, https://github.com/santifer/career-ops/tree/main/employers
+  (licensor and database maker: Santiago Fernández de Valderrama)
+- **License:** CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/)
+- **Changes:** we keep only Greenhouse, Lever, Ashby and Keka boards, drop retired rows,
+  check each board live and confirm it against the company's website before use.
+
+Common Crawl's URL index and Hacker News (via the HN Search API by Algolia) are read
+only to find job board links; nothing from them is copied into the repo.
+
+## Code
+
+No third-party code has been copied into this repo yet.
 
 When something is added, list it as:
 

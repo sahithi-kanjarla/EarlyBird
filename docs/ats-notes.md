@@ -82,6 +82,30 @@ with `If-None-Match` returns **304 Not Modified** (checked on Greenhouse and Ash
 - `workplaceType` can be `null` (66 of 172 Notion jobs).
 - `isListed` was `true` on every job seen. Still skip any job where it is `false`.
 
+## Keka
+
+Checked live 2026-12-21 (scimplify, bondada, dashtech, nhpl, perceptyne).
+
+- One host per company: `https://<slug>.keka.com`. robots.txt: `Disallow: /`,
+  `Allow: /careers`. Everything we call is under `/careers`.
+- Job list: `GET /careers/api/jobs/default/active` returns a JSON array (works for both
+  the plain Keka page and custom-designed career portals; the portal's own call is
+  `/careers/api/embedjobs/default/active/<portal id>` with the same shape).
+- Fields: `id`, `title`, `description` (HTML), `excerpt`, `departmentName`,
+  `jobLocations[]` (`name`, `city`, `state`, `countryName`), `jobType` (number, meaning
+  not documented: classify from the title), `experience`, `salaryRange`
+  (`minimum`, `maximum`, `currency`; zeros mean not shown), `salaryRangeFormat`,
+  `publishedOn` (ISO, UTC, 1-7 fraction digits), `publishedSinceDays`, `skillNames`.
+- Job page: `/careers/jobdetails/<id>`.
+- Unknown slug: 302 to `/careers/Content/TenantNotFound.html` ("Invalid Tenant", 200).
+- No ETag. A big board is about 1 MB, so the 12-hour schedule matters.
+
+## Darwinbox (skipped)
+
+Checked 2026-12-21 (1mg, noventiq). The page calls `/ms/candidateapi/job/alljobs`, which
+answers 422 "not allowed" in a normal browser and a Cloudflare challenge to scripts.
+Not usable without getting around a bot check, which we do not do.
+
 ## What this means for Phase 1
 
 1. Freshness: Greenhouse `first_published`, Ashby `publishedAt`, Lever `createdAt` (least
