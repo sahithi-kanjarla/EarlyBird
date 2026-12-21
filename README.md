@@ -3,6 +3,8 @@
 Fresh jobs and internships (posted in the last 24-48 hours), straight from company
 careers pages. Work in progress: see `PRD.md` for the plan and phases.
 
+Created by **Sahithi Kanjarla** ([@sahithi-kanjarla](https://github.com/sahithi-kanjarla)).
+
 ## Layout
 
 | Path | What |
