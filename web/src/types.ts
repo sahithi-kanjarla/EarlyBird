@@ -22,7 +22,6 @@ export interface Job {
   remote: Remote
   remote_scope: RemoteScope
   department?: string
-  description?: string
   apply_url: string
   posted_at?: string
   first_seen_at: string
@@ -30,9 +29,14 @@ export interface Job {
   is_repost: boolean
   baseline: boolean
   verified: boolean
-  verify_reasons: string[]
   salary?: Salary
   source: string
+  shard: number // data/details/NN.json holds this job's details
+}
+
+export interface JobDetails {
+  description?: string
+  verify_reasons?: string[]
 }
 
 export interface CompanyInfo {

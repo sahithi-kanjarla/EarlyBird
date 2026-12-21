@@ -66,6 +66,12 @@ def test_first_run_writes_feed_and_rerun_adds_nothing(client, tmp_path):
     }
     ids = [j["id"] for j in data["jobs"]]
     assert len(ids) == len(set(ids))
+    first = data["jobs"][0]
+    assert "description" not in first and "verify_reasons" not in first
+    detail = json.loads(
+        (tmp_path / "details" / f"{first['shard']:02d}.json").read_text(encoding="utf-8")
+    )[first["id"]]
+    assert detail["verify_reasons"] and detail["description"]
 
     report2, feed2 = do_run(client, tmp_path, NOW + timedelta(hours=1))
     assert report2.merge.new == [] and report2.merge.closed == []

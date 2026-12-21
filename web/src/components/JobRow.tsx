@@ -1,5 +1,6 @@
 import { BadgeCheck, Bookmark, BookmarkCheck, ChevronDown, EyeOff, ExternalLink, ShieldAlert } from 'lucide-react'
 import { useState } from 'react'
+import { useJobDetails } from '../lib/details'
 import { ageLabel, hoursAgo } from '../lib/fresh'
 import type { CompanyInfo, Job } from '../types'
 
@@ -62,6 +63,7 @@ interface Props {
 
 export function JobRow({ job, company, now, saved, onSave, onHide }: Props) {
   const [open, setOpen] = useState(false)
+  const details = useJobDetails(job, open)
   const age = ageLabel(job, now)
   const recent = (hoursAgo(job, now) ?? 99) < 3
   const where = job.locations.slice(0, 3).join(' / ') + (job.locations.length > 3 ? ` +${job.locations.length - 3}` : '')
@@ -133,19 +135,27 @@ export function JobRow({ job, company, now, saved, onSave, onHide }: Props) {
       </div>
       {open && (
         <div className="mb-4 rounded-xl bg-haze/70 p-4 text-[15px] leading-relaxed">
-          {job.description ? (
-            <p className="max-w-[72ch] whitespace-pre-line text-ink/90">{job.description}</p>
+          {details.status === 'ready' ? (
+            <>
+              {details.details.description ? (
+                <p className="max-w-[72ch] whitespace-pre-line text-ink/90">{details.details.description}</p>
+              ) : (
+                <p className="text-slate">No description saved for this job. Open the posting to read it.</p>
+              )}
+              <h3 className="mt-4 font-display text-sm font-medium">Why you can trust it</h3>
+              <ul className="mt-1 space-y-0.5 text-sm text-slate">
+                {(details.details.verify_reasons ?? []).map((r) => (
+                  <li key={r} className={r.startsWith('Warning') ? 'text-dawn-ink' : ''}>
+                    {r}
+                  </li>
+                ))}
+              </ul>
+            </>
+          ) : details.status === 'error' ? (
+            <p className="text-slate">Couldn't load the details. Open the posting to read it.</p>
           ) : (
-            <p className="text-slate">No description saved for this job. Open the posting to read it.</p>
+            <p className="text-slate">Loading details...</p>
           )}
-          <h3 className="mt-4 font-display text-sm font-medium">Why you can trust it</h3>
-          <ul className="mt-1 space-y-0.5 text-sm text-slate">
-            {job.verify_reasons.map((r) => (
-              <li key={r} className={r.startsWith('Warning') ? 'text-dawn-ink' : ''}>
-                {r}
-              </li>
-            ))}
-          </ul>
           {job.department && <p className="mt-3 text-sm text-slate">Team: {job.department}</p>}
         </div>
       )}

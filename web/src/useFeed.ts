@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import type { Feed } from './types'
 
-const FEED_URL = import.meta.env.VITE_JOBS_URL ?? './data/jobs.json'
+export const FEED_URL = import.meta.env.VITE_JOBS_URL ?? './data/jobs.json'
 
 export type FeedState =
   | { status: 'loading' }

@@ -1,11 +1,17 @@
-import { existsSync, readFileSync } from 'node:fs'
+import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import tailwindcss from '@tailwindcss/vite'
 import react from '@vitejs/plugin-react'
 import { defineConfig, type Plugin } from 'vite'
 
 const DATA_DIR = resolve(import.meta.dirname, '../data')
-const FEEDS = ['jobs.json']
+const FEED = /^(jobs\.json|details\/\d{2}\.json)$/
+
+function feedFiles(): string[] {
+  const details = resolve(DATA_DIR, 'details')
+  const shards = existsSync(details) ? readdirSync(details).map((f) => `details/${f}`) : []
+  return ['jobs.json', ...shards].filter((f) => FEED.test(f))
+}
 
 /** Serve the pipeline's data/*.json at ./data/ in dev, and copy it into the build. */
 function pipelineData(): Plugin {
@@ -14,7 +20,7 @@ function pipelineData(): Plugin {
     configureServer(server) {
       server.middlewares.use((req, res, next) => {
         const name = req.url?.split('?')[0].replace(/^\/data\//, '')
-        if (!req.url?.startsWith('/data/') || !name || !FEEDS.includes(name)) return next()
+        if (!req.url?.startsWith('/data/') || !name || !FEED.test(name)) return next()
         const file = resolve(DATA_DIR, name)
         if (!existsSync(file)) {
           res.statusCode = 404
@@ -26,7 +32,7 @@ function pipelineData(): Plugin {
       })
     },
     generateBundle() {
-      for (const name of FEEDS) {
+      for (const name of feedFiles()) {
         const file = resolve(DATA_DIR, name)
         if (existsSync(file)) {
           this.emitFile({ type: 'asset', fileName: `data/${name}`, source: readFileSync(file) })

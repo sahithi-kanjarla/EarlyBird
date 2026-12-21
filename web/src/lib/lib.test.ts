@@ -21,7 +21,7 @@ function job(over: Partial<Job> = {}): Job {
     is_repost: false,
     baseline: false,
     verified: true,
-    verify_reasons: [],
+    shard: 0,
     source: 'ashby',
     ...over,
   }

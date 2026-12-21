@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import time
+import zlib
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
@@ -21,6 +22,8 @@ FEED_DAYS = 7  # jobs.json keeps open jobs new within this many days
 DEAD_AFTER = 5  # skip boards that failed this many runs in a row
 ACTIVE_DAYS = 7  # boards with a new job this recently are checked every run
 QUIET_EVERY = timedelta(hours=12)  # other boards are checked this often
+DETAIL_SHARDS = 64  # descriptions live in data/details/NN.json, loaded when a job is opened
+DETAIL_FIELDS = ("description", "verify_reasons")
 
 
 @dataclass
@@ -74,8 +77,21 @@ def feed(st: state_mod.State, companies: dict[str, Company], now: datetime) -> l
     return merged
 
 
+def shard_of(job_id: str) -> int:
+    return zlib.crc32(job_id.encode()) % DETAIL_SHARDS
+
+
 def write_feed(path: Path, jobs: list[Job], companies: dict[str, Company], now: datetime) -> None:
+    """Write the list (`jobs.json`, small) and the details (`details/NN.json`).
+    Each list entry has `shard`: the details file holding its description."""
     used = {j.company_id for j in jobs}
+    rows, shards = [], {}
+    for j in jobs:
+        row = j.model_dump(mode="json", exclude_none=True)
+        detail = {k: row.pop(k) for k in DETAIL_FIELDS if k in row}
+        row["shard"] = shard_of(j.id)
+        shards.setdefault(row["shard"], {})[j.id] = detail
+        rows.append(row)
     data = {
         "generated_at": now.isoformat(timespec="seconds"),
         "window_days": FEED_DAYS,
@@ -86,8 +102,16 @@ def write_feed(path: Path, jobs: list[Job], companies: dict[str, Company], now: 
             )
             for cid in sorted(used)
         },
-        "jobs": [j.model_dump(mode="json", exclude_none=True) for j in jobs],
+        "jobs": rows,
     }
+    details = path.parent / "details"
+    details.mkdir(parents=True, exist_ok=True)
+    for n in range(DETAIL_SHARDS):
+        _write_json(details / f"{n:02d}.json", shards.get(n, {}))
+    _write_json(path, data)
+
+
+def _write_json(path: Path, data: object) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     tmp = path.with_suffix(".tmp")
     tmp.write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
