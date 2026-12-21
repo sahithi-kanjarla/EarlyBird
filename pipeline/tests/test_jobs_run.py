@@ -1,0 +1,147 @@
+"""End-to-end runs against the offline fixture server."""
+
+import json
+from datetime import UTC, datetime, timedelta
+
+import httpx
+
+from pipeline import jobs
+from pipeline.companies import load_watchlist, merge_lists, resolve_watchlist
+from pipeline.http import PoliteClient
+from pipeline.links import board_from_url, boards_in, find_board
+from pipeline.models import Company
+from pipeline.state import load
+from pipeline.verify import verify
+
+NOW = datetime(2026, 12, 21, 14, 0, tzinfo=UTC)
+COMPANIES = [
+    Company(id="stripe.com", name="Stripe", ats="greenhouse", ats_slug="stripe", ats_linked=True),
+    Company(id="palantir.com", name="Palantir", ats="lever", ats_slug="palantir", ats_linked=True),
+    Company(id="ramp.com", name="Ramp", ats="ashby", ats_slug="ramp"),
+    Company(id="gone.example", name="Gone", ats="ashby", ats_slug="gone-404"),
+]
+
+
+def do_run(client, tmp_path, now):
+    return jobs.run(client, COMPANIES, tmp_path / "s.json.gz", tmp_path / "jobs.json", now)
+
+
+def test_first_run_writes_feed_and_rerun_adds_nothing(client, tmp_path):
+    report, feed = do_run(client, tmp_path, NOW)
+    assert report.boards == {"ok": 3, "not_found": 1}
+    assert len(report.merge.new) == 15
+    data = json.loads((tmp_path / "jobs.json").read_text(encoding="utf-8"))
+    assert data["count"] == len(feed) and set(data["companies"]) <= {
+        "stripe.com",
+        "palantir.com",
+        "ramp.com",
+    }
+    ids = [j["id"] for j in data["jobs"]]
+    assert len(ids) == len(set(ids))
+
+    report2, feed2 = do_run(client, tmp_path, NOW + timedelta(hours=1))
+    assert report2.merge.new == [] and report2.merge.closed == []
+    assert [j.id for j in feed2] == [j.id for j in feed]
+    assert len(load(tmp_path / "s.json.gz").jobs) == 15
+
+
+def test_removed_job_is_closed_and_leaves_feed(client, fake_ats, tmp_path):
+    do_run(client, tmp_path, NOW)
+    removed = {}
+
+    def drop_first(jobs_list):
+        removed["id"] = jobs_list[0]["id"]
+        return jobs_list[1:]
+
+    fake_ats.edit[("ashby", "ramp")] = drop_first
+    report, feed = do_run(client, tmp_path, NOW + timedelta(hours=1))
+    gone = f"ashby:ramp:{removed['id']}"
+    assert report.merge.closed == [gone]
+    assert gone not in {j.id for j in feed}
+    assert load(tmp_path / "s.json.gz").jobs[gone].closed_at is not None
+
+
+def test_first_run_trusts_only_ats_dates(client, tmp_path):
+    _, feed = do_run(client, tmp_path, NOW)
+    for j in feed:
+        assert j.baseline
+    # nothing in the fixtures was published within 24h of NOW except what the ATS says
+    fresh = [j for j in feed if jobs.is_fresh(j, 24, NOW)]
+    assert all(j.posted_at and NOW - j.posted_at <= timedelta(hours=24) for j in fresh)
+
+
+def test_verification_needs_a_linked_board(client, tmp_path):
+    _, feed = do_run(client, tmp_path, NOW)
+    stripe = [j for j in feed if j.company_id == "stripe.com"]
+    ramp = [j for j in feed if j.company_id == "ramp.com"]
+    assert stripe and all(j.verified for j in stripe)
+    assert ramp and not any(j.verified for j in ramp)
+    assert any("not yet confirmed" in r for r in ramp[0].verify_reasons)
+
+
+def test_scam_flags_block_verification():
+    co = COMPANIES[0]
+    job = jobs.Job(
+        id="greenhouse:stripe:1",
+        company_id="stripe.com",
+        title="Data Entry",
+        description="Pay a registration fee. Contact us on WhatsApp.",
+        apply_url="https://stripe.com/jobs/1",
+        first_seen_at=NOW,
+        last_seen_at=NOW,
+        source="greenhouse",
+    )
+    checked = verify(job, co)
+    assert not checked.verified
+    assert any("fee" in r for r in checked.verify_reasons)
+    assert any("WhatsApp" in r for r in checked.verify_reasons)
+
+
+def test_board_detection_from_html():
+    html = """
+      <a href="https://jobs.lever.co/acme">Jobs</a>
+      <script src="https://boards.greenhouse.io/embed/job_board/js?for=acmeco"></script>
+      <a href="https://jobs.ashbyhq.com/Acme%20Labs/embed">x</a>
+    """
+    found = boards_in(html)
+    assert ("lever", "acme") in found and ("greenhouse", "acmeco") in found
+    assert ("ashby", "Acme Labs") in found
+    assert ("greenhouse", "embed") not in found
+    assert board_from_url("https://job-boards.eu.greenhouse.io/groww/jobs/1") == (
+        "greenhouse",
+        "groww",
+    )
+
+
+def test_find_board_follows_careers_link():
+    pages = {
+        "/": '<a href="/company/careers">We are hiring</a>',
+        "/company/careers": '<iframe src="https://jobs.ashbyhq.com/acme"></iframe>',
+    }
+
+    def handler(req):
+        body = pages.get(req.url.path)
+        return httpx.Response(200, text=body) if body else httpx.Response(404)
+
+    with PoliteClient("t", transport=httpx.MockTransport(handler), sleep=lambda s: None) as c:
+        assert find_board(c, "https://acme.test/") == ("ashby", "acme")
+
+
+def test_watchlist_resolves_and_takes_priority(tmp_path, client):
+    profile = tmp_path / "profile.yaml"
+    profile.write_text(
+        "watchlist:\n"
+        "  - name: Sarvam\n    website: https://www.sarvam.ai\n"
+        "    careers_url: https://jobs.ashbyhq.com/sarvam\n"
+        "  - name: No Site\n    careers_url: https://jobs.lever.co/cred\n",
+        encoding="utf-8",
+    )
+    companies, problems = resolve_watchlist(client, load_watchlist(profile))
+    assert [(c.id, c.ats, c.ats_slug, c.ats_linked) for c in companies] == [
+        ("sarvam.ai", "ashby", "sarvam", True)
+    ]
+    assert problems and "website" in problems[0]
+    merged = merge_lists(
+        companies, [Company(id="other.ai", name="X", ats="ashby", ats_slug="SARVAM")]
+    )
+    assert len(merged) == 1 and merged[0].id == "sarvam.ai"

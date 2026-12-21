@@ -15,8 +15,8 @@ def test_schema_is_valid_json(capsys):
 
 
 def test_planned_command_says_not_built(capsys):
-    assert main(["jobs"]) == 0
-    assert "Phase 1" in capsys.readouterr().out
+    assert main(["news"]) == 0
+    assert "Phase 6" in capsys.readouterr().out
 
 
 def test_user_agent_without_and_with_contact():

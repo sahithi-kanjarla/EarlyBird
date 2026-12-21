@@ -1,0 +1,131 @@
+"""The jobs run: fetch every board, update history, verify, write `data/jobs.json`."""
+
+from __future__ import annotations
+
+import json
+import time
+from collections import Counter
+from concurrent.futures import ThreadPoolExecutor
+from dataclasses import dataclass, field
+from datetime import datetime, timedelta
+from pathlib import Path
+
+from pipeline import state as state_mod
+from pipeline.fetchers import FETCHERS, BoardResult
+from pipeline.freshness import age_label, is_fresh, merge_duplicates, shown_time
+from pipeline.http import PoliteClient
+from pipeline.models import Company, Job
+from pipeline.verify import verify
+
+FEED_DAYS = 7  # jobs.json keeps open jobs new within this many days
+DEAD_AFTER = 5  # skip boards that failed this many runs in a row
+
+
+@dataclass
+class RunReport:
+    boards: Counter[str] = field(default_factory=Counter)
+    merge: state_mod.MergeReport | None = None
+    open_jobs: int = 0
+    feed_jobs: int = 0
+    fresh_24h: int = 0
+    fresh_48h: int = 0
+    skipped_dead: int = 0
+    seconds: float = 0.0
+    errors: list[str] = field(default_factory=list)
+
+
+def fetch_all(
+    client: PoliteClient, companies: list[Company], st: state_mod.State, now: datetime, workers: int
+) -> list[tuple[Company, BoardResult]]:
+    def one(company: Company) -> tuple[Company, BoardResult]:
+        key = state_mod.board_key(company.ats, company.ats_slug or "")
+        return company, FETCHERS[company.ats](client, company, now, st.known_ids(key))
+
+    with ThreadPoolExecutor(max_workers=workers) as pool:
+        return list(pool.map(one, companies))
+
+
+def feed(st: state_mod.State, companies: dict[str, Company], now: datetime) -> list[Job]:
+    """Open jobs new within FEED_DAYS, verified, duplicates merged, newest first."""
+    since = now - timedelta(days=FEED_DAYS)
+    recent = []
+    for job in st.open_jobs():
+        when = shown_time(job) or job.first_seen_at
+        if job.is_repost or when < since or job.company_id not in companies:
+            continue
+        recent.append(verify(job, companies[job.company_id]))
+    merged = merge_duplicates(recent)
+    merged.sort(key=lambda j: shown_time(j) or j.first_seen_at, reverse=True)
+    return merged
+
+
+def write_feed(path: Path, jobs: list[Job], companies: dict[str, Company], now: datetime) -> None:
+    used = {j.company_id for j in jobs}
+    data = {
+        "generated_at": now.isoformat(timespec="seconds"),
+        "window_days": FEED_DAYS,
+        "count": len(jobs),
+        "companies": {
+            cid: companies[cid].model_dump(
+                mode="json", include={"name", "website", "ats", "ats_linked"}
+            )
+            for cid in sorted(used)
+        },
+        "jobs": [j.model_dump(mode="json", exclude_none=True) for j in jobs],
+    }
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_suffix(".tmp")
+    tmp.write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    tmp.replace(path)
+
+
+def run(
+    client: PoliteClient,
+    companies: list[Company],
+    state_path: Path,
+    feed_path: Path,
+    now: datetime,
+    workers: int = 8,
+    include_dead: bool = False,
+) -> tuple[RunReport, list[Job]]:
+    started = time.monotonic()
+    report = RunReport()
+    st = state_mod.load(state_path)
+    active = []
+    for c in companies:
+        board = st.boards.get(state_mod.board_key(c.ats, c.ats_slug or ""))
+        if board and board.misses >= DEAD_AFTER and not include_dead:
+            report.skipped_dead += 1
+        else:
+            active.append(c)
+    results = fetch_all(client, active, st, now, workers)
+    for _company, res in results:
+        report.boards[res.status] += 1
+        if res.error:
+            report.errors.append(f"{res.ats}:{res.slug} {res.error}")
+    report.merge = state_mod.merge(st, results, now)
+    by_id = {c.id: c for c in companies}
+    jobs = feed(st, by_id, now)
+    write_feed(feed_path, jobs, by_id, now)
+    state_mod.save(st, state_path)
+    report.open_jobs = len(st.open_jobs())
+    report.feed_jobs = len(jobs)
+    report.fresh_24h = sum(is_fresh(j, 24, now) for j in jobs)
+    report.fresh_48h = sum(is_fresh(j, 48, now) for j in jobs)
+    report.seconds = time.monotonic() - started
+    return report, jobs
+
+
+def fresh_lines(jobs: list[Job], companies: dict[str, Company], hours: float, now: datetime):
+    """Human-readable lines for `jobs --fresh N`."""
+    for j in jobs:
+        if not is_fresh(j, hours, now):
+            continue
+        name = companies[j.company_id].name if j.company_id in companies else j.company_id
+        where = ", ".join(j.locations[:2]) + (" +more" if len(j.locations) > 2 else "")
+        badge = "verified" if j.verified else "unverified"
+        yield (
+            f"{age_label(j, now):>9} | {j.title[:60]:60} | {name[:20]:20} | "
+            f"{where[:30]:30} | {j.type:10} | {j.remote:7} | {badge}\n"
+            f"{'':>9}   {j.apply_url}"
+        )

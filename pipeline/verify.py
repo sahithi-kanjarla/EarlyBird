@@ -1,0 +1,66 @@
+"""Basic job verification and scam flags (PRD 6.4)."""
+
+from __future__ import annotations
+
+import re
+
+from pipeline.models import Company, Job
+
+ATS_HOSTS = {
+    "greenhouse": (
+        "boards.greenhouse.io",
+        "job-boards.greenhouse.io",
+        "job-boards.eu.greenhouse.io",
+    ),
+    "lever": ("jobs.lever.co", "jobs.eu.lever.co"),
+    "ashby": ("jobs.ashbyhq.com",),
+}
+ATS_NAMES = {"greenhouse": "Greenhouse", "lever": "Lever", "ashby": "Ashby"}
+
+SCAM_PATTERNS = [
+    (
+        re.compile(
+            r"\b(registration|application|processing|training|security|joining)\s+(fee|deposit)s?\b"
+            r"|\bpay\s+(a\s+)?(fee|deposit)\b",
+            re.I,
+        ),
+        "asks for a fee or deposit",
+    ),
+    (re.compile(r"\b[\w.+-]+@gmail\.com\b", re.I), "Gmail contact address"),
+    (re.compile(r"\b(whatsapp|telegram)\b", re.I), "WhatsApp/Telegram contact"),
+]
+
+
+def apply_host_ok(job: Job, company: Company) -> bool:
+    host = (job.apply_url.host or "").lower()
+    if host in ATS_HOSTS.get(job.source, ()):
+        return True
+    return host == company.id or host.endswith("." + company.id)
+
+
+def scam_flags(job: Job) -> list[str]:
+    text = f"{job.title}\n{job.description or ''}"
+    return [label for pattern, label in SCAM_PATTERNS if pattern.search(text)]
+
+
+def verify(job: Job, company: Company) -> Job:
+    """Set `verified` and `verify_reasons`. Verified = from the company's own ATS board,
+    that board is linked from the company's website, the apply link is on the company's
+    domain or ATS, it was live at the last check, and no scam flags."""
+    reasons = [f"From {company.name}'s own {ATS_NAMES.get(job.source, job.source)} board"]
+    if company.ats_linked:
+        reasons.append(f"Board linked from {company.id}")
+    else:
+        reasons.append(f"Board not yet confirmed from {company.id}")
+    host_ok = apply_host_ok(job, company)
+    if host_ok:
+        reasons.append(f"Apply link on {job.apply_url.host}")
+    else:
+        reasons.append(f"Apply link on unexpected site {job.apply_url.host}")
+    live = job.closed_at is None
+    if live:
+        reasons.append("Live at last check")
+    flags = scam_flags(job)
+    reasons += [f"Warning: {flag}" for flag in flags]
+    ok = company.ats_linked and host_ok and live and not flags
+    return job.model_copy(update={"verified": ok, "verify_reasons": reasons})

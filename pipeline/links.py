@@ -1,0 +1,86 @@
+"""Find a company's ATS board from its own website (the reliable way to link the two).
+
+Guessing a slug from the company name finds wrong companies (a board named "clear" is
+CLEAR in the US, not ClearTax), so a board counts as linked only when the company's own
+pages point to it.
+"""
+
+from __future__ import annotations
+
+import re
+from collections import Counter
+from urllib.parse import unquote, urljoin, urlparse
+
+from pipeline.http import PoliteClient, RobotsBlocked
+
+PATTERNS: list[tuple[str, re.Pattern[str]]] = [
+    ("greenhouse", re.compile(r"boards-api\.greenhouse\.io/v1/boards/([\w-]+)", re.I)),
+    ("greenhouse", re.compile(r"greenhouse\.io/[\w/]*\?(?:[^\"'\s<>]*&)?for=([\w-]+)", re.I)),
+    ("greenhouse", re.compile(r"(?:job-)?boards(?:\.eu)?\.greenhouse\.io/([\w-]+)", re.I)),
+    ("lever", re.compile(r"api\.(?:eu\.)?lever\.co/v0/postings/([\w.-]+)", re.I)),
+    ("lever", re.compile(r"jobs\.(?:eu\.)?lever\.co/([\w.-]+)", re.I)),
+    ("ashby", re.compile(r"api\.ashbyhq\.com/posting-api/job-board/([\w.%-]+)", re.I)),
+    ("ashby", re.compile(r"jobs\.ashbyhq\.com/([\w.%-]+)", re.I)),
+]
+NOT_SLUGS = {"embed", "api", "v1", "jobs", "job_board", "js", "static", "assets", "favicon.ico"}
+CAREER_LINK = re.compile(
+    r"""href=["']([^"'#]*(?:career|jobs|join|hiring|work-with-us|openings)[^"']*)["']""", re.I
+)
+MAX_PAGES = 4
+
+
+def boards_in(text: str) -> Counter[tuple[str, str]]:
+    """All (ats, slug) board references in a page, counted."""
+    found: Counter[tuple[str, str]] = Counter()
+    for ats, pattern in PATTERNS:
+        for match in pattern.finditer(text):
+            slug = unquote(match.group(1)).strip().rstrip(".")
+            if slug and slug.lower() not in NOT_SLUGS:
+                found[(ats, slug)] += 1
+    return found
+
+
+def board_from_url(url: str) -> tuple[str, str] | None:
+    """If the URL itself is an ATS board link, return (ats, slug)."""
+    found = boards_in(url)
+    return found.most_common(1)[0][0] if found else None
+
+
+def find_board(client: PoliteClient, start_url: str) -> tuple[str, str] | None:
+    """Look at the start page, its careers links and /careers, /jobs for an ATS board.
+    Returns the most-referenced board, or None."""
+    direct = board_from_url(start_url)
+    if direct:
+        return direct
+    found: Counter[tuple[str, str]] = Counter()
+    queue = [start_url]
+    seen: set[str] = set()
+    root = f"{urlparse(start_url).scheme}://{urlparse(start_url).netloc}"
+    while queue and len(seen) < MAX_PAGES:
+        url = queue.pop(0)
+        if url in seen:
+            continue
+        seen.add(url)
+        try:
+            page = client.get(url, cache=False)
+        except (RobotsBlocked, Exception):
+            continue
+        if page.status != 200:
+            continue
+        found.update(boards_in(page.text))
+        if found:
+            break
+        links = [urljoin(url, h) for h in CAREER_LINK.findall(page.text)]
+        for link in [*links[:3], f"{root}/careers", f"{root}/jobs"]:
+            hit = board_from_url(link)
+            if hit:
+                found[hit] += 1
+            elif link.startswith("http") and link not in seen:
+                queue.append(link)
+        if found:
+            break
+    return found.most_common(1)[0][0] if found else None
+
+
+def domain_of(url: str) -> str:
+    return urlparse(url if "://" in url else f"https://{url}").netloc.lower().removeprefix("www.")
