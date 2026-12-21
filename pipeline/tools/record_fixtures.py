@@ -53,7 +53,8 @@ def pick(jobs: list[dict], date_of, title_of, has_salary) -> list[dict]:
 
 def save(path: Path, data) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")
+    text = json.dumps(data, indent=2, ensure_ascii=False) + "\n"
+    path.write_text(text, encoding="utf-8", newline="\n")
     print(f"  wrote {path.relative_to(FIXTURES)}")
 
 
