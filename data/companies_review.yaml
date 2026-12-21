@@ -1,6 +1,31 @@
-# Boards found by guessing that need a human check before use.
+# Boards that need a human check before use.
 - name: slice
   website: https://www.sliceit.com
   ats: greenhouse
   ats_slug: slice
   why: wrong company (the "slice" Greenhouse board is a US pizza chain); do not add
+- name: Artifact
+  website: https://www.artifact.engineer/
+  ats: ashby
+  ats_slug: Antares
+  why: website links to another organization's board (checked by hand); do not add
+- name: Cargo
+  website: https://getcargo.io/
+  ats: ashby
+  ats_slug: clera
+  why: website links to another organization's board (checked by hand); do not add
+- name: Knowtex
+  website: http://www.knowtex.ai/
+  ats: ashby
+  ats_slug: ashby-embed-demo-org
+  why: website links to another organization's board (checked by hand); do not add
+- name: Vector
+  website: https://vector.co/
+  ats: greenhouse
+  ats_slug: verkada
+  why: website links to another organization's board (checked by hand); do not add
+- name: Vitable Health
+  website: https://vitablehealth.com/
+  ats: greenhouse
+  ats_slug: webflow
+  why: website links to another organization's board (checked by hand); do not add

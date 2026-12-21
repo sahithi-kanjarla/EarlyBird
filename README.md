@@ -19,10 +19,12 @@ Needs [uv](https://docs.astral.sh/uv/) and Node 22.
 
 ```
 uv sync
-uv run pytest
-uv run python -m pipeline info
+uv run pytest                               # offline tests
+uv run python -m pipeline seed              # find job boards -> data/companies.yaml
+uv run python -m pipeline jobs --fresh 24   # fetch jobs -> data/jobs.json, print fresh ones
 
 cd web && npm install && npm run dev
 ```
 
-Optional settings go in `.env` (see `.env.example`).
+Optional settings go in `.env` (see `.env.example`). Must-have companies go in the
+`watchlist:` section of `profile/profile.yaml` (see `profile.example/`).

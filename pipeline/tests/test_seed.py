@@ -42,6 +42,15 @@ def test_seed_links_guesses_and_reviews(tmp_path):
     assert report.missing == ["None (https://none.test/)"]
 
 
+def test_unrelated_linked_board_goes_to_review():
+    c = seed.Candidate("Cargo", "https://getcargo.io", ["yc"])
+    assert not seed.slug_looks_related(c, "clera")
+    assert seed.slug_looks_related(c, "cargo")
+    assert seed.slug_looks_related(
+        seed.Candidate("Razorpay", "https://razorpay.com", []), "razorpaysoftwareprivatelimited"
+    )
+
+
 def test_seed_keeps_existing_entries(tmp_path):
     path = tmp_path / "companies.yaml"
     path.write_text(

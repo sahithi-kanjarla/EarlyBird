@@ -102,6 +102,15 @@ def _plain(s: str) -> str:
     return re.sub(r"[^a-z0-9]", "", s.lower())
 
 
+def slug_looks_related(c: Candidate, slug: str) -> bool:
+    """A site can link to someone else's board (a customer, a partner, a demo). Accept a
+    linked board only if its name overlaps the company name or domain."""
+    s, name, dom = _plain(slug), _plain(c.name), _plain(domain_of(c.website).split(".")[0])
+    if not s:
+        return False
+    return any(a in b or b in a or a[:4] == b[:4] for a in (s,) for b in (name, dom) if b)
+
+
 def guess(client: PoliteClient, c: Candidate) -> tuple[str, str, bool] | None:
     """Try slug guesses. Returns (ats, slug, confirmed) for the first board found."""
     domain = domain_of(c.website)
@@ -129,7 +138,18 @@ def check(client: PoliteClient, c: Candidate, use_guess: bool, report: SeedRepor
     except Exception:
         board = None
     if board and board[0] in SUPPORTED:
-        report.linked.append(_company(c, board[0], board[1], True, []))
+        if slug_looks_related(c, board[1]):
+            report.linked.append(_company(c, board[0], board[1], True, []))
+        else:
+            report.review.append(
+                {
+                    "name": c.name,
+                    "website": c.website,
+                    "ats": board[0],
+                    "ats_slug": board[1],
+                    "why": "website links to a board whose name looks unrelated (customer/demo?)",
+                }
+            )
         return
     if use_guess:
         hit = guess(client, c)
