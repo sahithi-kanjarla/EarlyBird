@@ -23,8 +23,10 @@ uv run pytest                               # offline tests
 uv run python -m pipeline seed              # find job boards -> data/companies.yaml
 uv run python -m pipeline jobs --fresh 24   # fetch jobs -> data/jobs.json, print fresh ones
 
-cd web && npm install && npm run dev
+cd web && npm install && npm run dev   # http://localhost:5173
 ```
+
+To put it online for free, see `docs/deploy.md`.
 
 Optional settings go in `.env` (see `.env.example`). Must-have companies go in the
 `watchlist:` section of `profile/profile.yaml` (see `profile.example/`).
