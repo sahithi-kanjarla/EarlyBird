@@ -171,8 +171,11 @@ def cmd_check(args: argparse.Namespace) -> int:
     if not LEADS_FILE.exists():
         print("No leads yet. Run `python -m pipeline discover` first.")
         return 1
+    print(f"Checking up to {args.limit} leads, saving every {args.save_every}...", flush=True)
     with PoliteClient(settings.user_agent, cache_dir=CACHE_DIR / "http", timeout=20) as client:
-        report = d.run_check(client, LEADS_FILE, COMPANIES_FILE, now, args.limit, args.workers)
+        report = d.run_check(
+            client, LEADS_FILE, COMPANIES_FILE, now, args.limit, args.workers, args.save_every
+        )
     print(f"Checked {report.checked} leads: {dict(report.statuses)}")
     print(
         f"Added {report.verified + report.unverified} companies "
@@ -213,6 +216,9 @@ def build_parser() -> argparse.ArgumentParser:
     cp = sub.add_parser("check", help="check a batch of leads -> data/companies.yaml")
     cp.add_argument("--limit", type=int, default=300, help="leads to check this run")
     cp.add_argument("--workers", type=int, default=16)
+    cp.add_argument(
+        "--save-every", type=int, default=200, help="save progress after every N checks"
+    )
     cp.set_defaults(func=cmd_check)
     for name, phase in PLANNED.items():
         sub.add_parser(name, help=f"not built yet ({phase})").set_defaults(func=cmd_planned)

@@ -22,6 +22,7 @@ import json
 import re
 import zlib
 from collections import Counter
+from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import asdict, dataclass, field
 from datetime import datetime, timedelta
@@ -500,6 +501,13 @@ class CheckReport:
     remaining: int = 0
 
 
+SAVE_EVERY = 200
+
+
+def _say(line: str) -> None:
+    print(line, flush=True)  # flush: CI logs should show progress as it happens
+
+
 def run_check(
     client: PoliteClient,
     leads_path: Path,
@@ -507,7 +515,11 @@ def run_check(
     now: datetime,
     limit: int = 300,
     workers: int = 16,
+    save_every: int = SAVE_EVERY,
+    progress: Callable[[str], None] | None = _say,
 ) -> CheckReport:
+    """Check up to `limit` due leads. Work is saved every `save_every` checks, so a run
+    that is stopped (for example by a CI time limit) keeps what it already checked."""
     leads = load_leads(leads_path)
     companies = load_companies(companies_path)
     have_ids = {c.id for c in companies}
@@ -523,22 +535,42 @@ def run_check(
             continue
         todo.append(lead)
     batch, report = todo[:limit], CheckReport(remaining=max(0, len(todo) - limit))
+    added: list[Company] = []
+    saved_added = -1  # how many of `added` are already in companies.yaml
+    step = max(1, save_every)
     with ThreadPoolExecutor(max_workers=workers) as pool:
-        results = list(pool.map(lambda lead: check_lead(client, lead, now), batch))
-    added = []
-    for r in results:
-        c = r.company
-        if c and (c.id in have_ids or (c.ats, (c.ats_slug or "").lower()) in have_boards):
-            r.lead.status, r.company = "known", None
-        elif c:
-            have_ids.add(c.id)
-            have_boards.add((c.ats, (c.ats_slug or "").lower()))
-            added.append(c)
-            report.verified += c.ats_linked
-            report.unverified += not c.ats_linked
-        report.statuses[r.lead.status] += 1
-    report.checked = len(batch)
-    if added:
+        for start in range(0, len(batch), step):
+            chunk = batch[start : start + step]
+            for r in pool.map(lambda lead: check_lead(client, lead, now), chunk):
+                c = r.company
+                if c and (c.id in have_ids or (c.ats, (c.ats_slug or "").lower()) in have_boards):
+                    r.lead.status, r.company = "known", None
+                elif c:
+                    have_ids.add(c.id)
+                    have_boards.add((c.ats, (c.ats_slug or "").lower()))
+                    added.append(c)
+                    report.verified += c.ats_linked
+                    report.unverified += not c.ats_linked
+                report.statuses[r.lead.status] += 1
+            report.checked += len(chunk)
+            saved_added = _save(leads, leads_path, companies, added, companies_path, saved_added)
+            if progress:
+                progress(f"  checked {report.checked}/{len(batch)}, added {len(added)} so far")
+    _save(leads, leads_path, companies, added, companies_path, saved_added)
+    return report
+
+
+def _save(
+    leads: dict[str, Lead],
+    leads_path: Path,
+    companies: list[Company],
+    added: list[Company],
+    companies_path: Path,
+    saved_added: int,
+) -> int:
+    """Write companies (only when new ones arrived since the last save) and leads.
+    Companies go first: a lead marked "added" must never outlive its missing company."""
+    if added and len(added) != saved_added:
         save_companies(companies + added, companies_path)
     save_leads(leads, leads_path)
-    return report
+    return len(added)

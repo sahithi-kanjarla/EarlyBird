@@ -1,6 +1,7 @@
 from datetime import UTC, datetime, timedelta
 
 import httpx
+import pytest
 
 from pipeline import discover as d
 from pipeline.companies import load_companies, save_companies
@@ -154,3 +155,48 @@ def test_hn_posts_give_boards_or_sites():
     (site,) = d._hn_post_leads('Beta | SWE<p><a href="https://beta.dev/careers">x</a>', "hn:x")
     assert (site.ats, site.slug, site.website) == ("site", "beta.dev", "https://beta.dev")
     assert d._hn_post_leads("Gamma | email me at jobs@gamma.com", "hn:x") == []
+
+
+class Stop(Exception):
+    pass
+
+
+def test_check_saves_progress_so_a_stopped_run_keeps_its_work(tmp_path):
+    leads_path, companies_path = tmp_path / "leads.json.gz", tmp_path / "companies.yaml"
+    save_companies([], companies_path)
+    leads: dict[str, d.Lead] = {}
+    # Sorted by priority (website first, then key): linkedco and exactco are checked first.
+    d.add_leads(
+        leads,
+        [
+            lead("linkedco", "https://linkedco.com"),
+            lead("exactco", "https://exactco.com"),
+            lead("mentionco"),
+            lead("missingco"),
+            lead("otherco"),
+        ],
+        NOW,
+    )
+    d.save_leads(leads, leads_path)
+    lines: list[str] = []
+
+    def stop_after_first_save(line: str) -> None:
+        lines.append(line)
+        raise Stop  # the run dies right after its first save, like a CI timeout
+
+    with client() as c, pytest.raises(Stop):
+        d.run_check(c, leads_path, companies_path, NOW, 10, 2, 2, stop_after_first_save)
+    assert lines == ["  checked 2/5, added 2 so far"]
+    status = {k.split(":", 1)[1]: v.status for k, v in d.load_leads(leads_path).items()}
+    assert status["linkedco"] == status["exactco"] == "added"
+    assert {status["mentionco"], status["missingco"], status["otherco"]} == {"pending"}
+    assert {c.id for c in load_companies(companies_path)} == {"linkedco.com", "exactco.com"}
+
+    # The next run only checks what is left, and keeps the companies already found.
+    lines.clear()
+    with client() as c:
+        report = d.run_check(c, leads_path, companies_path, NOW, 10, 2, 2, lines.append)
+    assert report.checked == 3
+    assert lines == ["  checked 2/3, added 1 so far", "  checked 3/3, added 1 so far"]
+    ids = {c.id for c in load_companies(companies_path)}
+    assert ids == {"linkedco.com", "exactco.com", "mentionco.com"}
