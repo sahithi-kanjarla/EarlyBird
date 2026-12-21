@@ -1,0 +1,41 @@
+# Example profile for a made-up person. Copy this folder to `profile/` (gitignored)
+# and replace everything with your own details. Nothing here is real.
+
+name: Asha Example
+grad_year: 2026
+degree: B.Tech, Computer Science
+
+locations:
+  preferred: [Hyderabad, Bengaluru]
+  open_to_relocate: true
+
+remote:
+  # "US remote" usually means US-only; prefer worldwide or India-friendly remote.
+  accept: [global, india]
+  reject: [us_only]
+
+roles:
+  primary: [Software Engineer, Backend Engineer]
+  also_fine: [Full Stack Engineer, ML Engineer]
+
+types_wanted: [full_time, internship, new_grad]
+
+dealbreakers:
+  company_type: [service]  # product companies only
+  keywords: [unpaid, "commission only"]
+
+stage_preference: [seed, series_a, series_b]
+company_size: { max: 500 }
+pay_floor: { amount: 800000, currency: INR, interval: year }  # used only when salary is stated
+
+skills:
+  # level: 1 (touched it) to 5 (expert). Be honest; tailoring never adds skills.
+  - { name: Python, level: 4 }
+  - { name: FastAPI, level: 3 }
+  - { name: React, level: 3 }
+  - { name: SQL, level: 3 }
+  - { name: Docker, level: 2 }
+
+incubators_to_track: [T-Hub, T-Works, WE Hub]
+
+writing_rules_file: writing-rules.md
