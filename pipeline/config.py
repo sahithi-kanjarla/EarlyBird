@@ -1,0 +1,45 @@
+"""Settings read from the environment (and `.env`, if present).
+
+Nothing here is required: the pipeline runs with an empty `.env`.
+"""
+
+from __future__ import annotations
+
+import os
+from dataclasses import dataclass
+from pathlib import Path
+
+from dotenv import load_dotenv
+
+VERSION = "0.1.0"
+ROOT = Path(__file__).resolve().parent.parent
+DATA_DIR = ROOT / "data"
+CACHE_DIR = ROOT / ".cache"
+
+
+@dataclass(frozen=True)
+class Settings:
+    contact: str = ""  # optional; added to the User-Agent when set
+    llm_base_url: str = ""  # any OpenAI-compatible endpoint
+    llm_model: str = ""
+    llm_api_key: str = ""
+
+    @property
+    def user_agent(self) -> str:
+        """`Earlybird/<version>`, plus `(+contact)` when EARLYBIRD_CONTACT is set."""
+        base = f"Earlybird/{VERSION}"
+        return f"{base} (+{self.contact})" if self.contact else base
+
+    @property
+    def llm_enabled(self) -> bool:
+        return bool(self.llm_base_url and self.llm_model)
+
+
+def load_settings(env_file: Path | None = None) -> Settings:
+    load_dotenv(env_file or ROOT / ".env", override=False)
+    return Settings(
+        contact=os.getenv("EARLYBIRD_CONTACT", "").strip(),
+        llm_base_url=os.getenv("LLM_BASE_URL", "").strip(),
+        llm_model=os.getenv("LLM_MODEL", "").strip(),
+        llm_api_key=os.getenv("LLM_API_KEY", "").strip(),
+    )
