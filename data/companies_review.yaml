@@ -1,0 +1,6 @@
+# Boards found by guessing that need a human check before use.
+- name: slice
+  website: https://www.sliceit.com
+  ats: greenhouse
+  ats_slug: slice
+  why: wrong company (the "slice" Greenhouse board is a US pizza chain); do not add

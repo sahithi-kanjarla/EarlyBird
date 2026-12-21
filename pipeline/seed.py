@@ -2,8 +2,8 @@
 
 A company is added when its own website links to a Greenhouse, Lever or Ashby board.
 With `--guess`, companies with no link get a slug guess (company slug, domain name);
-a guessed board is kept only if its jobs mention the company's domain (or the Greenhouse
-board name matches), and even then it is marked not linked (so its jobs show unverified).
+a guessed board is kept only if its jobs mention the company's domain, and even then it
+is marked not linked (so its jobs show unverified).
 Anything doubtful goes to `data/companies_review.yaml` for a human to check.
 """
 
@@ -113,8 +113,8 @@ def guess(client: PoliteClient, c: Candidate) -> tuple[str, str, bool] | None:
                 continue
             body = resp.text
             if ats == "greenhouse":
-                if _plain(resp.json().get("name", "")) == _plain(c.name):
-                    return ats, slug, True
+                # A matching board name is not proof: the "slice" board is a US pizza
+                # company, not slice (India). Only a domain mention in the jobs counts.
                 jobs = client.get(url.format(s=slug) + "/jobs?content=true", cache=False)
                 body = jobs.text if jobs.status == 200 else ""
             elif ats == "lever" and body.strip() == "[]":
