@@ -1,0 +1,182 @@
+"""A polite HTTP client shared by every fetcher.
+
+- One honest User-Agent (`Earlybird/<version>`).
+- robots.txt is checked once per host and respected.
+- At most one request per `min_interval` seconds per host (Lever asks for 1 s).
+- Retries on timeouts, 429 and 5xx, with exponential backoff and `Retry-After`.
+- ETag cache on disk: unchanged responses come back as 304 and are served from cache.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import threading
+import time
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Any
+from urllib.parse import urlparse
+from urllib.robotparser import RobotFileParser
+
+import httpx
+
+DEFAULT_INTERVAL = 0.25
+HOST_INTERVALS = {"api.lever.co": 1.0, "api.eu.lever.co": 1.0}
+RETRY_STATUS = {429, 500, 502, 503, 504}
+
+
+@dataclass
+class Fetched:
+    """A response, possibly served from the ETag cache."""
+
+    url: str
+    status: int
+    text: str
+    from_cache: bool = False
+
+    def json(self) -> Any:
+        return json.loads(self.text)
+
+
+class RobotsBlocked(Exception):
+    pass
+
+
+class PoliteClient:
+    def __init__(
+        self,
+        user_agent: str,
+        cache_dir: Path | None = None,
+        transport: httpx.BaseTransport | None = None,
+        retries: int = 3,
+        backoff: float = 1.0,
+        timeout: float = 60.0,
+        sleep=time.sleep,
+    ):
+        self.user_agent = user_agent
+        self.cache_dir = cache_dir
+        self.retries = retries
+        self.backoff = backoff
+        self.sleep = sleep
+        self._http = httpx.Client(
+            headers={"User-Agent": user_agent},
+            timeout=timeout,
+            follow_redirects=True,
+            transport=transport,
+        )
+        self._host_locks: dict[str, threading.Lock] = {}
+        self._last_call: dict[str, float] = {}
+        self._robots: dict[str, RobotFileParser | None] = {}
+        self._lock = threading.Lock()
+
+    def close(self) -> None:
+        self._http.close()
+
+    def __enter__(self) -> PoliteClient:
+        return self
+
+    def __exit__(self, *_: object) -> None:
+        self.close()
+
+    # ---- public -------------------------------------------------------------
+
+    def get(self, url: str, params: dict[str, str] | None = None, cache: bool = True) -> Fetched:
+        """GET with robots check, per-host pacing, retries and (optionally) ETag caching."""
+        full = str(httpx.URL(url, params=params))
+        if not self.allowed(full):
+            raise RobotsBlocked(full)
+        cached = self._cache_read(full) if cache else None
+        headers = {"If-None-Match": cached["etag"]} if cached and cached.get("etag") else {}
+        resp = self._request(full, headers)
+        if resp.status_code == 304 and cached:
+            return Fetched(full, 200, cached["text"], from_cache=True)
+        if cache and resp.status_code == 200 and resp.headers.get("etag"):
+            self._cache_write(full, resp.headers["etag"], resp.text)
+        return Fetched(full, resp.status_code, resp.text)
+
+    def allowed(self, url: str) -> bool:
+        """True if robots.txt for the URL's host lets our User-Agent fetch it."""
+        parts = urlparse(url)
+        origin = f"{parts.scheme}://{parts.netloc}"
+        with self._lock:
+            known = origin in self._robots
+        if not known:
+            parser = self._load_robots(origin)
+            with self._lock:
+                self._robots[origin] = parser
+        parser = self._robots[origin]
+        return parser is None or parser.can_fetch(self.user_agent, url)
+
+    # ---- internals ----------------------------------------------------------
+
+    def _load_robots(self, origin: str) -> RobotFileParser | None:
+        """Fetch and parse robots.txt. Missing or unreadable robots.txt means allowed
+        (the common crawler convention; Python's own parser would block on 401/403)."""
+        try:
+            resp = self._request(f"{origin}/robots.txt", {}, retries=1)
+        except httpx.HTTPError:
+            return None
+        if resp.status_code != 200 or "html" in resp.headers.get("content-type", ""):
+            return None
+        parser = RobotFileParser()
+        parser.parse(resp.text.splitlines())
+        return parser
+
+    def _pace(self, host: str) -> None:
+        with self._lock:
+            lock = self._host_locks.setdefault(host, threading.Lock())
+        interval = HOST_INTERVALS.get(host, DEFAULT_INTERVAL)
+        with lock:
+            wait = self._last_call.get(host, 0.0) + interval - time.monotonic()
+            if wait > 0:
+                self.sleep(wait)
+            self._last_call[host] = time.monotonic()
+
+    def _request(
+        self, url: str, headers: dict[str, str], retries: int | None = None
+    ) -> httpx.Response:
+        host = urlparse(url).netloc
+        attempts = (self.retries if retries is None else retries) + 1
+        for attempt in range(attempts):
+            self._pace(host)
+            try:
+                resp = self._http.get(url, headers=headers)
+            except (httpx.TimeoutException, httpx.TransportError):
+                if attempt == attempts - 1:
+                    raise
+                self.sleep(self.backoff * 2**attempt)
+                continue
+            if resp.status_code in RETRY_STATUS and attempt < attempts - 1:
+                self.sleep(self._retry_delay(resp, attempt))
+                continue
+            return resp
+        raise AssertionError("unreachable")
+
+    def _retry_delay(self, resp: httpx.Response, attempt: int) -> float:
+        after = resp.headers.get("retry-after", "")
+        if after.isdigit():
+            return min(float(after), 60.0)
+        return self.backoff * 2**attempt
+
+    def _cache_path(self, url: str) -> Path | None:
+        if not self.cache_dir:
+            return None
+        return self.cache_dir / (hashlib.sha256(url.encode()).hexdigest()[:32] + ".json")
+
+    def _cache_read(self, url: str) -> dict | None:
+        path = self._cache_path(url)
+        if not path or not path.exists():
+            return None
+        try:
+            return json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            return None
+
+    def _cache_write(self, url: str, etag: str, text: str) -> None:
+        path = self._cache_path(url)
+        if not path:
+            return
+        path.parent.mkdir(parents=True, exist_ok=True)
+        data = {"url": url, "etag": etag, "text": text}
+        path.write_text(json.dumps(data), encoding="utf-8")
