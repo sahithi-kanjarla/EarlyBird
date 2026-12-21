@@ -1,0 +1,140 @@
+"""Job history across runs (PRD 6.1-6.3).
+
+Every job we have ever seen is kept here with its first_seen_at, last_seen_at and closed_at.
+Stored as gzipped JSON in `data/state/jobs_state.json.gz`.
+"""
+
+from __future__ import annotations
+
+import gzip
+from dataclasses import dataclass, field
+from datetime import datetime, timedelta
+from pathlib import Path
+
+from pydantic import BaseModel, Field
+
+from pipeline.fetchers.base import BoardResult
+from pipeline.models import Company, Job, UtcDatetime
+from pipeline.text import norm_title
+
+REPOST_WINDOW = timedelta(days=30)
+KEEP_DESCRIPTION = timedelta(days=7)  # older jobs drop their description to keep state small
+FORGET_CLOSED = timedelta(days=60)  # closed jobs are forgotten after this
+
+
+class BoardState(BaseModel):
+    first_ok_at: UtcDatetime | None = None
+    last_ok_at: UtcDatetime | None = None
+    last_status: str = "never"
+    misses: int = 0  # consecutive failed fetches (404 counts)
+
+
+class State(BaseModel):
+    jobs: dict[str, Job] = Field(default_factory=dict)
+    boards: dict[str, BoardState] = Field(default_factory=dict)
+
+    def known_ids(self, board_key: str) -> set[str]:
+        prefix = board_key + ":"
+        return {i for i, j in self.jobs.items() if i.startswith(prefix) and not j.closed_at}
+
+    def open_jobs(self) -> list[Job]:
+        return [j for j in self.jobs.values() if j.closed_at is None]
+
+
+@dataclass
+class MergeReport:
+    new: list[str] = field(default_factory=list)
+    closed: list[str] = field(default_factory=list)
+    reopened: list[str] = field(default_factory=list)
+    reposts: list[str] = field(default_factory=list)
+    seen: int = 0
+
+
+def board_key(ats: str, slug: str) -> str:
+    return f"{ats}:{slug}"
+
+
+def merge(state: State, results: list[tuple[Company, BoardResult]], now: datetime) -> MergeReport:
+    """Fold one run's fetch results into the state."""
+    report = MergeReport()
+    closed_by_title = _recently_closed(state, now)
+    for _company, res in results:
+        key = board_key(res.ats, res.slug)
+        board = state.boards.setdefault(key, BoardState())
+        board.last_status = res.status
+        if not res.fetched:
+            board.misses += 1
+            continue  # unknown current list: do not close anything
+        first_fetch = board.first_ok_at is None
+        present = set()
+        for job in res.jobs:
+            present.add(job.id)
+            _merge_job(state, job, first_fetch, closed_by_title, report, now)
+        for job_id in state.known_ids(key) - present:
+            state.jobs[job_id].closed_at = now
+            report.closed.append(job_id)
+        board.first_ok_at = board.first_ok_at or now
+        board.last_ok_at = now
+        board.misses = 0
+    _prune(state, now)
+    return report
+
+
+def _merge_job(state, job, first_fetch, closed_by_title, report, now) -> None:
+    old = state.jobs.get(job.id)
+    if old:
+        report.seen += 1
+        job.first_seen_at = old.first_seen_at
+        job.is_repost = old.is_repost
+        job.baseline = old.baseline
+        job.description = job.description or old.description
+        if old.closed_at:
+            report.reopened.append(job.id)
+    else:
+        report.new.append(job.id)
+        job.baseline = first_fetch
+        earlier = closed_by_title.get((job.company_id, norm_title(job.title)))
+        if earlier and not first_fetch:
+            job.is_repost = True
+            job.first_seen_at = earlier.first_seen_at
+            report.reposts.append(job.id)
+    job.last_seen_at = now
+    job.closed_at = None
+    state.jobs[job.id] = job
+
+
+def _recently_closed(state: State, now: datetime) -> dict[tuple[str, str], Job]:
+    """Jobs closed in the last 30 days, by (company, normalized title): repost candidates."""
+    found: dict[tuple[str, str], Job] = {}
+    for job in state.jobs.values():
+        if job.closed_at and now - job.closed_at <= REPOST_WINDOW:
+            key = (job.company_id, norm_title(job.title))
+            if key not in found or job.first_seen_at < found[key].first_seen_at:
+                found[key] = job
+    return found
+
+
+def _prune(state: State, now: datetime) -> None:
+    for job_id in list(state.jobs):
+        job = state.jobs[job_id]
+        if job.closed_at and now - job.closed_at > FORGET_CLOSED:
+            del state.jobs[job_id]
+            continue
+        newest = max(job.first_seen_at, job.posted_at or job.first_seen_at)
+        if job.description and now - newest > KEEP_DESCRIPTION:
+            job.description = None
+
+
+def load(path: Path) -> State:
+    if not path.exists():
+        return State()
+    with gzip.open(path, "rt", encoding="utf-8") as fh:
+        return State.model_validate_json(fh.read())
+
+
+def save(state: State, path: Path) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_suffix(".tmp")
+    with gzip.open(tmp, "wt", encoding="utf-8") as fh:
+        fh.write(state.model_dump_json())
+    tmp.replace(path)
