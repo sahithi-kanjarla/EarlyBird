@@ -27,6 +27,7 @@ class BoardState(BaseModel):
     last_ok_at: UtcDatetime | None = None
     last_status: str = "never"
     misses: int = 0  # consecutive failed fetches (404 counts)
+    last_new_at: UtcDatetime | None = None  # last time a genuinely new job appeared
 
 
 class State(BaseModel):
@@ -34,8 +35,7 @@ class State(BaseModel):
     boards: dict[str, BoardState] = Field(default_factory=dict)
 
     def known_ids(self, board_key: str) -> set[str]:
-        prefix = board_key + ":"
-        return {i for i, j in self.jobs.items() if i.startswith(prefix) and not j.closed_at}
+        return open_index(self).get(board_key, set())
 
     def open_jobs(self) -> list[Job]:
         return [j for j in self.jobs.values() if j.closed_at is None]
@@ -54,10 +54,20 @@ def board_key(ats: str, slug: str) -> str:
     return f"{ats}:{slug}"
 
 
+def open_index(state: State) -> dict[str, set[str]]:
+    """Open job ids by board key, built in one pass (job id = `board_key:job_id`)."""
+    index: dict[str, set[str]] = {}
+    for job_id, job in state.jobs.items():
+        if job.closed_at is None:
+            index.setdefault(job_id.rsplit(":", 1)[0], set()).add(job_id)
+    return index
+
+
 def merge(state: State, results: list[tuple[Company, BoardResult]], now: datetime) -> MergeReport:
     """Fold one run's fetch results into the state."""
     report = MergeReport()
     closed_by_title = _recently_closed(state, now)
+    index = open_index(state)
     for _company, res in results:
         key = board_key(res.ats, res.slug)
         board = state.boards.setdefault(key, BoardState())
@@ -67,10 +77,13 @@ def merge(state: State, results: list[tuple[Company, BoardResult]], now: datetim
             continue  # unknown current list: do not close anything
         first_fetch = board.first_ok_at is None
         present = set()
+        new_before = len(report.new)
         for job in res.jobs:
             present.add(job.id)
             _merge_job(state, job, first_fetch, closed_by_title, report, now)
-        for job_id in state.known_ids(key) - present:
+        if not first_fetch and len(report.new) > new_before:
+            board.last_new_at = now
+        for job_id in index.get(key, set()) - present:
             state.jobs[job_id].closed_at = now
             report.closed.append(job_id)
         board.first_ok_at = board.first_ok_at or now

@@ -64,8 +64,17 @@ def cmd_jobs(args: argparse.Namespace) -> int:
             print(f"No companies to check. Add some to {COMPANIES_FILE} (or run `seed`).")
             return 1
         print(f"Checking {len(companies)} boards ({len(watch)} from your watchlist)...")
+        always = {f"{c.ats}:{c.ats_slug}" for c in watch}
         report, feed = jobs.run(
-            client, companies, STATE_FILE, FEED_FILE, now, args.workers, args.include_dead
+            client,
+            companies,
+            STATE_FILE,
+            FEED_FILE,
+            now,
+            args.workers,
+            args.include_dead,
+            check_all=args.all or bool(args.only),
+            always=always,
         )
     print_report(report)
     if args.fresh:
@@ -79,6 +88,8 @@ def cmd_jobs(args: argparse.Namespace) -> int:
 def print_report(report) -> None:
     m = report.merge
     dead = f", skipped {report.skipped_dead} dead" if report.skipped_dead else ""
+    if report.skipped_quiet:
+        dead += f", {report.skipped_quiet} quiet boards wait for their 12-hour check"
     print(f"Boards: {dict(report.boards)}{dead}")
     print(
         f"Jobs: {report.open_jobs} open, {len(m.new)} new, {len(m.closed)} closed, "
@@ -188,6 +199,7 @@ def build_parser() -> argparse.ArgumentParser:
     jp.add_argument("--limit", type=int, help="check at most N companies")
     jp.add_argument("--workers", type=int, default=8)
     jp.add_argument("--include-dead", action="store_true", help="retry boards that keep failing")
+    jp.add_argument("--all", action="store_true", help="check every board, ignoring the schedule")
     jp.set_defaults(func=cmd_jobs)
     sp = sub.add_parser("seed", help="find job boards for companies -> data/companies.yaml")
     sp.add_argument("--source", choices=["curated", "yc", "all"], default="all")

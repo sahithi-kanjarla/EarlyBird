@@ -19,6 +19,8 @@ from pipeline.verify import verify
 
 FEED_DAYS = 7  # jobs.json keeps open jobs new within this many days
 DEAD_AFTER = 5  # skip boards that failed this many runs in a row
+ACTIVE_DAYS = 7  # boards with a new job this recently are checked every run
+QUIET_EVERY = timedelta(hours=12)  # other boards are checked this often
 
 
 @dataclass
@@ -30,6 +32,7 @@ class RunReport:
     fresh_24h: int = 0
     fresh_48h: int = 0
     skipped_dead: int = 0
+    skipped_quiet: int = 0
     seconds: float = 0.0
     errors: list[str] = field(default_factory=list)
 
@@ -37,12 +40,24 @@ class RunReport:
 def fetch_all(
     client: PoliteClient, companies: list[Company], st: state_mod.State, now: datetime, workers: int
 ) -> list[tuple[Company, BoardResult]]:
+    index = state_mod.open_index(st)
+
     def one(company: Company) -> tuple[Company, BoardResult]:
         key = state_mod.board_key(company.ats, company.ats_slug or "")
-        return company, FETCHERS[company.ats](client, company, now, st.known_ids(key))
+        return company, FETCHERS[company.ats](client, company, now, index.get(key, set()))
 
     with ThreadPoolExecutor(max_workers=workers) as pool:
         return list(pool.map(one, companies))
+
+
+def due(board: state_mod.BoardState | None, now: datetime) -> bool:
+    """Check a board this run? New, failing and recently active boards: always.
+    Quiet boards: every QUIET_EVERY (their new jobs still carry the ATS's posted date)."""
+    if board is None or board.last_ok_at is None or board.misses:
+        return True
+    if board.last_new_at and now - board.last_new_at < timedelta(days=ACTIVE_DAYS):
+        return True
+    return now - board.last_ok_at >= QUIET_EVERY - timedelta(minutes=10)
 
 
 def feed(st: state_mod.State, companies: dict[str, Company], now: datetime) -> list[Job]:
@@ -87,17 +102,23 @@ def run(
     now: datetime,
     workers: int = 8,
     include_dead: bool = False,
+    check_all: bool = False,
+    always: set[str] | None = None,
 ) -> tuple[RunReport, list[Job]]:
+    """`always`: board keys checked every run regardless of schedule (the watchlist)."""
     started = time.monotonic()
     report = RunReport()
     st = state_mod.load(state_path)
     active = []
     for c in companies:
         board = st.boards.get(state_mod.board_key(c.ats, c.ats_slug or ""))
+        key = state_mod.board_key(c.ats, c.ats_slug or "")
         if board and board.misses >= DEAD_AFTER and not include_dead:
             report.skipped_dead += 1
-        else:
+        elif check_all or key in (always or set()) or due(board, now):
             active.append(c)
+        else:
+            report.skipped_quiet += 1
     results = fetch_all(client, active, st, now, workers)
     for _company, res in results:
         report.boards[res.status] += 1

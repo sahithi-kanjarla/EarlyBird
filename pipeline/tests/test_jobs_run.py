@@ -22,8 +22,36 @@ COMPANIES = [
 ]
 
 
-def do_run(client, tmp_path, now):
-    return jobs.run(client, COMPANIES, tmp_path / "s.json.gz", tmp_path / "jobs.json", now)
+def do_run(client, tmp_path, now, check_all=True, always=None):
+    return jobs.run(
+        client,
+        COMPANIES,
+        tmp_path / "s.json.gz",
+        tmp_path / "jobs.json",
+        now,
+        check_all=check_all,
+        always=always,
+    )
+
+
+def test_schedule_checks_quiet_boards_every_12_hours(client, fake_ats, tmp_path):
+    do_run(client, tmp_path, NOW, check_all=False)
+    report, _ = do_run(client, tmp_path, NOW + timedelta(hours=1), check_all=False)
+    assert report.skipped_quiet == 3  # three quiet boards; the failing one is retried
+    assert report.boards == {"not_found": 1}
+
+    report, _ = do_run(
+        client, tmp_path, NOW + timedelta(hours=2), check_all=False, always={"ashby:ramp"}
+    )
+    assert report.boards == {"ok": 1, "not_found": 1}  # the watchlist board always runs
+
+    fake_ats.edit[("lever", "palantir")] = lambda js: [{**js[0], "id": "brand-new"}, *js]
+    report, _ = do_run(client, tmp_path, NOW + timedelta(hours=14), check_all=False)
+    assert report.boards["ok"] == 3 and report.skipped_quiet == 0
+    st = load(tmp_path / "s.json.gz")
+    assert st.boards["lever:palantir"].last_new_at == NOW + timedelta(hours=14)
+    report, _ = do_run(client, tmp_path, NOW + timedelta(hours=15), check_all=False)
+    assert report.boards["ok"] == 1  # palantir posted something new: checked every run
 
 
 def test_first_run_writes_feed_and_rerun_adds_nothing(client, tmp_path):
