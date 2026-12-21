@@ -1,0 +1,120 @@
+name: Discover companies
+
+# Weekly: collect new job boards (`discover`), check up to 2000 of them (`check`), and commit
+# data/companies.yaml straight to main when it changed. Also runs from the Actions tab.
+#
+# Why a direct commit, not a pull request: `check` marks each lead as decided in the leads
+# file on the `data` branch. If new companies waited in an unmerged pull request, the next
+# week's run would start from main without them while the leads file says they are done,
+# and they would be lost. Committing them in the same run keeps the two in step. Every
+# company added this way passed the same checks as `python -m pipeline check` locally, and
+# the commit message lists how many were added, so a bad week is one `git revert` away.
+#
+# Only runs on main write anything. A manual run on another branch is a dry run.
+on:
+  schedule:
+    - cron: "41 2 * * 1" # Mondays 02:41 UTC (08:11 in India)
+  workflow_dispatch:
+    inputs:
+      limit:
+        description: "Leads to check this run"
+        default: "2000"
+
+permissions:
+  contents: write # commit data/companies.yaml and push the leads to the `data` branch
+
+concurrency:
+  group: discover
+  cancel-in-progress: false
+
+env:
+  LEADS: data/state/leads.json.gz
+  PYTHONUNBUFFERED: "1"
+
+defaults:
+  run:
+    shell: bash # -eo pipefail: a failing command in a pipe fails the step
+
+jobs:
+  discover:
+    runs-on: ubuntu-latest
+    # GitHub stops any job at 6 hours. The check step gets its own, shorter limit so that,
+    # if it runs long, the steps below still run and keep the work saved so far.
+    timeout-minutes: 330
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # full history, so the companies commit can rebase onto a newer main
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: "3.11"
+      - run: uv sync --locked
+
+      - name: Restore leads
+        run: .github/scripts/data-branch.sh restore "$LEADS"
+
+      - name: Discover
+        id: discover
+        timeout-minutes: 45
+        env:
+          EARLYBIRD_CONTACT: ${{ vars.EARLYBIRD_CONTACT }}
+        run: |
+          start=$(date +%s)
+          uv run python -m pipeline discover
+          echo "### Discover took $(( ($(date +%s) - start) / 60 )) min" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Check
+        id: check
+        timeout-minutes: 270 # progress is saved every 200 checks, so a stop here loses little
+        env:
+          EARLYBIRD_CONTACT: ${{ vars.EARLYBIRD_CONTACT }}
+          LIMIT: ${{ inputs.limit || '2000' }}
+        run: |
+          start=$(date +%s)
+          before=$(grep -c '^- id:' data/companies.yaml || true)
+          uv run python -m pipeline check --limit "$LIMIT" | tee check.log
+          after=$(grep -c '^- id:' data/companies.yaml || true)
+          {
+            echo "### Check took $(( ($(date +%s) - start) / 60 )) min"
+            echo "Companies: $before -> $after"
+            echo '```'
+            tail -n 3 check.log
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      # The steps below also run when Check failed or hit its time limit (not when the run
+      # was cancelled): the leads and companies saved so far are consistent at every save.
+
+      - name: Commit data/companies.yaml
+        id: commit
+        if: ${{ !cancelled() && github.ref == 'refs/heads/main' }}
+        run: |
+          if git diff --quiet -- data/companies.yaml; then
+            echo "data/companies.yaml unchanged."
+            exit 0
+          fi
+          # `check` only ever adds companies. Refuse to commit a file that lost some, or
+          # that no longer loads.
+          before=$(git show HEAD:data/companies.yaml | grep -c '^- id:' || true)
+          after=$(grep -c '^- id:' data/companies.yaml || true)
+          if [ "$after" -lt "$before" ]; then
+            echo "companies.yaml shrank ($before -> $after); not committing." >&2
+            exit 1
+          fi
+          uv run python -c "from pathlib import Path; from pipeline.companies import load_companies; load_companies(Path('data/companies.yaml'))"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/companies.yaml
+          git commit -q -m "Discover: add $((after - before)) companies (weekly run ${{ github.run_id }})"
+          for attempt in 1 2 3; do
+            git pull --quiet --rebase origin main && git push --quiet origin HEAD:main && exit 0
+            echo "Push failed (attempt $attempt); retrying." >&2
+            sleep $((attempt * 10))
+          done
+          exit 1
+
+      # Saved only after the companies are safely on main: a lead marked "added" must never
+      # be kept while its company is missing.
+      - name: Save leads
+        if: ${{ !cancelled() && github.ref == 'refs/heads/main' && steps.commit.outcome == 'success' }}
+        run: .github/scripts/data-branch.sh save "$LEADS"
