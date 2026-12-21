@@ -74,6 +74,7 @@ class Company(Model):
     careers_url: HttpUrl | None = None
     ats: Ats = "unknown"
     ats_slug: str | None = None
+    ats_linked: bool = False  # the company's own website links to this ATS board
     type: CompanyType = "unknown"
     stage: str | None = None
     team_size: int | None = None
@@ -107,6 +108,7 @@ class Job(Model):
     last_seen_at: UtcDatetime
     closed_at: UtcDatetime | None = None
     is_repost: bool = False
+    baseline: bool = False  # seen in the first fetch of its board: only the ATS date counts
     verified: bool = False
     verify_reasons: list[str] = Field(default_factory=list)
     salary: Salary | None = None

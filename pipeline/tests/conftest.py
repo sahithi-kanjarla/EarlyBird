@@ -1,0 +1,97 @@
+"""Offline ATS server built from the recorded fixtures."""
+
+from __future__ import annotations
+
+import json
+import re
+from collections.abc import Callable
+from pathlib import Path
+
+import httpx
+import pytest
+
+from pipeline.http import PoliteClient
+
+FIX = Path(__file__).parent / "fixtures"
+
+
+def _read(path: Path) -> str:
+    return path.read_text(encoding="utf-8")
+
+
+def _not_found(ats: str) -> httpx.Response:
+    case = json.loads(_read(FIX / ats / "_not_found.json"))
+    return httpx.Response(case["status"], text=case["body"])
+
+
+class FakeAts:
+    """Serves fixture files for Greenhouse, Lever and Ashby URLs.
+
+    `edit[(ats, slug)]` can change the job list before it is served, e.g. to drop a job.
+    """
+
+    def __init__(self) -> None:
+        self.edit: dict[tuple[str, str], Callable[[object], object]] = {}
+        self.calls: list[str] = []
+
+    def _serve(self, ats: str, slug: str, path: Path, list_key: str | None) -> httpx.Response:
+        if not path.exists():
+            return _not_found(ats)
+        data = json.loads(_read(path))
+        fn = self.edit.get((ats, slug))
+        if fn:
+            if list_key:
+                data[list_key] = fn(data[list_key])
+            else:
+                data = fn(data)
+        return httpx.Response(200, json=data)
+
+    def __call__(self, req: httpx.Request) -> httpx.Response:
+        self.calls.append(str(req.url))
+        host, path = req.url.host, req.url.path
+        if path == "/robots.txt":
+            return httpx.Response(404)
+        if host == "boards-api.greenhouse.io":
+            m = re.fullmatch(r"/v1/boards/([^/]+)(/jobs(?:/(\d+))?)?", path)
+            if not m:
+                return httpx.Response(404)
+            slug, jobs, job_id = m.groups()
+            if not jobs:
+                p = FIX / "greenhouse" / f"{slug}.board.json"
+                return (
+                    httpx.Response(200, text=_read(p)) if p.exists() else _not_found("greenhouse")
+                )
+            if job_id:
+                content = FIX / "greenhouse" / f"{slug}.content.json"
+                if content.exists():
+                    for j in json.loads(_read(content))["jobs"]:
+                        if str(j["id"]) == job_id:
+                            return httpx.Response(200, json=j)
+                return _not_found("greenhouse")
+            name = f"{slug}.content.json" if req.url.params.get("content") else f"{slug}.json"
+            return self._serve("greenhouse", slug, FIX / "greenhouse" / name, "jobs")
+        if host in ("api.lever.co", "api.eu.lever.co"):
+            slug = path.rsplit("/", 1)[1]
+            if slug == "spotify":
+                return httpx.Response(200, json=[])
+            if host == "api.eu.lever.co":
+                return _not_found("lever")
+            return self._serve("lever", slug, FIX / "lever" / f"{slug}.json", None)
+        if host == "api.ashbyhq.com":
+            slug = path.rsplit("/", 1)[1]
+            return self._serve("ashby", slug, FIX / "ashby" / f"{slug}.json", "jobs")
+        return httpx.Response(404)
+
+
+@pytest.fixture
+def fake_ats() -> FakeAts:
+    return FakeAts()
+
+
+@pytest.fixture
+def client(fake_ats) -> PoliteClient:
+    c = PoliteClient(
+        "Earlybird/test", transport=httpx.MockTransport(fake_ats), sleep=lambda s: None
+    )
+    yield c
+    c.close()

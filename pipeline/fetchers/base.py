@@ -1,0 +1,74 @@
+"""Shared pieces for ATS fetchers: the result type and one place that builds a Job."""
+
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+from datetime import datetime
+from typing import Literal
+
+from pipeline import classify
+from pipeline.models import Company, Job, Salary, make_job_id
+from pipeline.text import snippet
+
+BoardStatus = Literal["ok", "empty", "not_found", "error", "blocked"]
+DESCRIPTION_CHARS = 1000
+
+
+@dataclass
+class BoardResult:
+    """What one fetch of one company's board produced."""
+
+    ats: str
+    slug: str
+    status: BoardStatus
+    jobs: list[Job] = field(default_factory=list)
+    error: str | None = None
+    from_cache: bool = False
+
+    @property
+    def fetched(self) -> bool:
+        """True when we know the board's full current list (so missing jobs are closed)."""
+        return self.status in ("ok", "empty")
+
+
+def build_job(
+    *,
+    company: Company,
+    ats: str,
+    slug: str,
+    raw_id: str | int,
+    title: str,
+    apply_url: str,
+    now: datetime,
+    locations: list[str],
+    posted_at: datetime | None = None,
+    workplace: str | None = None,
+    type_hint: str | None = None,
+    department: str | None = None,
+    description: str | None = None,
+    salary: Salary | None = None,
+) -> Job:
+    """Normalize one posting. `description` is plain text (may be None if not fetched)."""
+    title = " ".join(title.split())
+    locations = [loc.strip() for loc in locations if loc and loc.strip()]
+    locations = list(dict.fromkeys(locations))
+    kind = classify.job_type(title, type_hint, description or "")
+    where = classify.remote(workplace, *locations, title)
+    return Job(
+        id=make_job_id(ats, slug, raw_id),
+        company_id=company.id,
+        title=title,
+        type=kind,
+        level=classify.level(title, kind),
+        locations=locations,
+        remote=where,
+        remote_scope=classify.remote_scope(where, locations),
+        department=department or None,
+        description=snippet(description, DESCRIPTION_CHARS) if description else None,
+        apply_url=apply_url,
+        posted_at=posted_at,
+        first_seen_at=now,
+        last_seen_at=now,
+        salary=salary,
+        source=ats,
+    )
