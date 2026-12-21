@@ -39,3 +39,11 @@ skills:
 incubators_to_track: [T-Hub, T-Works, WE Hub]
 
 writing_rules_file: writing-rules.md
+
+# Must-have companies: always checked, even if they are not in data/companies.yaml.
+# careers_url can be the company's careers page or its Greenhouse / Lever / Ashby link.
+# If careers_url is an ATS link, also give website (the company's own site).
+watchlist:
+  - name: Example Startup
+    website: https://example.com
+    careers_url: https://example.com/careers

@@ -92,6 +92,37 @@ def print_report(report) -> None:
         print(f"  error: {err}")
 
 
+def cmd_seed(args: argparse.Namespace) -> int:
+    from pipeline import seed
+    from pipeline.http import PoliteClient
+
+    settings = load_settings()
+    with PoliteClient(settings.user_agent, cache_dir=CACHE_DIR / "http", timeout=20) as client:
+        candidates = []
+        if args.source in ("curated", "all"):
+            candidates += seed.curated_candidates(DATA_DIR / "seed_curated.yaml")
+        if args.source in ("yc", "all"):
+            candidates += seed.yc_candidates(client)
+        if args.limit:
+            candidates = candidates[: args.limit]
+        print(f"Looking for job boards on {len(candidates)} company websites...")
+        report = seed.run(
+            client,
+            candidates,
+            COMPANIES_FILE,
+            DATA_DIR / "companies_review.yaml",
+            args.guess,
+            args.workers,
+        )
+    print(
+        f"Linked from website: {len(report.linked)} | guessed and confirmed: "
+        f"{len(report.guessed)} | needs review: {len(report.review)} | "
+        f"no board found: {len(report.missing)}"
+    )
+    print(f"Wrote {COMPANIES_FILE}")
+    return 0
+
+
 def cmd_planned(args: argparse.Namespace) -> int:
     print(f"'{args.command}' is not built yet ({PLANNED[args.command]}).")
     return 0
@@ -110,6 +141,12 @@ def build_parser() -> argparse.ArgumentParser:
     jp.add_argument("--workers", type=int, default=8)
     jp.add_argument("--include-dead", action="store_true", help="retry boards that keep failing")
     jp.set_defaults(func=cmd_jobs)
+    sp = sub.add_parser("seed", help="find job boards for companies -> data/companies.yaml")
+    sp.add_argument("--source", choices=["curated", "yc", "all"], default="all")
+    sp.add_argument("--guess", action="store_true", help="also try slug guesses (slower)")
+    sp.add_argument("--limit", type=int, help="check at most N companies")
+    sp.add_argument("--workers", type=int, default=16)
+    sp.set_defaults(func=cmd_seed)
     for name, phase in PLANNED.items():
         sub.add_parser(name, help=f"not built yet ({phase})").set_defaults(func=cmd_planned)
     return parser

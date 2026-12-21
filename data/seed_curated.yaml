@@ -1,0 +1,80 @@
+# Hand-made starter list: Indian and Hyderabad startups and product companies.
+# `python -m pipeline seed --source curated --guess` checks each website for a
+# Greenhouse / Lever / Ashby board. Companies on other systems (Keka, Darwinbox, Zoho...)
+# are picked up in Phase 4. Add more by appending: name, website, optional region.
+# slug_hints are board names already confirmed live (docs/ats-notes.md).
+
+# Hyderabad
+- {name: Zenoti, website: https://www.zenoti.com, region: hyderabad}
+- {name: Darwinbox, website: https://darwinbox.com, region: hyderabad}
+- {name: Keka, website: https://www.keka.com, region: hyderabad}
+- {name: Skyroot Aerospace, website: https://skyroot.in, region: hyderabad}
+- {name: Dhruva Space, website: https://www.dhruvaspace.com, region: hyderabad}
+- {name: Marut Drones, website: https://www.marutdrones.com, region: hyderabad}
+- {name: Bhanzu, website: https://bhanzu.com, region: hyderabad}
+
+# Rest of India
+- {name: Razorpay, website: https://razorpay.com, slug_hints: [razorpaysoftwareprivatelimited]}
+- {name: Groww, website: https://groww.in, slug_hints: [groww]}
+- {name: CRED, website: https://cred.club, slug_hints: [cred]}
+- {name: Meesho, website: https://www.meesho.com, slug_hints: [meesho]}
+- {name: Sarvam AI, website: https://www.sarvam.ai, slug_hints: [sarvam]}
+- {name: Zepto, website: https://www.zeptonow.com}
+- {name: Swiggy, website: https://www.swiggy.com}
+- {name: PhonePe, website: https://www.phonepe.com}
+- {name: Postman, website: https://www.postman.com}
+- {name: Freshworks, website: https://www.freshworks.com}
+- {name: BrowserStack, website: https://www.browserstack.com}
+- {name: Hasura, website: https://hasura.io}
+- {name: Chargebee, website: https://www.chargebee.com}
+- {name: Druva, website: https://www.druva.com, slug_hints: [druva]}
+- {name: Innovaccer, website: https://innovaccer.com}
+- {name: InMobi, website: https://www.inmobi.com, slug_hints: [inmobi]}
+- {name: ShareChat, website: https://sharechat.com}
+- {name: Dream11, website: https://www.dream11.com}
+- {name: slice, website: https://www.sliceit.com, slug_hints: [slice]}
+- {name: Jupiter, website: https://jupiter.money}
+- {name: Khatabook, website: https://khatabook.com}
+- {name: Unacademy, website: https://unacademy.com}
+- {name: upGrad, website: https://www.upgrad.com}
+- {name: Physics Wallah, website: https://www.pw.live}
+- {name: Rapido, website: https://www.rapido.bike}
+- {name: Lenskart, website: https://www.lenskart.com}
+- {name: Nykaa, website: https://www.nykaa.com}
+- {name: Urban Company, website: https://www.urbancompany.com}
+- {name: Atlan, website: https://atlan.com, slug_hints: [atlan]}
+- {name: Rocketlane, website: https://www.rocketlane.com}
+- {name: Hevo Data, website: https://hevodata.com, slug_hints: [hevodata]}
+- {name: Setu, website: https://setu.co}
+- {name: Juspay, website: https://juspay.in}
+- {name: Zeta, website: https://www.zeta.tech, slug_hints: [zeta]}
+- {name: Licious, website: https://www.licious.in}
+- {name: Spinny, website: https://www.spinny.com}
+- {name: CARS24, website: https://www.cars24.com}
+- {name: apna, website: https://apna.co}
+- {name: smallcase, website: https://www.smallcase.com}
+- {name: Zerodha, website: https://zerodha.com}
+- {name: Pocket FM, website: https://www.pocketfm.com, slug_hints: [pocketfm]}
+- {name: ClearTax, website: https://cleartax.in}
+- {name: FamPay, website: https://fampay.in, slug_hints: [fampay]}
+- {name: Sprinto, website: https://sprinto.com}
+- {name: Plivo, website: https://www.plivo.com}
+- {name: Exotel, website: https://exotel.com}
+- {name: Gupshup, website: https://www.gupshup.io}
+- {name: Whatfix, website: https://whatfix.com}
+- {name: MindTickle, website: https://www.mindtickle.com, slug_hints: [mindtickle]}
+- {name: Yellow.ai, website: https://yellow.ai}
+- {name: Haptik, website: https://www.haptik.ai}
+- {name: Observe.AI, website: https://www.observe.ai, slug_hints: [observeai]}
+- {name: Composio, website: https://composio.dev, slug_hints: [composio]}
+- {name: Portkey, website: https://portkey.ai}
+- {name: Simplismart, website: https://simplismart.ai}
+- {name: Krutrim, website: https://www.olakrutrim.com}
+- {name: BharatPe, website: https://bharatpe.com}
+- {name: MobiKwik, website: https://www.mobikwik.com}
+- {name: Paytm, website: https://paytm.com, slug_hints: [paytm]}
+- {name: Increff, website: https://www.increff.com}
+- {name: Signzy, website: https://www.signzy.com}
+- {name: Perfios, website: https://www.perfios.com}
+- {name: Uniphore, website: https://www.uniphore.com}
+- {name: Turing, website: https://www.turing.com, slug_hints: [turing]}
