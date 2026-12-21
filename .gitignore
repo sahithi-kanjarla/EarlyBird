@@ -1,0 +1,29 @@
+# Secrets and personal data
+.env
+.env.*
+!.env.example
+profile/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+*.egg-info/
+dist/
+build/
+
+# Pipeline runtime cache (HTTP cache, ETags, state)
+.cache/
+
+# Web
+web/node_modules/
+web/dist/
+
+# OS / editors
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
