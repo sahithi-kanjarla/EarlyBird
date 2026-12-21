@@ -1,1 +1,43 @@
+@import "@fontsource/bricolage-grotesque/500.css";
+@import "@fontsource/bricolage-grotesque/700.css";
+@import "@fontsource/atkinson-hyperlegible/400.css";
+@import "@fontsource/atkinson-hyperlegible/700.css";
 @import "tailwindcss";
+
+/* Earlybird: the first light of the morning. Cool dawn paper, navy ink,
+   and one warm sunrise colour reserved for freshness. */
+@theme {
+  --color-paper: #f4f6fa;
+  --color-card: #ffffff;
+  --color-ink: #172033;
+  --color-slate: #586276;
+  --color-mist: #dfe4ec;
+  --color-haze: #eaeef4;
+  --color-dawn: #f0a43a;
+  --color-dawn-soft: #fdf0dc;
+  --color-dawn-ink: #7a4500;
+  --color-sky: #2a5fd0;
+  --color-leaf: #1f7a4a;
+  --color-leaf-soft: #e3f3ea;
+  --font-display: "Bricolage Grotesque", system-ui, sans-serif;
+  --font-sans: "Atkinson Hyperlegible", system-ui, sans-serif;
+}
+
+html {
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-sky);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+    animation: none !important;
+  }
+}
