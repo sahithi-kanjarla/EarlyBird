@@ -1,87 +1,153 @@
-import { useMemo, useState } from 'react'
-import { FilterBar } from '../components/FilterBar'
-import { JobRow } from '../components/JobRow'
-import { DEFAULT_FILTERS, filterJobs, type Filters } from '../lib/filter'
-import type { Feed } from '../types'
+import { SearchX, Search, SlidersHorizontal, X } from 'lucide-react'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { FilterPanel } from '../components/FilterPanel'
+import { JobList } from '../components/JobList'
+import { EmptyState, PageHeader } from '../components/Page'
+import { Card, Kbd, Segmented } from '../components/ui'
+import { activeFilters, DEFAULT_FILTERS, filterJobs, type Filters, type Window } from '../lib/filter'
+import { countBy } from '../lib/stats'
+import { jobsHref } from '../routes'
+import type { PageProps } from './types'
 
-interface Props {
-  feed: Feed
-  now: Date
-  saved: Set<string>
-  hidden: Set<string>
-  toggleSaved: (id: string) => void
-  toggleHidden: (id: string) => void
-  startSaved: boolean
-}
+const WINDOWS: { id: Window; label: string }[] = [
+  { id: 24, label: '24h' },
+  { id: 48, label: '48h' },
+  { id: 168, label: '7 days' },
+]
+const WINDOW_TEXT: Record<Window, string> = { 24: 'the last 24 hours', 48: 'the last 48 hours', 168: 'the last 7 days' }
 
-const PAGE = 50
+export function Jobs({ feed, now, saved, hidden, openJob, initial }: PageProps & { initial: Filters }) {
+  const [filters, setFilters] = useState<Filters>(initial)
+  const [sheet, setSheet] = useState(false)
+  const search = useRef<HTMLInputElement>(null)
 
-export function Jobs({ feed, now, saved, hidden, toggleSaved, toggleHidden, startSaved }: Props) {
-  const [filters, setFilters] = useState<Filters>({ ...DEFAULT_FILTERS, show: startSaved ? 'saved' : 'all' })
-  const [limit, setLimit] = useState(PAGE)
-  const jobs = useMemo(
-    () => filterJobs(feed.jobs, feed.companies, filters, saved, hidden, now),
+  const jobs = useMemo(() => filterJobs(feed.jobs, feed.companies, filters, saved.items, hidden.items, now), [feed, filters, saved, hidden, now])
+  const typeCounts = useMemo(
+    () => countBy(filterJobs(feed.jobs, feed.companies, { ...filters, type: 'all' }, saved.items, hidden.items, now), (j) => j.type),
     [feed, filters, saved, hidden, now],
   )
-  const update = (f: Filters) => {
-    setFilters(f)
-    setLimit(PAGE)
-  }
+
+  // Keep the address in step with the filters so a view can be bookmarked or shared.
+  useEffect(() => {
+    history.replaceState(null, '', jobsHref(filters))
+  }, [filters])
+
+  // "/" jumps to search.
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      const typing = e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement
+      if (e.key === '/' && !typing) {
+        e.preventDefault()
+        search.current?.focus()
+      }
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [])
+
+  const set = (patch: Partial<Filters>) => setFilters((f) => ({ ...f, ...patch }))
+  const nFilters = activeFilters(filters)
 
   return (
-    <div className="max-w-4xl">
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <h1 className="font-display text-3xl font-bold">Jobs</h1>
-        <div className="flex rounded-lg border border-mist bg-card p-0.5 text-sm" role="group" aria-label="Show">
-          {(['all', 'saved'] as const).map((s) => (
+    <div className="space-y-6">
+      <PageHeader
+        title="Jobs"
+        sub="Full-time roles, internships and new grad jobs, straight from each company's own careers page."
+        actions={<Segmented label="Posted within" value={filters.hours} options={WINDOWS} onChange={(hours) => set({ hours })} />}
+      />
+
+      <div className="grid gap-6 lg:grid-cols-[248px_minmax(0,1fr)]">
+        <Card className="hidden self-start lg:sticky lg:top-6 lg:block">
+          <FilterPanel value={filters} onChange={setFilters} typeCounts={typeCounts} />
+        </Card>
+
+        <div className="min-w-0 space-y-3">
+          <div className="flex gap-2">
+            <label className="relative flex-1">
+              <span className="sr-only">Search roles, companies or teams</span>
+              <Search className="absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-faint" aria-hidden />
+              <input
+                ref={search}
+                value={filters.query}
+                onChange={(e) => set({ query: e.target.value })}
+                placeholder="Search jobs"
+                className="h-11 w-full rounded-xl border border-line bg-surface pr-12 pl-10 text-[15px] shadow-card placeholder:text-faint focus:border-sky focus:ring-2 focus:ring-sky/15 focus:outline-none"
+              />
+              <span className="absolute top-1/2 right-3 hidden -translate-y-1/2 sm:block">
+                {filters.query ? (
+                  <button type="button" onClick={() => set({ query: '' })} aria-label="Clear search" className="rounded p-1 text-faint hover:text-ink">
+                    <X className="size-4" />
+                  </button>
+                ) : (
+                  <Kbd>/</Kbd>
+                )}
+              </span>
+            </label>
             <button
-              key={s}
-              onClick={() => update({ ...filters, show: s })}
-              aria-pressed={filters.show === s}
-              className={`rounded-md px-3 py-1 ${filters.show === s ? 'bg-ink text-white' : 'text-slate hover:text-ink'}`}
+              type="button"
+              onClick={() => setSheet(true)}
+              className="inline-flex h-11 items-center gap-2 rounded-xl border border-line bg-surface px-3.5 text-sm font-semibold text-ink-2 shadow-card hover:bg-subtle lg:hidden"
             >
-              {s === 'all' ? 'Fresh jobs' : `Saved (${saved.size})`}
+              <SlidersHorizontal className="size-4" aria-hidden /> Filters
+              {nFilters > 0 && <span className="grid size-5 place-items-center rounded-full bg-night text-[11px] text-white">{nFilters}</span>}
             </button>
-          ))}
+          </div>
+
+          <Card className="overflow-hidden">
+            <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 border-b border-line px-5 py-3">
+              <p className="text-sm text-muted" aria-live="polite">
+                <span className="font-semibold text-ink">{jobs.length}</span> {jobs.length === 1 ? 'role' : 'roles'} posted in {WINDOW_TEXT[filters.hours]}, newest first
+              </p>
+              {hidden.items.size > 0 && (
+                <p className="text-[13px] text-muted">
+                  {hidden.items.size} hidden ·{' '}
+                  <button type="button" onClick={hidden.clear} className="font-semibold text-sky hover:underline">
+                    Show again
+                  </button>
+                </p>
+              )}
+            </div>
+            {jobs.length ? (
+              <JobList key={JSON.stringify(filters)} jobs={jobs} feed={feed} now={now} saved={saved} hidden={hidden} openJob={openJob} />
+            ) : (
+              <EmptyState icon={<SearchX className="size-5" />} title="No roles match these filters">
+                <p>Widen the time window or clear a filter.</p>
+                <div className="mt-4 flex justify-center gap-2">
+                  {filters.hours !== 168 && (
+                    <button type="button" onClick={() => set({ hours: 168 })} className="h-9 rounded-lg border border-line px-3 text-[13px] font-semibold text-ink-2 hover:bg-subtle">
+                      Show the last 7 days
+                    </button>
+                  )}
+                  <button type="button" onClick={() => setFilters({ ...DEFAULT_FILTERS, hours: filters.hours })} className="h-9 rounded-lg bg-night px-3 text-[13px] font-semibold text-white hover:bg-ink-2">
+                    Clear filters
+                  </button>
+                </div>
+              </EmptyState>
+            )}
+          </Card>
         </div>
       </div>
-      <p className="mt-1 mb-5 text-sm text-slate">
-        Full-time roles and internships from company careers pages only. Click a title for details.
-      </p>
-      {filters.show === 'all' && <FilterBar value={filters} onChange={update} />}
 
-      <p className="mt-5 text-sm text-slate" aria-live="polite">
-        {jobs.length === 1 ? '1 job' : `${jobs.length} jobs`}
-        {hidden.size > 0 && filters.show === 'all' && `, ${hidden.size} hidden by you`}
-      </p>
-      {jobs.length ? (
-        <ul className="mt-1">
-          {jobs.slice(0, limit).map((j) => (
-            <JobRow
-              key={j.id}
-              job={j}
-              company={feed.companies[j.company_id]}
-              now={now}
-              saved={saved.has(j.id)}
-              onSave={() => toggleSaved(j.id)}
-              onHide={filters.show === 'all' ? () => toggleHidden(j.id) : undefined}
-            />
-          ))}
-        </ul>
-      ) : (
-        <div className="mt-6 rounded-xl border border-dashed border-mist p-6 text-slate">
-          {filters.show === 'saved'
-            ? 'Save a job with the bookmark button and it shows up here.'
-            : 'No jobs match these filters. Try 48h or 7 days, or clear a filter.'}
+      {sheet && (
+        <div className="fixed inset-0 z-50 lg:hidden">
+          <div className="animate-fade absolute inset-0 bg-night/30 backdrop-blur-[2px]" onClick={() => setSheet(false)} aria-hidden />
+          <aside role="dialog" aria-modal="true" aria-label="Filters" className="animate-drawer-right absolute inset-y-0 right-0 flex w-[320px] max-w-[88vw] flex-col bg-surface shadow-pop">
+            <div className="flex h-14 items-center justify-between border-b border-line pr-2 pl-4">
+              <h2 className="text-[15px] font-semibold">Filters</h2>
+              <button type="button" onClick={() => setSheet(false)} aria-label="Close filters" className="grid size-10 place-items-center rounded-lg text-muted hover:bg-subtle hover:text-ink">
+                <X className="size-5" />
+              </button>
+            </div>
+            <div className="flex-1 overflow-y-auto">
+              <FilterPanel value={filters} onChange={setFilters} typeCounts={typeCounts} />
+            </div>
+            <div className="border-t border-line p-4">
+              <button type="button" onClick={() => setSheet(false)} className="h-10 w-full rounded-lg bg-night text-sm font-semibold text-white">
+                Show {jobs.length} {jobs.length === 1 ? 'role' : 'roles'}
+              </button>
+            </div>
+          </aside>
         </div>
-      )}
-      {jobs.length > limit && (
-        <button
-          onClick={() => setLimit((l) => l + PAGE)}
-          className="mt-4 w-full rounded-lg border border-mist bg-card py-2 text-sm font-bold hover:border-slate/40"
-        >
-          Show {Math.min(PAGE, jobs.length - limit)} more
-        </button>
       )}
     </div>
   )

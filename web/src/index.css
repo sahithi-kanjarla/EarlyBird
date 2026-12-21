@@ -1,39 +1,69 @@
-@import "@fontsource/bricolage-grotesque/500.css";
-@import "@fontsource/bricolage-grotesque/700.css";
-@import "@fontsource/atkinson-hyperlegible/400.css";
-@import "@fontsource/atkinson-hyperlegible/700.css";
+@import "@fontsource-variable/inter";
 @import "tailwindcss";
 
-/* Earlybird: the first light of the morning. Cool dawn paper, navy ink,
-   and one warm sunrise colour reserved for freshness. */
+/* Earlybird design tokens.
+   Neutral slate UI so the content leads. Colour carries meaning only:
+   dawn (warm sunrise) = freshness, leaf (green) = verified, sky (blue) = focus and links. */
 @theme {
-  --color-paper: #f4f6fa;
-  --color-card: #ffffff;
-  --color-ink: #172033;
-  --color-slate: #586276;
-  --color-mist: #dfe4ec;
-  --color-haze: #eaeef4;
-  --color-dawn: #f0a43a;
-  --color-dawn-soft: #fdf0dc;
-  --color-dawn-ink: #7a4500;
-  --color-sky: #2a5fd0;
-  --color-leaf: #1f7a4a;
-  --color-leaf-soft: #e3f3ea;
-  --font-display: "Bricolage Grotesque", system-ui, sans-serif;
-  --font-sans: "Atkinson Hyperlegible", system-ui, sans-serif;
+  --color-canvas: #f6f7f9;
+  --color-surface: #ffffff;
+  --color-subtle: #f1f3f6;
+  --color-line: #e4e7ec;
+  --color-line-strong: #cfd5de;
+  --color-ink: #0f172a;
+  --color-ink-2: #334155;
+  --color-muted: #64748b;
+  --color-faint: #94a3b8;
+  --color-night: #0f172a;
+
+  --color-dawn: #f57c26;
+  --color-dawn-hi: #ffb443;
+  --color-dawn-soft: #fff4ea;
+  --color-dawn-ink: #b0450b;
+
+  --color-leaf: #15803d;
+  --color-leaf-soft: #ecfbf1;
+
+  --color-sky: #2563eb;
+  --color-sky-soft: #eef4ff;
+
+  --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+
+  --shadow-card: 0 1px 2px rgb(15 23 42 / 0.04), 0 1px 1px rgb(15 23 42 / 0.03);
+  --shadow-pop: 0 12px 32px -8px rgb(15 23 42 / 0.18), 0 2px 6px rgb(15 23 42 / 0.06);
 }
 
 html {
-  background: var(--color-paper);
+  background: var(--color-canvas);
   color: var(--color-ink);
   font-family: var(--font-sans);
+  font-feature-settings: "cv11", "ss01";
   -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
 }
 
 :focus-visible {
   outline: 2px solid var(--color-sky);
   outline-offset: 2px;
 }
+
+/* Sunrise freshness bar: the warm accent is used only here and on fresh labels. */
+.bg-sunrise {
+  background: linear-gradient(90deg, var(--color-dawn-hi), var(--color-dawn));
+}
+
+@keyframes slide-in-left {
+  from { transform: translateX(-100%); }
+}
+@keyframes slide-in-right {
+  from { transform: translateX(100%); }
+}
+@keyframes fade-in {
+  from { opacity: 0; }
+}
+.animate-drawer-left { animation: slide-in-left 0.22s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.animate-drawer-right { animation: slide-in-right 0.24s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.animate-fade { animation: fade-in 0.18s ease-out; }
 
 @media (prefers-reduced-motion: reduce) {
   * {
