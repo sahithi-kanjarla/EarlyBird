@@ -43,6 +43,10 @@ jobs:
       - name: Restore job history
         run: .github/scripts/data-branch.sh restore "$STATE"
 
+      # Written daily by startups.yml; the build copies it into the site.
+      - name: Restore startups
+        run: .github/scripts/data-branch.sh restore data/startups.json
+
       - name: Fetch jobs
         env:
           JOBSCOOP_CONTACT: ${{ vars.JOBSCOOP_CONTACT || vars.EARLYBIRD_CONTACT }}

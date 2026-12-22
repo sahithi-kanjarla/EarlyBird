@@ -1,0 +1,260 @@
+{
+ "hits": {
+  "total": {
+   "value": 1970,
+   "relation": "eq"
+  },
+  "hits": [
+   {
+    "_index": "edgar_file",
+    "_id": "0002171290-26-000001:primary_doc.xml",
+    "_score": null,
+    "_source": {
+     "ciks": [
+      "0002171290"
+     ],
+     "period_ending": null,
+     "file_num": [
+      "021-609008"
+     ],
+     "display_names": [
+      "Plutos Savings, Inc.  (CIK 0002171290)"
+     ],
+     "xsl": "xslFormDX01",
+     "schema_version": "X0708",
+     "sequence": 1,
+     "root_forms": [
+      "D"
+     ],
+     "file_date": "2026-12-21",
+     "biz_states": [
+      "CA"
+     ],
+     "sics": [],
+     "form": "D",
+     "adsh": "0002171290-26-000001",
+     "film_num": [
+      "261662505"
+     ],
+     "biz_locations": [
+      "Coronado, CA"
+     ],
+     "file_type": "D",
+     "ma_i_individual": null,
+     "file_description": null,
+     "inc_states": [
+      "DE"
+     ],
+     "items": [
+      "06B"
+     ]
+    },
+    "sort": [
+     1797811200000,
+     "0002171290-26-000001:primary_doc.xml"
+    ]
+   },
+   {
+    "_index": "edgar_file",
+    "_id": "0002171378-26-000001:primary_doc.xml",
+    "_score": null,
+    "_source": {
+     "ciks": [
+      "0002171378"
+     ],
+     "period_ending": null,
+     "file_num": [
+      "021-609091"
+     ],
+     "display_names": [
+      "Polis MedTech Ventures LLC - Series 6  (CIK 0002171378)"
+     ],
+     "xsl": "xslFormDX01",
+     "schema_version": "X0708",
+     "sequence": 1,
+     "root_forms": [
+      "D"
+     ],
+     "file_date": "2026-12-21",
+     "biz_states": [
+      "DE"
+     ],
+     "sics": [],
+     "form": "D",
+     "adsh": "0002171378-26-000001",
+     "film_num": [
+      "261664291"
+     ],
+     "biz_locations": [
+      "Dover, DE"
+     ],
+     "file_type": "D",
+     "ma_i_individual": null,
+     "file_description": null,
+     "inc_states": [
+      "DE"
+     ],
+     "items": [
+      "06B",
+      "3C",
+      "3C.1",
+      "3C.7"
+     ]
+    },
+    "sort": [
+     1797811200000,
+     "0002171378-26-000001:primary_doc.xml"
+    ]
+   },
+   {
+    "_index": "edgar_file",
+    "_id": "0002171374-26-000001:primary_doc.xml",
+    "_score": null,
+    "_source": {
+     "ciks": [
+      "0002171374"
+     ],
+     "period_ending": null,
+     "file_num": [
+      "021-609089"
+     ],
+     "display_names": [
+      "PSSF I Seattle Side Car, LLC  (CIK 0002171374)"
+     ],
+     "xsl": "xslFormDX01",
+     "schema_version": "X0708",
+     "sequence": 1,
+     "root_forms": [
+      "D"
+     ],
+     "file_date": "2026-12-21",
+     "biz_states": [
+      "GA"
+     ],
+     "sics": [],
+     "form": "D",
+     "adsh": "0002171374-26-000001",
+     "film_num": [
+      "261664262"
+     ],
+     "biz_locations": [
+      "Atlanta, GA"
+     ],
+     "file_type": "D",
+     "ma_i_individual": null,
+     "file_description": null,
+     "inc_states": [
+      "DE"
+     ],
+     "items": [
+      "06B"
+     ]
+    },
+    "sort": [
+     1797811200000,
+     "0002171374-26-000001:primary_doc.xml"
+    ]
+   },
+   {
+    "_index": "edgar_file",
+    "_id": "0002170632-26-000002:primary_doc.xml",
+    "_score": null,
+    "_source": {
+     "ciks": [
+      "0002170632"
+     ],
+     "period_ending": null,
+     "file_num": [
+      "021-608545"
+     ],
+     "display_names": [
+      "Schutte Capital I LP  (CIK 0002170632)"
+     ],
+     "xsl": "xslFormDX01",
+     "schema_version": "X0708",
+     "sequence": 1,
+     "root_forms": [
+      "D"
+     ],
+     "file_date": "2026-12-21",
+     "biz_states": [
+      "CO"
+     ],
+     "sics": [],
+     "form": "D/A",
+     "adsh": "0002170632-26-000002",
+     "film_num": [
+      "261664159"
+     ],
+     "biz_locations": [
+      "Denver, CO"
+     ],
+     "file_type": "D/A",
+     "ma_i_individual": null,
+     "file_description": null,
+     "inc_states": [
+      "DE"
+     ],
+     "items": [
+      "06B",
+      "3C",
+      "3C.1"
+     ]
+    },
+    "sort": [
+     1797811200000,
+     "0002170632-26-000002:primary_doc.xml"
+    ]
+   },
+   {
+    "_index": "edgar_file",
+    "_id": "0002171326-26-000001:primary_doc.xml",
+    "_score": null,
+    "_source": {
+     "ciks": [
+      "0002171326"
+     ],
+     "period_ending": null,
+     "file_num": [
+      "021-609069"
+     ],
+     "display_names": [
+      "Corvus Corax Inc.  (CIK 0002171326)"
+     ],
+     "xsl": "xslFormDX01",
+     "schema_version": "X0708",
+     "sequence": 1,
+     "root_forms": [
+      "D"
+     ],
+     "file_date": "2026-12-21",
+     "biz_states": [
+      "DE"
+     ],
+     "sics": [],
+     "form": "D",
+     "adsh": "0002171326-26-000001",
+     "film_num": [
+      "261663840"
+     ],
+     "biz_locations": [
+      "Claymont, DE"
+     ],
+     "file_type": "D",
+     "ma_i_individual": null,
+     "file_description": null,
+     "inc_states": [
+      "DE"
+     ],
+     "items": [
+      "06B"
+     ]
+    },
+    "sort": [
+     1797811200000,
+     "0002171326-26-000001:primary_doc.xml"
+    ]
+   }
+  ]
+ }
+}

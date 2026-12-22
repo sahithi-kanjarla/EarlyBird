@@ -18,8 +18,8 @@ PROFILE_FILE = ROOT / "profile" / "profile.yaml"
 LEADS_FILE = DATA_DIR / "state" / "leads.json.gz"
 
 # Commands that exist in the PRD but are built in later phases.
+STARTUPS_FILE = DATA_DIR / "startups.json"
 PLANNED = {
-    "startups": "Phase 5",
     "opportunities": "Phase 6",
     "news": "Phase 6",
 }
@@ -200,6 +200,57 @@ def cmd_match(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_startups(args: argparse.Namespace) -> int:
+    """Hidden startups (PRD 6.7) -> data/startups.json."""
+    from collections import Counter
+
+    from pipeline import companies as comp
+    from pipeline import state as state_mod
+    from pipeline.http import PoliteClient
+    from pipeline.llm import from_settings
+    from pipeline.profile import load_profile
+    from pipeline.startups import hidden
+    from pipeline.startups import run as srun
+
+    settings = load_settings()
+    now = datetime.now(UTC)
+    companies = comp.load_companies(COMPANIES_FILE)
+    profile, _ = load_profile(args.profile)
+    skip = profile.company_preferences.skip_as_hidden if profile else []
+    rules = hidden.HiddenRules(skip=frozenset(srun.merge.name_key(n) for n in skip))
+    open_roles: Counter = Counter()
+    if STATE_FILE.exists():
+        open_roles.update(j.company_id for j in state_mod.load(STATE_FILE).open_jobs())
+    feed_jobs: dict[str, list[str]] = {}
+    if FEED_FILE.exists():
+        for j in json.loads(FEED_FILE.read_text(encoding="utf-8")).get("jobs", []):
+            feed_jobs.setdefault(j["company_id"], []).append(j["id"])
+    llm = None if args.no_llm else from_settings(settings, CACHE_DIR / "llm")
+    report = srun.Report()
+    with PoliteClient(settings.user_agent, cache_dir=CACHE_DIR / "http", timeout=30) as client:
+        mentions, report.problems = srun.collect(client, companies, now, settings.contact, llm)
+    report.mentions.update(m.source.publisher for m in mentions)
+    report.llm_calls = llm.calls if llm else 0
+    startups = srun.build(mentions, companies, now, rules, open_roles, feed_jobs)
+    srun.carry_first_seen(startups, args.out, now)
+    srun.write(args.out, startups, report, now)
+    hidden_n = sum(s.hidden for s in startups)
+    boards = sum(bool(s.board) for s in startups)
+    print(f"Mentions: {sum(report.mentions.values())} from {len(report.mentions)} sources")
+    for pub, n in report.mentions.most_common():
+        print(f"  {n:>5}  {pub}")
+    print(f"Startups: {len(startups)} ({hidden_n} hidden, {boards} with a job board we check)")
+    print(f"LLM: {'off' if not llm or not llm.enabled else f'{report.llm_calls} calls'}")
+    for p in report.problems:
+        print(f"  problem: {p}")
+    for s in [s for s in startups if s.hidden][: args.top]:
+        print(
+            f"{s.hidden_score:>3}  {s.name[:30]:30} {s.region:8} {s.stage or '-':12} "
+            f"{'; '.join(s.hidden_reasons[:3])}"
+        )
+    return 0
+
+
 def cmd_check(args: argparse.Namespace) -> int:
     from pipeline import discover as d
     from pipeline.http import PoliteClient
@@ -267,6 +318,12 @@ def build_parser() -> argparse.ArgumentParser:
         "--at-feed-time", action="store_true", help="score freshness as of the feed's time"
     )
     mp.set_defaults(func=cmd_match)
+    stp = sub.add_parser("startups", help="find hidden startups -> data/startups.json")
+    stp.add_argument("--profile", type=Path, default=PROFILE_FILE)
+    stp.add_argument("--out", type=Path, default=STARTUPS_FILE)
+    stp.add_argument("--top", type=int, default=15)
+    stp.add_argument("--no-llm", action="store_true", help="rules only, even if an LLM is set")
+    stp.set_defaults(func=cmd_startups)
     for name, phase in PLANNED.items():
         sub.add_parser(name, help=f"not built yet ({phase})").set_defaults(func=cmd_planned)
     return parser

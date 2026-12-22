@@ -1,0 +1,131 @@
+[
+ {
+  "id": 29727,
+  "name": "Overstand Labs",
+  "slug": "overstand-labs",
+  "former_names": [
+   "Overstand Labs",
+   "Overstand Labs Inc."
+  ],
+  "small_logo_thumb_url": "https://bookface-images.s3.amazonaws.com/small_logos/061e173be11210d3cca9f1b51ba89c7c5255750b.png",
+  "website": "https://overstandlabs.com",
+  "all_locations": "New York City, NY, USA",
+  "one_liner": "Navigate any set of data - no matter how large - in minutes.",
+  "team_size": 4,
+  "industry": "B2B",
+  "subindustry": "B2B -> Analytics",
+  "launched_at": 1724369845,
+  "tags": [
+   "LegalTech",
+   "Data Science",
+   "Data Engineering",
+   "AI",
+   "Conversational AI"
+  ],
+  "tags_highlighted": [],
+  "top_company": false,
+  "isHiring": false,
+  "nonprofit": false,
+  "batch": "Winter 2025",
+  "status": "Active",
+  "industries": [
+   "B2B",
+   "Analytics"
+  ],
+  "regions": [
+   "United States of America",
+   "America / Canada"
+  ],
+  "stage": "Early",
+  "partners": "Tyler",
+  "app_video_public": false,
+  "demo_day_video_public": false,
+  "app_answers": null,
+  "question_answers": false,
+  "url": "https://www.ycombinator.com/companies/overstand-labs",
+  "api": "https://yc-oss.github.io/api/batches/winter-2025/overstand-labs.json"
+ },
+ {
+  "id": 29790,
+  "name": "YouShift",
+  "slug": "youshift",
+  "former_names": [],
+  "small_logo_thumb_url": "https://bookface-images.s3.amazonaws.com/small_logos/33c71c0b4529c06733661f59a368d4bdf8b58e60.png",
+  "website": "https://www.youshift.com/",
+  "all_locations": "New York City, NY, USA",
+  "one_liner": "The OS for hospital workforce management",
+  "team_size": 10,
+  "industry": "B2B",
+  "subindustry": "B2B -> Human Resources",
+  "launched_at": 1738883676,
+  "tags": [
+   "Health Tech",
+   "Healthcare",
+   "HR Tech",
+   "Operations",
+   "AI"
+  ],
+  "tags_highlighted": [],
+  "top_company": false,
+  "isHiring": true,
+  "nonprofit": false,
+  "batch": "Winter 2025",
+  "status": "Active",
+  "industries": [
+   "B2B",
+   "Human Resources"
+  ],
+  "regions": [
+   "United States of America",
+   "America / Canada",
+   "Remote",
+   "Partly Remote"
+  ],
+  "stage": "Early",
+  "partners": "Tom",
+  "app_video_public": false,
+  "demo_day_video_public": false,
+  "app_answers": null,
+  "question_answers": false,
+  "url": "https://www.ycombinator.com/companies/youshift",
+  "api": "https://yc-oss.github.io/api/batches/winter-2025/youshift.json"
+ },
+ {
+  "id": 28922,
+  "name": "Egress Health",
+  "slug": "egress-health",
+  "former_names": [
+   "Egress"
+  ],
+  "small_logo_thumb_url": "https://bookface-images.s3.amazonaws.com/small_logos/392ff7d64717e95c1b8ca23af91934ffec643fbf.png",
+  "website": "https://tryegress.com",
+  "all_locations": "San Francisco, CA, USA",
+  "one_liner": "Automated revenue cycle management, starting with dentists",
+  "team_size": 2,
+  "industry": "Healthcare",
+  "subindustry": "Healthcare",
+  "launched_at": 1690905553,
+  "tags": [],
+  "tags_highlighted": [],
+  "top_company": false,
+  "isHiring": false,
+  "nonprofit": false,
+  "batch": "Winter 2025",
+  "status": "Acquired",
+  "industries": [
+   "Healthcare"
+  ],
+  "regions": [
+   "United States of America",
+   "America / Canada"
+  ],
+  "stage": "Early",
+  "partners": "Harj",
+  "app_video_public": false,
+  "demo_day_video_public": false,
+  "app_answers": null,
+  "question_answers": false,
+  "url": "https://www.ycombinator.com/companies/egress-health",
+  "api": "https://yc-oss.github.io/api/batches/winter-2025/egress-health.json"
+ }
+]
