@@ -23,7 +23,7 @@ NEW_GRAD_TEXT = re.compile(
 )
 CONTRACT = re.compile(r"\bcontract(or)?\b|\bfreelance|\bfixed[\s-]term\b|\btemporary\b", re.I)
 SENIOR = re.compile(
-    r"\b(senior|snr\.?|sr\.?|staff|principal|lead|manager|director|head|vp|chief|architect)\b", re.I
+    r"\b(senior|sr\.?|staff|principal|lead|manager|director|head|vp|chief|architect)\b", re.I
 )
 
 # ATS employment-type values seen live (docs/ats-notes.md), lowercased.
@@ -75,7 +75,7 @@ def level(title: str, kind: JobType) -> str | None:
         return "director"
     if re.search(r"\b(staff|principal|architect)\b", t):
         return "staff"
-    if re.search(r"\b(senior|snr\.?|sr\.?|lead)\b", t):
+    if re.search(r"\b(senior|sr\.?|lead)\b", t):
         return "senior"
     if re.search(r"\b(junior|jr\.?|associate)\b|\b(i|1)$", t):
         return "entry"
@@ -103,15 +103,30 @@ US_HINT = re.compile(
 )
 
 
+WORLDWIDE = re.compile(r"\b(worldwide|anywhere|global(ly)?|international)\b", re.I)
+# A place named next to "anywhere" or "global" limits it: "Anywhere in UK", "Global (US only)".
+LIMITED = re.compile(
+    r"\b(us|u\.s\.?|usa|united states|americas?|latam|canada|mexico|brazil|europe|european|eu|emea|"
+    r"uk|united kingdom|ireland|germany|france|spain|poland|africa|middle east|australia|"
+    r"nordics|only)\b|,\s*[A-Z]{2}$",
+    re.I,
+)
+
+
+def is_worldwide(location: str) -> bool:
+    """This one location says "from anywhere" and names no place that limits it."""
+    return bool(WORLDWIDE.search(location)) and not LIMITED.search(location)
+
+
 def remote_scope(kind: Remote, locations: list[str]) -> RemoteScope:
     """Where a remote job can be done from. Unknown unless the location says so."""
     if kind != "remote":
         return "unknown"
     text = " | ".join(locations)
     low = text.lower()
-    if re.search(r"\b(worldwide|anywhere|global|international)\b", low):
+    if any(is_worldwide(loc) for loc in locations):
         return "global"
-    if re.search(r"\bindia\b", low):  # not "Indiana" or "Indianapolis"
+    if re.search(r"\bindia\b", low):
         return "india"
     if US_HINT.search(text):
         return "us_only"

@@ -193,6 +193,32 @@ def cmd_discover(args: argparse.Namespace) -> int:
     d.save_leads(leads, LEADS_FILE)
     pending = sum(lead.status == "pending" for lead in leads.values())
     print(f"Leads: {len(leads)} total, {pending} waiting for `check`")
+    print("\n".join(d.lead_table(leads)))
+    return 0
+
+
+def cmd_import_leads(args: argparse.Namespace) -> int:
+    """Merge leads and website guesses that dry runs saved as downloads into ours."""
+    from pipeline import companies as comp
+    from pipeline import discover as d
+
+    now = datetime.now(UTC)
+    leads = d.load_leads(LEADS_FILE)
+    listed = {(c.ats, (c.ats_slug or "").lower()) for c in comp.load_companies(COMPANIES_FILE)}
+    guesses = d.GuessCache(GUESSES_FILE, now)
+    for folder in args.folders:
+        took = d.import_leads(leads, d.load_leads(folder / "leads.json.gz"), listed)
+        theirs = d.GuessCache(folder / "guesses.json.gz", now).sites
+        for domain, seen in theirs.items():
+            if seen["at"] > guesses.sites.get(domain, {}).get("at", ""):
+                guesses.sites[domain] = seen
+        print(f"{folder}: took {sum(took.values())} leads {dict(took)}, {len(theirs)} guesses")
+    if args.recheck:
+        print(f"To check again: {d.recheck(leads, args.recheck)}")
+    d.save_leads(leads, LEADS_FILE)
+    guesses.save()
+    pending = sum(d.due(lead, now) for lead in leads.values())
+    print(f"Leads: {len(leads)} total, {pending} due for `check`")
     return 0
 
 
@@ -550,7 +576,12 @@ def cmd_check(args: argparse.Namespace) -> int:
             args.save_every,
             guesses_path=GUESSES_FILE,
             guess=not args.no_guess,
+            only=args.system,
         )
+    for ats, counts in sorted(report.results.items()):
+        print(f"{ats}: {dict(counts.most_common())}")
+        for status in counts:
+            print(f"  {status}: {', '.join(report.examples[f'{ats} {status}'])}")
     print(f"Checked {report.checked} leads: {dict(report.statuses)}")
     print(
         f"Added {report.verified + report.unverified} companies "
@@ -606,9 +637,16 @@ def build_parser() -> argparse.ArgumentParser:
         "--source", choices=["registry", "commoncrawl", "hn", "yc-india", "all"], default="all"
     )
     dp.set_defaults(func=cmd_discover)
+    ip = sub.add_parser("import-leads", help="merge leads saved by dry runs into ours")
+    ip.add_argument("folders", nargs="+", type=Path, help="each holds leads.json.gz")
+    ip.add_argument(
+        "--recheck", nargs="*", default=[], metavar="RESULT", help="check again: gone, keka:gone"
+    )
+    ip.set_defaults(func=cmd_import_leads)
     cp = sub.add_parser("check", help="check a batch of leads -> data/companies.yaml")
     cp.add_argument("--limit", type=int, default=300, help="leads to check this run")
     cp.add_argument("--workers", type=int, default=16)
+    cp.add_argument("--system", help="only leads of this hiring system, e.g. keka")
     cp.add_argument(
         "--save-every", type=int, default=200, help="save progress after every N checks"
     )

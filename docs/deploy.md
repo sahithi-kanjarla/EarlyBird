@@ -98,7 +98,10 @@ workflow does about it, at no cost:
 
 - it asks for a run at four odd minutes of each hour instead of one, and fetches only when
   the last fetch is at least 50 minutes old, so extra slots never cause extra fetching;
-- every push to main deploys, so merged work never waits for the schedule.
+- every push to main deploys, so merged work never waits for the schedule. If the data is
+  more than 50 minutes old, the deploy is followed by a fetch;
+- it also runs after each of the other data workflows (hiring posts, news, logos, startups,
+  discovery), so any one of them being started is enough to fetch when a fetch is due.
 
 If the "Updated" time on the site is still often hours old, start the workflow from outside
 GitHub. All of these are free and need no credit card, but only the owner can set them up,
