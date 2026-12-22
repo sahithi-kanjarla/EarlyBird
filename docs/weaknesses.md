@@ -154,6 +154,15 @@ have in mind. Tick items off here as they are done.
 - [ ] **The tracker still lives in one browser.** Each browser that has the link applies
   the same emails, so phone and laptop agree on stages from email, but not on manual moves.
 
+## Job alert emails
+
+- [ ] **Untested on real alert emails.** The rules were made from invented samples. A site whose
+  layout differs gives no jobs, or a wrong company or place.
+- [ ] **Some links open the email, not the job.** Sites that send links through a click counter
+  hide the job's address, and we do not follow links to find it.
+- [ ] **The careers-page version is found by exact company name and a similar title.** A brand that
+  differs from the legal name stays "Unverified", and jobs older than 7 days are not in our feed.
+
 ## Hiring posts
 
 - [x] **Tavily works with a real key** (first run 2026-12-22: 22 LinkedIn posts read, 15 kept).
