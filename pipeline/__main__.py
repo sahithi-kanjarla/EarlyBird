@@ -352,6 +352,7 @@ def cmd_alerts(args: argparse.Namespace) -> int:
     from pipeline import alerts
     from pipeline.profile import load_profile
 
+    load_settings()  # reads .env
     token = os.getenv("TELEGRAM_BOT_TOKEN", "").strip()
     chat_id = os.getenv("TELEGRAM_CHAT_ID", "").strip()
     with httpx.Client(timeout=20) as client:
@@ -392,7 +393,11 @@ def cmd_alerts(args: argparse.Namespace) -> int:
             print("" if args.dry_run else "No TELEGRAM_BOT_TOKEN / TELEGRAM_CHAT_ID: not sent.")
             print(text)
             return 0
-        alerts.send(client, token, chat_id, text, silent=alerts.quiet(now))
+        try:
+            alerts.send(client, token, chat_id, text, silent=alerts.quiet(now))
+        except (RuntimeError, httpx.HTTPError) as e:
+            print(f"Not sent: {e}. These jobs will be tried again next run.")
+            return 1
     stamp = now.isoformat(timespec="seconds")
     sent.update({a.job["id"]: stamp for a in found})
     alerts.save_sent(ALERTS_STATE, sent)
