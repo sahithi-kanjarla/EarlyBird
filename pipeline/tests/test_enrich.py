@@ -1,4 +1,4 @@
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 
 from pipeline.company_type import classify, is_famous
 from pipeline.enrich import company_row, domains_in, job_facts, min_years, skills_in
@@ -38,6 +38,8 @@ def test_min_years():
     assert min_years("Founded in 2014, we have 120 years of combined experience") is None
     assert min_years("Freshers welcome!") == 0
     assert min_years("A great team") is None
+    assert min_years("Started 3+ years ago. You have 5+ years of experience") == 5
+    assert min_years("Grew 10x over the past 2-3 years") is None
 
 
 def test_job_facts_new_grad_default():
@@ -105,3 +107,76 @@ def test_write_feed_and_index(tmp_path):
     assert json.loads((tmp_path / "companies_index.json").read_text()) == [
         ["acme.dev", "Acme", "unknown", ""]
     ]
+
+
+LONG = "We are a friendly company. " * 60 + "Requirements: 4+ years of experience with Kafka."
+
+
+def fetched(place="Pune, India", age_days=1, description=LONG):
+    from pipeline.fetchers.base import build_job
+
+    return build_job(
+        company=company(),
+        ats="ashby",
+        slug="acme",
+        raw_id=1,
+        title="Backend Engineer",
+        apply_url="https://jobs.ashbyhq.com/acme/1",
+        now=NOW,
+        locations=[place],
+        posted_at=NOW - timedelta(days=age_days),
+        description=description,
+    )
+
+
+def test_facts_come_from_the_whole_posting_and_are_kept():
+    from pipeline.fetchers.base import BoardResult
+    from pipeline.state import State, merge
+
+    st, acme = State(), company()
+    us = fetched("Austin, TX")
+    assert len(us.description) < 1010 and "Kafka" not in us.description
+    merge(st, [(acme, BoardResult("ashby", "acme", "ok", [us]))], NOW)
+    saved = State.model_validate_json(st.model_dump_json()).jobs[us.id]
+    assert saved.skills == ["Kafka"] and saved.exp_min == 4  # past the 1,000-character cut
+    assert "full_text" not in st.model_dump_json()
+
+    # the next list call has no description (Greenhouse): the facts stay
+    merge(st, [(acme, BoardResult("ashby", "acme", "ok", [fetched(description=None)]))], NOW)
+    assert job_facts(st.jobs[us.id]).as_row()["exp_min"] == 4
+
+
+def test_recent_jobs_for_india_keep_the_whole_posting():
+    assert fetched().description == LONG.strip()
+    assert len(fetched(age_days=30).description) < 1010
+
+
+def test_recent_india_jobs_without_facts_are_fetched_again_once():
+    from pipeline import jobs
+    from pipeline.state import State
+
+    def saved(place, **kw):
+        j = fetched(place, **kw)
+        return j.model_copy(update={"id": f"ashby:acme:{place[:3]}{kw}", "full_text": None})
+
+    todo, us, old = saved("Pune"), saved("Austin, TX"), saved("Pune", age_days=30)
+    done = saved("Noida").model_copy(update={"skills": []})
+    st = State(jobs={j.id: j for j in (todo, us, old, done)})
+    assert jobs.unread(st, NOW) == [todo.id]
+
+
+def test_a_company_is_what_its_own_posts_call_it():
+    says = ["Acme is a global consulting and technology services firm with 350 people."]
+    got = classify(company("Acme Pvt Ltd"), says)
+    assert got.type == "service" and got.reason.startswith('calls itself "a global consulting')
+    got = classify(company(), ["Acme is the AI platform that agencies and our clients trust."])
+    assert got.type == "product"
+    # a sentence about a team, or about another company, says nothing
+    assert classify(company(), ["Acme is a fast-growing team."]).type == "unknown"
+    assert classify(company(), ["Globex is a consulting firm."]).type == "unknown"
+
+
+def test_one_stray_word_in_many_posts_does_not_make_a_service_firm():
+    posts = ["Build things."] * 9 + ["Our clients love our digital agency tools."]
+    assert classify(company(), posts).type == "unknown"
+    assert classify(company("Razorpay"), posts).type == "product"  # hand-checked

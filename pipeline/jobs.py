@@ -57,6 +57,8 @@ def fetch_all(
     timings: Counter[str] | None = None,
 ) -> list[tuple[Company, BoardResult]]:
     index = state_mod.open_index(st)
+    for job_id in unread(st, now):  # as if new, so its full posting is fetched once
+        index[job_id.rsplit(":", 1)[0]].discard(job_id)
     timings = Counter() if timings is None else timings
     lock = threading.Lock()
 
@@ -70,6 +72,19 @@ def fetch_all(
 
     with ThreadPoolExecutor(max_workers=workers) as pool:
         return list(pool.map(one, companies))
+
+
+def unread(st: state_mod.State, now: datetime) -> list[str]:
+    """Recent open jobs for India whose skills and years were never read from the full
+    posting (first seen before we did that, or its page failed to load that time)."""
+    since = now - timedelta(days=FEED_DAYS)
+    return [
+        j.id
+        for j in st.open_jobs()
+        if j.skills is None
+        and (shown_time(j) or j.first_seen_at) >= since
+        and region_mod.open_to_india(j)
+    ]
 
 
 def slot(key: str) -> int:

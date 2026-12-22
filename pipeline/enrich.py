@@ -1,17 +1,22 @@
 """Facts read off a job post for matching in the browser (PRD 6.6): the skills and
 domains it mentions and the minimum years of experience it asks for.
 
-Rule-based only. Works on whatever description text the fetcher kept (a snippet).
+Rule-based only. `read_facts` reads the full posting once, when a job is first seen, and
+keeps the result on the job. A job without them is read from its saved description.
 """
 
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass, field
 
 from pipeline import company_type
 from pipeline.models import Company, Job
 from pipeline.rules import Rules, load_rules
 
+# "20 years ago", "over the past 5 years", "a 3 year plan": company history, not a requirement.
+NOT_ASKED_AFTER = re.compile(r"\s*(?:ago|old|in a row|in business|track record|history)\b", re.I)
+NOT_ASKED_BEFORE = re.compile(r"\b(?:past|last|next|within|every|founded|for over)\s+$", re.I)
 MAX_YEARS = 20  # bigger numbers are company history ("since 2004"), not a requirement
 
 
@@ -46,16 +51,29 @@ def min_years(text: str, rules: Rules | None = None) -> int | None:
         for pat in rules.experience
         for m in pat.finditer(text)
         if int(m.group(1)) <= MAX_YEARS
+        and not NOT_ASKED_AFTER.match(text, m.end())
+        and not NOT_ASKED_BEFORE.search(text, max(0, m.start() - 20), m.start())
     ]
     if found:
         return min(found)
     return 0 if rules.fresher.search(text) else None
 
 
+def read_facts(job: Job) -> None:
+    """Fill the job's skills, domains and years from its full text, then let the text go."""
+    if job.full_text is None:
+        return
+    facts = job_facts(job)
+    job.skills, job.domains, job.exp_min = facts.skills, facts.domains, facts.exp_min
+    job.full_text = None
+
+
 def job_facts(job: Job) -> JobFacts:
+    if job.skills is not None:
+        return JobFacts(skills=job.skills, domains=job.domains or [], exp_min=job.exp_min)
     rules = load_rules()
     head = f"{job.title}\n{job.department or ''}"
-    text = f"{head}\n{job.description or ''}"
+    text = f"{head}\n{job.full_text or job.description or ''}"
     exp = min_years(text, rules)
     if exp is None and job.type in ("new_grad", "internship"):
         exp = 0

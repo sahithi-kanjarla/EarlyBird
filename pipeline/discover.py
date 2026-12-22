@@ -704,7 +704,9 @@ def check_lead(
     if res.status == "empty":
         lead.status = "empty"
         return CheckResult(lead)
-    text = "\n".join(f"{j.title}\n{j.description or ''}\n{j.apply_url}" for j in res.jobs).lower()
+    text = "\n".join(
+        f"{j.title}\n{j.full_text or j.description or ''}\n{j.apply_url}" for j in res.jobs
+    ).lower()
     website = lead.website or infer_website(text, lead)
     guessed = False
     if not website and guesses is not None:

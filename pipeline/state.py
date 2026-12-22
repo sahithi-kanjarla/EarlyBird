@@ -13,6 +13,7 @@ from pathlib import Path
 
 from pydantic import BaseModel, Field
 
+from pipeline.enrich import read_facts
 from pipeline.fetchers.base import BoardResult
 from pipeline.models import Company, Job, UtcDatetime
 from pipeline.text import norm_title
@@ -101,6 +102,9 @@ def _merge_job(state, job, first_fetch, closed_by_title, report, now) -> None:
         job.is_repost = old.is_repost
         job.baseline = old.baseline
         job.description = job.description or old.description
+        if old.skills is not None and old.title == job.title:  # already read
+            job.skills, job.domains, job.exp_min = old.skills, old.domains, old.exp_min
+            job.full_text = None
         if old.closed_at:
             report.reopened.append(job.id)
     else:
@@ -111,6 +115,7 @@ def _merge_job(state, job, first_fetch, closed_by_title, report, now) -> None:
             job.is_repost = True
             job.first_seen_at = earlier.first_seen_at
             report.reposts.append(job.id)
+    read_facts(job)
     job.last_seen_at = now
     job.closed_at = None
     state.jobs[job.id] = job
@@ -135,7 +140,7 @@ def _prune(state: State, now: datetime) -> None:
             continue
         newest = max(job.first_seen_at, job.posted_at or job.first_seen_at)
         if job.description and now - newest > KEEP_DESCRIPTION:
-            job.description = None
+            job.description = job.skills = job.domains = job.exp_min = None
 
 
 def load(path: Path) -> State:
