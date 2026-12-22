@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import re
 import threading
 import time
 import zlib
@@ -14,7 +15,7 @@ from pathlib import Path
 
 from pipeline import region as region_mod
 from pipeline import state as state_mod
-from pipeline.company_type import is_agency
+from pipeline.company_type import is_agency, named_agency
 from pipeline.enrich import company_row, job_facts
 from pipeline.fetchers import FETCHERS, BoardResult
 from pipeline.freshness import age_label, is_fresh, merge_duplicates, shown_time
@@ -139,13 +140,27 @@ def hot_boards(st: state_mod.State, now: datetime, region: str = "india") -> set
     }
 
 
-def agencies(open_jobs: list[Job], ids: set[str]) -> set[str]:
-    """Which of these companies are staffing agencies, by their posts we have text for."""
+def agencies(open_jobs: list[Job], companies: list[Company]) -> set[str]:
+    """Which of these companies are staffing agencies: by name, or by the posts we have text for."""
+    ids = {c.id for c in companies}
     texts: dict[str, list[str]] = {}
     for j in open_jobs:
         if j.company_id in ids and j.description:
             texts.setdefault(j.company_id, []).append(j.description)
-    return {cid for cid, found in texts.items() if is_agency(found)}
+    by_posts = {cid for cid, found in texts.items() if is_agency(found)}
+    return by_posts | {c.id for c in companies if named_agency(c)}
+
+
+# "AI Co-Founder / CPTO (100% remote)": a call to start a company, not a job at one. One
+# programme posts the same call for hundreds of cities. "Chief of Staff to Co-Founder" is a job.
+FOUNDER_CALL = re.compile(r"\bco-?\s?found(er)?\b", re.I)
+WORKS_FOR_FOUNDER = re.compile(
+    r"\b(to|for|with|of) (the |our )?(ceo (and|&) )?co-?\s?founder|office|assistant|associate", re.I
+)
+
+
+def is_founder_call(title: str) -> bool:
+    return bool(FOUNDER_CALL.search(title)) and not WORKS_FOR_FOUNDER.search(title)
 
 
 def feed(
@@ -159,10 +174,10 @@ def feed(
         when = shown_time(job) or job.first_seen_at
         if job.is_repost or when < since or job.company_id not in companies:
             continue
-        if not region_mod.keep(job, region):
+        if not region_mod.keep(job, region) or is_founder_call(job.title):
             continue
         recent.append(verify(job, companies[job.company_id]))
-    out = agencies(st.open_jobs(), {j.company_id for j in recent})
+    out = agencies(st.open_jobs(), [companies[i] for i in {j.company_id for j in recent}])
     recent = [j for j in recent if j.company_id not in out]
     merged = merge_duplicates(recent)
     merged.sort(key=lambda j: shown_time(j) or j.first_seen_at, reverse=True)
@@ -226,8 +241,12 @@ def write_hiring(
 ) -> int:
     """`hiring_companies.json`: every listed company with an open job for this region (of any
     age), newest first, with the day we added it. The Startups page shows the new ones."""
-    roles = Counter(j.company_id for j in open_jobs if region_mod.keep(j, region))
-    for cid in agencies(open_jobs, set(roles)):
+    roles = Counter(
+        j.company_id
+        for j in open_jobs
+        if region_mod.keep(j, region) and not is_founder_call(j.title)
+    )
+    for cid in agencies(open_jobs, [c for c in companies if c.id in roles]):
         del roles[cid]
     rows = [
         {

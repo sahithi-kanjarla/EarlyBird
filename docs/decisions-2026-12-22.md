@@ -9,7 +9,9 @@ Made without waiting for the owner, who asked for the safest free option under `
 | **Not** done: a workflow that keeps restarting itself, or sleeps on a runner until the next hour | It would work, but it uses GitHub's machines to get around their scheduler. The outside triggers in `docs/deploy.md` are cleaner, and are the owner's to set up |
 | Took over the results of earlier dry runs for the company check | Asking about 13,000 sites the same question twice is not polite |
 | Boards with no known website are added only when they have jobs in India, marked "not verified yet" | India first, and honest about what is not confirmed |
-| Staffing agencies are hidden by a rule on their own posts (40% or more say "our client is ..."), not by a list of names | Evidence, not guesses. They stay in `companies.yaml`; nothing was deleted |
+| Staffing agencies are hidden by their posts (40% or more say "our client is ..."), by a name that says staffing or recruitment, or by a short list checked by hand (`agency:` in `data/company_signals.yaml`) | The posts rule alone missed RM Staffing and RemoteStar. They stay in `companies.yaml`; nothing was deleted |
+| "Co-founder" adverts are not shown | They ask you to start a company, not to join one. One programme had 29 of them on the site, one per city |
+| The company check was left to stop at its time limit | It had read 8,400 of 12,278 leads and added 1,119 companies; the rest wait for the daily runs |
 | "Remote" that names no place is still not shown; "Anywhere in UK" and "Indiana" no longer count as India | The owner wants foreign jobs only when open to India |
 | Startups from a list read for the first time go to "Older", not "New today" | Otherwise a new source looks like 200 new startups |
 | Companies known only from an investor's list are never called "hidden" | The lists have companies ten years old and no team size |

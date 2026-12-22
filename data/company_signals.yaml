@@ -276,3 +276,8 @@ famous:
   - Dream11
   - Sarvam AI
   - Krutrim
+
+# Staffing agencies whose posts are for their clients but do not say so often enough for the
+# wording rule (pipeline/company_type.py). Checked by reading their posts. Never shown.
+agency:
+  - RemoteStar

@@ -35,7 +35,7 @@ from urllib.parse import urljoin
 
 from pipeline import region
 from pipeline.companies import SUPPORTED, load_companies, save_companies
-from pipeline.company_type import is_agency
+from pipeline.company_type import is_agency, named_agency
 from pipeline.fetchers import FETCHERS, jsonld
 from pipeline.http import PoliteClient
 from pipeline.links import (
@@ -752,6 +752,9 @@ def check_lead(
         return CheckResult(lead)
     if res.status == "empty":
         lead.status = "empty"
+        return CheckResult(lead)
+    if named_agency(probe):
+        lead.status, lead.note = "agency", "its name says so"
         return CheckResult(lead)
     if is_agency([j.full_text or j.description or "" for j in res.jobs]):
         lead.status, lead.note = "agency", "most posts are for its clients"
