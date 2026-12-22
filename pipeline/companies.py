@@ -17,6 +17,8 @@ SUPPORTED = {
     "keka",
     "workable",
     "recruitee",
+    "freshteam",
+    "zoho_recruit",
     "careers_page",
 }
 

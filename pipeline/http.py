@@ -17,9 +17,10 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 from urllib.parse import urlparse
-from urllib.robotparser import RobotFileParser
 
 import httpx
+
+from pipeline.robots import Rules
 
 DEFAULT_INTERVAL = 0.25
 HOST_INTERVALS = {
@@ -27,6 +28,11 @@ HOST_INTERVALS = {
     "api.eu.lever.co": 1.0,
     "keka.com": 0.5,
     "recruitee.com": 0.5,
+    "freshteam.com": 0.5,  # one request per job page
+    # Zoho Recruit careers pages are about 1.7 MB each
+    "zohorecruit.com": 1.0,
+    "zohorecruit.in": 1.0,
+    "zohorecruit.eu": 1.0,
     # Workable throttles hard (429 for minutes) when a client asks too fast, above all for
     # slugs that do not exist, so it gets the slowest pace.
     "apply.workable.com": 2.0,
@@ -35,7 +41,14 @@ HOST_INTERVALS = {
 # that got it: Workable keeps throttling for minutes when asked again too soon.
 HOST_COOLDOWN = {"apply.workable.com": 60.0}
 # Hosts that are one service behind many subdomains share one pacing slot.
-SHARED_HOSTS = (".keka.com", ".recruitee.com")
+SHARED_HOSTS = (
+    ".keka.com",
+    ".recruitee.com",
+    ".freshteam.com",
+    ".zohorecruit.com",
+    ".zohorecruit.in",
+    ".zohorecruit.eu",
+)
 # Data hosts whose robots.txt says "Disallow: /" for crawlers but, in its own comments,
 # invites downloads and API use: "of course you are welcome to download our data via
 # https" (data.commoncrawl.org) and "doesn't mean that you should not talk to the CDX
@@ -105,7 +118,7 @@ class PoliteClient:
         self._host_locks: dict[str, threading.Lock] = {}
         self._last_call: dict[str, float] = {}
         self._cooldown: dict[str, float] = {}  # host -> monotonic time it may be asked again
-        self._robots: dict[str, RobotFileParser | None] = {}
+        self._robots: dict[str, Rules | None] = {}
         self._lock = threading.Lock()
 
     def close(self) -> None:
@@ -165,18 +178,16 @@ class PoliteClient:
 
     # ---- internals ----------------------------------------------------------
 
-    def _load_robots(self, origin: str) -> RobotFileParser | None:
-        """Fetch and parse robots.txt. Missing or unreadable robots.txt means allowed
-        (the common crawler convention; Python's own parser would block on 401/403)."""
+    def _load_robots(self, origin: str) -> Rules | None:
+        """Fetch and parse robots.txt (RFC 9309 rules, pipeline/robots.py). Missing or
+        unreadable robots.txt means allowed (the common crawler convention)."""
         try:
             resp = self._request(f"{origin}/robots.txt", {}, 1, QUICK_TIMEOUT)
         except httpx.HTTPError:
             return None
         if resp.status_code != 200 or "html" in resp.headers.get("content-type", ""):
             return None
-        parser = RobotFileParser()
-        parser.parse(resp.text.splitlines())
-        return parser
+        return Rules.parse(resp.text)
 
     def _pace(self, host: str) -> None:
         host = next((s[1:] for s in SHARED_HOSTS if host.endswith(s)), host)

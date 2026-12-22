@@ -101,6 +101,21 @@ class FakeAts:
         if host.endswith(".recruitee.com") and path == "/api/offers/":
             slug = host.split(".")[0]
             return self._serve("recruitee", slug, FIX / "recruitee" / f"{slug}.json", "offers")
+        if host.endswith(".freshteam.com"):
+            slug = host.split(".")[0]
+            m = re.fullmatch(r"/jobs(?:/([\w-]+)/[^/]+)?", path)
+            name = f"{slug}.{m.group(1)}.html" if m and m.group(1) else f"{slug}.html"
+            page = FIX / "freshteam" / name
+            keep = self.edit.get(("freshteam", slug), lambda _: True)
+            if m and m.group(1) and not keep(path):
+                return httpx.Response(404, text="Not Found")
+            if not m or not page.exists():
+                return httpx.Response(200, text=_read(FIX / "freshteam" / "_not_found.html"))
+            return httpx.Response(200, text=_read(page))
+        if re.search(r"\.zohorecruit\.(com|in|eu)$", host) and path == "/jobs/Careers":
+            page = FIX / "zoho_recruit" / f"{host}.html"
+            fallback = FIX / "zoho_recruit" / "_not_found.html"
+            return httpx.Response(200, text=_read(page if page.exists() else fallback))
         if host in CAREERS_PAGES:
             page = CAREERS_PAGES[host].get(path.rstrip("/") or "/")
             if page is None:

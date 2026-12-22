@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <!-- Title for the page -->
+<title> Amber Careers </title>
+
+<meta charset="utf-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+
+<meta http-equiv="x-ua-compatible" content="ie=edge">
+    <link rel='shortcut icon' href='https://s3.amazonaws.com/files.freshteam.com/production/59186/attachments/4002108684/fav_icon/favicon-32x32.png?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=ASIAU2ZWJDBAOAWL4PQT%2F20261222%2Fus-east-1%2Fs3%2Faws4_request&X-Amz-Date=20261222T163714Z&X-Amz-Expires=604800&X-Amz-Security-Token=FwoGZXIvYXdzEHoaDADbqaEAx%2BzJANu5piKVBCHcXnGXbLwbRL5Ohf%2FkzEIxjTdh3Qm28M%2Bj5yEDvtAuz4b5DB4daUy9FM87YzS3OJcrqmgt7FrX3WjxLubQIUMEl31xoDba3FnhMrhPSO0k%2FVmZf5MipTB%2FirJNR9lTT3SZeKgGUNmEBqdQQGPx9QvxOd36lcDitOPZEJ7XmZi5lulhLWOD9pGn2wtHCutYwKabMZOZlbFR96SJc6M2RtfJ2zIhFbXZmhqwNY%2Bp0RSMJeYZYJX9NtejMBEIg2O6tOB%2BI8oHgGUBpGFujYJ4PvlvhYLow%2FkQo%2F66k9zLz2vMfdv7KBbB%2B8OHVfg%2Fs0V%2FV17ly8XoCEqgDHana4S8zTHjFBVDCp3%2BEGhfFNephSjVnGakWaIagYt2xm7%2BsbiuPrDefqCpzpm3azcDQwe4WtRzS1skXRPBPjiib%2FcR4pMvWD836mBcU3MbXPNhin7W7jqq%2BnbaevYrCB3HhSCvEMqwfWFU3x6T8JyEHEgslQhqXQQKgkqYlNLlpMof7mNFXVKzF%2Bkgo7f8fTte3QWmSZsVz3GYw17k411BnLtT7V0Mz7PdI8hh2FdP5cuin85V7Viv0S%2F7sYXWXcOr95l3plxNmU7cDERNbwfg3ZclEGIrb9iMtpnSpkywEOQfJ1EOu8XiiZBYxxS6jan9QbQajZUJtsRr00zDWqi3izLOwzjcf34r%2BXChdf7QwL2p8rTxZ6xTsm06KNPEqtkGMinwMj%2FxWTTAn7xC%2BbKGGRTGXznn0Yv9LAhLVgGDlZy486303A7dFfhO3Q%3D%3D&X-Amz-SignedHeaders=host&X-Amz-Signature=3c0a688beae0216a8f47e69fc7a0fc106fcfc76ed2cd11e31b3d669c139e27b9' />
+      <link href="https://cdnjs.cloudflare.com/ajax/libs/select2/4.0.13/css/select2.min.css" rel="stylesheet"/>
+
+    <!-- css for images, fonts and icons -->
+    <link rel="stylesheet" media="screen" href="//assets.freshteam.com/assets/image_icons-c64fe376979327c0bc357c75a78306bc5ec793b6c4e27f5f682b191176cb5f77.css" />
+
+    <!-- static stylesheet -->
+      <link rel="stylesheet" media="screen" href="//assets.freshteam.com/assets/portal-6d8bb6981430b310a80daa08f8bb35fdcdd137b091037093d636402cecc36757.css" />
+
+    <!-- standard dyanmic or customized dynamic -->
+      <!-- S3 custom theme stylesheet or dynamically generated stylesheet for preview -->
+      <link href="https://s3.amazonaws.com/files.freshteam.com/production/59186/attachments/4005305703/original/59186_theme.css?1663762329" media="screen" rel="stylesheet" type="text/css">
+
+    <!-- Adding meta tag for CSRF token -->
+    <meta name="csrf-param" content="authenticity_token" />
+<meta name="csrf-token" content="PYezEeVrNeBh0CsaLMnkkDlOrTxIg69Lb7Z+TpLS4zPnKj86QUnIQR8gfCVm1/m49jRuK67iHG+j/TjITrtB0Q==" />
+
+    <!-- Open Graph meta tags       -->
+    <meta property="og:title" content= "Careers - Amber" />
+                  <meta property="og:description" content="#0 Jobs - " />
+                  <meta property="og:image" content="https://s3.amazonaws.com/files.freshteam.com/production/59186/attachments/4004646773/job_posting_image/Social-Thumbnail.jpg?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=ASIAU2ZWJDBAOAWL4PQT%2F20261222%2Fus-east-1%2Fs3%2Faws4_request&X-Amz-Date=20261222T163714Z&X-Amz-Expires=604800&X-Amz-Security-Token=FwoGZXIvYXdzEHoaDADbqaEAx%2BzJANu5piKVBCHcXnGXbLwbRL5Ohf%2FkzEIxjTdh3Qm28M%2Bj5yEDvtAuz4b5DB4daUy9FM87YzS3OJcrqmgt7FrX3WjxLubQIUMEl31xoDba3FnhMrhPSO0k%2FVmZf5MipTB%2FirJNR9lTT3SZeKgGUNmEBqdQQGPx9QvxOd36lcDitOPZEJ7XmZi5lulhLWOD9pGn2wtHCutYwKabMZOZlbFR96SJc6M2RtfJ2zIhFbXZmhqwNY%2Bp0RSMJeYZYJX9NtejMBEIg2O6tOB%2BI8oHgGUBpGFujYJ4PvlvhYLow%2FkQo%2F66k9zLz2vMfdv7KBbB%2B8OHVfg%2Fs0V%2FV17ly8XoCEqgDHana4S8zTHjFBVDCp3%2BEGhfFNephSjVnGakWaIagYt2xm7%2BsbiuPrDefqCpzpm3azcDQwe4WtRzS1skXRPBPjiib%2FcR4pMvWD836mBcU3MbXPNhin7W7jqq%2BnbaevYrCB3HhSCvEMqwfWFU3x6T8JyEHEgslQhqXQQKgkqYlNLlpMof7mNFXVKzF%2Bkgo7f8fTte3QWmSZsVz3GYw17k411BnLtT7V0Mz7PdI8hh2FdP5cuin85V7Viv0S%2F7sYXWXcOr95l3plxNmU7cDERNbwfg3ZclEGIrb9iMtpnSpkywEOQfJ1EOu8XiiZBYxxS6jan9QbQajZUJtsRr00zDWqi3izLOwzjcf34r%2BXChdf7QwL2p8rTxZ6xTsm06KNPEqtkGMinwMj%2FxWTTAn7xC%2BbKGGRTGXznn0Yv9LAhLVgGDlZy486303A7dFfhO3Q%3D%3D&X-Amz-SignedHeaders=host&X-Amz-Signature=584766c96e86ac816eea9ace895f0b27ca36f2cd2147a4bf9515fecf23e254b5" />
+                  <meta property="og:image:width" content="1200" />
+                  <meta property="og:image:height" content="600" /> 
+
+    <!-- Twitter meta tags -->
+    <meta name="twitter:title" content= "Careers - Amber" />
+                  <meta name="twitter:description" content= "#0 Jobs - " />
+                  <meta name="twitter:image" content="https://s3.amazonaws.com/files.freshteam.com/production/59186/attachments/4004646773/job_posting_image/Social-Thumbnail.jpg?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=ASIAU2ZWJDBAOAWL4PQT%2F20261222%2Fus-east-1%2Fs3%2Faws4_request&X-Amz-Date=20261222T163714Z&X-Amz-Expires=604800&X-Amz-Security-Token=FwoGZXIvYXdzEHoaDADbqaEAx%2BzJANu5piKVBCHcXnGXbLwbRL5Ohf%2FkzEIxjTdh3Qm28M%2Bj5yEDvtAuz4b5DB4daUy9FM87YzS3OJcrqmgt7FrX3WjxLubQIUMEl31xoDba3FnhMrhPSO0k%2FVmZf5MipTB%2FirJNR9lTT3SZeKgGUNmEBqdQQGPx9QvxOd36lcDitOPZEJ7XmZi5lulhLWOD9pGn2wtHCutYwKabMZOZlbFR96SJc6M2RtfJ2zIhFbXZmhqwNY%2Bp0RSMJeYZYJX9NtejMBEIg2O6tOB%2BI8oHgGUBpGFujYJ4PvlvhYLow%2FkQo%2F66k9zLz2vMfdv7KBbB%2B8OHVfg%2Fs0V%2FV17ly8XoCEqgDHana4S8zTHjFBVDCp3%2BEGhfFNephSjVnGakWaIagYt2xm7%2BsbiuPrDefqCpzpm3azcDQwe4WtRzS1skXRPBPjiib%2FcR4pMvWD836mBcU3MbXPNhin7W7jqq%2BnbaevYrCB3HhSCvEMqwfWFU3x6T8JyEHEgslQhqXQQKgkqYlNLlpMof7mNFXVKzF%2Bkgo7f8fTte3QWmSZsVz3GYw17k411BnLtT7V0Mz7PdI8hh2FdP5cuin85V7Viv0S%2F7sYXWXcOr95l3plxNmU7cDERNbwfg3ZclEGIrb9iMtpnSpkywEOQfJ1EOu8XiiZBYxxS6jan9QbQajZUJtsRr00zDWqi3izLOwzjcf34r%2BXChdf7QwL2p8rTxZ6xTsm06KNPEqtkGMinwMj%2FxWTTAn7xC%2BbKGGRTGXznn0Yv9LAhLVgGDlZy486303A7dFfhO3Q%3D%3D&X-Amz-SignedHeaders=host&X-Amz-Signature=584766c96e86ac816eea9ace895f0b27ca36f2cd2147a4bf9515fecf23e254b5" />
+                  <meta name="twitter:card" content= "summary" />
+
+
+    <!-- Google fonts -->
+    <link href='https://fonts.googleapis.com/css?family=Lato:regular,italic,900,900italic|Lato:regular,italic,900,900italic|Source+Sans+Pro:regular,italic,700,700italic' rel='stylesheet' type='text/css'>
+  </head>
+  <body>
+    
+    <header class="header">
+  <div class="content">
+    <nav class="navbar banner-title">
+        <span><a href='https://amberstudent.freshteam.com/jobs' class='navbar-brand'><span class="portal-img">
+                      <img src='https://s3.amazonaws.com/files.freshteam.com/production/59186/attachments/4004696684/logo/gifgit.png?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=ASIAU2ZWJDBAOAWL4PQT%2F20261222%2Fus-east-1%2Fs3%2Faws4_request&X-Amz-Date=20261222T163714Z&X-Amz-Expires=604800&X-Amz-Security-Token=FwoGZXIvYXdzEHoaDADbqaEAx%2BzJANu5piKVBCHcXnGXbLwbRL5Ohf%2FkzEIxjTdh3Qm28M%2Bj5yEDvtAuz4b5DB4daUy9FM87YzS3OJcrqmgt7FrX3WjxLubQIUMEl31xoDba3FnhMrhPSO0k%2FVmZf5MipTB%2FirJNR9lTT3SZeKgGUNmEBqdQQGPx9QvxOd36lcDitOPZEJ7XmZi5lulhLWOD9pGn2wtHCutYwKabMZOZlbFR96SJc6M2RtfJ2zIhFbXZmhqwNY%2Bp0RSMJeYZYJX9NtejMBEIg2O6tOB%2BI8oHgGUBpGFujYJ4PvlvhYLow%2FkQo%2F66k9zLz2vMfdv7KBbB%2B8OHVfg%2Fs0V%2FV17ly8XoCEqgDHana4S8zTHjFBVDCp3%2BEGhfFNephSjVnGakWaIagYt2xm7%2BsbiuPrDefqCpzpm3azcDQwe4WtRzS1skXRPBPjiib%2FcR4pMvWD836mBcU3MbXPNhin7W7jqq%2BnbaevYrCB3HhSCvEMqwfWFU3x6T8JyEHEgslQhqXQQKgkqYlNLlpMof7mNFXVKzF%2Bkgo7f8fTte3QWmSZsVz3GYw17k411BnLtT7V0Mz7PdI8hh2FdP5cuin85V7Viv0S%2F7sYXWXcOr95l3plxNmU7cDERNbwfg3ZclEGIrb9iMtpnSpkywEOQfJ1EOu8XiiZBYxxS6jan9QbQajZUJtsRr00zDWqi3izLOwzjcf34r%2BXChdf7QwL2p8rTxZ6xTsm06KNPEqtkGMinwMj%2FxWTTAn7xC%2BbKGGRTGXznn0Yv9LAhLVgGDlZy486303A7dFfhO3Q%3D%3D&X-Amz-SignedHeaders=host&X-Amz-Signature=b7461504228c220894b59a2209344eb8de7dd2a4b3841324e3364760a5871a71' alt="Logo" data-type="logo" />
+                   </span></a></span>
+        <h4 class="brand-text"><a href="/jobs" class="home-link">Careers</a></h4>
+    </nav>
+  </div>
+</header>
+
+<div class="wrapper">
+
+  <!--DOCTYPE html-->
+<div class="featured-content">
+  <div class="index-banner" style = background-image:url('https://s3.amazonaws.com/files.freshteam.com/production/59186/attachments/4004696456/banner/Careerpage-banner-4.jpg?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=ASIAU2ZWJDBAOAWL4PQT%2F20261222%2Fus-east-1%2Fs3%2Faws4_request&X-Amz-Date=20261222T163714Z&X-Amz-Expires=604800&X-Amz-Security-Token=FwoGZXIvYXdzEHoaDADbqaEAx%2BzJANu5piKVBCHcXnGXbLwbRL5Ohf%2FkzEIxjTdh3Qm28M%2Bj5yEDvtAuz4b5DB4daUy9FM87YzS3OJcrqmgt7FrX3WjxLubQIUMEl31xoDba3FnhMrhPSO0k%2FVmZf5MipTB%2FirJNR9lTT3SZeKgGUNmEBqdQQGPx9QvxOd36lcDitOPZEJ7XmZi5lulhLWOD9pGn2wtHCutYwKabMZOZlbFR96SJc6M2RtfJ2zIhFbXZmhqwNY%2Bp0RSMJeYZYJX9NtejMBEIg2O6tOB%2BI8oHgGUBpGFujYJ4PvlvhYLow%2FkQo%2F66k9zLz2vMfdv7KBbB%2B8OHVfg%2Fs0V%2FV17ly8XoCEqgDHana4S8zTHjFBVDCp3%2BEGhfFNephSjVnGakWaIagYt2xm7%2BsbiuPrDefqCpzpm3azcDQwe4WtRzS1skXRPBPjiib%2FcR4pMvWD836mBcU3MbXPNhin7W7jqq%2BnbaevYrCB3HhSCvEMqwfWFU3x6T8JyEHEgslQhqXQQKgkqYlNLlpMof7mNFXVKzF%2Bkgo7f8fTte3QWmSZsVz3GYw17k411BnLtT7V0Mz7PdI8hh2FdP5cuin85V7Viv0S%2F7sYXWXcOr95l3plxNmU7cDERNbwfg3ZclEGIrb9iMtpnSpkywEOQfJ1EOu8XiiZBYxxS6jan9QbQajZUJtsRr00zDWqi3izLOwzjcf34r%2BXChdf7QwL2p8rTxZ6xTsm06KNPEqtkGMinwMj%2FxWTTAn7xC%2BbKGGRTGXznn0Yv9LAhLVgGDlZy486303A7dFfhO3Q%3D%3D&X-Amz-SignedHeaders=host&X-Amz-Signature=29af9d106740214cda5197761e4db1961c6700aca96ebcb38411253f00cc8e67')></div>
+</div>
+
+<!--Main Content-->
+<div class="content">
+<h3 class="page-title">
+Open Positions
+</h3>
+
+<pre class="text-center">
+<h3 class="text-muted ">No jobs found</h3>
+</pre>
+
+</div>
+
+
+</div> <footer class="footer">
+
+<!--Your footer content goes here -->
+
+</footer>
+    
+  </body>
+  
+</html>

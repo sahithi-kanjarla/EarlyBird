@@ -25,6 +25,8 @@ PATTERNS: list[tuple[str, re.Pattern[str]]] = [
     ("workable", re.compile(r"apply\.workable\.com/api/v\d/(?:widget/)?accounts/([\w-]+)", re.I)),
     ("workable", re.compile(r"apply\.workable\.com/([\w-]+)", re.I)),
     ("recruitee", re.compile(r"//([a-z0-9-]+)\.recruitee\.com", re.I)),
+    ("freshteam", re.compile(r"//([a-z0-9-]+)\.freshteam\.com", re.I)),
+    ("zoho_recruit", re.compile(r"//((?!www\.)[a-z0-9-]+\.zohorecruit\.(?:com|in|eu))", re.I)),
 ]
 NOT_SLUGS = {
     "www",
@@ -39,7 +41,7 @@ NOT_SLUGS = {
     "static",
     "assets",
 }
-NOT_SLUGS |= {"favicon.ico", "j", "careers", "login"}
+NOT_SLUGS |= {"favicon.ico", "j", "careers", "login", "support", "assets", "help"}
 CAREER_LINK = re.compile(
     r"""href=["']([^"'#]*(?:career|jobs|join|hiring|work-with-us|openings)[^"']*)["']""", re.I
 )
