@@ -310,7 +310,7 @@ export function Today({ feed, now, saved, hidden, openJob, profile, scored, star
       <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
         <Kpi accent href={jobsHref()} label="New in 24 hours" value={s.in24h} sub={`${s.in3h} in the last 3 hours`} icon={<Sunrise className="size-4" />} />
         <Kpi href={jobsHref({ hours: 48 })} label="New in 48 hours" value={s.in48h} sub="Still early to apply" icon={<Briefcase className="size-4" />} />
-        <Kpi href={jobsHref({ hours: 48, location: 'India' })} label="In India" value={s.india48} sub="Last 48 hours" icon={<MapPin className="size-4" />} />
+        <Kpi href={jobsHref({ hours: 48, places: ['India'] })} label="In India" value={s.india48} sub="Last 48 hours" icon={<MapPin className="size-4" />} />
         <Kpi href={jobsHref({ hours: 48, remoteOnly: true })} label="Remote" value={s.remote48} sub="Last 48 hours" icon={<Globe2 className="size-4" />} />
       </div>
 

@@ -2,6 +2,7 @@ import { ArrowUpRight, Briefcase, Rocket, SearchX, ShieldCheck, Users } from 'lu
 import { useMemo, useState } from 'react'
 import { EmptyState, PageHeader } from '../components/Page'
 import { Badge, Card, Segmented } from '../components/ui'
+import { PlacePicker } from '../components/PlacePicker'
 import { cx } from '../lib/cx'
 import { sinceLabel } from '../lib/fresh'
 import {
@@ -13,24 +14,18 @@ import {
   money,
   rankStartups,
   STAGE_LABEL,
+  ycPage,
   VERIFY_TEXT,
-  type Region,
   type StageFilter,
   type Startup,
   type StartupFilters,
 } from '../lib/startups'
 import type { PageProps } from './types'
 
-const REGIONS: { id: Region; label: string }[] = [
-  { id: 'all', label: 'All' },
-  { id: 'india', label: 'India' },
-  { id: 'us', label: 'US' },
-  { id: 'europe', label: 'Europe' },
-  { id: 'other', label: 'Other' },
-]
+const PLACES = ['India', 'Bengaluru', 'Hyderabad', 'Mumbai', 'Delhi', 'Pune', 'US', 'Europe', 'Remote']
 const STAGES: { id: StageFilter; label: string }[] = [
   { id: 'all', label: 'Any stage' },
-  { id: 'early', label: 'Pre-seed' },
+  { id: 'early', label: 'Early' },
   { id: 'seed', label: 'Seed' },
   { id: 'series_a_b', label: 'Series A–B' },
 ]
@@ -107,6 +102,11 @@ function StartupCard({ s, feed, now, openJob }: { s: Startup } & Pick<PageProps,
           <a href={s.board.url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 font-semibold text-brand hover:underline">
             <Briefcase className="size-3.5" aria-hidden />
             {s.board.matched_by === 'name' ? 'Possible job board (same name, check it)' : `Careers page${s.open_roles ? ` · ${s.open_roles} open` : ''}`}
+          </a>
+        ) : isHiring(s) && ycPage(s) ? (
+          <a href={`${ycPage(s)}/jobs`} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 font-semibold text-brand hover:underline">
+            <Briefcase className="size-3.5" aria-hidden />
+            Hiring: see its jobs on Y Combinator
           </a>
         ) : isHiring(s) ? (
           <span className="text-ink-2">Hiring, per its accelerator profile (no careers page we check yet)</span>
@@ -191,15 +191,19 @@ export function Startups({ feed, now, openJob, profile, startups }: PageProps) {
             onChange={(e) => set({ query: e.target.value })}
             placeholder="Search name, domain, city"
             aria-label="Search startups"
-            className="h-9 min-w-0 flex-1 rounded-lg border border-line bg-surface px-3 text-sm focus:border-brand focus:ring-2 focus:ring-brand/15 focus:outline-none sm:max-w-xs"
+            className="h-9 min-w-0 flex-1 basis-full rounded-lg border border-line bg-surface px-3 text-sm focus:border-brand focus:ring-2 focus:ring-brand/15 focus:outline-none sm:max-w-xs sm:basis-auto"
           />
           <Toggle on={filters.hiddenOnly} onChange={(v) => set({ hiddenOnly: v })}>{`Hidden only (${hiddenCount})`}</Toggle>
           <Toggle on={filters.hiringOnly} onChange={(v) => set({ hiringOnly: v })}>
             Hiring
           </Toggle>
+          {/* Few YC companies count as hidden, so picking YC shows all of them. */}
+          <Toggle on={filters.yc} onChange={(v) => set(v ? { yc: true, hiddenOnly: false } : { yc: false })}>
+            Y Combinator
+          </Toggle>
         </div>
+        <PlacePicker inline value={filters.places} onChange={(places) => set({ places })} common={PLACES} />
         <div className="flex flex-wrap gap-2 overflow-x-auto">
-          <Segmented label="Region" value={filters.region} options={REGIONS} onChange={(region) => set({ region })} />
           <Segmented label="Stage" value={filters.stage} options={STAGES} onChange={(stage) => set({ stage })} />
         </div>
       </Card>
@@ -215,7 +219,7 @@ export function Startups({ feed, now, openJob, profile, startups }: PageProps) {
           </ul>
         ) : (
           <EmptyState icon={<SearchX className="size-5" />} title="No startups match">
-            <p>Try another region or stage, or turn off “Hidden only”.</p>
+            <p>Try other places or another stage, or turn off “Hidden only”.</p>
           </EmptyState>
         )}
         {list.length > limit && (

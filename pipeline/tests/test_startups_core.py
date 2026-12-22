@@ -243,3 +243,17 @@ def test_from_title_live_shapes():
     assert f.name == "Unmannd" and f.location == "India" and f.amount_usd == 5.17e6
     t = extract.strip_publisher("Plutas.ai Raises $1.36M in Seed Funding - FinSMEs", "FinSMEs")
     assert t == "Plutas.ai Raises $1.36M in Seed Funding"
+
+
+def test_older_yc_companies_abroad_are_not_hidden_finds():
+    def one(batch, location):
+        m = _m("Yc Two", kind="portfolio", publisher="Y Combinator", batch=batch, date=None)
+        m = m.model_copy(update={"location": location, "team_size": 4, "tags": ["Hiring"]})
+        (s,) = merge.build([m], [])
+        hidden.apply([s], NOW, hidden.HiddenRules())
+        return s.hidden
+
+    this_year = f"YC W{NOW:%y}"
+    assert one(this_year, "San Francisco, CA, USA")
+    assert not one("YC W22", "San Francisco, CA, USA")
+    assert one("YC W22", "Bengaluru, KA, India")

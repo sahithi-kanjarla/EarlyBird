@@ -28,7 +28,7 @@ class HiddenRules:
     quiet_coverage: int = 1  # at most this many news publishers
     loud_coverage: int = 4
     busy_yc_roles: int = 20
-    yc_new_years: int = 1  # YC batches this old or newer count as new
+    yc_new_years: int = 0  # YC batches at most this many years old count as new
     recent_days: int = 60
     threshold: int = 65
     skip: frozenset[str] = field(default_factory=frozenset)  # name keys never hidden

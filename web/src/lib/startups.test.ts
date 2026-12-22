@@ -32,11 +32,15 @@ describe('never-hidden list', () => {
 })
 
 describe('filters and ranking', () => {
-  it('shows hidden ones by default and filters by region, stage, hiring and text', () => {
+  it('shows hidden ones by default and filters by place, stage, hiring and text', () => {
     expect(filterStartups(list, DEFAULT_STARTUP_FILTERS).map((s) => s.name)).toEqual(['Ledgerline', 'Docsmith', 'Pipewise'])
     const all = { ...DEFAULT_STARTUP_FILTERS, hiddenOnly: false }
-    expect(filterStartups(list, { ...all, region: 'india' })).toHaveLength(3)
-    expect(filterStartups(list, { ...all, region: 'other' }).map((s) => s.name)).toEqual(['Quietco'])
+    expect(filterStartups(list, { ...all, places: ['India'] })).toHaveLength(3)
+    expect(filterStartups(list, { ...all, places: ['India', 'US'] }).length).toBeGreaterThan(3)
+    const yc = [{ ...list[0], batch: 'YC W25', location: 'Bangalore, KA, India' }, list[1]]
+    expect(filterStartups(yc, { ...all, yc: true })).toHaveLength(1)
+    expect(filterStartups(yc, { ...all, yc: true, places: ['Bengaluru'] })).toHaveLength(1)
+    expect(filterStartups(yc, { ...all, yc: true, places: ['US', 'Pune'] })).toHaveLength(0)
     expect(filterStartups(list, { ...all, stage: 'seed' }).map((s) => s.name)).toEqual(['Ledgerline'])
     expect(filterStartups(list, { ...all, hiringOnly: true }).map((s) => s.name)).toEqual(['Docsmith', 'Pipewise'])
     expect(filterStartups(list, { ...all, query: 'insur' }).map((s) => s.name)).toEqual(['Docsmith'])
@@ -62,6 +66,7 @@ describe('helpers', () => {
     const feed = { jobs: [{ id: 'a', company_id: 'foo.ai' }, { id: 'b', company_id: 'bar.com' }] } as unknown as Feed
     const s = { ...list[0], id: 'foo.ai' }
     expect(jobsOf(s, feed).map((j) => j.id)).toEqual(['a'])
+    expect(jobsOf({ ...s, id: 'app.bar.com', company_id: 'bar.com' }, feed).map((j) => j.id)).toEqual(['b'])
     expect(jobsOf({ ...s, board: { ats: 'lever', slug: 'foo', matched_by: 'name' } }, feed)).toEqual([])
   })
 })

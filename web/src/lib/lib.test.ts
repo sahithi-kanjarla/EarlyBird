@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { Job } from '../types'
-import { DEFAULT_FILTERS, filterJobs, matchesLocation } from './filter'
+import { DEFAULT_FILTERS, filterJobs, matchesPlaces } from './filter'
 import { ageLabel, isFresh } from './fresh'
 
 const NOW = new Date('2026-12-21T14:00:00Z')
@@ -64,12 +64,24 @@ describe('filters', () => {
   it('filters by type, remote, location and search', () => {
     expect(run({ type: 'internship' })).toEqual(['b'])
     expect(run({ remoteOnly: true })).toEqual(['c'])
-    expect(run({ location: 'hyderabad' })).toEqual(['b'])
+    expect(run({ places: ['hyderabad'] })).toEqual(['b'])
     expect(run({ query: 'acme sre' })).toEqual(['c'])
   })
+  it('several places: any one is enough, under any of its names', () => {
+    expect(run({ places: ['Hyderabad', 'Bangalore'] })).toEqual(['ashby:acme:1', 'b'])
+    expect(run({ places: ['Pune', 'Remote'] })).toEqual(['c'])
+    expect(run({ places: ['Pune'] })).toEqual([])
+    expect(matchesPlaces(job({ locations: ['Austin, TX'] }), ['US'])).toBe(true)
+    expect(matchesPlaces(job({ locations: ['Pune, IN'] }), ['US'])).toBe(false)
+  })
+  it('keeps only Y Combinator companies when asked', () => {
+    expect(run({ yc: true })).toEqual([])
+    const yc = { 'acme.com': { ...companies['acme.com'], yc: 'W25' } }
+    expect(filterJobs(jobs, yc, { ...DEFAULT_FILTERS, yc: true }, new Set(), new Set(), NOW)).toHaveLength(3)
+  })
   it('india matches Indian cities', () => {
-    expect(matchesLocation(job({ locations: ['Gurugram'] }), 'India')).toBe(true)
-    expect(matchesLocation(job({ locations: ['London'] }), 'India')).toBe(false)
+    expect(matchesPlaces(job({ locations: ['Gurugram'] }), ['India'])).toBe(true)
+    expect(matchesPlaces(job({ locations: ['London'] }), ['India'])).toBe(false)
   })
   it('hidden jobs disappear; saved view shows only saved', () => {
     expect(run({}, new Set(), new Set(['b']))).not.toContain('b')

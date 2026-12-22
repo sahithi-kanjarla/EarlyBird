@@ -300,12 +300,18 @@ function companyPart(job: Job, company: CompanyInfo | undefined, p: Profile, rea
   return points
 }
 
-/** Fill in a company's missing stage and team size from the startups list. */
-export function addStartupFacts(companies: Feed['companies'], startups: { id: string; stage?: string; team_size?: number }[]): Feed['companies'] {
+type StartupFacts = { id: string; company_id?: string; stage?: string; team_size?: number; location?: string; batch?: string }
+
+/** Fill in what the feed does not know about a company from the startups list: its stage,
+ *  team size, home and Y Combinator batch. What the feed says is never replaced. */
+export function addStartupFacts(companies: Feed['companies'], startups: StartupFacts[]): Feed['companies'] {
   const out = { ...companies }
   for (const s of startups) {
-    const c = out[s.id]
-    if (c && ((s.stage && !c.stage) || (s.team_size && !c.team_size))) out[s.id] = { ...c, stage: c.stage ?? s.stage, team_size: c.team_size ?? s.team_size }
+    const c = out[s.company_id ?? s.id]
+    if (!c) continue
+    const yc = s.batch?.startsWith('YC ') ? s.batch.slice(3) : undefined
+    const more = { stage: c.stage ?? s.stage, team_size: c.team_size ?? s.team_size, location: c.location ?? (s.location || undefined), yc: c.yc ?? yc }
+    if (more.stage !== c.stage || more.team_size !== c.team_size || more.location !== c.location || more.yc !== c.yc) out[s.company_id ?? s.id] = { ...c, ...more }
   }
   return out
 }

@@ -58,9 +58,9 @@ describe('sample data', () => {
 
 describe('routes', () => {
   it('reads filter presets from the address', () => {
-    const r = parseRoute('#/jobs?hours=48&loc=India&remote=1&type=internship&q=react')
+    const r = parseRoute('#/jobs?hours=48&loc=India&loc=Austin%2C+TX&yc=1&remote=1&type=internship&q=react')
     expect(r.page).toBe('jobs')
-    expect(r.filters).toMatchObject({ hours: 48, location: 'India', remoteOnly: true, type: 'internship', query: 'react' })
+    expect(r.filters).toMatchObject({ hours: 48, places: ['India', 'Austin, TX'], yc: true, remoteOnly: true, type: 'internship', query: 'react' })
   })
   it('falls back to safe defaults', () => {
     expect(parseRoute('').page).toBe('today')
@@ -72,7 +72,7 @@ describe('routes', () => {
     expect(parseRoute('#/saved').filters.show).toBe('saved')
   })
   it('round-trips filters through jobsHref', () => {
-    const f = { ...DEFAULT_FILTERS, hours: 168 as const, location: 'Hyderabad', type: 'new_grad' as const }
+    const f = { ...DEFAULT_FILTERS, hours: 168 as const, places: ['Hyderabad', 'Pune'], type: 'new_grad' as const }
     expect(parseRoute(jobsHref(f)).filters).toEqual(f)
     expect(jobsHref()).toBe('#/jobs')
   })
@@ -83,7 +83,7 @@ describe('dashboard stats', () => {
   it('counts fresh jobs, India and remote', () => {
     const s = summary(feed.jobs, NOW)
     expect(s.in24h).toBe(filterJobs(feed.jobs, feed.companies, DEFAULT_FILTERS, new Set(), new Set(), NOW).length)
-    expect(s.india48).toBe(filterJobs(feed.jobs, feed.companies, { ...DEFAULT_FILTERS, hours: 48, location: 'India' }, new Set(), new Set(), NOW).length)
+    expect(s.india48).toBe(filterJobs(feed.jobs, feed.companies, { ...DEFAULT_FILTERS, hours: 48, places: ['India'] }, new Set(), new Set(), NOW).length)
     expect(s.in3h).toBeLessThanOrEqual(s.in24h)
   })
   it('buckets the week by day, newest last', () => {
@@ -99,6 +99,6 @@ describe('dashboard stats', () => {
   })
   it('counts active panel filters', () => {
     expect(activeFilters(DEFAULT_FILTERS)).toBe(0)
-    expect(activeFilters({ ...DEFAULT_FILTERS, location: 'India', remoteOnly: true })).toBe(2)
+    expect(activeFilters({ ...DEFAULT_FILTERS, places: ['India'], remoteOnly: true })).toBe(2)
   })
 })

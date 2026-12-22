@@ -110,17 +110,19 @@ export default function App() {
   const openJob = useCallback((j: Job) => setOpenId(j.id), [])
   const closeJob = useCallback(() => setOpenId(null), [])
 
-  const ready = feed.status === 'ready' ? feed : null
-  const readyFeed = ready?.feed ?? null
+  // The feed, with company facts from the startups list filled in (stage, size, home, YC batch).
+  const startupList = startups.status === 'ready' && !startups.sample ? startups.data.startups : null
+  const rawFeed = feed.status === 'ready' ? feed.feed : null
+  const readyFeed = useMemo(() => (rawFeed ? { ...rawFeed, companies: addStartupFacts(rawFeed.companies, startupList ?? []) } : null), [rawFeed, startupList])
+  const sample = feed.status === 'ready' && feed.sample
+  const ready = useMemo(() => (readyFeed ? { feed: readyFeed, sample } : null), [readyFeed, sample])
   const saved = useMemo(() => learning(savedSet, readyFeed, learned.record, 1), [savedSet, readyFeed, learned.record])
   const hidden = useMemo(() => learning(hiddenSet, readyFeed, learned.record, -1), [hiddenSet, readyFeed, learned.record])
   // Scores change with the profile, what was learned and the hour, not every minute.
-  const startupList = startups.status === 'ready' && !startups.sample ? startups.data.startups : null
-  const companies = useMemo(() => addStartupFacts(readyFeed?.companies ?? {}, startupList ?? []), [readyFeed, startupList])
   const hourKey = Math.floor(now.getTime() / 3_600_000)
   const scored = useMemo(
-    () => scoreAll(readyFeed?.jobs ?? [], companies, profileStore.profile, learned.weights, new Date(hourKey * 3_600_000)),
-    [readyFeed, companies, profileStore.profile, learned.weights, hourKey],
+    () => scoreAll(readyFeed?.jobs ?? [], readyFeed?.companies ?? {}, profileStore.profile, learned.weights, new Date(hourKey * 3_600_000)),
+    [readyFeed, profileStore.profile, learned.weights, hourKey],
   )
   // Tracker: saved jobs appear in its Saved column; it keeps a copy of each job.
   const snapshots = useMemo(() => {
@@ -228,7 +230,7 @@ export default function App() {
     )
   } else {
     const props = {
-      feed: feed.feed,
+      feed: readyFeed!,
       now,
       saved,
       hidden,
