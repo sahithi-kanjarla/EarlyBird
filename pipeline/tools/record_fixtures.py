@@ -27,12 +27,16 @@ GREENHOUSE = "https://boards-api.greenhouse.io/v1/boards/{slug}"
 LEVER = "https://api.lever.co/v0/postings/{slug}"
 ASHBY = "https://api.ashbyhq.com/posting-api/job-board/{slug}"
 KEKA = "https://{slug}.keka.com/careers/api/jobs/default/active"
+WORKABLE = "https://apply.workable.com/api/v1/widget/accounts/{slug}"
+RECRUITEE = "https://{slug}.recruitee.com/api/offers/"
 
 COMPANIES = {
     "greenhouse": ["stripe", "razorpaysoftwareprivatelimited", "groww"],
     "lever": ["palantir", "cred", "meesho"],
     "ashby": ["openai", "sarvam", "ramp"],
     "keka": ["scimplify", "bondada", "dashtech"],
+    "workable": ["seekho", "sakana-ai", "semios"],
+    "recruitee": ["bunq", "channable", "lenskartcareers"],
 }
 MISSING_SLUG = "earlybird-no-such-company-404"
 INTERN = re.compile(r"\bintern(ship)?\b|co-?op", re.I)
@@ -124,6 +128,50 @@ def record_keka(client: httpx.Client, slug: str) -> None:
     )
 
 
+def record_workable(client: httpx.Client, slug: str) -> None:
+    data = get(client, WORKABLE.format(slug=slug), details="true").json()
+    jobs = pick(
+        data["jobs"],
+        date_of=lambda j: j["published_on"],
+        title_of=lambda j: j["title"],
+        has_salary=lambda j: False,
+    )
+    save(FIXTURES / "workable" / f"{slug}.json", {**data, "jobs": jobs})
+
+
+def record_recruitee(client: httpx.Client, slug: str) -> None:
+    data = get(client, RECRUITEE.format(slug=slug)).json()
+    offers = pick(
+        data["offers"],
+        date_of=lambda j: j["published_at"],
+        title_of=lambda j: j["title"],
+        has_salary=lambda j: bool((j.get("salary") or {}).get("max")),
+    )
+    for o in offers:
+        o["open_questions"] = o.get("open_questions", [])[:1]  # application form: not used
+    save(FIXTURES / "recruitee" / f"{slug}.json", {**data, "offers": offers})
+
+
+# JSON-LD careers pages: fixture file -> page. Railway lists jobs on /careers and puts a
+# JobPosting on each job page; Lobox is a jobs platform whose posting names another
+# employer (the fetcher must skip it).
+CAREERS_PAGES = {
+    "railway.careers.html": "https://railway.com/careers",
+    "railway.infra-platform.html": "https://railway.com/careers/infra-platform",
+    "railway.full-stack.html": "https://railway.com/careers/full-stack",
+    "railway.developer-relations.html": "https://railway.com/careers/developer-relations",
+    "lobox.agent.html": "https://lobox.com/jobs/job-details/agent",
+}
+
+
+def record_careers_page(client: httpx.Client) -> None:
+    for name, url in CAREERS_PAGES.items():
+        path = FIXTURES / "careers_page" / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(get(client, url).text, encoding="utf-8", newline="\n")
+        print(f"  wrote careers_page/{name}")
+
+
 def record_edge_cases(client: httpx.Client) -> None:
     """Unknown slugs (404) and an empty board, so fetchers can be tested on them."""
     cases = {
@@ -147,8 +195,16 @@ def main() -> None:
         "lever": record_lever,
         "ashby": record_ashby,
         "keka": record_keka,
+        "workable": record_workable,
+        "recruitee": record_recruitee,
     }
     only = set(sys.argv[1:]) or set(recorders)
+    if "careers_page" in only:
+        only.discard("careers_page")
+        with httpx.Client(headers={"User-Agent": settings.user_agent}, timeout=60) as client:
+            record_careers_page(client)
+        if not only:
+            return
     agent = {"User-Agent": settings.user_agent}
     with httpx.Client(headers=agent, timeout=60, follow_redirects=True) as client:
         for ats, slugs in COMPANIES.items():
@@ -160,7 +216,13 @@ def main() -> None:
         if only == set(recorders):
             print("edge cases")
             record_edge_cases(client)
-        elif "keka" in only:
+        if "recruitee" in only:
+            r = get(client, RECRUITEE.format(slug="livestorm"))
+            save(
+                FIXTURES / "recruitee" / "_not_found.json",
+                {"status": r.status_code, "body": r.text},
+            )
+        if "keka" in only and only != set(recorders):
             r = get(client, KEKA.format(slug="earlybird-no-such-company"))
             body = {"status": r.status_code, "body": r.text}
             save(FIXTURES / "keka" / "_not_found.json", body)

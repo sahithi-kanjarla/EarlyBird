@@ -25,6 +25,21 @@
         "bondada",
         "dashtech"
       ]
+    },
+    "workable": {
+      "recorded_at": "2026-12-22T04:35:38+00:00",
+      "companies": [
+        "seekho",
+        "sakana-ai"
+      ]
+    },
+    "recruitee": {
+      "recorded_at": "2026-12-22T04:42:00+00:00",
+      "companies": [
+        "bunq",
+        "channable",
+        "lenskartcareers"
+      ]
     }
   }
 }

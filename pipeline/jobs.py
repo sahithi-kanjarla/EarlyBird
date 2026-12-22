@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import threading
 import time
 import zlib
 from collections import Counter
@@ -23,6 +24,9 @@ FEED_DAYS = 7  # jobs.json keeps open jobs new within this many days
 DEAD_AFTER = 5  # skip boards that failed this many runs in a row
 ACTIVE_DAYS = 7  # boards with a new job this recently are checked every run
 QUIET_EVERY = timedelta(hours=12)  # other boards are checked this often
+RUN_EVERY = timedelta(hours=1)  # the scheduled jobs run (.github/workflows/pages.yml)
+SLOTS = int(QUIET_EVERY / RUN_EVERY)  # quiet boards are spread over this many runs
+GRACE = timedelta(minutes=10)
 DETAIL_SHARDS = 64  # descriptions live in data/details/NN.json, loaded when a job is opened
 DETAIL_FIELDS = ("description", "verify_reasons")
 
@@ -39,29 +43,54 @@ class RunReport:
     skipped_quiet: int = 0
     seconds: float = 0.0
     errors: list[str] = field(default_factory=list)
+    # Where the time went: "fetch", "merge", "feed", and "fetch:<ats>" (summed over workers).
+    timings: Counter[str] = field(default_factory=Counter)
 
 
 def fetch_all(
-    client: PoliteClient, companies: list[Company], st: state_mod.State, now: datetime, workers: int
+    client: PoliteClient,
+    companies: list[Company],
+    st: state_mod.State,
+    now: datetime,
+    workers: int,
+    timings: Counter[str] | None = None,
 ) -> list[tuple[Company, BoardResult]]:
     index = state_mod.open_index(st)
+    timings = Counter() if timings is None else timings
+    lock = threading.Lock()
 
     def one(company: Company) -> tuple[Company, BoardResult]:
         key = state_mod.board_key(company.ats, company.ats_slug or "")
-        return company, FETCHERS[company.ats](client, company, now, index.get(key, set()))
+        start = time.monotonic()
+        res = FETCHERS[company.ats](client, company, now, index.get(key, set()))
+        with lock:
+            timings[f"fetch:{company.ats}"] += time.monotonic() - start
+        return company, res
 
     with ThreadPoolExecutor(max_workers=workers) as pool:
         return list(pool.map(one, companies))
 
 
-def due(board: state_mod.BoardState | None, now: datetime) -> bool:
+def slot(key: str) -> int:
+    """A quiet board's fixed run slot: one hour of each 12-hour block of the day (UTC)."""
+    return zlib.crc32(key.encode()) % SLOTS
+
+
+def due(board: state_mod.BoardState | None, now: datetime, key: str = "") -> bool:
     """Check a board this run? New, failing and recently active boards: always.
-    Quiet boards: every QUIET_EVERY (their new jobs still carry the ATS's posted date)."""
+    Quiet boards: every QUIET_EVERY (their new jobs still carry the ATS's posted date), in
+    their own slot, so a twelfth of them is checked each hourly run instead of all of them
+    at once. A board that missed its slot (late or skipped runs) is checked at
+    the next run."""
     if board is None or board.last_ok_at is None or board.misses:
         return True
     if board.last_new_at and now - board.last_new_at < timedelta(days=ACTIVE_DAYS):
         return True
-    return now - board.last_ok_at >= QUIET_EVERY - timedelta(minutes=10)
+    age = now - board.last_ok_at
+    if age >= QUIET_EVERY + RUN_EVERY - GRACE:
+        return True
+    in_slot = (now.hour // int(RUN_EVERY.total_seconds() // 3600)) % SLOTS == slot(key)
+    return in_slot and age >= RUN_EVERY - GRACE
 
 
 def feed(st: state_mod.State, companies: dict[str, Company], now: datetime) -> list[Job]:
@@ -158,21 +187,27 @@ def run(
         key = state_mod.board_key(c.ats, c.ats_slug or "")
         if board and board.misses >= DEAD_AFTER and not include_dead:
             report.skipped_dead += 1
-        elif check_all or key in (always or set()) or due(board, now):
+        elif check_all or key in (always or set()) or due(board, now, key):
             active.append(c)
         else:
             report.skipped_quiet += 1
-    results = fetch_all(client, active, st, now, workers)
+    lap = time.monotonic()
+    results = fetch_all(client, active, st, now, workers, report.timings)
+    report.timings["fetch"] = time.monotonic() - lap
     for _company, res in results:
         report.boards[res.status] += 1
         if res.error:
             report.errors.append(f"{res.ats}:{res.slug} {res.error}")
+    lap = time.monotonic()
     report.merge = state_mod.merge(st, results, now)
+    report.timings["merge"] = time.monotonic() - lap
+    lap = time.monotonic()
     by_id = {c.id: c for c in companies}
     jobs = feed(st, by_id, now)
     write_feed(feed_path, jobs, by_id, now, Counter(j.company_id for j in st.open_jobs()))
     write_index(feed_path.parent / "companies_index.json", companies)
     state_mod.save(st, state_path)
+    report.timings["feed"] = time.monotonic() - lap
     report.open_jobs = len(st.open_jobs())
     report.feed_jobs = len(jobs)
     report.fresh_24h = sum(is_fresh(j, 24, now) for j in jobs)

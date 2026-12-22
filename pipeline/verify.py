@@ -14,9 +14,19 @@ ATS_HOSTS = {
     ),
     "lever": ("jobs.lever.co", "jobs.eu.lever.co"),
     "ashby": ("jobs.ashbyhq.com",),
+    "workable": ("apply.workable.com",),
 }
-ATS_SUFFIXES = {"keka": ".keka.com"}  # one host per company: <slug>.keka.com
-ATS_NAMES = {"greenhouse": "Greenhouse", "lever": "Lever", "ashby": "Ashby", "keka": "Keka"}
+# One host per company: <slug>.keka.com, <slug>.recruitee.com
+ATS_SUFFIXES = {"keka": ".keka.com", "recruitee": ".recruitee.com"}
+ATS_NAMES = {
+    "greenhouse": "Greenhouse",
+    "lever": "Lever",
+    "ashby": "Ashby",
+    "keka": "Keka",
+    "workable": "Workable",
+    "recruitee": "Recruitee",
+    "careers_page": "careers page",
+}
 
 SCAM_PATTERNS = [
     (
@@ -51,8 +61,13 @@ def verify(job: Job, company: Company) -> Job:
     """Set `verified` and `verify_reasons`. Verified = from the company's own ATS board,
     that board is linked from the company's website, the apply link is on the company's
     domain or ATS, it was live at the last check, and no scam flags."""
-    reasons = [f"From {company.name}'s own {ATS_NAMES.get(job.source, job.source)} board"]
-    if company.ats_linked:
+    if job.source == "careers_page":
+        reasons = [f"From {company.name}'s own careers page"]
+    else:
+        reasons = [f"From {company.name}'s own {ATS_NAMES.get(job.source, job.source)} board"]
+    if company.ats_linked and job.source == "careers_page":
+        reasons.append(f"Careers page is on {company.id}")
+    elif company.ats_linked:
         reasons.append(f"Board linked from {company.id}")
     else:
         reasons.append(f"Board not yet confirmed from {company.id}")

@@ -13,6 +13,16 @@ import pytest
 from pipeline.http import PoliteClient
 
 FIX = Path(__file__).parent / "fixtures"
+# Recorded careers pages (JSON-LD fallback): host -> {path: fixture file}.
+CAREERS_PAGES: dict[str, dict[str, str]] = {
+    "railway.com": {
+        "/careers": "railway.careers.html",
+        "/careers/infra-platform": "railway.infra-platform.html",
+        "/careers/full-stack": "railway.full-stack.html",
+        "/careers/developer-relations": "railway.developer-relations.html",
+    },
+    "lobox.com": {"/jobs/job-details/agent": "lobox.agent.html"},
+}
 
 
 def _read(path: Path) -> str:
@@ -84,6 +94,18 @@ class FakeAts:
                 case = json.loads(_read(FIX / "keka" / "_not_found.json"))
                 return httpx.Response(case["status"], text=case["body"])
             return self._serve("keka", slug, p, None)
+        if host == "apply.workable.com":
+            m = re.fullmatch(r"/api/v1/widget/accounts/([^/]+)", path)
+            slug = m.group(1) if m else ""
+            return self._serve("workable", slug, FIX / "workable" / f"{slug}.json", "jobs")
+        if host.endswith(".recruitee.com") and path == "/api/offers/":
+            slug = host.split(".")[0]
+            return self._serve("recruitee", slug, FIX / "recruitee" / f"{slug}.json", "offers")
+        if host in CAREERS_PAGES:
+            page = CAREERS_PAGES[host].get(path.rstrip("/") or "/")
+            if page is None:
+                return httpx.Response(404, text="Not Found")
+            return httpx.Response(200, text=_read(FIX / "careers_page" / page))
         if host == "api.ashbyhq.com":
             slug = path.rsplit("/", 1)[1]
             return self._serve("ashby", slug, FIX / "ashby" / f"{slug}.json", "jobs")

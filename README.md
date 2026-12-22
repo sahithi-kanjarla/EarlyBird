@@ -25,6 +25,7 @@ uv run pytest                               # offline tests
 uv run python -m pipeline seed              # find job boards -> data/companies.yaml
 uv run python -m pipeline discover          # collect new boards to check (weekly is plenty)
 uv run python -m pipeline check             # check 300 of them -> data/companies.yaml
+uv run python -m pipeline check --no-guess  # same, without guessing missing websites
 uv run python -m pipeline jobs --fresh 24   # fetch jobs -> data/jobs.json, print fresh ones
 uv run python -m pipeline match --top 20    # rank them against profile/profile.yaml
 uv run python -m pipeline startups          # hidden startups -> data/startups.json (docs/startups.md)
@@ -33,6 +34,7 @@ uv run python -m pipeline news              # 10 tech headlines -> data/news.jso
 uv run python -m pipeline tailor --job <id>  # resume + letters for one job (docs/tailoring.md)
 uv run python -m pipeline serve             # local API for the Tailor button
 uv run python -m pipeline alerts --dry-run  # strong new matches (Telegram: docs/alerts.md)
+uv run python -m pipeline stats             # companies by system, open/fresh/India/intern jobs
 
 cd web && npm install && npm run dev   # http://localhost:5173
 ```

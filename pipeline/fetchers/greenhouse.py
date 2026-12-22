@@ -1,7 +1,9 @@
 """Greenhouse job board API. Field notes: docs/ats-notes.md#greenhouse.
 
 The list call skips descriptions (12x smaller). Descriptions are fetched only for job ids
-we have not seen: one by one when there are few, or one `?content=true` call when many.
+we have not seen: one by one when there are few, or one `?content=true` call when many, or
+when at least half the board is new (a first fetch): then that one call costs little more
+than the jobs it brings, and the shared API host is paced, so requests are the cost.
 """
 
 from __future__ import annotations
@@ -54,7 +56,7 @@ def fetch(client: PoliteClient, company: Company, now: datetime, known: set[str]
         new_ids = {j["id"] for j in listing} - {
             int(i.rsplit(":", 1)[1]) for i in known if i.startswith(f"greenhouse:{slug}:")
         }
-        details = _descriptions(client, base, new_ids)
+        details = _descriptions(client, base, new_ids, len(listing))
         jobs = [
             parse_job({**raw, **details.get(raw["id"], {})}, company, slug, now) for raw in listing
         ]
@@ -65,11 +67,13 @@ def fetch(client: PoliteClient, company: Company, now: datetime, known: set[str]
         return BoardResult("greenhouse", slug, "error", error=f"{type(exc).__name__}: {exc}")
 
 
-def _descriptions(client: PoliteClient, base: str, ids: set[int]) -> dict[int, dict]:
-    """Fetch `content` and `departments` for new job ids."""
+def _descriptions(
+    client: PoliteClient, base: str, ids: set[int], total: int | None = None
+) -> dict[int, dict]:
+    """Fetch `content` and `departments` for new job ids (`total`: jobs on the board)."""
     if not ids:
         return {}
-    if len(ids) > ONE_BY_ONE_LIMIT:
+    if len(ids) > ONE_BY_ONE_LIMIT or (total and len(ids) > 1 and 2 * len(ids) >= total):
         resp = client.get(f"{base}/jobs", params={"content": "true"})
         if resp.status != 200:
             return {}

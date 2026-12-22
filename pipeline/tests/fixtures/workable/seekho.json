@@ -1,0 +1,66 @@
+{
+  "name": "Seekho",
+  "description": null,
+  "jobs": [
+    {
+      "title": "AI Intern - 6 Months Onsite Internship",
+      "shortcode": "7B13E288CD",
+      "code": "",
+      "employment_type": "Temporary",
+      "telecommuting": false,
+      "department": "Technology",
+      "url": "https://apply.workable.com/j/7B13E288CD",
+      "shortlink": "https://apply.workable.com/j/7B13E288CD",
+      "application_url": "https://apply.workable.com/j/7B13E288CD/apply",
+      "published_on": "2026-12-15",
+      "created_at": "2026-12-15",
+      "country": "India",
+      "city": "Bengaluru",
+      "state": "Karnataka",
+      "education": "Bachelor's Degree",
+      "experience": "Internship",
+      "function": "Engineering",
+      "industry": "Online Media",
+      "locations": [
+        {
+          "country": "India",
+          "countryCode": "IN",
+          "city": "Bengaluru",
+          "region": "Karnataka",
+          "hidden": false
+        }
+      ],
+      "description": "<h3><strong>Crores of Indians learn on Seekho. We need someone to build the AI that makes it smarter...</strong></h3><p></p><p>Seekho builds consumer AI products for Bharat: apps people open every day to learn, grow and get better at life, in Hindi and regional languages. We're past \"add a chatbot\". The AI <em>is</em> the product, and the hard problems are real. How do you make an AI that people want to come back to every day? How do you make it work for someone in Indore on a ₹10k phone? And how do you know it's actually getting better?</p><p>You'll work on these problems with real users, from week one.</p><p></p><p><strong>What you'll build</strong></p><p></p><ol><li><strong>AI products: </strong>Prompts, memory, tool use and guardrails for AI experiences used by millions, in Hindi and English.</li><li><strong>Agents and workflows: </strong>Turn manual, repetitive work into AI workflows and agents, so a small team can run at many times the scale.</li><li><strong>Evals: </strong>Build the tests that tell us whether a change made the AI better or worse. No vibes-based shipping.</li><li><strong>Experiments: </strong>Ship, measure and iterate every week. Users over opinions, always.</li></ol><p></p><p><strong>You'll work directly with a business lead and our tech leadership, not in a sandbox.</strong></p><p></p><p><strong>You're our person if</strong></p><ul><li>You've built real things with LLMs, like agents, RAG, tool use or evals, and your GitHub shows it</li><li>You think from first principles. When an AI fails, you can explain why and fix the cause, not just re-roll the prompt</li><li>You designed your internship or college projects end to end, not just one component</li><li>You care about users who aren't like you</li><li>You move fast and can show working demos, not just slides</li></ul><p></p><p><strong>The details</strong></p><ul><li><strong>Duration:</strong> 6 months paid internship  - and a performance based PPO </li><li><strong>Mode of Work</strong>: in office (no remote)</li><li><strong>Eligibility:</strong> Final-year students (B.E./B.Tech/M.Tech/M.Sc) who are available for a full semester</li></ul>"
+    },
+    {
+      "title": "Business Associate - Freshers 2026/27 Grads or up to 1 Yr of Experience",
+      "shortcode": "C47DED396A",
+      "code": "",
+      "employment_type": "Full-time",
+      "telecommuting": false,
+      "department": "Business",
+      "url": "https://apply.workable.com/j/C47DED396A",
+      "shortlink": "https://apply.workable.com/j/C47DED396A",
+      "application_url": "https://apply.workable.com/j/C47DED396A/apply",
+      "published_on": "2026-12-15",
+      "created_at": "2026-12-15",
+      "country": "India",
+      "city": "Bengaluru",
+      "state": "Karnataka",
+      "education": null,
+      "experience": "Associate",
+      "function": "General Business",
+      "industry": "Hospital & Health Care",
+      "locations": [
+        {
+          "country": "India",
+          "countryCode": "IN",
+          "city": "Bengaluru",
+          "region": "Karnataka",
+          "hidden": false
+        }
+      ],
+      "description": "<p><strong>Someone in Jaipur just booked a blood test. The collector didn't show. Your phone rings.</strong></p><p>Seekho Health helps people across India lose weight and stay healthy. Users talk to our AI coach every day. When they need more, we send a blood test and a doctor consult to their home, then help them act on what the doctor said.</p><p>The AI part scales on its own. The tests and doctors are run mostly by hand right now, and that needs to grow from a handful of bookings a day to <strong>1,000 a day</strong> without anything breaking.</p><p></p><p><strong>You're who makes that happen.</strong></p><p></p><p><strong>What you'll actually do</strong></p><ul><li><strong>Run it - </strong>Bookings, labs, doctors, follow-ups. When a collector no-shows, a report is late or a user is upset, you pick up the phone.</li><li><strong>Fix it- </strong>Write the SOPs. Rewrite them when reality proves them wrong.</li><li><strong>Automate it - </strong>Turn those SOPs into AI workflows so a small team can handle 100x the volume.</li><li><strong>Own it- </strong>Every user who takes a test with us should have a great experience, at 10 a day and at 1,000 a day.</li></ul><p></p><p>You do the work first, then you build the system that does it for you. If you're great, you grow into building our medical services business.</p><p></p><p><strong>Requirements</strong></p><p><strong>You're our person if</strong></p><p></p><ul><li>You've run something real: a fest, a club, a side hustle, or an internship where the outcome was on you</li><li>You can talk to a lab manager, a doctor's assistant and an angry user in the same hour, in Hindi and English</li><li>Spreadsheets don't scare you, and numbers tell you stories</li><li>You use AI tools every day, and bonus points if you've automated something with them</li><li>Five things breaking at once makes you focus, not freeze</li></ul><p></p><p>Any degree. We care about what you've done more than where you studied.</p><p><strong>Probably not for you if</strong> you want a narrow job, a process handed to you, or calm days. Some days here aren't calm. That's the fun part.</p><p><strong>Benefits</strong></p><ol><li>Lunch Wallet</li><li>Learning Allowance</li><li>Insurance Cover</li></ol>"
+    }
+  ]
+}

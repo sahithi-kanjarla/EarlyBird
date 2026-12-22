@@ -19,8 +19,23 @@ def test_greenhouse_first_fetch_gets_descriptions(client, fake_ats):
     assert j.description and "&lt;" not in j.description and "<div" not in j.description
     assert len(j.description) <= 1010
     assert any(x.type == "internship" for x in res.jobs)  # "Finance & Strategy Intern"
-    # 5 new ids is under the one-by-one limit, so each description is fetched by id
-    assert sum("/jobs/" in c for c in fake_ats.calls) == 5
+    # every job is new (a first fetch): one ?content=true call, not one call per job
+    assert sum("content=true" in c for c in fake_ats.calls) == 1
+    assert not any("/jobs/" in c for c in fake_ats.calls)
+
+
+def test_greenhouse_few_new_jobs_are_fetched_by_id(client, fake_ats):
+    first = FETCHERS["greenhouse"](
+        client, company("greenhouse", "stripe", "stripe.com"), NOW, set()
+    )
+    known = {j.id for j in first.jobs[1:]}  # one of five is new
+    fake_ats.calls.clear()
+    again = FETCHERS["greenhouse"](
+        client, company("greenhouse", "stripe", "stripe.com"), NOW, known
+    )
+    assert again.status == "ok" and sum(j.description is not None for j in again.jobs) == 1
+    assert sum("/jobs/" in c for c in fake_ats.calls) == 1
+    assert not any("content=" in c for c in fake_ats.calls)
 
 
 def test_greenhouse_known_jobs_skip_description_calls(client, fake_ats):
@@ -86,3 +101,116 @@ def test_keka_apply_host_counts_as_ats(client):
     c = company("keka", "bondada", "bondada.in")
     res = FETCHERS["keka"](client, c, NOW, set())
     assert res.jobs and all(apply_host_ok(j, c) for j in res.jobs)
+
+
+def test_workable_parses_jobs_and_day_dates(client):
+    res = FETCHERS["workable"](client, company("workable", "seekho", "seekho.in"), NOW, set())
+    assert res.status == "ok" and len(res.jobs) == 2
+    intern = next(j for j in res.jobs if "Intern" in j.title)
+    assert intern.type == "internship"  # title wins over employment_type "Temporary"
+    assert intern.id == "workable:seekho:7B13E288CD"
+    assert str(intern.apply_url) == "https://apply.workable.com/j/7B13E288CD"
+    assert intern.locations == ["Bengaluru, Karnataka, India"]
+    # published_on is a bare date: noon UTC that day
+    assert intern.posted_at == datetime(2026, 12, 15, 12, 0, tzinfo=UTC)
+    assert intern.description and "<" not in intern.description
+    freshers = next(j for j in res.jobs if "Freshers" in j.title)
+    assert freshers.type == "new_grad"
+
+
+def test_workable_apply_host_counts_as_ats(client):
+    from pipeline.verify import apply_host_ok
+
+    c = company("workable", "sakana-ai", "sakana.ai")
+    res = FETCHERS["workable"](client, c, NOW, set())
+    assert res.status == "ok" and len(res.jobs) == 5
+    assert all(apply_host_ok(j, c) for j in res.jobs)
+
+
+def test_recruitee_parses_offers(client):
+    res = FETCHERS["recruitee"](
+        client, company("recruitee", "channable", "channable.com"), NOW, set()
+    )
+    assert res.status == "ok" and len(res.jobs) == 5
+    job = next(j for j in res.jobs if j.title == "Customer Success Manager France")
+    assert job.id.startswith("recruitee:channable:")
+    assert job.posted_at == datetime(2026, 12, 8, 9, 0, 31, tzinfo=UTC)
+    assert job.remote == "hybrid" and job.locations == ["Utrecht, Netherlands"]
+    assert job.salary and job.salary.min == 3750 and job.salary.currency == "EUR"
+    assert job.salary.interval == "month"
+    assert job.type == "contract"  # fulltime_fixed_term
+    assert job.apply_url.host == "jobs.channable.com"  # the company's own domain
+
+
+def test_recruitee_job_links_on_company_or_recruitee_domain(client):
+    from pipeline.verify import apply_host_ok
+
+    for slug, domain in (("bunq", "bunq.com"), ("lenskartcareers", "lenskart.com")):
+        c = company("recruitee", slug, domain)
+        res = FETCHERS["recruitee"](client, c, NOW, set())
+        assert res.jobs and all(apply_host_ok(j, c) for j in res.jobs)
+    lenskart = FETCHERS["recruitee"](client, company("recruitee", "lenskartcareers"), NOW, set())
+    assert any(j.type == "internship" for j in lenskart.jobs)
+    assert all("India" in j.locations[0] for j in lenskart.jobs)
+
+
+def test_day_time_is_noon_utc_and_never_in_the_future():
+    from pipeline.fetchers.base import day_time
+
+    assert day_time("2026-12-20", NOW) == datetime(2026, 12, 20, 12, tzinfo=UTC)
+    early = datetime(2026, 12, 21, 3, 0, tzinfo=UTC)
+    assert day_time("2026-12-21", early) == early
+    assert day_time("", NOW) is None and day_time("soon", NOW) is None
+
+
+def test_careers_page_reads_jobposting_from_job_pages(client):
+    c = Company(
+        id="railway.com",
+        name="Railway",
+        ats="careers_page",
+        ats_slug="railway.com/careers",
+        ats_linked=True,
+    )
+    res = FETCHERS["careers_page"](client, c, NOW, set())
+    # 17 job links on the page; three are recorded, the rest answer 404 and are skipped
+    assert res.status == "ok" and len(res.jobs) == 3
+    job = next(j for j in res.jobs if j.apply_url.path == "/careers/infra-platform")
+    assert job.title == "Senior Infra Engineer: Platform"
+    assert job.id.startswith("careers_page:railway.com/careers:")
+    assert job.remote == "remote" and job.type == "full_time"
+    assert job.posted_at == datetime(2022, 5, 26, 9, 48, tzinfo=UTC)
+    from pipeline.verify import verify
+
+    checked = verify(job, c)
+    assert checked.verified and checked.verify_reasons[0] == "From Railway's own careers page"
+
+
+def test_careers_page_skips_other_employers_jobs(client):
+    """Lobox is a jobs platform: its posting names another employer, so it is not Lobox's."""
+    c = Company(
+        id="lobox.com",
+        name="Lobox",
+        ats="careers_page",
+        ats_slug="lobox.com/jobs/job-details/agent",
+    )
+    res = FETCHERS["careers_page"](client, c, NOW, set())
+    assert res.status == "empty" and not res.jobs
+
+
+def test_postings_in_handles_graph_lists_and_broken_blocks():
+    from pipeline.fetchers.jsonld import own_posting, postings_in
+
+    page = (
+        '<script type="application/ld+json">{"@graph": [{"@type": "Organization"},'
+        ' {"@type": "JobPosting", "title": "A"}]}</script>'
+        '<script type="application/ld+json">[{"@type": "ItemList", "itemListElement":'
+        ' [{"item": {"@type": ["JobPosting"], "title": "B"}}]}]</script>'
+        '<script type="application/ld+json">{broken</script>'
+    )
+    assert [p["title"] for p in postings_in(page)] == ["A", "B"]
+    acme = Company(id="acme.com", name="Acme Labs")
+    assert own_posting(
+        {"hiringOrganization": {"name": "Other Co", "url": "https://jobs.acme.com"}}, acme
+    )
+    assert own_posting({"hiringOrganization": "ACME Labs Inc"}, acme)
+    assert not own_posting({"hiringOrganization": {"name": "Pizza Hut"}}, acme)

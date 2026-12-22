@@ -40,6 +40,11 @@ HINTS: dict[str, JobType] = {
     "consultant": "contract",
     "temporary": "contract",
     "fixed-term": "contract",
+    # Recruitee `employment_type_code`
+    "fulltime_permanent": "full_time",
+    "fulltime_fixed_term": "contract",
+    "freelance": "contract",
+    "traineeship": "internship",
 }
 
 

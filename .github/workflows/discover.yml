@@ -29,6 +29,7 @@ concurrency:
 
 env:
   LEADS: data/state/leads.json.gz
+  GUESSES: data/state/guesses.json.gz # what each guessed website links to (see check)
   PYTHONUNBUFFERED: "1"
 
 defaults:
@@ -51,7 +52,7 @@ jobs:
       - run: uv sync --locked
 
       - name: Restore leads
-        run: .github/scripts/data-branch.sh restore "$LEADS"
+        run: .github/scripts/data-branch.sh restore "$LEADS" "$GUESSES"
 
       - name: Discover
         id: discover
@@ -77,6 +78,7 @@ jobs:
           {
             echo "### Check took $(( ($(date +%s) - start) / 60 )) min"
             echo "Companies: $before -> $after"
+            uv run python -m pipeline stats
             echo '```'
             tail -n 3 check.log
             echo '```'
@@ -117,4 +119,27 @@ jobs:
       # be kept while its company is missing.
       - name: Save leads
         if: ${{ !cancelled() && github.ref == 'refs/heads/main' && steps.commit.outcome == 'success' }}
-        run: .github/scripts/data-branch.sh save "$LEADS"
+        run: |
+          files=("$LEADS")
+          [ -f "$GUESSES" ] && files+=("$GUESSES")
+          .github/scripts/data-branch.sh save "${files[@]}"
+
+      # A run on any other branch is a dry run: show what it would commit, and keep its
+      # results as a download.
+      - name: Show the companies a dry run would add
+        if: ${{ !cancelled() && github.ref != 'refs/heads/main' }}
+        run: git diff --no-color -U0 -- data/companies.yaml || true
+
+      # A run on any other branch is a dry run: keep its results as a download instead.
+      - name: Upload results (dry run)
+        if: ${{ !cancelled() && github.ref != 'refs/heads/main' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: discover-results
+          path: |
+            data/companies.yaml
+            data/state/leads.json.gz
+            data/state/guesses.json.gz
+            check.log
+          if-no-files-found: ignore
+          retention-days: 7

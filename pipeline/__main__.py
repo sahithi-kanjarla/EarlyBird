@@ -17,6 +17,7 @@ FEED_FILE = DATA_DIR / "jobs.json"
 PROFILE_DIR = ROOT / "profile"
 PROFILE_FILE = PROFILE_DIR / "profile.yaml"
 LEADS_FILE = DATA_DIR / "state" / "leads.json.gz"
+GUESSES_FILE = DATA_DIR / "state" / "guesses.json.gz"
 
 STARTUPS_FILE = DATA_DIR / "startups.json"
 OPPORTUNITIES_LIST = DATA_DIR / "opportunities.yaml"
@@ -90,7 +91,7 @@ def print_report(report) -> None:
     m = report.merge
     dead = f", skipped {report.skipped_dead} dead" if report.skipped_dead else ""
     if report.skipped_quiet:
-        dead += f", {report.skipped_quiet} quiet boards wait for their 12-hour check"
+        dead += f", {report.skipped_quiet} quiet boards wait for their 12-hour slot"
     print(f"Boards: {dict(report.boards)}{dead}")
     print(
         f"Jobs: {report.open_jobs} open, {len(m.new)} new, {len(m.closed)} closed, "
@@ -100,6 +101,8 @@ def print_report(report) -> None:
         f"Feed: {report.feed_jobs} jobs in {FEED_FILE.name} | fresh: {report.fresh_24h} in 24h, "
         f"{report.fresh_48h} in 48h | took {report.seconds:.0f}s"
     )
+    if report.timings:
+        print("Time: " + ", ".join(f"{k} {v:.0f}s" for k, v in sorted(report.timings.items())))
     for err in report.errors[:10]:
         print(f"  error: {err}")
 
@@ -417,14 +420,37 @@ def cmd_check(args: argparse.Namespace) -> int:
     print(f"Checking up to {args.limit} leads, saving every {args.save_every}...", flush=True)
     with PoliteClient(settings.user_agent, cache_dir=CACHE_DIR / "http", timeout=20) as client:
         report = d.run_check(
-            client, LEADS_FILE, COMPANIES_FILE, now, args.limit, args.workers, args.save_every
+            client,
+            LEADS_FILE,
+            COMPANIES_FILE,
+            now,
+            args.limit,
+            args.workers,
+            args.save_every,
+            guesses_path=GUESSES_FILE,
+            guess=not args.no_guess,
         )
     print(f"Checked {report.checked} leads: {dict(report.statuses)}")
     print(
         f"Added {report.verified + report.unverified} companies "
-        f"({report.verified} verified, {report.unverified} not verified yet). "
+        f"({report.verified} verified, {report.unverified} not verified yet; "
+        f"{report.guessed} found by a verified website guess). "
         f"{report.remaining} leads still to check."
     )
+    print(
+        f"Added by system: {dict(report.by_ats)} | guessed websites visited: {report.sites_asked}"
+    )
+    return 0
+
+
+def cmd_stats(_: argparse.Namespace) -> int:
+    """Companies by hiring system and the jobs held in the job history (markdown)."""
+    from pipeline import companies as comp
+    from pipeline import state, stats
+
+    listed = comp.load_companies(COMPANIES_FILE)
+    st = state.load(STATE_FILE)
+    print("\n".join(stats.lines(stats.compute(listed, st, datetime.now(UTC)))))
     return 0
 
 
@@ -456,6 +482,9 @@ def build_parser() -> argparse.ArgumentParser:
     cp.add_argument("--workers", type=int, default=16)
     cp.add_argument(
         "--save-every", type=int, default=200, help="save progress after every N checks"
+    )
+    cp.add_argument(
+        "--no-guess", action="store_true", help="do not guess websites for leads without one"
     )
     cp.set_defaults(func=cmd_check)
     mp = sub.add_parser("match", help="rank data/jobs.json against your profile")
@@ -502,6 +531,9 @@ def build_parser() -> argparse.ArgumentParser:
     np_.add_argument("--out", type=Path, default=NEWS_FILE)
     np_.add_argument("--no-llm", action="store_true", help="feed summaries only")
     np_.set_defaults(func=cmd_news)
+    sub.add_parser("stats", help="companies by system, open/fresh/India/intern jobs").set_defaults(
+        func=cmd_stats
+    )
     return parser
 
 

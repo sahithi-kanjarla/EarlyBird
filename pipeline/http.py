@@ -22,15 +22,43 @@ from urllib.robotparser import RobotFileParser
 import httpx
 
 DEFAULT_INTERVAL = 0.25
-HOST_INTERVALS = {"api.lever.co": 1.0, "api.eu.lever.co": 1.0, "keka.com": 0.5}
+HOST_INTERVALS = {
+    "api.lever.co": 1.0,
+    "api.eu.lever.co": 1.0,
+    "keka.com": 0.5,
+    "recruitee.com": 0.5,
+    # Workable throttles hard (429 for minutes) when a client asks too fast, above all for
+    # slugs that do not exist, so it gets the slowest pace.
+    "apply.workable.com": 2.0,
+}
+# After a 429, every request to these hosts waits this long (seconds), not just the one
+# that got it: Workable keeps throttling for minutes when asked again too soon.
+HOST_COOLDOWN = {"apply.workable.com": 60.0}
 # Hosts that are one service behind many subdomains share one pacing slot.
-SHARED_HOSTS = (".keka.com",)
+SHARED_HOSTS = (".keka.com", ".recruitee.com")
 # Data hosts whose robots.txt says "Disallow: /" for crawlers but, in its own comments,
 # invites downloads and API use: "of course you are welcome to download our data via
 # https" (data.commoncrawl.org) and "doesn't mean that you should not talk to the CDX
 # API" (index.commoncrawl.org). We only read their published index files.
 ROBOTS_DATA_HOSTS = {"data.commoncrawl.org", "index.commoncrawl.org"}
 RETRY_STATUS = {429, 500, 502, 503, 504}
+QUICK_TIMEOUT = 10.0
+
+
+def _hopeless(exc: Exception) -> bool:
+    """Connection errors not worth retrying: unknown host names and refused connections."""
+    text = str(exc).lower()
+    return isinstance(exc, httpx.ConnectError) and any(
+        s in text
+        for s in (
+            "name or service not known",
+            "nodename nor servname",
+            "getaddrinfo",
+            "name resolution",
+            "no address",
+            "refused",
+        )
+    )
 
 
 @dataclass
@@ -76,6 +104,7 @@ class PoliteClient:
         )
         self._host_locks: dict[str, threading.Lock] = {}
         self._last_call: dict[str, float] = {}
+        self._cooldown: dict[str, float] = {}  # host -> monotonic time it may be asked again
         self._robots: dict[str, RobotFileParser | None] = {}
         self._lock = threading.Lock()
 
@@ -96,9 +125,11 @@ class PoliteClient:
         params: dict[str, str] | None = None,
         cache: bool = True,
         headers: dict[str, str] | None = None,
+        quick: bool = False,
     ) -> Fetched:
         """GET with robots check, per-host pacing, retries and (optionally) ETag caching.
-        Extra `headers` (e.g. Range) turn the cache off."""
+        Extra `headers` (e.g. Range) turn the cache off. `quick`: for company websites
+        (often slow, dead or guessed): a short timeout and no retries."""
         # httpx.URL(url, params=None) drops a query already in `url`, so merge instead.
         full = str(httpx.URL(url).copy_merge_params(params)) if params else url
         if not self.allowed(full):
@@ -108,7 +139,7 @@ class PoliteClient:
         sent = dict(headers or {})
         if cached and cached.get("etag"):
             sent["If-None-Match"] = cached["etag"]
-        resp = self._request(full, sent)
+        resp = self._request(full, sent, *((0, QUICK_TIMEOUT) if quick else ()))
         if resp.status_code == 304 and cached:
             return Fetched(full, 200, cached["text"], from_cache=True)
         if cache and resp.status_code == 200 and resp.headers.get("etag"):
@@ -138,7 +169,7 @@ class PoliteClient:
         """Fetch and parse robots.txt. Missing or unreadable robots.txt means allowed
         (the common crawler convention; Python's own parser would block on 401/403)."""
         try:
-            resp = self._request(f"{origin}/robots.txt", {}, retries=1)
+            resp = self._request(f"{origin}/robots.txt", {}, 1, QUICK_TIMEOUT)
         except httpx.HTTPError:
             return None
         if resp.status_code != 200 or "html" in resp.headers.get("content-type", ""):
@@ -153,25 +184,41 @@ class PoliteClient:
             lock = self._host_locks.setdefault(host, threading.Lock())
         interval = HOST_INTERVALS.get(host, DEFAULT_INTERVAL)
         with lock:
-            wait = self._last_call.get(host, 0.0) + interval - time.monotonic()
+            start = max(self._last_call.get(host, 0.0) + interval, self._cooldown.get(host, 0.0))
+            wait = start - time.monotonic()
             if wait > 0:
                 self.sleep(wait)
             self._last_call[host] = time.monotonic()
 
     def _request(
-        self, url: str, headers: dict[str, str], retries: int | None = None
+        self,
+        url: str,
+        headers: dict[str, str],
+        retries: int | None = None,
+        timeout: float | None = None,
     ) -> httpx.Response:
         host = urlparse(url).netloc
         attempts = (self.retries if retries is None else retries) + 1
         for attempt in range(attempts):
             self._pace(host)
             try:
-                resp = self._http.get(url, headers=headers)
-            except (httpx.TimeoutException, httpx.TransportError):
-                if attempt == attempts - 1:
+                if timeout is None:
+                    resp = self._http.get(url, headers=headers)
+                else:
+                    resp = self._http.get(url, headers=headers, timeout=timeout)
+            except (httpx.TimeoutException, httpx.TransportError) as exc:
+                # A name that does not resolve or a refused connection will not change in a
+                # few seconds: give up at once (most guessed websites end here).
+                if attempt == attempts - 1 or _hopeless(exc):
                     raise
                 self.sleep(self.backoff * 2**attempt)
                 continue
+            if resp.status_code == 429 and host in HOST_COOLDOWN:
+                pause = HOST_COOLDOWN[host] * (attempt + 1)
+                with self._lock:
+                    self._cooldown[host] = time.monotonic() + pause
+                if attempt < attempts - 1:
+                    continue  # the next _pace waits out the cooldown
             if resp.status_code in RETRY_STATUS and attempt < attempts - 1:
                 self.sleep(self._retry_delay(resp, attempt))
                 continue
@@ -179,10 +226,13 @@ class PoliteClient:
         raise AssertionError("unreachable")
 
     def _retry_delay(self, resp: httpx.Response, attempt: int) -> float:
+        """Retry-After when given (capped at 60 s), never less than our own backoff: some
+        servers send `Retry-After: 0` with a 429."""
+        own = self.backoff * 2**attempt
         after = resp.headers.get("retry-after", "")
         if after.isdigit():
-            return min(float(after), 60.0)
-        return self.backoff * 2**attempt
+            return max(min(float(after), 60.0), own)
+        return own
 
     def _cache_path(self, url: str) -> Path | None:
         if not self.cache_dir:

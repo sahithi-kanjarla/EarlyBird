@@ -1,4 +1,4 @@
-# ATS notes: Greenhouse, Lever, Ashby
+# ATS notes: Greenhouse, Lever, Ashby, Keka, Workable, Recruitee
 
 Checked live on 2026-12-21 against 18 company slugs (16 live boards, about 2,800 jobs).
 Trimmed real responses live in `pipeline/tests/fixtures/` and are checked by
@@ -105,6 +105,103 @@ Checked live 2026-12-21 (scimplify, bondada, dashtech, nhpl, perceptyne).
 Checked 2026-12-21 (1mg, noventiq). The page calls `/ms/candidateapi/job/alljobs`, which
 answers 422 "not allowed" in a normal browser and a Cloudflare challenge to scripts.
 Not usable without getting around a bot check, which we do not do.
+
+## Workable
+
+Checked live 2026-12-22 (seekho, sakana-ai, semios; hubspot-1 has a board with no jobs).
+
+- `GET https://apply.workable.com/api/v1/widget/accounts/<slug>?details=true` returns
+  `{"name", "description", "jobs": [...]}`. `details=true` adds each job's `description`
+  (HTML). robots.txt on `apply.workable.com` allows everything.
+- Job fields: `shortcode` (id), `title`, `employment_type` ("Full-time", "Temporary", ...),
+  `experience` ("Internship", ...), `telecommuting` (bool), `department`, `function`,
+  `url` / `shortlink` (`https://apply.workable.com/j/<shortcode>`), `application_url`,
+  `published_on` and `created_at` (**a bare date, no time**: stored as noon UTC that day),
+  `country`, `state`, `city` (sometimes a full street address), `locations[]`
+  (`country`, `countryCode`, `city`, `region`, `hidden`).
+- The account `name` is the company's display name (used to guess its website).
+- Unknown slug: 404, body `Not Found`.
+- **Throttling is the main problem.** After a few 404s Workable answers 429 "Too many
+  requests for resources that do not exist (404). You are temporarily throttled" with
+  `Retry-After: 0`, for several minutes, and then also for slugs that exist. From the
+  cloud session (shared outgoing addresses) even one request every 20 seconds hit 429
+  after six calls. So: one request every 2 seconds at most, and after a 429 the whole
+  host pauses 60 s (more on each retry). A 429 is an error that is retried on a later
+  run, never "gone". No ETag.
+
+## Recruitee
+
+Checked live 2026-12-22 (bunq, channable, lenskartcareers; livestorm is a 404).
+
+- One host per company: `https://<slug>.recruitee.com`. `GET /api/offers/` returns
+  `{"offers": [...]}`. robots.txt only disallows `/v/` (some hosts redirect robots.txt to
+  the company's own careers domain).
+- Offer fields: `id`, `title`, `slug`, `status` ("published"), `published_at` and
+  `created_at` / `updated_at` (`"2026-12-15 10:26:39 UTC"`), `careers_url` and
+  `careers_apply_url` (often on the company's own domain: `careers.bunq.com`,
+  `jobs.channable.com`), `location`, `city`, `country`, `locations[]`, `remote`,
+  `hybrid`, `on_site` (bools), `employment_type_code` (`fulltime_permanent`,
+  `fulltime_fixed_term`, `temporary`, ...), `department`, `description` and `requirements`
+  (HTML), `salary` (`min`, `max` as strings, `period`, `currency`; nulls when hidden),
+  `company_name`, and the whole application form (`open_questions`).
+- Unknown slug: 404 `{"error":"Not Found"}`.
+- No ETag and responses are big (Lenskart: 90 offers, 1.3 MB) because each offer carries
+  its application form. The 12-hour schedule for quiet boards matters here.
+
+## SmartRecruiters (skipped: robots.txt)
+
+Checked 2026-12-22. The public Posting API works without a key
+(`GET api.smartrecruiters.com/v1/companies/<Company>/postings`; BoschGroup 4,965 jobs,
+Equinox 776), but `api.smartrecruiters.com/robots.txt` says:
+
+```
+User-agent: LinkedInBot
+Allow: /v1/companies/
+User-agent: *
+Disallow: /
+```
+
+Every crawler except LinkedIn's is asked to stay away, so we do not use it. The careers
+pages (`careers.smartrecruiters.com/<Company>`) are allowed by robots.txt but list only
+the first few jobs in HTML and load the rest from the same API, so reading them would be
+a way around the API's robots.txt. If SmartRecruiters ever allows other crawlers, the
+fetcher is small: `content[]` with `id`, `name`, `releasedDate` (ISO), `location`,
+`typeOfEmployment`, `experienceLevel`, `ref`.
+
+## Workday (skipped: bot check)
+
+Checked 2026-12-22 (NVIDIA `nvidia/wd5/NVIDIAExternalCareerSite`, Salesforce
+`salesforce/wd12/External_Career_Site`, Workday `workday/wd5/Workday`).
+
+- The career site calls `POST https://<tenant>.<wdN>.myworkdayjobs.com/wday/cxs/<tenant>/<site>/jobs`
+  with `{"appliedFacets": {}, "limit": 20, "offset": 0, "searchText": ""}`. `limit` above 20
+  is refused (400), `total` is only on the first page (capped at 2000), jobs come newest
+  first with only relative dates ("Posted Today", "Posted 30+ Days Ago"); a job's own
+  page adds `startDate` (a day) and the description. Site ids are not case-sensitive. An
+  unknown site gives 404. robots.txt allows the site paths.
+- **But the hosts sit behind Cloudflare bot management.** Our Python client (httpx, honest
+  User-Agent) gets HTTP 429 with a JavaScript challenge page (`window._cf_chl_opt`) on
+  every request, robots.txt included, while curl from the same machine is let through.
+  Getting past it would mean pretending to be another client, which is getting around a
+  bot check. Like Darwinbox, Workday is skipped. Revisit if Workday offers a public feed.
+
+## JSON-LD `JobPosting` (careers pages)
+
+For a company whose website links no supported hiring system, `check` looks at its own
+careers page (`/careers`, `/jobs`, or the first careers links on the homepage; same
+domain only) for schema.org `JobPosting` objects in `<script type="application/ld+json">`.
+They may sit on the careers page itself (often in an `ItemList` or `@graph`) or on each job
+page it links to (up to 30 per run; 10 while checking a lead). Such a company gets
+`ats: careers_page` and the page address as its slug (`acme.com/careers`).
+
+- Fields used: `title`, `datePosted` (a date or a date-time), `validThrough` (expired
+  postings are skipped), `employmentType` (`FULL_TIME`, `INTERN`, `CONTRACTOR`, ...),
+  `jobLocation[].address` (`addressLocality`, `addressRegion`, `addressCountry`),
+  `jobLocationType` (`TELECOMMUTE` = remote), `applicantLocationRequirements`,
+  `description` (HTML), `url`, `identifier`, `baseSalary`.
+- The job id is the posting's `identifier` when it has one, else a hash of its address.
+- Pages go through the ETag cache, but many sites send no ETag: a careers page with many
+  linked job pages costs one request per job page on each check (12-hour schedule).
 
 ## What this means for Phase 1
 
