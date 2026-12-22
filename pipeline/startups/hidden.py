@@ -15,6 +15,8 @@ from datetime import datetime, timedelta
 from pipeline.startups.merge import name_key
 from pipeline.startups.model import Startup
 
+PORTFOLIO = "Investor portfolio"  # tag set by sources/vc_lists.py
+
 
 @dataclass(frozen=True)
 class HiddenRules:
@@ -110,10 +112,17 @@ def is_real(s: Startup) -> bool:
     return bool(s.rounds or s.board or s.open_roles or "Hiring" in s.tags)
 
 
+def size_unknown(s: Startup) -> bool:
+    """Only an investor's portfolio list speaks for it (companies of any age: Darwinbox is
+    on one), and nothing says it is small."""
+    return PORTFOLIO in s.tags and not s.rounds and not s.team_size
+
+
 def apply(startups: list[Startup], now: datetime, rules: HiddenRules) -> None:
     for s in startups:
         s.hidden_score, s.hidden_reasons = score(s, now, rules)
         skipped = name_key(s.name) in rules.skip or s.id in rules.skip
-        s.hidden = s.hidden_score >= rules.threshold and is_real(s) and not s.famous and not skipped
+        s.hidden = s.hidden_score >= rules.threshold and is_real(s) and not s.famous
+        s.hidden = s.hidden and not skipped and not size_unknown(s)
         if skipped:
             s.hidden_reasons.append("on your never-hidden list")

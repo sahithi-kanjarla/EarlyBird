@@ -33,7 +33,7 @@ The app is published at `https://<your-user>.github.io/<repo>/`.
 | **Fetch jobs and deploy** (`pages.yml`), fetch | about once an hour, and on demand | restores the job history, fetches jobs, sends alerts, saves the history, builds `web/`, deploys | 19 min with 7,397 companies |
 | **Fetch jobs and deploy** (`pages.yml`), rebuild | every push to main, and schedule slots less than 50 min after a fetch | builds and deploys from the saved job history, no fetching | about 1-2 min |
 | **Daily startups, opportunities and news** (`daily.yml`) | 01:23 UTC, and on demand | writes `startups.json`, `opportunities.json`, `news.json` to the `data` branch | a few minutes |
-| **Discover companies** (`discover.yml`) | Mondays 02:41 UTC, and on demand | finds new job boards, checks up to 2000, commits new companies to `data/companies.yaml` on main | discover about 2 min, check about 50 min per 2000 leads |
+| **Discover companies** (`discover.yml`) | 02:41 UTC every day, and on demand | finds new job boards, takes the startups found that day as leads, checks up to 1500, commits new companies to `data/companies.yaml` on main | about 2 min to discover, 15-25 min to check |
 | **CI** (`ci.yml`) | every push and pull request | ruff, pytest, web lint and build | under 1 min |
 
 Real numbers from runs on 2026-12-22 with **7,316 companies** (3,300 Ashby, 2,906
@@ -55,9 +55,9 @@ Greenhouse, 918 Lever, 158 Recruitee, 28 careers pages, 6 Workable):
   hourly run should take roughly half the warm full run: an estimate, since no hourly
   run on main has used the 7,316-company list yet.
 - **Discovery** with the larger lead list: discover took 1.5 min (22,135 leads, 17,815 to
-  check). Checking runs at about 2,400 leads an hour, so the weekly run checks its 2,000
-  in about 50 minutes. A one-off check of all 17,815 hit the 4.5-hour step limit at 10,800
-  and added 3,016 companies; the rest are checked by the weekly runs.
+  check). Checking runs at about 2,400 leads an hour, so 2,000 took
+  about 50 minutes with 16 workers (40 now). A one-off check of all 17,815 hit the 4.5-hour step limit at 10,800
+  and added 3,016 companies; the rest are checked by the daily runs.
 
 The repository is public, so Actions minutes are free and unlimited; the limits that
 matter are GitHub's 6 hours per job and runs overlapping. The jobs run has a 2-hour
@@ -81,12 +81,12 @@ a workflow on any other branch is a dry run, useful to test a change.
 ### Good to know
 
 - GitHub turns off scheduled workflows in a public repository after 60 days without any
-  activity. The weekly discovery commit usually counts as activity; if the schedule ever
+  activity. The daily discovery commit usually counts as activity; if the schedule ever
   stops, open the Actions tab and turn the workflow back on.
 - Scheduled runs start late or never when GitHub is busy: see "If the schedule is not
   running often enough" below.
 - New companies from discovery are committed straight to main with a message like
-  "Discover: add 12 companies". To undo a week, revert that commit.
+  "Discover: add 12 companies". To undo one, revert that commit.
 
 ### If the schedule is not running often enough
 

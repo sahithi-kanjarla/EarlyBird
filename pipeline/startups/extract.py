@@ -27,17 +27,21 @@ ROUND = re.compile(
     r"\b(pre[- ]seed|seed|pre[- ]series[- ][a-e]|series[- ][a-e]|angel|bridge|debt)\b", re.I
 )
 LED_BY = re.compile(
-    r"\b(?i:led by|co-led by|from|backed by)\s+(?P<who>[A-Z][^.;:!?]*?)"
+    # a brand may start in lower case ("upGrad", "a16z"): any word with a capital or digit in it
+    r"\b(?i:led by|co-led by|from|backed by)\s+(?P<who>(?:[A-Z]|[a-z]+[A-Z0-9])[^.;:!?]*?)"
     r"(?=\.|;|:| to | for | in | at | as |$)"
 )
 FUNDING_WORD = re.compile(r"\b(funding|investment|round|capital)\b", re.I)
 PREFIX = re.compile(
-    r"^\s*[\[{(]?\s*(?:exclusive|funding alert|breaking|update|scoop)\s*[\]})]?\s*[:|-]?\s*",
+    r"^\s*[\[{(]?\s*(?:(?:isn )?exclusive|funding alert|breaking|update|scoop)"
+    r"\s*[\]})]?\s*[:|-]?\s*",
     re.I,
 )
 # A VC raising a fund, or a company buying a stake, is not a startup raising money.
 NOT_A_RAISE = re.compile(
-    r"\b(?:fund|funds|stake|acquires|acquisition|ipo|for (?:\w+[- ])?stage startups)\b"
+    # "raises a $50M fund" is; "raises $3M to fund growth" (the verb) is not
+    r"(?<!\bto )\b(?:fund|funds)\b"
+    r"|\b(?:stake|acquires|acquisition|ipo|for (?:\w+[- ])?stage startups)\b"
     r"|\b(?:ventures|capital|partners|vc)\s+(?:raises|closes|announces)\b",
     re.I,
 )
@@ -49,7 +53,14 @@ DESCRIPTORS = {
     "fintech", "edtech", "healthtech", "agritech", "insurtech", "saas", "spacetech",
     "deeptech", "proptech", "logistics", "d2c", "ai", "robotics", "ev", "gaming",
 }  # fmt: skip
-NOT_INVESTORS = {"others", "other investors", "existing investors", "angels", "angel investors"}
+NOT_INVESTORS = {
+    "others",
+    "others invest",
+    "other investors",
+    "existing investors",
+    "angels",
+    "angel investors",
+}
 TO_USD = {"USD": 1.0, "INR": 1 / 88, "EUR": 1.14, "GBP": 1.3}
 UNITS = {"mn": 1e6, "million": 1e6, "m": 1e6, "bn": 1e9, "billion": 1e9, "b": 1e9}
 UNITS |= {"cr": 1e7, "crore": 1e7, "crores": 1e7, "lakh": 1e5, "lakhs": 1e5, "k": 1e3}
@@ -95,6 +106,25 @@ def amount(text: str) -> tuple[float | None, str]:
     return round(value * TO_USD[cur]), m.group(0).strip()
 
 
+BACKED = re.compile(r"(?:^|-)(?:backed|incubated|founded|led|funded|owned)$", re.I)
+JOINERS = {"of", "and", "&", "the", "by", "de"}
+
+
+def _namelike(word: str) -> bool:
+    """Has a capital or digit, or is written like a brand: "upGrad", "tech.ai"."""
+    return bool(re.search(r"[A-Z0-9]|\w\.\w", word))
+
+
+def _trailing_name(words: list[str]) -> list[str]:
+    """The run of name-like words at the end: "Profitable insurance broker Probus" -> Probus."""
+    start = len(words)
+    while start and (_namelike(words[start - 1]) or words[start - 1].lower() in JOINERS):
+        start -= 1
+    while start < len(words) and not _namelike(words[start]):
+        start += 1
+    return words[start:]
+
+
 def _name_from_prefix(prefix: str) -> tuple[str, str, str]:
     """(name, descriptor, location) from the words before the verb."""
     location = ""
@@ -107,9 +137,14 @@ def _name_from_prefix(prefix: str) -> tuple[str, str, str]:
     for i, w in enumerate(words):
         if re.sub(r"['’]s$", "", w.lower()).strip(",") in DESCRIPTORS:
             cut = i + 1
-    name_words = words[cut:][-4:]
-    while name_words and not name_words[0][:1].isupper() and not name_words[0][:1].isdigit():
-        name_words.pop(0)
+    rest = words[cut:]
+    # "18 months, Dynolt", "Space World Group's Constl", "YC-backed Kara", "Y Combinator
+    # backed Kara": the name comes after the last of these.
+    base = cut
+    for i, w in enumerate(rest[:-1]):
+        if w.endswith((",", "'s", "’s")) or BACKED.search(w):
+            cut = base + i + 1
+    name_words = _trailing_name(words[cut:])[-4:]
     what = " ".join(words[:cut]).strip(" ,")
     return " ".join(name_words).strip(" ,'’"), what, location
 
@@ -121,11 +156,49 @@ def strip_publisher(title: str, publisher: str) -> str:
     return title
 
 
+INVESTS = re.compile(
+    r"^(?P<who>.{2,80}?)\s+(?:invests?|leads?|pumps?)\s+(?P<deal>.*?)\s+in(?:to)?\s+(?P<target>.+)$",
+    re.I,
+)
+CLAUSE = re.compile(r",| to | for | at | as | that | which |;| - | – ", re.I)
+
+
+def _investors(text: str) -> list[str]:
+    """Investor names in "A, B and C, the fund of ...": parts that read like names."""
+    parts = (" ".join(x.split()) for x in re.split(r",| and | & ", text))
+    return [x for x in parts if x and _namelike(x.split()[0]) and x.lower() not in NOT_INVESTORS]
+
+
+def _from_investor(clean: str) -> Funding | None:
+    """ "upGrad invests Rs 38 Cr in AI healthcare startup Lymph Labs": the company comes last."""
+    m = INVESTS.match(clean)
+    if not m or not AMOUNT.search(m.group("deal")):
+        return None
+    target = CLAUSE.split(m.group("target"), maxsplit=1)[0]
+    name, what, location = _name_from_prefix(target)
+    if not name or len(name) > 60:
+        return None
+    usd, text = amount(m.group("deal"))
+    rnd = ROUND.search(m.group("deal"))
+    return Funding(
+        name=name,
+        location=location,
+        round=norm_round(rnd.group(1)) if rnd else None,
+        amount_usd=usd,
+        amount_text=text,
+        investors=_investors(m.group("who"))[:6],
+        what=what,
+    )
+
+
 def from_title(title: str, summary: str = "") -> Funding | None:
     """Funding facts from a headline (and its summary for investors). None if not a raise."""
-    if not looks_like_funding(title):
+    if NOT_A_RAISE.search(title):
         return None
-    clean = PREFIX.sub("", title)
+    clean = PREFIX.sub("", PREFIX.sub("", title))  # "[Update] Exclusive: Foo raises ..."
+    found = _from_investor(clean)
+    if found or not looks_like_funding(title):
+        return found
     place = PLACE_POSSESSIVE.match(clean)
     if place:
         clean = clean[place.end() :]
@@ -138,11 +211,7 @@ def from_title(title: str, summary: str = "") -> Funding | None:
     usd, text = amount(clean)
     rnd = ROUND.search(clean)
     who = LED_BY.search(clean) or LED_BY.search(summary[:400])
-    investors = []
-    if who:
-        parts = re.split(r",| and | & ", who.group("who"))
-        names = (x.strip() for x in parts)
-        investors = [x for x in names if x and x.lower() not in NOT_INVESTORS]
+    investors = _investors(re.split(r"\s+to\s+", who.group("who"), flags=re.I)[0]) if who else []
     return Funding(
         name=name,
         location=location or (place.group(1) if place else ""),

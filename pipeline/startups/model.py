@@ -79,6 +79,9 @@ class Startup(BaseModel):
     open_roles: int | None = None
     job_ids: list[str] = Field(default_factory=list)  # its jobs in data/jobs.json
     first_seen_at: datetime | None = None
+    # Came with the first read of a whole list (a portfolio page we just added), so it is
+    # new to us but not news: the app does not show it under "New today".
+    baseline: bool = False
     last_activity_at: datetime | None = None
     hidden_score: int = 0
     hidden: bool = False

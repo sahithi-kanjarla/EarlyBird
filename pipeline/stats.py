@@ -95,6 +95,39 @@ def lines(s: Stats) -> list[str]:
     return out
 
 
+def found_after(state: State, now: datetime, days: int = 2) -> list[float]:
+    """Hours between a company posting a job for India and us first seeing it, for jobs found
+    in the last `days`. Only boards we already followed, and only posting times with a time
+    of day (a bare date is stored as 12:00:00)."""
+    out = []
+    for j in state.jobs.values():
+        if (
+            j.baseline
+            or j.is_repost
+            or not j.posted_at
+            or now - j.first_seen_at > timedelta(days=days)
+        ):
+            continue
+        t = j.posted_at
+        if (t.hour, t.minute, t.second) in ((12, 0, 0), (0, 0, 0)) or not open_to_india(j):
+            continue
+        wait = (j.first_seen_at - t).total_seconds() / 3600
+        if 0 <= wait <= 7 * 24:  # older: an evergreen post, or a date kept from a draft
+            out.append(wait)
+    return sorted(out)
+
+
+def speed_line(state: State, now: datetime) -> str:
+    waits = found_after(state, now)
+    if not waits:
+        return "- Speed: no newly posted India job in the last 2 days to measure"
+    within = sum(w <= 1 for w in waits)
+    return (
+        f"- Speed: {len(waits):,} India jobs found in the last 2 days, half of them within "
+        f"{waits[len(waits) // 2]:.1f} h of being posted, {within:,} within the hour"
+    )
+
+
 def feed_lines(feed: dict) -> list[str]:
     """How much we know about the jobs on the site (`feed`: data/jobs.json)."""
     rows, companies = feed.get("jobs", []), feed.get("companies", {}).values()
