@@ -24,7 +24,8 @@ permissions:
   contents: write # commit data/companies.yaml and push the leads to the `data` branch
 
 concurrency:
-  group: discover
+  # One queue per branch: a dry run on a branch never holds up main.
+  group: discover-${{ github.ref }}
   cancel-in-progress: false
 
 env:
