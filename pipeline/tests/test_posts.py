@@ -340,6 +340,34 @@ def test_exa_stays_off_until_display_is_allowed(tmp_path):
     assert report.status["exa"].startswith("off")
 
 
+@pytest.mark.parametrize(
+    ("utc", "searches"),
+    [("02:29", 0), ("02:30", 2), ("12:00", 2), ("17:29", 2), ("17:30", 0), ("21:00", 0)],
+)
+def test_searches_are_spent_only_from_8_to_23_india_time(tmp_path, utc, searches):
+    now = datetime.fromisoformat(f"2026-12-22T{utc}:00+00:00")
+    client = PoliteClient("t", transport=httpx.MockTransport(hn_api), sleep=lambda _: None)
+    asked = []
+
+    def tavily(req):
+        asked.append(req.url.host)
+        return httpx.Response(200, json={"results": []})
+
+    config = load_config()
+    budget = Budget.load(tmp_path / "none", config["budget"])
+    _, report = run.collect(client, answer(tavily), run.Keys(tavily="k"), config, budget, now)
+    assert len(asked) == searches
+    assert report.status["hn"] == "ok"  # free sources run all day
+    assert report.status["tavily"] == "ok" if searches else "resting" in report.status["tavily"]
+    assert bool(budget.used) == bool(searches)
+
+
+def test_daily_searches_cover_every_hourly_run_in_the_window():
+    c = load_config()
+    runs = c["search_hours"]["until"] - c["search_hours"]["from"]
+    assert runs * c["budget"]["tavily"]["run"] == c["budget"]["tavily"]["day"]
+
+
 def test_search_finds_are_carried_over_and_deduped():
     text = "Kitepay is hiring a Founding Engineer in Bengaluru"
     first = run.assemble([li(text)], [], NOW, run.Report(status={"hn": "ok"}))
