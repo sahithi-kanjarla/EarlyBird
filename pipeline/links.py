@@ -12,6 +12,28 @@ from collections import Counter
 from urllib.parse import unquote, urljoin, urlparse
 
 from pipeline.http import PoliteClient, RobotsBlocked
+from pipeline.models import Company
+
+# The page a person opens to see a company's jobs.
+BOARD_URLS = {
+    "greenhouse": "https://job-boards.greenhouse.io/{slug}",
+    "lever": "https://jobs.lever.co/{slug}",
+    "ashby": "https://jobs.ashbyhq.com/{slug}",
+    "keka": "https://{slug}.keka.com/careers",
+    "workable": "https://apply.workable.com/{slug}",
+    "recruitee": "https://{slug}.recruitee.com",
+    "freshteam": "https://{slug}.freshteam.com/jobs",
+    "zoho_recruit": "https://{slug}/jobs/Careers",
+    "careers_page": "https://{slug}",
+}
+
+
+def board_url(c: Company) -> str | None:
+    """Where a person can see this company's open jobs."""
+    if c.ats in BOARD_URLS and c.ats_slug:
+        return BOARD_URLS[c.ats].format(slug=c.ats_slug)
+    return str(c.careers_url) if c.careers_url else None
+
 
 PATTERNS: list[tuple[str, re.Pattern[str]]] = [
     ("greenhouse", re.compile(r"boards-api\.greenhouse\.io/v1/boards/([\w-]+)", re.I)),

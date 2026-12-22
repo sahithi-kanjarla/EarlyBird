@@ -1,6 +1,7 @@
 import type { Profile } from './profile'
 import type { Feed, Job } from '../types'
-import { useDataFile, type DataState } from './datafile'
+import { useEffect, useState } from 'react'
+import { dataUrl, load, useDataFile, type DataState } from './datafile'
 import { namesPlace } from './places'
 
 export interface StartupSource {
@@ -51,6 +52,8 @@ export interface Startup {
   board?: { ats: string; slug: string; url?: string; matched_by?: 'name' }
   open_roles?: number
   first_seen_at?: string
+  /** Came with the first read of a whole list: new to us, not news. */
+  baseline?: boolean
   last_activity_at?: string
   hidden_score: number
   hidden: boolean
@@ -60,6 +63,8 @@ export interface Startup {
 export interface StartupsFile {
   generated_at: string
   count: number
+  /** How many more startups are in startups_older.json. */
+  older?: number
   sources: Record<string, number>
   problems?: string[]
   startups: Startup[]
@@ -71,6 +76,66 @@ const SAMPLE_URL = new URL('../../sample-data/startups.json', import.meta.url).h
 
 /** data/startups.json, or the bundled fictional sample when the pipeline has not made one. */
 export const useStartups = () => useDataFile<StartupsFile>('startups.json', SAMPLE_URL)
+
+/** A company we check that has jobs for this region (hiring_companies.json). */
+export interface HiringCompany {
+  id: string
+  name: string
+  website?: string | null
+  board?: string | null
+  verified: boolean
+  roles: number
+  added?: string | null
+}
+
+export interface HiringFile {
+  generated_at: string
+  companies: HiringCompany[]
+}
+
+export type LazyFile<T> = { status: 'off' | 'loading' | 'missing' | 'error' } | { status: 'ready'; data: T }
+
+/** A pipeline file fetched only once `wanted` is true, and then kept. */
+export function useLazyFile<T>(name: string, wanted: boolean): LazyFile<T> {
+  const [state, setState] = useState<LazyFile<T>>({ status: 'off' })
+  useEffect(() => {
+    if (!wanted) return
+    let live = true
+    load<T>(dataUrl(name))
+      .then((data) => live && setState(data ? { status: 'ready', data } : { status: 'missing' }))
+      .catch(() => live && setState({ status: 'error' }))
+    return () => {
+      live = false
+    }
+  }, [name, wanted])
+  return wanted && state.status === 'off' ? { status: 'loading' } : state
+}
+
+export interface Sections<T> {
+  today: T[]
+  week: T[]
+  older: T[]
+}
+
+const DAY = 86_400_000
+
+/** New in the last 24 hours, in the last 7 days, and everything else, newest first. Items keep
+ *  their order within the same day. `since` gives an item's date, or null when it is not news. */
+export function byAge<T>(list: T[], now: Date, since: (x: T) => string | null | undefined, found = since): Sections<T> {
+  const out: Sections<T> = { today: [], week: [], older: [] }
+  for (const x of list) {
+    const at = since(x)
+    const age = at ? now.getTime() - new Date(at).getTime() : Infinity
+    ;(age <= DAY ? out.today : age <= 7 * DAY ? out.week : out.older).push(x)
+  }
+  const day = (x: T) => (found(x) ?? '').slice(0, 10)
+  const newest = (a: T, b: T) => day(b).localeCompare(day(a))
+  out.week.sort(newest)
+  out.older.sort(newest)
+  return out
+}
+
+export const newSince = (s: Startup) => (s.baseline ? null : s.first_seen_at)
 
 export const nameKey = (s: string) =>
   s
@@ -101,7 +166,7 @@ export interface StartupFilters {
   query: string
 }
 
-export const DEFAULT_STARTUP_FILTERS: StartupFilters = { places: [], yc: false, stage: 'all', hiddenOnly: true, hiringOnly: false, query: '' }
+export const DEFAULT_STARTUP_FILTERS: StartupFilters = { places: [], yc: false, stage: 'all', hiddenOnly: false, hiringOnly: false, query: '' }
 
 const STAGES: Record<StageFilter, (s?: string) => boolean> = {
   all: () => true,
@@ -134,7 +199,7 @@ export function filterStartups(list: Startup[], f: StartupFilters): Startup[] {
     if (f.yc && !isYc(s)) return false
     if (f.places.length && !f.places.some((p) => inPlace(s, p))) return false
     if (!STAGES[f.stage](s.stage)) return false
-    if (q && !`${s.name} ${s.one_liner ?? ''} ${(s.tags ?? []).join(' ')} ${s.location ?? ''}`.toLowerCase().includes(q)) return false
+    if (q && !`${s.name} ${s.website ?? ''} ${s.one_liner ?? ''} ${(s.tags ?? []).join(' ')} ${s.location ?? ''}`.toLowerCase().includes(q)) return false
     return true
   })
 }

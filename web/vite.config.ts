@@ -5,7 +5,7 @@ import react from '@vitejs/plugin-react'
 import { defineConfig, type Plugin } from 'vite'
 
 const DATA_DIR = resolve(import.meta.dirname, '../data')
-const LISTS = ['jobs', 'companies_index', 'startups', 'opportunities', 'news', 'posts'].map((n) => `${n}.json`)
+const LISTS = ['jobs', 'companies_index', 'startups', 'startups_older', 'hiring_companies', 'opportunities', 'news', 'posts'].map((n) => `${n}.json`)
 const FEED = new RegExp(`^(${LISTS.join('|').replaceAll('.', '\\.')}|details/\\d{2}\\.json)$`)
 
 function feedFiles(): string[] {

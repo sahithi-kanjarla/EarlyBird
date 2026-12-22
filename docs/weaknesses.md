@@ -23,30 +23,38 @@ have in mind. Tick items off here as they are done.
 
 ## Startups (Phase 5)
 
-- [ ] **Few India startups.** India coverage is two news feeds and three portfolio
-  pages; most YC companies are in the US. Fix: add Indian funding news feeds
-  (VCCircle, Economic Times Startups, Moneycontrol, ... verify each) and more Indian
-  VC/incubator portfolio pages.
+- [x] **Few India startups.** Done: funding news now also comes from Indian Startup News,
+  StartupTalky and YourStory's funding feed, and eight more lists are read: Better Capital,
+  India Quotient, Blume, Together, Stellaris, 3one4, NSRCEL and Surge's own company pages.
+  Not used: VCCircle, Economic Times and Moneycontrol (not checked live from here).
+- [x] **Every startup is kept.** New ones show under "New today" and "This week", the rest
+  under "Older" with the date first found. Nothing drops out after 120 days any more.
 - [ ] **Google News search is not used**: its robots.txt disallows `/rss/search`.
   Option: one-click Google News search links that open in the user's own browser.
 - [ ] **100X.VC not read**: the portfolio only appears with JavaScript. Check whether the
   page loads a public data file; a headless browser is the last resort.
-- [ ] **T-Hub not read**: `/startups` lists sectors, not companies. Find a cohort page or
-  replace with other Indian incubators that publish lists.
-- [ ] **Peak XV Surge gives names only**, so job-board matches are by name and flagged
-  "check it". Fix: read each company's own Surge page (~100, politely) for its website.
+- [x] **T-Hub not read**: checked a third time on 2026-12-22, still no public list of
+  companies (its directory is empty in the page). Replaced by the closest incubator that
+  publishes one: NSRCEL at IIM Bangalore (23 companies with websites). SINE (IIT Bombay)
+  resets the connection, IIT Madras' list needs JavaScript, CIIE did not answer.
+- [x] **Peak XV Surge gives names only.** Done for the companies whose Surge page is linked
+  from the list (24): each page is read once for the website. Older cohorts are still names.
 - [ ] **"Real customers" and "no posts on big job boards" are not scored.** Real
   customers could come from the startup's homepage (customer logos, case studies,
   pricing); big boards cannot be checked without scraping, which we do not do.
-- [ ] **Few startups link to a job board we check** (5 of 486). Finding boards for new
-  startups belongs with the coverage/discovery work.
+- [x] **Few startups link to a job board we check.** Every startup with a website is now a
+  lead for the daily discovery run, which looks for its hiring system or careers page.
+  Many small startups have neither, so most will still show no link.
 - [ ] **Portfolio page readers break when a site changes layout.** The run reports
-  "page read but no companies found". Add a warning in the daily workflow summary, and
-  the LLM (if set) as a backup reader.
-- [ ] **Headline rules miss some shapes**: lower-case investors ("from upGrad") and
-  "raises $3M to fund growth" (the word "fund"). An LLM, if set, catches some.
+  "page read but no companies found", which the daily workflow summary and the page show.
+  The LLM (if set) could be a backup reader.
+- [x] **Headline rules miss some shapes.** Done: lower-case investors ("from upGrad"), the
+  verb "to fund", "A invests Rs 38 Cr in B", "YC-backed B", and names after a comma. One
+  raise reported with and without a round name now counts once.
 - [ ] **SEC Form D is off** until `JOBSCOOP_CONTACT` is set (SEC asks bots for a contact).
   Optional, last: set it as a repository variable in GitHub Actions.
+- [ ] **Portfolio lists have no dates or team sizes.** Those companies can be ten years old,
+  so they are never called "hidden" on the word of the list alone.
 
 - [ ] **YC's own job pages are not read.** Many YC companies hire only there. We checked on
   2026-12-22: robots.txt allows it, but YC's terms (https://www.ycombinator.com/legal, "Last

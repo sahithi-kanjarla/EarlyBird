@@ -14,10 +14,12 @@ from pathlib import Path
 
 from pipeline import region as region_mod
 from pipeline import state as state_mod
+from pipeline.company_type import is_agency
 from pipeline.enrich import company_row, job_facts
 from pipeline.fetchers import FETCHERS, BoardResult
 from pipeline.freshness import age_label, is_fresh, merge_duplicates, shown_time
 from pipeline.http import PoliteClient
+from pipeline.links import board_url
 from pipeline.models import Company, Job
 from pipeline.verify import verify
 
@@ -28,6 +30,9 @@ QUIET_EVERY = timedelta(hours=12)  # other boards are checked this often
 RUN_EVERY = timedelta(hours=1)  # the scheduled jobs run (.github/workflows/pages.yml)
 SLOTS = int(QUIET_EVERY / RUN_EVERY)  # quiet boards are spread over this many runs
 GRACE = timedelta(minutes=10)
+HOT_DAYS = 14  # a quick run checks boards with a job for the region this recent
+QUICK_GAP = timedelta(minutes=10)  # but not one that was just checked
+HIRING_FILE = "hiring_companies.json"
 DETAIL_SHARDS = 64  # descriptions live in data/details/NN.json, loaded when a job is opened
 DETAIL_FIELDS = ("description", "verify_reasons")
 
@@ -82,9 +87,23 @@ def unread(st: state_mod.State, now: datetime) -> list[str]:
         j.id
         for j in st.open_jobs()
         if j.skills is None
+        and j.description  # a posting with no text at all would be asked for every run
         and (shown_time(j) or j.first_seen_at) >= since
         and region_mod.open_to_india(j)
     ]
+
+
+def unmarked(st: state_mod.State, now: datetime) -> set[str]:
+    """Boards with a job posted in the last ACTIVE_DAYS but no `last_new_at` (saved before
+    posting dates counted). Each is checked once, which sets it."""
+    since = now - timedelta(days=ACTIVE_DAYS)
+    return {
+        key
+        for j in st.open_jobs()
+        if j.posted_at and j.posted_at > since
+        for key in [j.id.rsplit(":", 1)[0]]
+        if key in st.boards and st.boards[key].last_new_at is None
+    }
 
 
 def slot(key: str) -> int:
@@ -109,6 +128,26 @@ def due(board: state_mod.BoardState | None, now: datetime, key: str = "") -> boo
     return in_slot and age >= RUN_EVERY - GRACE
 
 
+def hot_boards(st: state_mod.State, now: datetime, region: str = "india") -> set[str]:
+    """Boards that posted a job for this region in the last HOT_DAYS: a few hundred of the
+    thousands, and where the next one is likeliest. A quick run checks only these."""
+    since = now - timedelta(days=HOT_DAYS)
+    return {
+        j.id.rsplit(":", 1)[0]
+        for j in st.open_jobs()
+        if (shown_time(j) or since) > since and region_mod.keep(j, region)
+    }
+
+
+def agencies(open_jobs: list[Job], ids: set[str]) -> set[str]:
+    """Which of these companies are staffing agencies, by their posts we have text for."""
+    texts: dict[str, list[str]] = {}
+    for j in open_jobs:
+        if j.company_id in ids and j.description:
+            texts.setdefault(j.company_id, []).append(j.description)
+    return {cid for cid, found in texts.items() if is_agency(found)}
+
+
 def feed(
     st: state_mod.State, companies: dict[str, Company], now: datetime, region: str = "all"
 ) -> list[Job]:
@@ -123,6 +162,8 @@ def feed(
         if not region_mod.keep(job, region):
             continue
         recent.append(verify(job, companies[job.company_id]))
+    out = agencies(st.open_jobs(), {j.company_id for j in recent})
+    recent = [j for j in recent if j.company_id not in out]
     merged = merge_duplicates(recent)
     merged.sort(key=lambda j: shown_time(j) or j.first_seen_at, reverse=True)
     return merged
@@ -180,6 +221,32 @@ def write_index(path: Path, companies: list[Company]) -> None:
     _write_json(path, [list(r) for r in rows])
 
 
+def write_hiring(
+    path: Path, companies: list[Company], open_jobs: list[Job], now: datetime, region: str = "all"
+) -> int:
+    """`hiring_companies.json`: every listed company with an open job for this region (of any
+    age), newest first, with the day we added it. The Startups page shows the new ones."""
+    roles = Counter(j.company_id for j in open_jobs if region_mod.keep(j, region))
+    for cid in agencies(open_jobs, set(roles)):
+        del roles[cid]
+    rows = [
+        {
+            "id": c.id,
+            "name": c.name,
+            "website": str(c.website) if c.website else None,
+            "board": board_url(c),
+            "verified": c.ats_linked,
+            "roles": roles[c.id],
+            "added": c.first_seen_at.isoformat(timespec="seconds") if c.first_seen_at else None,
+        }
+        for c in companies
+        if roles[c.id]
+    ]
+    rows.sort(key=lambda r: (r["added"] or "", r["roles"]), reverse=True)
+    _write_json(path, {"generated_at": now.isoformat(timespec="seconds"), "companies": rows})
+    return len(rows)
+
+
 def _write_json(path: Path, data: object) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     tmp = path.with_suffix(".tmp")
@@ -198,19 +265,32 @@ def run(
     check_all: bool = False,
     always: set[str] | None = None,
     region: str = "all",
+    quick: bool = False,
 ) -> tuple[RunReport, list[Job]]:
     """`always`: board keys checked every run regardless of schedule (the watchlist).
+    `quick`: check only those and the hot boards (about a minute, between full runs).
     `region`: which jobs the feed keeps ("india" or "all"); the state keeps every job."""
     started = time.monotonic()
     report = RunReport()
     st = state_mod.load(state_path)
     active = []
+    # Boards whose India jobs were never read in full, and boards with recent postings that the
+    # history does not call active yet: both are due now, whatever their slot.
+    owed = {i.rsplit(":", 1)[0] for i in unread(st, now)} | unmarked(st, now)
+    owed |= always or set()
+    hot = hot_boards(st, now, region) | (always or set()) if quick else set()
     for c in companies:
         board = st.boards.get(state_mod.board_key(c.ats, c.ats_slug or ""))
         key = state_mod.board_key(c.ats, c.ats_slug or "")
         if board and board.misses >= DEAD_AFTER and not include_dead:
             report.skipped_dead += 1
-        elif check_all or key in (always or set()) or due(board, now, key):
+        elif quick:
+            just = board and board.last_ok_at and now - board.last_ok_at < QUICK_GAP
+            if key in hot and not just:
+                active.append(c)
+            else:
+                report.skipped_quiet += 1
+        elif check_all or key in owed or due(board, now, key):
             active.append(c)
         else:
             report.skipped_quiet += 1
@@ -229,6 +309,7 @@ def run(
     jobs = feed(st, by_id, now, region)
     write_feed(feed_path, jobs, by_id, now, Counter(j.company_id for j in st.open_jobs()))
     write_index(feed_path.parent / "companies_index.json", companies)
+    write_hiring(feed_path.parent / HIRING_FILE, companies, st.open_jobs(), now, region)
     state_mod.save(st, state_path)
     report.timings["feed"] = time.monotonic() - lap
     report.open_jobs = len(st.open_jobs())
@@ -275,6 +356,7 @@ def rebuild(
     found = feed(st, by_id, now, region)
     write_feed(feed_path, found, by_id, now, Counter(j.company_id for j in st.open_jobs()))
     write_index(feed_path.parent / "companies_index.json", companies)
+    write_hiring(feed_path.parent / HIRING_FILE, companies, st.open_jobs(), now, region)
     return now, len(found)
 
 

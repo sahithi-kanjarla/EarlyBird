@@ -352,6 +352,13 @@ def test_search_finds_are_carried_over_and_deduped():
     assert gone == []
 
 
+def test_newer_rules_apply_to_posts_found_earlier():
+    ok = run.Report(status={"hn": "ok"})
+    rows = run.assemble([li("We're hiring a Software Engineer in Pune")], [], NOW, ok)
+    rows[0][0].company = "Sadhana IT Solutions"
+    assert run.assemble([], rows, NOW, ok) == []
+
+
 def test_hacker_news_posts_survive_one_failed_run():
     rows = run.assemble(
         [hn("Acme | Software Engineer | Pune")], [], NOW, run.Report(status={"hn": "ok"})

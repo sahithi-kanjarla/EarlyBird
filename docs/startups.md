@@ -21,6 +21,15 @@ scored for how "hidden" they are (PRD 6.7). It needs no API key and no LLM.
 | Google for Startups Accelerator India | `https://startup.google.com/programs/accelerator/india/` (alumni cards) | name, site, one-liner, city | works |
 | Accel Atoms | `https://atoms.accel.com/portfolio-old` (the only portfolio list the site links) | name, site, cohort, founders with links | works |
 | Peak XV Surge | `https://surge.peakxv.com/companies` | names only (the page shows nothing more without JavaScript) | works; names only |
+| Indian Startup News | `https://indianstartupnews.com/rss` (RSS) | funding headlines | works: 27 raises in 50 items |
+| YourStory Funding | `https://yourstory.com/category/funding/feed` (RSS) | funding headlines; counts as the same publisher as YourStory | works: 17 in 20 items |
+| StartupTalky | `https://startuptalky.com/rss/` (RSS) | funding headlines | works: 3 in 15 items |
+| Better Capital | `https://www.bettercapital.vc/portfolio` (table) | name, website, one-liner | works: 183 companies |
+| India Quotient | `https://www.indiaquotient.in/portfolio` (cards) | website, one-liner; exited companies left out | works: 36 |
+| NSRCEL (IIM Bangalore) | `https://nsrcel.org/startups` | website; the name is only a logo, so it is the website's | works: 23 |
+| Blume Ventures | `https://blume.vc/startups`, then one page per company | name, one-liner, website | works: 158, 94 with a website after one run |
+| Together Fund, Stellaris, 3one4 Capital | `https://www.together.fund/portfolio`, `https://www.stellarisvp.com/portfolio/`, `https://www.3one4capital.com/portfolio`, then one page per company | same | work: 39, 53, 64 |
+| Peak XV Surge pages | `https://surge.peakxv.com/companies/<name>` | website and one-liner for the 24 companies linked from the list | works |
 | 100X.VC | `https://www.100x.vc/` | - | **not read**: the portfolio is drawn by JavaScript (`/portfolio` is 404) |
 | T-Hub | `https://www.t-hub.co/startups`, `/startups-directory` | - | **not read**: re-checked 2026-12-22. robots.txt allows everything, but the directory's "Soonicorns" and "Minicorns" lists are empty in the page, the 38 `/patent-startups/*` pages in the sitemap are blank, and there is no JSON or feed behind them |
 | Product Hunt | `https://www.producthunt.com/feed` (Atom) | today's launches | works; used only to tag startups other sources found |
@@ -29,6 +38,21 @@ scored for how "hidden" they are (PRD 6.7). It needs no API key and no LLM.
 Each source has a recorded, trimmed fixture in `pipeline/tests/fixtures/startups/`
 (founder and officer names replaced with fictional ones) and a test in
 `pipeline/tests/test_startup_sources.py`.
+
+The per-company pages are read once: when a company's website is in our archive its page is
+not asked again. The website is the first outside link that looks like the company's name;
+without one, none is claimed. All robots.txt files allow these pages.
+
+## Every startup is kept
+
+- `data/startups.json` holds the new, hidden and best ranked startups (at least 300);
+  `data/startups_older.json` holds the rest. A run starts from both, so a startup that has
+  left the feeds keeps its first date, rounds and sources.
+- `first_seen_at` is the day we first found it. When a list is read for the first time, all
+  its companies are new to us but not news: they get `baseline: true` and go to "Older".
+  Companies added to that list later, and anything in the news that week, show as new.
+- The page shows "New today", "This week" and "Older", 40 rows at a time. "Companies hiring"
+  does the same for the companies whose boards we check (`data/hiring_companies.json`).
 
 ## How it works
 
@@ -67,13 +91,4 @@ Atoms 2, TechCrunch 1) -> 486 startups, 47 hidden (35 US, 7 India, 2 Europe, 3 u
 
 ## Weak spots
 
-- India coverage leans on two news feeds and three portfolio pages; most YC companies
-  are in the US. Region filters in the app help, but India-hidden numbers are small.
-- "Real customers" and "no posts on big boards" (from the owner's rules) cannot be seen
-  from free sources without scraping job boards, so they are not scored.
-- Name-only matches (Surge lists names only) can point to the wrong company; they are
-  flagged, not trusted.
-- Regex readers for portfolio pages break when a site changes its layout; the run then
-  reports "page read but no companies found".
-- The rule reader misses headlines like "X raises from upGrad" (lower-case investor) and
-  drops "raises $3M to fund growth" (the word "fund"). An LLM, if set, catches some.
+See "Startups (Phase 5)" in `docs/weaknesses.md`.

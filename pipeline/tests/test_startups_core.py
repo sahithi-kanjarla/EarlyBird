@@ -257,3 +257,34 @@ def test_older_yc_companies_abroad_are_not_hidden_finds():
     assert one(this_year, "San Francisco, CA, USA")
     assert not one("YC W22", "San Francisco, CA, USA")
     assert one("YC W22", "Bengaluru, KA, India")
+
+
+def test_headlines_with_lower_case_investors_and_the_verb_to_fund():
+    f = extract.from_title("SkillCo raises $5M from upGrad, a16z")
+    assert f.name == "SkillCo" and f.investors == ["upGrad", "a16z"]
+    f = extract.from_title("Acme raises $3M to fund growth")
+    assert f.name == "Acme" and f.amount_usd == 3e6
+    assert extract.from_title("Acme Ventures raises $50M fund for Indian startups") is None
+    assert extract.from_title("Foo launches $20M fund to back founders") is None
+
+
+def test_names_and_investors_in_real_headlines():
+    """Shapes seen in Indian Startup News, YourStory and Entrackr on 2026-12-22."""
+    cases = {
+        "YC-backed Kara raises $8.2 million to cool AI chips": "Kara",
+        "Y Combinator backed Kara raises $8.2M in seed funding": "Kara",
+        "Profitable insurance broker Probus raises Rs 65 crore to expand": "Probus",
+        "After 1 lakh EV chargers in 18 months, Dynolt raises $5 million": "Dynolt",
+        "Space World Group's Constl lands $60 million equity cheque from 360 ONE Asset": "Constl",
+        "[Update] Exclusive: Traya Raises ₹500 Cr From Verlinvest": "Traya",
+        "upGrad invests Rs 38 Cr in AI healthcare startup Lymph Labs": "Lymph Labs",
+        "L Catterton leads Rs 330 Cr Series C round in supply chain startup Prozo": "Prozo",
+        "AI startup humanizetech.ai raises Rs 25 crore": "humanizetech.ai",
+    }
+    for title, name in cases.items():
+        assert extract.from_title(title).name == name, title
+    f = extract.from_title("A91 Partners invests Rs 250 Cr in Bergner India")
+    assert f.investors == ["A91 Partners"] and f.name == "Bergner India"
+    f = extract.from_title("Foo raises $45 million from RMB Capitalworks, plans to grow")
+    assert f.investors == ["RMB Capitalworks"]
+    assert extract.from_title("Google invests heavily in AI") is None

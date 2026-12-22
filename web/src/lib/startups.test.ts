@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import sample from '../../sample-data/startups.json'
 import { EMPTY_PROFILE, type Profile } from './profile'
-import { applyProfile, DEFAULT_STARTUP_FILTERS, filterStartups, jobsOf, money, nameKey, prefersIndia, rankStartups, type Startup, type StartupsFile } from './startups'
+import { applyProfile, byAge, DEFAULT_STARTUP_FILTERS, filterStartups, jobsOf, money, nameKey, newSince, prefersIndia, rankStartups, type Startup, type StartupsFile } from './startups'
 import type { Feed } from '../types'
 
 const data = sample as StartupsFile
@@ -32,9 +32,10 @@ describe('never-hidden list', () => {
 })
 
 describe('filters and ranking', () => {
-  it('shows hidden ones by default and filters by place, stage, hiring and text', () => {
-    expect(filterStartups(list, DEFAULT_STARTUP_FILTERS).map((s) => s.name)).toEqual(['Ledgerline', 'Docsmith', 'Pipewise'])
-    const all = { ...DEFAULT_STARTUP_FILTERS, hiddenOnly: false }
+  it('filters by hidden, place, stage, hiring and text', () => {
+    expect(filterStartups(list, { ...DEFAULT_STARTUP_FILTERS, hiddenOnly: true }).map((s) => s.name)).toEqual(['Ledgerline', 'Docsmith', 'Pipewise'])
+    const all = DEFAULT_STARTUP_FILTERS
+    expect(filterStartups(list, all)).toHaveLength(list.length) // nothing is left out by default
     expect(filterStartups(list, { ...all, places: ['India'] })).toHaveLength(3)
     expect(filterStartups(list, { ...all, places: ['India', 'US'] }).length).toBeGreaterThan(3)
     const yc = [{ ...list[0], batch: 'YC W25', location: 'Bangalore, KA, India' }, list[1]]
@@ -68,5 +69,21 @@ describe('helpers', () => {
     expect(jobsOf(s, feed).map((j) => j.id)).toEqual(['a'])
     expect(jobsOf({ ...s, id: 'app.bar.com', company_id: 'bar.com' }, feed).map((j) => j.id)).toEqual(['b'])
     expect(jobsOf({ ...s, board: { ats: 'lever', slug: 'foo', matched_by: 'name' } }, feed)).toEqual([])
+  })
+})
+
+describe('sections by age', () => {
+  const now = new Date('2026-12-22T12:00:00Z')
+  const at = (id: string, first_seen_at: string, baseline = false) => ({ ...list[0], id, first_seen_at, baseline }) as Startup
+  it('splits into today, this week and older, and keeps every startup', () => {
+    const all = [at('old', '2026-11-01T01:00:00Z'), at('older', '2026-10-01T01:00:00Z'), at('new', '2026-12-22T01:30:00Z'), at('mid', '2026-12-18T01:30:00Z'), at('bulk', '2026-12-22T01:30:00Z', true)]
+    const s = byAge(all, now, newSince, (x) => x.first_seen_at)
+    expect(s.today.map((x) => x.id)).toEqual(['new'])
+    expect(s.week.map((x) => x.id)).toEqual(['mid'])
+    // a list read for the first time is not news, but it is kept, newest first
+    expect(s.older.map((x) => x.id)).toEqual(['bulk', 'old', 'older'])
+  })
+  it('treats a missing date as older', () => {
+    expect(byAge([{ added: null }], now, (x) => x.added).older).toHaveLength(1)
   })
 })

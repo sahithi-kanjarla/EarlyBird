@@ -30,7 +30,10 @@ US = re.compile(
 US_STATE = re.compile(r",\s*[A-Z]{2}\b")
 EUROPE = re.compile(r"\b(london|uk|berlin|paris|germany|france|amsterdam|stockholm|europe)\b", re.I)
 INR_TEXT = re.compile(r"₹|\brs\b|inr|\bcr\b", re.I)
-INDIAN_PUBLISHERS = {"inc42", "entrackr", "yourstory", "t-hub", "100x.vc", "antler india"}
+INDIAN_PUBLISHERS = {"inc42", "entrackr", "yourstory", "antler india"}
+INDIAN_PUBLISHERS |= {"indian startup news", "startuptalky"}
+# Investors and incubators whose portfolio is (nearly) all Indian companies.
+INDIAN_PUBLISHERS |= {"better capital", "india quotient", "nsrcel", "stellaris", "3one4 capital"}
 VERIFYING = {"sec", "portfolio"}
 # Kinds that only add to a startup another source found (a launch says nothing on its own).
 # Discovery finds companies of every size, so a new board marks a startup, it doesn't make one.
@@ -113,6 +116,25 @@ def rounds_of(key: str, mentions: list[Mention]) -> list[Round]:
                 verification=verification(sources),
             )
         )
+    return join_vague(out)
+
+
+def join_vague(rounds: list[Round]) -> list[Round]:
+    """One raise is often reported once as "Series C" and once as just "raises Rs 500 Cr":
+    a nameless round joins the named one of the same month. Newest first."""
+    named = {r.id.rsplit(":", 1)[1]: r for r in rounds if r.round != "round"}
+    out = []
+    for r in rounds:
+        same = named.get(r.id.rsplit(":", 1)[1]) if r.round == "round" else None
+        if same is None:
+            out.append(r)
+            continue
+        urls = {x.url for x in same.sources}
+        same.sources = same.sources + [x for x in r.sources if x.url not in urls]
+        same.verification = verification(same.sources)
+        same.investors = list(dict.fromkeys(same.investors + r.investors))[:8]
+        same.amount_usd = same.amount_usd or r.amount_usd
+        same.amount_text = same.amount_text or r.amount_text
     return sorted(
         out, key=lambda r: r.announced_at.timestamp() if r.announced_at else 0, reverse=True
     )

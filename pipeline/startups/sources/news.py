@@ -20,9 +20,14 @@ FEEDS = {
     "Inc42": "https://inc42.com/feed/",
     "Entrackr": "https://entrackr.com/rss",
     "YourStory": "https://yourstory.com/feed",
+    "YourStory Funding": "https://yourstory.com/category/funding/feed",
+    "Indian Startup News": "https://indianstartupnews.com/rss",
+    "StartupTalky": "https://startuptalky.com/rss/",
     "TechCrunch": "https://techcrunch.com/category/venture/feed/",
     "Crunchbase News": "https://news.crunchbase.com/feed/",
 }
+# Two feeds of one site are one publisher: they do not confirm each other.
+PUBLISHER = {"YourStory Funding": "YourStory"}
 MAX_AGE_DAYS = 30
 
 
@@ -53,7 +58,7 @@ def mentions_from_items(
                 one_liner=f.what,
                 source=Source(
                     kind="news",
-                    publisher=publisher or item.source or "news",
+                    publisher=PUBLISHER.get(publisher, publisher) or item.source or "news",
                     url=item.link,
                     title=titles[k],
                     date=item.published,

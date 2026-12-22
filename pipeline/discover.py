@@ -5,6 +5,7 @@
    - career-ops employer registry (CC BY 4.0, credited in THIRD_PARTY.md)
    - Common Crawl's URL index: board pages seen on the open web
    - Hacker News "Ask HN: Who is hiring?" threads: founders posting their own jobs
+   - Y Combinator companies in India, and the startups `pipeline startups` found
 2. `check` decides a batch of due leads:
    - fetch the board; gone and empty boards are set aside (empty ones are retried later)
    - find the company's website: from the source, or the domain the job posts name, or
@@ -34,6 +35,7 @@ from urllib.parse import urljoin
 
 from pipeline import region
 from pipeline.companies import SUPPORTED, load_companies, save_companies
+from pipeline.company_type import is_agency
 from pipeline.fetchers import FETCHERS, jsonld
 from pipeline.http import PoliteClient
 from pipeline.links import (
@@ -57,9 +59,8 @@ class Lead:
     website: str | None = None
     sources: list[str] = field(default_factory=list)
     found_at: str = ""
-    status: str = (
-        "pending"  # pending|added|known|gone|empty|no_board|no_website|no_proof|blocked|error
-    )
+    # pending|added|known|gone|empty|no_board|no_website|no_proof|agency|blocked|error
+    status: str = "pending"
     checked_at: str | None = None
     tries: int = 0
     note: str | None = None
@@ -420,6 +421,22 @@ def _add_tags(company: Company, tags: list[str]) -> bool:
     return True
 
 
+def startup_leads(files: list[Path]) -> list[Lead]:
+    """Websites of the startups we found (pipeline/startups), so that `check` looks for
+    their job board or careers page. Startups known by name only have no website to try."""
+    out = {}
+    for file in files:
+        if not file.exists():
+            continue
+        for s in json.loads(file.read_text(encoding="utf-8")).get("startups", []):
+            d = s["id"]
+            if d.startswith("name:") or _ignored(d):
+                continue
+            tag = "india:startups" if s.get("region") == "india" else "startups"
+            out[d] = Lead("site", d, name=s["name"], website=f"https://{d}", sources=[tag])
+    return list(out.values())
+
+
 # ---- check ---------------------------------------------------------------------------
 
 IGNORED_DOMAINS = {
@@ -735,6 +752,9 @@ def check_lead(
         return CheckResult(lead)
     if res.status == "empty":
         lead.status = "empty"
+        return CheckResult(lead)
+    if is_agency([j.full_text or j.description or "" for j in res.jobs]):
+        lead.status, lead.note = "agency", "most posts are for its clients"
         return CheckResult(lead)
     text = "\n".join(
         f"{j.title}\n{j.full_text or j.description or ''}\n{j.apply_url}" for j in res.jobs

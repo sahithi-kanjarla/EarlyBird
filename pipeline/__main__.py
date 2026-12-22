@@ -83,8 +83,9 @@ def cmd_jobs(args: argparse.Namespace) -> int:
             check_all=args.all or bool(args.only),
             always=always,
             region=settings.region,
+            quick=args.quick,
         )
-    if not (args.only or args.limit):
+    if not (args.only or args.limit or args.quick):
         jobs.save_last_fetch(LAST_FETCH, now)
     print_report(report)
     if args.fresh:
@@ -121,7 +122,7 @@ def print_report(report) -> None:
     m = report.merge
     dead = f", skipped {report.skipped_dead} dead" if report.skipped_dead else ""
     if report.skipped_quiet:
-        dead += f", {report.skipped_quiet} quiet boards wait for their 12-hour slot"
+        dead += f", {report.skipped_quiet} boards not due"
     print(f"Boards: {dict(report.boards)}{dead}")
     print(
         f"Jobs: {report.open_jobs} open, {len(m.new)} new, {len(m.closed)} closed, "
@@ -171,6 +172,7 @@ def cmd_seed(args: argparse.Namespace) -> int:
 def cmd_discover(args: argparse.Namespace) -> int:
     from pipeline import discover as d
     from pipeline.http import PoliteClient
+    from pipeline.startups.run import older_path
 
     settings = load_settings()
     now = datetime.now(UTC)
@@ -179,6 +181,7 @@ def cmd_discover(args: argparse.Namespace) -> int:
         "commoncrawl": d.commoncrawl_leads,
         "hn": d.hn_leads,
         "yc": d.yc_leads,
+        "startups": lambda _: d.startup_leads([STARTUPS_FILE, older_path(STARTUPS_FILE)]),
     }
     wanted = list(sources) if args.source == "all" else [args.source]
     leads = d.load_leads(LEADS_FILE)
@@ -297,19 +300,27 @@ def cmd_startups(args: argparse.Namespace) -> int:
             feed_jobs.setdefault(j["company_id"], []).append(j["id"])
     llm = None if args.no_llm else from_settings(settings, CACHE_DIR / "llm")
     report = srun.Report()
+    archive = srun.load_archive(args.out)
     with PoliteClient(settings.user_agent, cache_dir=CACHE_DIR / "http", timeout=30) as client:
-        mentions, report.problems = srun.collect(client, companies, now, settings.contact, llm)
+        mentions, report.problems = srun.collect(
+            client, companies, now, settings.contact, llm, archive
+        )
     report.mentions.update(m.source.publisher for m in mentions)
     report.llm_calls = llm.calls if llm else 0
-    startups = srun.build(mentions, companies, now, rules, open_roles, feed_jobs)
-    srun.carry_first_seen(startups, args.out, now)
-    srun.write(args.out, startups, report, now)
+    startups = srun.build(mentions, companies, now, rules, open_roles, feed_jobs, archive)
+    srun.write(args.out, startups, report, now, archive.publishers)
+    new = [s for s in startups if s.first_seen_at == now]
     hidden_n = sum(s.hidden for s in startups)
     boards = sum(bool(s.board) for s in startups)
     print(f"Mentions: {sum(report.mentions.values())} from {len(report.mentions)} sources")
     for pub, n in report.mentions.most_common():
         print(f"  {n:>5}  {pub}")
     print(f"Startups: {len(startups)} ({hidden_n} hidden, {boards} with a job board we check)")
+    india = sum(s.region == "india" for s in startups)
+    print(
+        f"New this run: {len(new)} ({sum(s.baseline for s in new)} from a list read for the "
+        f"first time); {india} in India"
+    )
     print(f"LLM: {'off' if not llm or not llm.enabled else f'{report.llm_calls} calls'}")
     for p in report.problems:
         print(f"  problem: {p}")
@@ -605,7 +616,9 @@ def cmd_stats(_: argparse.Namespace) -> int:
 
     listed = comp.load_companies(COMPANIES_FILE)
     st = state.load(STATE_FILE)
-    print("\n".join(stats.lines(stats.compute(listed, st, datetime.now(UTC)))))
+    now = datetime.now(UTC)
+    print("\n".join(stats.lines(stats.compute(listed, st, now))))
+    print(stats.speed_line(st, now))
     if FEED_FILE.exists():
         print("\n".join(stats.feed_lines(json.loads(FEED_FILE.read_text(encoding="utf-8")))))
     return 0
@@ -624,6 +637,9 @@ def build_parser() -> argparse.ArgumentParser:
     jp.add_argument("--workers", type=int, default=8)
     jp.add_argument("--include-dead", action="store_true", help="retry boards that keep failing")
     jp.add_argument("--all", action="store_true", help="check every board, ignoring the schedule")
+    jp.add_argument(
+        "--quick", action="store_true", help="only boards with a recent job for your region"
+    )
     jp.set_defaults(func=cmd_jobs)
     sub.add_parser("rebuild", help="rewrite data/jobs.json from the job history").set_defaults(
         func=cmd_rebuild
@@ -639,7 +655,9 @@ def build_parser() -> argparse.ArgumentParser:
     sp.set_defaults(func=cmd_seed)
     dp = sub.add_parser("discover", help="collect job boards to check -> data/state/leads")
     dp.add_argument(
-        "--source", choices=["registry", "commoncrawl", "hn", "yc", "all"], default="all"
+        "--source",
+        choices=["registry", "commoncrawl", "hn", "yc", "startups", "all"],
+        default="all",
     )
     dp.set_defaults(func=cmd_discover)
     ip = sub.add_parser("import-leads", help="merge leads saved by dry runs into ours")

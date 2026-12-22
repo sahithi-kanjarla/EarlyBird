@@ -1,3 +1,4 @@
+import json
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
@@ -529,3 +530,21 @@ def test_recheck_by_result_and_system():
     leads["ashby:c"].status = "no_website"
     assert d.recheck(leads, ["keka:gone", "no_website"]) == 2
     assert leads["ashby:b"].status == "gone"
+
+
+def test_startups_with_a_website_become_leads(tmp_path):
+    rows = [
+        {"id": "foo.in", "name": "Foo", "region": "india"},
+        {"id": "bar.com", "name": "Bar", "region": "us"},
+        {"id": "name:baz", "name": "Baz", "region": "india"},
+        {"id": "linkedin.com", "name": "Qux", "region": "india"},  # not its own site
+    ]
+    front, older = tmp_path / "startups.json", tmp_path / "startups_older.json"
+    front.write_text(json.dumps({"startups": rows[:2]}), encoding="utf-8")
+    older.write_text(json.dumps({"startups": rows[2:]}), encoding="utf-8")
+    found = d.startup_leads([front, older, tmp_path / "missing.json"])
+    assert [(x.key, x.sources) for x in found] == [
+        ("site:foo.in", ["india:startups"]),
+        ("site:bar.com", ["startups"]),
+    ]
+    assert sorted(found, key=d._priority)[0].slug == "foo.in"

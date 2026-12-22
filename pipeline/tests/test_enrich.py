@@ -64,6 +64,7 @@ def test_classify_hand_list_and_signals():
     prod = classify(company(), ["Our platform is used by 2M users. We are backed by Accel."])
     assert prod.type == "product"
     assert classify(company(sources=["yc:Winter 2024"]), []).type == "product"
+    assert classify(company("GeekSoft Consulting", "geeksoft.com"), []).type == "service"
     assert classify(company(), ["We are hiring."]).type == "unknown"
     # mixed signals stay unknown
     assert classify(company(), ["Our platform serves our clients"]).type == "unknown"
@@ -180,3 +181,15 @@ def test_one_stray_word_in_many_posts_does_not_make_a_service_firm():
     posts = ["Build things."] * 9 + ["Our clients love our digital agency tools."]
     assert classify(company(), posts).type == "unknown"
     assert classify(company("Razorpay"), posts).type == "product"  # hand-checked
+
+
+def test_an_agency_is_told_by_posts_for_its_clients():
+    from pipeline.company_type import is_agency
+
+    own = "Join our platform team. We process payments on behalf of our clients."
+    client = "ABOUT THE ROLE Our client is a deep-tech startup building thermal cameras."
+    assert is_agency([client] * 3 + [own] * 4)
+    assert is_agency(["This role is for one of our clients"] * 3)
+    assert not is_agency([own] * 10)
+    assert not is_agency([client, own])  # one odd post proves nothing
+    assert not is_agency([client] * 3 + [own] * 20)

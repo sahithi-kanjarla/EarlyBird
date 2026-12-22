@@ -70,11 +70,16 @@ def yc_short(batch: str) -> str:
     return f"YC {SEASONS.get(season.lower(), season[:1])}{year[-2:]}" if year else batch
 
 
-def yc_mentions(companies: list[dict], now: datetime) -> list[Mention]:
+def yc_mentions(
+    companies: list[dict], now: datetime, latest: set[str] | None = None
+) -> list[Mention]:
+    """`latest`: names of the newest batches. Companies of older batches get a publisher of
+    their own, so the first read of that long list is not shown as 1,500 new startups."""
     out = []
     for c in companies:
         if c.get("status") not in (None, "Active"):
             continue
+        new = latest is None or c.get("batch") in latest
         out.append(
             Mention(
                 name=c["name"],
@@ -85,7 +90,12 @@ def yc_mentions(companies: list[dict], now: datetime) -> list[Mention]:
                 stage=c.get("stage") or None,
                 batch=yc_short(c.get("batch") or ""),
                 tags=(["Hiring"] if c.get("isHiring") else []) + (c.get("industries") or [])[:3],
-                source=_source("Y Combinator", c.get("url") or YC_META, now, c.get("batch", "")),
+                source=_source(
+                    "Y Combinator" if new else "Y Combinator, earlier batches",
+                    c.get("url") or YC_META,
+                    now,
+                    c.get("batch", ""),
+                ),
             )
         )
     return out
@@ -276,7 +286,7 @@ def fetch(client: PoliteClient, now: datetime | None = None) -> tuple[list, list
     if meta:
         latest = {name for name, _ in yc_batches(json.loads(meta))}
         body = _page(client, YC_ALL, problems, "YC")
-        out += yc_mentions(yc_wanted(json.loads(body), latest), now) if body else []
+        out += yc_mentions(yc_wanted(json.loads(body), latest), now, latest) if body else []
     readers: list[tuple[str, str, Callable[[str], list[Mention]]]] = [
         ("Antler", ANTLER, lambda p: antler_mentions(p, now, since)),
         ("Entrepreneurs First", EF, lambda p: ef_mentions(p, now, since)),

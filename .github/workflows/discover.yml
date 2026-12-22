@@ -1,24 +1,25 @@
 name: Discover companies
 
-# Weekly: collect new job boards (`discover`), check up to 2000 of them (`check`), and commit
-# data/companies.yaml straight to main when it changed. Also runs from the Actions tab.
+# Daily, after the startups run: collect new job boards and startup websites (`discover`),
+# check up to 1500 of them (`check`), and commit data/companies.yaml straight to main when it
+# changed. Also runs from the Actions tab.
 #
 # Why a direct commit, not a pull request: `check` marks each lead as decided in the leads
 # file on the `data` branch. If new companies waited in an unmerged pull request, the next
-# week's run would start from main without them while the leads file says they are done,
+# run would start from main without them while the leads file says they are done,
 # and they would be lost. Committing them in the same run keeps the two in step. Every
 # company added this way passed the same checks as `python -m pipeline check` locally, and
-# the commit message lists how many were added, so a bad week is one `git revert` away.
+# the commit message lists how many were added, so a bad day is one `git revert` away.
 #
 # Only runs on main write anything. A manual run on another branch is a dry run.
 on:
   schedule:
-    - cron: "41 2 * * 1" # Mondays 02:41 UTC (08:11 in India)
+    - cron: "41 2 * * *" # 02:41 UTC (08:11 in India)
   workflow_dispatch:
     inputs:
       limit:
         description: "Leads to check this run"
-        default: "2000"
+        default: "1500"
       import_runs:
         description: "Dry runs whose saved leads to take over first (run ids, space separated)"
         default: ""
@@ -43,6 +44,7 @@ concurrency:
 
 env:
   LEADS: data/state/leads.json.gz
+  STARTUPS: data/startups.json data/startups_older.json
   GUESSES: data/state/guesses.json.gz # what each guessed website links to (see check)
   PYTHONUNBUFFERED: "1"
 
@@ -66,7 +68,7 @@ jobs:
       - run: uv sync --locked
 
       - name: Restore leads
-        run: .github/scripts/data-branch.sh restore "$LEADS" "$GUESSES"
+        run: .github/scripts/data-branch.sh restore "$LEADS" "$GUESSES" $STARTUPS
 
       # A dry run keeps its decisions only as a download; this brings them in, so the same
       # sites are not asked again.
@@ -100,7 +102,7 @@ jobs:
         timeout-minutes: 270 # progress is saved every 200 checks, so a stop here loses little
         env:
           JOBSCOOP_CONTACT: ${{ vars.JOBSCOOP_CONTACT || vars.EARLYBIRD_CONTACT }}
-          LIMIT: ${{ inputs.limit || '2000' }}
+          LIMIT: ${{ inputs.limit || '1500' }}
           SYSTEM: ${{ inputs.system }}
           SOURCE: ${{ inputs.source }}
         run: |
@@ -140,7 +142,7 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add data/companies.yaml
-          git commit -q -m "Discover: add $((after - before)) companies (weekly run ${{ github.run_id }})"
+          git commit -q -m "Discover: add $((after - before)) companies (run ${{ github.run_id }})"
           for attempt in 1 2 3; do
             git pull --quiet --rebase origin main && git push --quiet origin HEAD:main && exit 0
             echo "Push failed (attempt $attempt); retrying." >&2
