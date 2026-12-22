@@ -390,6 +390,7 @@ IGNORED_DOMAINS = {
     "icims.com",
     "zohorecruit.com",
     "zohorecruit.in",
+    "zohorecruit.eu",
     "freshteam.com",
     "applytojob.com",
     "jazzhr.com",

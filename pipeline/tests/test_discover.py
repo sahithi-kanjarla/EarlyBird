@@ -330,6 +330,7 @@ def test_hosted_hiring_systems_are_never_a_company_website():
     with client() as c:
         assert d.careers_page_with_jobs(c, "https://axmed.teamtailor.com", NOW) is None
     assert d._ignored("axmed.teamtailor.com") and d._ignored("lobox.com")
+    assert d._ignored("altais.zohorecruit.eu") and d._ignored("acme.freshteam.com")
 
 
 def test_board_with_no_website_is_kept_unverified_only_with_india_jobs():
