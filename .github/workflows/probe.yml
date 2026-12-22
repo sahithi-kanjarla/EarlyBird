@@ -17,7 +17,7 @@ jobs:
           path: probe-branch
       - uses: astral-sh/setup-uv@v6
       - run: uv sync --locked
-      - run: uv run python probe-branch/probe/smoke.py
+      - run: PYTHONPATH=. uv run python probe-branch/probe/smoke.py
       - run: |
           uv run python -m pipeline.tools.record_fixtures freshteam zoho_recruit
           git status --short pipeline/tests/fixtures
