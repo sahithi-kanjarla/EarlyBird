@@ -2,6 +2,7 @@ import { ClipboardPaste, Download, FileUp, RotateCcw, Trash2, Upload } from 'luc
 import { useRef, useState, type ReactNode } from 'react'
 import { PageHeader } from '../components/Page'
 import { TagInput } from '../components/TagInput'
+import { TailorSetup } from '../components/TailorSetup'
 import { Card, CardHeader, Segmented } from '../components/ui'
 import { cx } from '../lib/cx'
 import type { Learned } from '../lib/learn'
@@ -356,6 +357,8 @@ export function Profile({ store, learned }: { store: ProfileStore; learned: Lear
           </div>
         </Card>
       </div>
+
+      <TailorSetup />
 
       <Card className="flex flex-wrap items-center justify-between gap-3 px-5 py-4">
         <p className="text-sm text-muted">

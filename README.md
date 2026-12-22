@@ -30,6 +30,8 @@ uv run python -m pipeline match --top 20    # rank them against profile/profile.
 uv run python -m pipeline startups          # hidden startups -> data/startups.json (docs/startups.md)
 uv run python -m pipeline opportunities     # programs, hackathons, good first issues -> data/opportunities.json
 uv run python -m pipeline news              # 10 tech headlines -> data/news.json
+uv run python -m pipeline tailor --job <id>  # resume + letters for one job (docs/tailoring.md)
+uv run python -m pipeline serve             # local API for the Tailor button
 
 cd web && npm install && npm run dev   # http://localhost:5173
 ```
@@ -60,6 +62,18 @@ closing within 14 days is flagged on Today. The Tech news page has ten headlines
 from TechCrunch, Inc42, YourStory and the Hacker News front page, each with one line from
 the publisher (or a short AI line if an LLM is set). Both refresh daily with the startups.
 Details: [docs/opportunities-and-news.md](docs/opportunities-and-news.md).
+
+## Resume tailoring
+
+Put your project bank (`profile/projects.yaml`), your LaTeX resume
+(`profile/resume-template.tex`) and your writing rules in `profile/` (gitignored; see
+`profile.example/`). For any job, JobScoop picks the 2-3 projects that fit best, orders
+bullets and skills by what the job asks for (spelled its way), keeps it to one page by
+cutting the weakest line, and lists the must-haves you don't meet. It writes a cover
+letter, cold email and LinkedIn note from the same facts. It never invents: an AI (if
+set) may reword lines, and any line with a new number, skill or tool is thrown away.
+Use the Tailor button with `python -m pipeline serve` running, or on the public site
+with your own free AI key. Details: [docs/tailoring.md](docs/tailoring.md).
 
 ## Your profile
 

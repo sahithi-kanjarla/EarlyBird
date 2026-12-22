@@ -1,0 +1,54 @@
+# Resume tailoring, cover letter and outreach (Phase 7)
+
+## Your files (in `profile/`, gitignored)
+
+| File | What it holds |
+| --- | --- |
+| `projects.yaml` | The project bank: education, skills by group, short factual summaries, experience and projects (tech, `fits`, raw bullets with real numbers), achievements. The only source of facts. |
+| `resume-template.tex` | Your real resume. Everything above the first `\section*` (packages, margins, macros, header) is kept byte for byte. It must define `\entry{org}{dates}{role}{location}` and `\link{url}{text}`. |
+| `writing-rules.md` | For example "No em dashes or en dashes" and "Never use: passionate, ...". |
+
+Copy `profile.example/` to start. Outputs go to `profile/tailored/<company>-<role>/`.
+
+## Three ways to run it
+
+```bash
+uv run python -m pipeline tailor --job "lever:Sprinto:<id>"           # a job from the feed
+uv run python -m pipeline tailor --jd jd.txt --title "AI Engineer" --company "Acme"
+uv run python -m pipeline serve                                        # Tailor button, local
+```
+
+**On the public site (bring your own key).** On the Profile page, add `projects.yaml`, `resume-template.tex` and an API key. They are kept in that browser's storage. The browser calls the provider directly with your key, checks every line, and writes the `.tex`. There is no PDF in this mode: use "Open in Overleaf".
+
+## How it decides
+
+1. **Read the job.** It finds the skills the job names, using the 85 shared rules in `data/match_rules.json` plus your bank's own terms (tech and `fits`), in the job's spelling. Lines under "Requirements" are must-haves and lines under "Nice to have" count less. It also reads any "N+ years" requirement. For feed jobs, the saved description is only a snippet, so the full one is fetched from Ashby, Lever or Greenhouse.
+2. **Pick.** Projects are scored by matched skills (weighted) and `fits` found in the job. It keeps the top 2, adds a 3rd if it scores at least half of the best, and a 4th if it scores at least 80%. Experience marked `always` is always kept, and `when_relevant` entries are kept only when the job mentions one of their `when` words. Bullets are ordered by relevance (up to 4 each). Skills go job-named first; the rest appear only if a chosen entry uses them. The summary is the bank pitch that best fits.
+3. **AI (optional).** One call rewords the chosen bullets and writes a fresh summary. Each line is checked: a number, skill or tool that isn't in that bullet or its entry's tech, a dash, a banned word, or a much longer line, and the bank's own wording stays. Refused lines are listed.
+4. **One page.** It compiles with Tectonic or pdflatex and reads the page count from the log. If the resume runs over a page, it removes the weakest line and recompiles. The first to go is an optional achievement, then the weakest bullet of an entry that has more than 2. Fonts, margins and spacing are never changed.
+5. **Note (3 lines):** the projects chosen and why; the keywords covered (and the ones you have but left off); the must-haves you don't meet, plus skills the job names that aren't in your profile.
+6. **Letters.** The cover letter, cold email and LinkedIn note (300 characters or less) use the summary and the strongest bullets. The company hook comes only from `data/startups.json` (a funding round) or `data/news.json` (a headline), with its source and date. Otherwise it stays a `[hook: ...]` gap. If an AI is set it smooths the letters, under the same fact check.
+
+## Checked live (2026-12-22)
+
+| What | Result |
+| --- | --- |
+| Ashby `posting-api/job-board/{slug}` | `jobs[].descriptionPlain` (full text) |
+| Lever `v0/postings/{slug}/{id}` | `descriptionPlain`, `lists[]`, `additionalPlain` |
+| Greenhouse `v1/boards/{slug}/jobs/{id}` | `content` (escaped HTML, full text) |
+| Overleaf `https://www.overleaf.com/docs` | A form POST with `encoded_snip`, `snip_name` and `engine=pdflatex` opens a new project (from overleaf.com/devs) |
+| Groq, Google Gemini (OpenAI-compatible), OpenRouter | All answer browser preflight requests with CORS allowed, so a browser can call them with the user's key |
+| Tectonic | Its downloads (GitHub releases, package relay) are blocked in this cloud. Tested with pdflatex from apt. Locally, either one works. |
+
+## Real run (2026-12-22, rules only)
+
+| Job | Projects picked | Must-haves not met |
+| --- | --- | --- |
+| Outset, Frontend Software Engineer | DoodleDance, Analyst Studio, Trigger Atlas | Next.js, GraphQL, 3+ years |
+| GatherHQ, Founding Growth Engineer, Agents | Tribunal, SafeWrite MCP, HemoLink | none (Google Cloud named) |
+| Sprinto, Full-Stack Engineer | DoodleDance, Chemical Parameter Visualizer, Trigger Atlas | MongoDB, Next.js, GraphQL, 2+ years |
+| Turing, Principal AI Engineer | Analyst Studio, Tribunal, SafeWrite MCP | System design, 8+ years |
+
+Every resume compiled to one page, cutting 0 to 3 lines.
+
+Weak spots: see [weaknesses.md](weaknesses.md).

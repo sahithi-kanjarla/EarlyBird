@@ -65,3 +65,24 @@ have in mind. Tick items off here as they are done.
   with "...". An LLM fixes this when set.
 - [ ] **The MLH season URL is worked out from the date** (the season starting in July is
   next year's). If MLH renames its pages, the run reports "MLH: HTTP 404".
+
+## Phase 7: Resume tailoring
+
+- [ ] **Rules-only mode doesn't reword.** It picks, orders and trims your own bullets, so
+  the job's exact phrases appear only when your bullets already use them. An AI key
+  fixes this, under the fact check.
+- [ ] **The summary is chosen from your `summaries:` list**, not written fresh, unless an
+  AI is set. Write 3-5 pitches for the role types you apply to.
+- [ ] **Bring-your-own-key works from the saved snippet** unless you paste the full job
+  description (the browser can't fetch hiring systems because of CORS).
+- [ ] **No PDF or one-page check in the browser.** Overleaf shows it; the AI is asked to
+  keep it short (at most 4 projects, 4 bullets each).
+- [ ] **Must-have detection depends on headings** like "Requirements" or "What you'll
+  need". Jobs without headings use the most-named skills as must-haves.
+- [ ] **Non-English job descriptions** (one Korean job in the feed) match only the
+  English tech words in them.
+- [ ] **The company hook exists only for companies in our startups or news data.** Others
+  get a `[hook]` gap to fill in by hand.
+- [ ] **Tectonic isn't tested here** (its downloads are blocked in this cloud); pdflatex is.
+- [ ] **The API key is stored in localStorage**, readable by anyone using that browser.
+  The page says to use a free-tier key.
