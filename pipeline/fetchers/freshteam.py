@@ -97,7 +97,8 @@ def fetch(client: PoliteClient, company: Company, now: datetime, known: set[str]
             if raw:
                 jobs.append(parse_job(raw, company, slug, now, job_id, base + path))
                 org = raw.get("hiringOrganization")
-                name = name or (org.get("name") if isinstance(org, dict) else None)
+                if isinstance(org, dict) and not name and org.get("name"):
+                    name = html.unescape(str(org["name"]))
         if len(jobs) < 0.9 * len(links):
             error = f"read {len(jobs)} of {len(links)} job pages"
             return BoardResult("freshteam", slug, "error", error=error)

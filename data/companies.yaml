@@ -264,6 +264,16 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-22T05:19:26.441410Z'
+- id: 3coresystems.com
+  name: 3Core Systems , Inc
+  website: https://3coresystems.com/
+  ats: zoho_recruit
+  ats_slug: 3coresystems.zohorecruit.com
+  ats_linked: true
+  sources:
+  - commoncrawl:CC-MAIN-2026-51
+  - discovered
+  first_seen_at: '2026-12-22T16:56:48.748095Z'
 - id: 3eco.com
   name: 3E
   website: https://3eco.com/
@@ -1859,6 +1869,15 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-21T15:28:31.019412Z'
+- id: affinity.com
+  name: Affinity Global Inc
+  website: https://affinity.com/
+  ats: freshteam
+  ats_slug: affinity-talent
+  sources:
+  - commoncrawl:CC-MAIN-2026-51
+  - discovered
+  first_seen_at: '2026-12-22T16:56:48.748095Z'
 - id: affirmedrx.com
   name: AffirmedRx
   website: https://affirmedrx.com/
@@ -2740,6 +2759,16 @@
   location: San Francisco, CA, USA; Paris, Île-de-France, France
   sources:
   - yc:Winter 2014
+- id: aliaddo.com
+  name: Aliaddo
+  website: https://aliaddo.com/
+  ats: freshteam
+  ats_slug: aliaddo
+  ats_linked: true
+  sources:
+  - commoncrawl:CC-MAIN-2026-51
+  - discovered
+  first_seen_at: '2026-12-22T16:56:48.748095Z'
 - id: alice-bob.com
   name: Alice & Bob
   website: https://alice-bob.com/
@@ -6300,6 +6329,16 @@
   location: San Francisco, CA, USA
   sources:
   - yc:Winter 2016
+- id: astrekinnovations.com
+  name: Astrek Innovations
+  website: https://astrekinnovations.com/
+  ats: freshteam
+  ats_slug: astrekinnovations
+  ats_linked: true
+  sources:
+  - commoncrawl:CC-MAIN-2026-51
+  - discovered
+  first_seen_at: '2026-12-22T16:56:48.748095Z'
 - id: astrocade.com
   name: Astrocade
   website: https://astrocade.com/
@@ -9306,6 +9345,15 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-22T05:19:26.441410Z'
+- id: bhumi.zohorecruit.in.zoho_recruit
+  name: Bhumi
+  ats: zoho_recruit
+  ats_slug: bhumi.zohorecruit.in
+  sources:
+  - commoncrawl:CC-MAIN-2026-51
+  - discovered
+  - no-website
+  first_seen_at: '2026-12-22T16:56:48.748095Z'
 - id: bia.app
   name: Bia Energy
   website: https://bia.app/
@@ -10380,6 +10428,16 @@
   - commoncrawl:CC-MAIN-2026-51
   - discovered
   first_seen_at: '2026-12-22T05:19:26.441410Z'
+- id: bluzinc.co
+  name: BluZinc
+  website: https://bluzinc.co/
+  ats: zoho_recruit
+  ats_slug: bluzinc.zohorecruit.com
+  ats_linked: true
+  sources:
+  - commoncrawl:CC-MAIN-2026-51
+  - discovered
+  first_seen_at: '2026-12-22T16:56:48.748095Z'
 - id: blytheco.com
   name: Blytheco
   website: https://blytheco.com/
@@ -12787,6 +12845,15 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-22T05:19:26.441410Z'
+- id: cashflo.io
+  name: Cashflo
+  website: https://cashflo.io/
+  ats: freshteam
+  ats_slug: cashflo-talent
+  sources:
+  - commoncrawl:CC-MAIN-2026-51
+  - discovered
+  first_seen_at: '2026-12-22T16:56:48.748095Z'
 - id: casium.com
   name: Casium
   website: https://casium.com/
@@ -12938,6 +13005,16 @@
   - commoncrawl:CC-MAIN-2026-51
   - discovered
   first_seen_at: '2026-12-22T05:19:26.441410Z'
+- id: caymanairways.com
+  name: Cayman Airways Ltd.
+  website: https://caymanairways.com/
+  ats: zoho_recruit
+  ats_slug: caymanairways.zohorecruit.com
+  ats_linked: true
+  sources:
+  - commoncrawl:CC-MAIN-2026-51
+  - discovered
+  first_seen_at: '2026-12-22T16:56:48.748095Z'
 - id: cayuse.com
   name: Cayuse
   website: https://cayuse.com/
@@ -13648,6 +13725,16 @@
   - commoncrawl:CC-MAIN-2026-51
   - discovered
   first_seen_at: '2026-12-22T05:19:26.441410Z'
+- id: charlesgroup.in
+  name: Charles Group
+  website: https://charlesgroup.in/
+  ats: zoho_recruit
+  ats_slug: charlesgroup.zohorecruit.in
+  ats_linked: true
+  sources:
+  - commoncrawl:CC-MAIN-2026-51
+  - discovered
+  first_seen_at: '2026-12-22T16:56:48.748095Z'
 - id: charliehealth.com
   name: Charlie Health
   website: https://charliehealth.com/
@@ -13809,6 +13896,15 @@
   - commoncrawl:CC-MAIN-2026-51
   - discovered
   first_seen_at: '2026-12-22T05:19:26.441410Z'
+- id: cheq.zohorecruit.in.zoho_recruit
+  name: CheQ Digital Private Limited
+  ats: zoho_recruit
+  ats_slug: cheq.zohorecruit.in
+  sources:
+  - commoncrawl:CC-MAIN-2026-51
+  - discovered
+  - no-website
+  first_seen_at: '2026-12-22T16:56:48.748095Z'
 - id: cherryadvertising.com
   name: Cherry Advertising
   website: https://cherryadvertising.com/
@@ -14726,6 +14822,15 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-21T15:28:31.019412Z'
+- id: climatecollective.zohorecruit.in.zoho_recruit
+  name: Climate Collective
+  ats: zoho_recruit
+  ats_slug: climatecollective.zohorecruit.in
+  sources:
+  - commoncrawl:CC-MAIN-2026-51
+  - discovered
+  - no-website
+  first_seen_at: '2026-12-22T16:56:48.748095Z'
 - id: climatefinancesolutions.com
   name: Climate Finance Solutions
   website: https://climatefinancesolutions.com/
@@ -17456,6 +17561,15 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-21T15:28:31.019412Z'
+- id: creatornationofficial.freshteam
+  name: CreatorNation
+  ats: freshteam
+  ats_slug: creatornationofficial
+  sources:
+  - commoncrawl:CC-MAIN-2026-51
+  - discovered
+  - no-website
+  first_seen_at: '2026-12-22T16:56:48.748095Z'
 - id: cred.club
   name: CRED
   website: https://cred.club/
@@ -20553,6 +20667,16 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-21T15:28:31.019412Z'
+- id: drinkprime.in
+  name: DrinkPrime
+  website: https://drinkprime.in/
+  ats: zoho_recruit
+  ats_slug: drinkprime.zohorecruit.in
+  ats_linked: true
+  sources:
+  - commoncrawl:CC-MAIN-2026-51
+  - discovered
+  first_seen_at: '2026-12-22T16:56:48.748095Z'
 - id: drivemode.com
   name: Drivemode
   website: https://drivemode.com/
@@ -21784,6 +21908,15 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-21T15:28:31.019412Z'
+- id: elfonze.zohorecruit.in.zoho_recruit
+  name: Elfonze Technologies Pvt Ltd
+  ats: zoho_recruit
+  ats_slug: elfonze.zohorecruit.in
+  sources:
+  - commoncrawl:CC-MAIN-2026-51
+  - discovered
+  - no-website
+  first_seen_at: '2026-12-22T16:56:48.748095Z'
 - id: eli.health
   name: Eli Health
   website: https://eli.health/
@@ -21969,6 +22102,16 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-22T05:19:26.441410Z'
+- id: elysium-solar.com
+  name: Elysium Solar GmbH
+  website: https://elysium-solar.com/
+  ats: zoho_recruit
+  ats_slug: elysium-solar.zohorecruit.eu
+  ats_linked: true
+  sources:
+  - commoncrawl:CC-MAIN-2026-51
+  - discovered
+  first_seen_at: '2026-12-22T16:56:48.748095Z'
 - id: ema.co
   name: Ema
   website: https://ema.co/
@@ -23706,6 +23849,15 @@
   - commoncrawl:CC-MAIN-2026-51
   - discovered
   first_seen_at: '2026-12-22T05:19:26.441410Z'
+- id: exmyb.com
+  name: Expand My Business
+  website: https://exmyb.com/
+  ats: freshteam
+  ats_slug: exmyb
+  sources:
+  - commoncrawl:CC-MAIN-2026-51
+  - discovered
+  first_seen_at: '2026-12-22T16:56:48.748095Z'
 - id: expa.com
   name: Expa
   website: https://expa.com/
@@ -24526,6 +24678,16 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-22T05:19:26.441410Z'
+- id: ffsc.in
+  name: Furniture & Fittings Skill Council (FFSC)
+  website: https://ffsc.in/
+  ats: zoho_recruit
+  ats_slug: ffsc.zohorecruit.in
+  ats_linked: true
+  sources:
+  - commoncrawl:CC-MAIN-2026-51
+  - discovered
+  first_seen_at: '2026-12-22T16:56:48.748095Z'
 - id: fiberfirst.com
   name: FiberFirst
   website: https://fiberfirst.com/
@@ -25610,6 +25772,15 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-21T15:28:31.019412Z'
+- id: flydocs.zohorecruit.in.zoho_recruit
+  name: flydocs
+  ats: zoho_recruit
+  ats_slug: flydocs.zohorecruit.in
+  sources:
+  - commoncrawl:CC-MAIN-2026-51
+  - discovered
+  - no-website
+  first_seen_at: '2026-12-22T16:56:48.748095Z'
 - id: flygreen.co
   name: Flygreen
   website: https://flygreen.co/
@@ -26441,6 +26612,15 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-22T05:19:26.441410Z'
+- id: freightbro.zohorecruit.com.zoho_recruit
+  name: Kappal Logistics Pvt. Ltd.
+  ats: zoho_recruit
+  ats_slug: freightbro.zohorecruit.com
+  sources:
+  - commoncrawl:CC-MAIN-2026-51
+  - discovered
+  - no-website
+  first_seen_at: '2026-12-22T16:56:48.748095Z'
 - id: freiheit.com
   name: freiheit.com technologies
   website: https://freiheit.com/
@@ -27184,6 +27364,16 @@
   location: Pittsburgh, PA, USA; Austin, TX, USA
   sources:
   - yc:Winter 2016
+- id: geeksoftconsulting.com
+  name: GeekSoft Consulting
+  website: https://geeksoftconsulting.com/
+  ats: zoho_recruit
+  ats_slug: geeksoftconsulting.zohorecruit.eu
+  ats_linked: true
+  sources:
+  - commoncrawl:CC-MAIN-2026-51
+  - discovered
+  first_seen_at: '2026-12-22T16:56:48.748095Z'
 - id: gelato.com
   name: Gelato
   website: https://gelato.com/
@@ -28583,6 +28773,16 @@
   location: Washington, DC, USA; Remote
   sources:
   - yc:Summer 2015
+- id: go360cloud.com
+  name: Go360 Cloud
+  website: https://go360cloud.com/
+  ats: freshteam
+  ats_slug: go360cloud
+  ats_linked: true
+  sources:
+  - commoncrawl:CC-MAIN-2026-51
+  - discovered
+  first_seen_at: '2026-12-22T16:56:48.748095Z'
 - id: goalbook.com
   name: Goalbook
   website: https://goalbook.com/
@@ -29723,6 +29923,16 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-21T15:28:31.019412Z'
+- id: group-ips.com
+  name: Group IPS
+  website: https://group-ips.com/
+  ats: zoho_recruit
+  ats_slug: group-ips.zohorecruit.eu
+  ats_linked: true
+  sources:
+  - commoncrawl:CC-MAIN-2026-51
+  - discovered
+  first_seen_at: '2026-12-22T16:56:48.748095Z'
 - id: group14technologies.com
   name: Group14 Technologies
   website: https://group14technologies.com/
@@ -31656,6 +31866,15 @@
   - commoncrawl:CC-MAIN-2026-51
   - discovered
   first_seen_at: '2026-12-22T05:19:26.441410Z'
+- id: hippovideo.freshteam
+  name: Hippo Video
+  ats: freshteam
+  ats_slug: hippovideo
+  sources:
+  - commoncrawl:CC-MAIN-2026-51
+  - discovered
+  - no-website
+  first_seen_at: '2026-12-22T16:56:48.748095Z'
 - id: hiramanimalhospital.com
   name: Hiram Animal Hospital
   website: https://hiramanimalhospital.com/
@@ -32835,6 +33054,15 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-21T15:28:31.019412Z'
+- id: ictkerala.zohorecruit.com.zoho_recruit
+  name: ICT Academy of Kerala
+  ats: zoho_recruit
+  ats_slug: ictkerala.zohorecruit.com
+  sources:
+  - commoncrawl:CC-MAIN-2026-51
+  - discovered
+  - no-website
+  first_seen_at: '2026-12-22T16:56:48.748095Z'
 - id: id.me
   name: ID.me
   website: https://id.me/
@@ -34045,6 +34273,15 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-21T15:28:31.019412Z'
+- id: intellivie.zohorecruit.in.zoho_recruit
+  name: IntelliVie Technologies
+  ats: zoho_recruit
+  ats_slug: intellivie.zohorecruit.in
+  sources:
+  - commoncrawl:CC-MAIN-2026-51
+  - discovered
+  - no-website
+  first_seen_at: '2026-12-22T16:56:48.748095Z'
 - id: intellum.com
   name: Intellum
   website: https://intellum.com/
@@ -36032,6 +36269,16 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-21T15:28:31.019412Z'
+- id: kendrickrecruitment.com
+  name: Kendrick Recruitment
+  website: https://kendrickrecruitment.com/
+  ats: zoho_recruit
+  ats_slug: kendrickrecruitment.zohorecruit.com
+  ats_linked: true
+  sources:
+  - commoncrawl:CC-MAIN-2026-51
+  - discovered
+  first_seen_at: '2026-12-22T16:56:48.748095Z'
 - id: kensingtontours.com
   name: Kensington
   website: https://kensingtontours.com/
@@ -36728,6 +36975,15 @@
   - commoncrawl:CC-MAIN-2026-51
   - discovered
   first_seen_at: '2026-12-22T05:19:26.441410Z'
+- id: knorish.freshteam
+  name: Knorish
+  ats: freshteam
+  ats_slug: knorish
+  sources:
+  - commoncrawl:CC-MAIN-2026-51
+  - discovered
+  - no-website
+  first_seen_at: '2026-12-22T16:56:48.748095Z'
 - id: knotapi.com
   name: Knot
   website: https://knotapi.com/
@@ -37256,6 +37512,16 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-22T05:19:26.441410Z'
+- id: kwtsteel.com
+  name: Kuwait Steel
+  website: https://kwtsteel.com/
+  ats: freshteam
+  ats_slug: kwtsteel
+  ats_linked: true
+  sources:
+  - commoncrawl:CC-MAIN-2026-51
+  - discovered
+  first_seen_at: '2026-12-22T16:56:48.748095Z'
 - id: kyivstar.tech
   name: Kyivstar
   website: https://kyivstar.tech/
@@ -37388,6 +37654,16 @@
   location: San Francisco, CA, USA
   sources:
   - yc:Fall 2024
+- id: lancastersearch.com
+  name: LancasterSearch
+  website: https://lancastersearch.com/
+  ats: zoho_recruit
+  ats_slug: lancastersearch.zohorecruit.com
+  ats_linked: true
+  sources:
+  - commoncrawl:CC-MAIN-2026-51
+  - discovered
+  first_seen_at: '2026-12-22T16:56:48.748095Z'
 - id: lance.live
   name: Lance
   website: https://www.lance.live/
@@ -37721,6 +37997,15 @@
   - commoncrawl:CC-MAIN-2026-51
   - discovered
   first_seen_at: '2026-12-22T05:19:26.441410Z'
+- id: layamgroup.zohorecruit.in.zoho_recruit
+  name: Layam Management Solutions Pvt Ltd
+  ats: zoho_recruit
+  ats_slug: layamgroup.zohorecruit.in
+  sources:
+  - commoncrawl:CC-MAIN-2026-51
+  - discovered
+  - no-website
+  first_seen_at: '2026-12-22T16:56:48.748095Z'
 - id: layerfi.com
   name: Layer
   website: https://layerfi.com/
@@ -38101,6 +38386,15 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-22T05:19:26.441410Z'
+- id: letstransport.freshteam
+  name: LetsTransport
+  ats: freshteam
+  ats_slug: letstransport
+  sources:
+  - commoncrawl:CC-MAIN-2026-51
+  - discovered
+  - no-website
+  first_seen_at: '2026-12-22T16:56:48.748095Z'
 - id: letta.com
   name: Letta
   website: https://letta.com/
@@ -42007,6 +42301,16 @@
   location: San Francisco, CA, USA; Helsinki, Finland
   sources:
   - yc:Summer 2018
+- id: mesh.ai
+  name: Mesh
+  website: https://mesh.ai/
+  ats: freshteam
+  ats_slug: mesh
+  ats_linked: true
+  sources:
+  - commoncrawl:CC-MAIN-2026-51
+  - discovered
+  first_seen_at: '2026-12-22T16:56:48.748095Z'
 - id: meshy.ai
   name: Meshy
   website: https://meshy.ai/
@@ -45531,6 +45835,16 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-22T05:19:26.441410Z'
+- id: ninjacart.com
+  name: 63 Ideas Infolabs Private Limited (Ninjacart)
+  website: https://ninjacart.com/
+  ats: freshteam
+  ats_slug: ninjacart
+  ats_linked: true
+  sources:
+  - commoncrawl:CC-MAIN-2026-51
+  - discovered
+  first_seen_at: '2026-12-22T16:56:48.748095Z'
 - id: ninjatech.ai
   name: NinjaTech AI, Inc.
   website: https://ninjatech.ai/
@@ -46530,6 +46844,15 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-22T05:19:26.441410Z'
+- id: nxtwave.freshteam
+  name: NxtWave Disruptive Technologies Private Limited
+  ats: freshteam
+  ats_slug: nxtwave
+  sources:
+  - commoncrawl:CC-MAIN-2026-51
+  - discovered
+  - no-website
+  first_seen_at: '2026-12-22T16:56:48.748095Z'
 - id: nylas.com
   name: Nylas
   website: https://nylas.com/
@@ -52418,6 +52741,16 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-21T15:28:31.019412Z'
+- id: pptechniq.com
+  name: PP Techniq
+  website: https://pptechniq.com/
+  ats: zoho_recruit
+  ats_slug: pptechniq.zohorecruit.eu
+  ats_linked: true
+  sources:
+  - commoncrawl:CC-MAIN-2026-51
+  - discovered
+  first_seen_at: '2026-12-22T16:56:48.748095Z'
 - id: pqshield.com
   name: PQShield
   website: https://pqshield.com/
@@ -52967,6 +53300,15 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-21T15:28:31.019412Z'
+- id: profitbooks.freshteam
+  name: ProfitBooks
+  ats: freshteam
+  ats_slug: profitbooks
+  sources:
+  - commoncrawl:CC-MAIN-2026-51
+  - discovered
+  - no-website
+  first_seen_at: '2026-12-22T16:56:48.748095Z'
 - id: profoundresearch.com
   name: Profound Research
   website: https://profoundresearch.com/
@@ -55813,6 +56155,15 @@
   - commoncrawl:CC-MAIN-2026-51
   - discovered
   first_seen_at: '2026-12-22T05:19:26.441410Z'
+- id: remotestar-team.freshteam
+  name: RemoteStar
+  ats: freshteam
+  ats_slug: remotestar-team
+  sources:
+  - commoncrawl:CC-MAIN-2026-51
+  - discovered
+  - no-website
+  first_seen_at: '2026-12-22T16:56:48.748095Z'
 - id: render.com
   name: Render
   website: https://render.com/
@@ -59020,6 +59371,16 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-21T15:28:31.019412Z'
+- id: secify.com
+  name: Secify
+  website: https://secify.com/
+  ats: zoho_recruit
+  ats_slug: secify.zohorecruit.eu
+  ats_linked: true
+  sources:
+  - commoncrawl:CC-MAIN-2026-51
+  - discovered
+  first_seen_at: '2026-12-22T16:56:48.748095Z'
 - id: secondfront.com
   name: Second Front Systems
   website: https://secondfront.com/
@@ -59049,6 +59410,16 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-21T15:28:31.019412Z'
+- id: securedatatech.com
+  name: Secure Data Technologies, Inc.
+  website: https://securedatatech.com/
+  ats: freshteam
+  ats_slug: securedatatech
+  ats_linked: true
+  sources:
+  - commoncrawl:CC-MAIN-2026-51
+  - discovered
+  first_seen_at: '2026-12-22T16:56:48.748095Z'
 - id: secureframe.com
   name: Secureframe
   website: https://secureframe.com/
@@ -60639,6 +61010,16 @@
   - hn:october-2026
   - discovered
   first_seen_at: '2026-12-21T15:28:31.019412Z'
+- id: singotasolutions.com
+  name: Singota Solutions
+  website: https://singotasolutions.com/
+  ats: zoho_recruit
+  ats_slug: singota.zohorecruit.com
+  ats_linked: true
+  sources:
+  - commoncrawl:CC-MAIN-2026-51
+  - discovered
+  first_seen_at: '2026-12-22T16:56:48.748095Z'
 - id: singu.com
   name: SINGU
   website: https://singu.com/
@@ -62176,6 +62557,16 @@
   - commoncrawl:CC-MAIN-2026-51
   - discovered
   first_seen_at: '2026-12-22T05:19:26.441410Z'
+- id: sparqenertech.com
+  name: Sparq Enertech
+  website: https://sparqenertech.com/
+  ats: zoho_recruit
+  ats_slug: sparqenertech.zohorecruit.in
+  ats_linked: true
+  sources:
+  - commoncrawl:CC-MAIN-2026-51
+  - discovered
+  first_seen_at: '2026-12-22T16:56:48.748095Z'
 - id: sparrow.com
   name: Sparrow
   website: https://sparrow.com/
@@ -65648,6 +66039,15 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-21T15:28:31.019412Z'
+- id: technobraingroup.com
+  name: Techno Brain Group
+  website: https://technobraingroup.com/
+  ats: zoho_recruit
+  ats_slug: technobraingroup.zohorecruit.in
+  sources:
+  - commoncrawl:CC-MAIN-2026-51
+  - discovered
+  first_seen_at: '2026-12-22T16:56:48.748095Z'
 - id: technologyadvice.com
   name: TechnologyAdvice
   website: https://technologyadvice.com/
@@ -66317,6 +66717,16 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-22T05:19:26.441410Z'
+- id: texcycle.com
+  name: TexCycle
+  website: https://texcycle.com/
+  ats: zoho_recruit
+  ats_slug: texcycle.zohorecruit.eu
+  ats_linked: true
+  sources:
+  - commoncrawl:CC-MAIN-2026-51
+  - discovered
+  first_seen_at: '2026-12-22T16:56:48.748095Z'
 - id: textio.com
   name: Textio
   website: https://textio.com/
@@ -73656,6 +74066,16 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-21T15:28:31.019412Z'
+- id: woodmontcabinetry.com
+  name: 'Woodmont & Grandview Cabinetry  '
+  website: https://woodmontcabinetry.com/
+  ats: freshteam
+  ats_slug: woodmontcabinetry
+  ats_linked: true
+  sources:
+  - commoncrawl:CC-MAIN-2026-51
+  - discovered
+  first_seen_at: '2026-12-22T16:56:48.748095Z'
 - id: woolpert.com
   name: Woolpert
   website: https://woolpert.com/
