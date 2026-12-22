@@ -24,6 +24,8 @@ OPPORTUNITIES_LIST = DATA_DIR / "opportunities.yaml"
 OPPORTUNITIES_FILE = DATA_DIR / "opportunities.json"
 NEWS_FILE = DATA_DIR / "news.json"
 LAST_FETCH = DATA_DIR / "state" / "last_fetch.json"
+POSTS_FILE = DATA_DIR / "posts.json"
+POSTS_STATE = DATA_DIR / "state" / "posts_state.json"
 ALERTS_STATE = DATA_DIR / "state" / "alerts.json"
 
 
@@ -435,6 +437,42 @@ def cmd_alerts(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_posts(args: argparse.Namespace) -> int:
+    """Hiring posts from Hacker News, Reddit and search APIs -> data/posts.json."""
+    import httpx
+
+    from pipeline.http import PoliteClient
+    from pipeline.posts import run
+    from pipeline.posts.budget import Budget
+    from pipeline.posts.queries import load_config, with_profile
+    from pipeline.profile import load_profile
+
+    settings = load_settings()
+    now = datetime.now(UTC)
+    profile, _ = load_profile(PROFILE_FILE)
+    config = with_profile(load_config(), profile)
+    budget = Budget.load(POSTS_STATE, config["budget"])
+    with (
+        PoliteClient(settings.user_agent, cache_dir=CACHE_DIR / "http") as client,
+        httpx.Client(headers={"User-Agent": settings.user_agent}, timeout=30) as http,
+    ):
+        try:
+            raws, report = run.collect(client, http, run.Keys.from_env(), config, budget, now)
+        finally:
+            budget.save(POSTS_STATE)  # even after a crash: those searches were used
+    rows = run.assemble(raws, run.load(args.out), now, report)
+    if not rows and "ok" not in report.status.values():
+        print(f"No source answered: {report.status}. Kept the previous file.")
+        return 1
+    run.write(args.out, rows, report, now)
+    print(f"Hiring posts: {len(rows)} in {args.out.name}")
+    for name, status in report.status.items():
+        left = f", {budget.left(name, now)} searches left this month" if name in budget.used else ""
+        print(f"- {run.LABELS[name]}: {status} ({report.found[name]} read{left})")
+    print("Dropped: " + ", ".join(f"{n} {why}" for why, n in report.dropped.most_common()))
+    return 0
+
+
 def cmd_check(args: argparse.Namespace) -> int:
     from pipeline import discover as d
     from pipeline.http import PoliteClient
@@ -566,6 +604,9 @@ def build_parser() -> argparse.ArgumentParser:
     np_.add_argument("--out", type=Path, default=NEWS_FILE)
     np_.add_argument("--no-llm", action="store_true", help="feed summaries only")
     np_.set_defaults(func=cmd_news)
+    pp = sub.add_parser("posts", help="hiring posts (HN, Reddit, search APIs) -> data/posts.json")
+    pp.add_argument("--out", type=Path, default=POSTS_FILE)
+    pp.set_defaults(func=cmd_posts)
     sub.add_parser("stats", help="companies by system, open/fresh/India/intern jobs").set_defaults(
         func=cmd_stats
     )

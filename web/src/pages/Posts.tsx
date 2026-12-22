@@ -1,8 +1,10 @@
-import { ArrowUpRight, Bookmark, Check, ClipboardPaste, Search, Trash2 } from 'lucide-react'
+import { ArrowUpRight, Bookmark, Check, ChevronRight, ClipboardPaste, Megaphone, Trash2 } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
-import { PageHeader } from '../components/Page'
-import { Card, CardHeader } from '../components/ui'
+import { EmptyState } from '../components/Page'
+import { Badge, Card, CardHeader, Segmented } from '../components/ui'
 import { FEED_URL } from '../lib/config'
+import { sinceLabel } from '../lib/fresh'
+import { filterPosts, postedLabel, SITE_NAME, sitesIn, useLivePosts, type LivePost, type PostSite } from '../lib/livePosts'
 import { boardUrl, loadCompanyIndex, lookupCompany, parsePost, searchLinks, usePosts, type IndexRow, type SavedPost } from '../lib/posts'
 import type { PageProps } from './types'
 
@@ -13,7 +15,7 @@ function SearchCard({ profile }: Pick<PageProps, 'profile'>) {
   const links = searchLinks(profile)
   return (
     <Card>
-      <CardHeader title="Search hiring posts" sub="Built from your roles and places, newest first. They open in your own browser, where you are logged in. JobScoop never visits LinkedIn or X." />
+      <CardHeader title="Search LinkedIn and X yourself" sub="One-click searches for your roles and places, newest first. They open in your own browser, where you are logged in." />
       <ul className="grid gap-2 px-5 pb-5 sm:grid-cols-2">
         {links.map((l) => (
           <li key={l.url}>
@@ -181,27 +183,118 @@ export function PostList({ posts, onRemove }: { posts: SavedPost[]; onRemove: (i
   )
 }
 
-export function Posts({ feed, saved, profile }: PageProps) {
+const PAGE = 40
+
+/** One post: the whole row opens the original in a new tab. */
+export function LivePostRow({ post, now }: { post: LivePost; now: Date }) {
+  return (
+    <li className="border-t border-line first:border-t-0">
+      <a href={post.url} target="_blank" rel="noreferrer" className="group flex items-center gap-4 px-5 py-4 transition-colors hover:bg-subtle/60 focus-visible:-outline-offset-2">
+        <div className="min-w-0 flex-1">
+          <p className="text-[15px] leading-snug font-semibold text-ink">
+            {post.role}
+            {!!post.more_roles && <span className="font-normal text-muted"> +{post.more_roles} more</span>}
+          </p>
+          <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-[13px] text-muted">
+            <span className={post.company ? 'font-medium text-ink-2' : ''}>{post.company ?? 'Company named in the post'}</span>
+            {post.place && <span>{post.place}</span>}
+            {post.remote && <Badge>Remote</Badge>}
+            {post.level === 'fresher' && <Badge tone="outline">Freshers</Badge>}
+            {post.level === 'senior' && <Badge tone="outline">Senior</Badge>}
+            <span>{postedLabel(post.posted_at, now)}</span>
+            <span>on {SITE_NAME[post.site]}</span>
+          </p>
+        </div>
+        <ChevronRight className="size-5 shrink-0 text-faint transition-colors group-hover:text-ink" aria-hidden />
+        <span className="sr-only">(opens the post in a new tab)</span>
+      </a>
+    </li>
+  )
+}
+
+function LivePosts({ profile, now }: Pick<PageProps, 'profile' | 'now'>) {
+  const state = useLivePosts()
+  const [mine, setMine] = useState<'mine' | 'all'>('mine')
+  const [site, setSite] = useState<PostSite | 'all'>('all')
+  const [query, setQuery] = useState('')
+  const [limit, setLimit] = useState(PAGE)
+  const posts = useMemo(() => (state.status === 'ready' ? state.data.posts : []), [state])
+  const shown = useMemo(() => filterPosts(posts, { mine: mine === 'mine', site, query }, profile), [posts, mine, site, query, profile])
+  const sites = sitesIn(posts)
+
+  if (state.status === 'loading') return <div className="h-96 animate-pulse rounded-2xl bg-line/40" aria-label="Loading posts" />
+  if (state.status === 'error') return <p className="text-sm text-muted">Couldn't load the posts: {state.message}. Reload to try again.</p>
+  return (
+    <section className="space-y-5">
+      <div>
+        <h1 className="text-[32px] leading-10 font-semibold tracking-[-0.03em] text-ink sm:text-[40px] sm:leading-[48px]">
+          {posts.length ? `${shown.length} live ${shown.length === 1 ? 'opening' : 'openings'}` : 'Hiring posts'}
+        </h1>
+        <p className="mt-2 max-w-2xl text-sm text-muted">
+          Posts by founders and teams who say they are hiring. They are posts, not verified jobs: check the company before you apply.
+          {state.data.generated_at && ` Checked ${sinceLabel(state.data.generated_at, now)}.`}
+        </p>
+      </div>
+      {posts.length > 0 && (
+        <div className="flex flex-wrap items-center gap-3">
+          <Segmented
+            label="Which posts"
+            value={mine}
+            onChange={setMine}
+            options={[
+              { id: 'mine', label: profile ? 'My roles' : 'Not senior' },
+              { id: 'all', label: 'All posts' },
+            ]}
+          />
+          {sites.length > 1 && (
+            <div className="max-w-full overflow-x-auto">
+              <Segmented label="Source" value={site} onChange={setSite} options={[{ id: 'all', label: 'All sources' }, ...sites.map((s) => ({ id: s, label: SITE_NAME[s] }))]} />
+            </div>
+          )}
+          <input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Role, company, skill or city" aria-label="Search posts" className={`${field} sm:w-64`} />
+        </div>
+      )}
+      <Card className="overflow-hidden rounded-2xl">
+        {shown.length ? (
+          <>
+            <ul>
+              {shown.slice(0, limit).map((p) => (
+                <LivePostRow key={p.id} post={p} now={now} />
+              ))}
+            </ul>
+            {shown.length > limit && (
+              <button type="button" onClick={() => setLimit((l) => l + PAGE)} className="block w-full border-t border-line py-3 text-[13px] font-semibold text-ink-2 hover:bg-subtle">
+                Show {Math.min(PAGE, shown.length - limit)} more
+              </button>
+            )}
+          </>
+        ) : (
+          <EmptyState icon={<Megaphone className="size-5" />} title={posts.length ? 'No post fits these filters' : 'No posts yet'}>
+            {posts.length ? 'Switch to "All posts" or clear the search.' : 'The hourly run collects them. Until then, use the searches below.'}
+          </EmptyState>
+        )}
+      </Card>
+    </section>
+  )
+}
+
+export function Posts({ feed, saved, profile, now }: PageProps) {
   const { posts, add, remove } = usePosts()
   return (
-    <div className="space-y-6">
-      <PageHeader title="Hiring posts" sub="Founders often post on LinkedIn and X before a job reaches any board. Find those posts, then check the role on the company's own careers page." />
+    <div className="space-y-10">
+      <LivePosts profile={profile} now={now} />
       <div className="grid gap-6 xl:grid-cols-2">
-        <PasteCard feed={feed} saved={saved} onSaved={add} />
         <SearchCard profile={profile} />
+        <PasteCard feed={feed} saved={saved} onSaved={add} />
       </div>
-      <Card className="overflow-hidden">
-        <CardHeader title="Saved posts" sub={posts.length ? 'Also listed on the Saved page.' : undefined} />
-        {posts.length ? (
+      {posts.length > 0 && (
+        <Card className="overflow-hidden">
+          <CardHeader title="Saved posts" sub="Also listed on the Saved page." />
           <div className="border-t border-line">
             <PostList posts={posts} onRemove={remove} />
           </div>
-        ) : (
-          <p className="flex items-center gap-2 border-t border-line px-5 py-6 text-sm text-muted">
-            <Search className="size-4" aria-hidden /> Nothing saved yet. Paste a post above.
-          </p>
-        )}
-      </Card>
+        </Card>
+      )}
     </div>
   )
 }

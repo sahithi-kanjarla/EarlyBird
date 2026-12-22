@@ -1,0 +1,57 @@
+"""Search queries: every hiring phrase, role and place in turn, for LinkedIn and X.
+
+Tavily and Exa search by meaning, without LinkedIn's or X's own operators, so a query is a
+short sentence in a poster's own words and the site is set with a domain filter."""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+from pathlib import Path
+
+import yaml
+
+from pipeline.config import DATA_DIR
+from pipeline.profile import Profile
+
+QUERIES_FILE = DATA_DIR / "post_queries.yaml"
+
+
+@dataclass(frozen=True)
+class Query:
+    site: str  # "linkedin" or "x"
+    text: str
+
+
+def load_config(path: Path = QUERIES_FILE) -> dict:
+    return yaml.safe_load(path.read_text(encoding="utf-8")) or {}
+
+
+def with_profile(config: dict, profile: Profile | None) -> dict:
+    """The profile's roles and cities first; intern, fresher and founding searches stay."""
+    if not profile:
+        return config
+    out = dict(config)
+    mine = [*profile.roles.primary, *profile.roles.also_fine]
+    always = [r for r in config["roles"] if any(w in r for w in ("found", "fresher", "intern"))]
+    if mine:
+        out["roles"] = list(dict.fromkeys([*mine, *always]))
+    if profile.locations.preferred:
+        out["cities"] = list(dict.fromkeys(["India", *profile.locations.preferred]))
+    return out
+
+
+def build(config: dict) -> list[Query]:
+    """Roles change fastest, then sites and places, so a day covers every role."""
+    phrases, roles, cities = config["phrases"], config["roles"], config["cities"]
+    out = []
+    n = 0
+    for c in range(len(cities)):
+        for site in ("linkedin", "x"):
+            for r, role in enumerate(roles):
+                # LinkedIn has far more India hiring posts, so X gets every third role.
+                if site == "x" and (r + c) % 3:
+                    continue
+                phrase = phrases[n % len(phrases)]
+                out.append(Query(site, f"{phrase} {role} {cities[(c + r) % len(cities)]}"))
+                n += 1
+    return out
