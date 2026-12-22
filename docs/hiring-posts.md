@@ -13,9 +13,12 @@ search APIs, and the page links to the original.
 | Source | Key | What it gives | Free limit | Our cap (in code) |
 | --- | --- | --- | --- | --- |
 | Hacker News | none | the newest "Who is hiring?" thread and YC job ads, through the free HN search API | none stated | 3 requests an hour |
-| Tavily | `TAVILY_API_KEY` | public LinkedIn and X posts | 1,000 credits a month, no card; 1 per basic search | 900 a month, 32 a day, 2 a run |
+| Tavily | `TAVILY_API_KEY` | public LinkedIn and X posts | 1,000 credits a month, no card; 1 per basic search | 900 a month, 30 a day, 2 a run |
 | Reddit | `REDDIT_CLIENT_ID`, `REDDIT_CLIENT_SECRET` | new posts in 6 hiring subreddits, official API | 100 requests a minute | 7 requests an hour |
 | Exa | `EXA_API_KEY` and `EXA_DISPLAY_ALLOWED=true` | public LinkedIn and X posts | $10 of credit a month, about 1,400 searches | 600 a month, 24 a day, 1 a run |
+
+Tavily and Exa search only from 8:00 to 23:00 India time (`search_hours`), when people there
+post. Hacker News and Reddit run all day.
 
 A source without its key is skipped. A failing source never stops the others. Caps are in
 `data/post_queries.yaml`; counts are kept in `data/state/posts_state.json` on the `data`

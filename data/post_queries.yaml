@@ -31,8 +31,12 @@ subreddits:
   - remotejs
   - startups_india
 
+# When Tavily and Exa may search, in India time: from 8:00 until 23:00. People there post
+# in the day, and searches are limited. The free sources (Hacker News, Reddit) run all day.
+search_hours: {from: 8, until: 23}
+
 # Free limits, enforced in code (pipeline/posts/budget.py). Both are kept below the free
 # allowance: Tavily gives 1,000 credits a month (1 per basic search), Exa $10 a month.
 budget:
-  tavily: {month: 900, day: 32, run: 2}
+  tavily: {month: 900, day: 30, run: 2}
   exa: {month: 600, day: 24, run: 1}

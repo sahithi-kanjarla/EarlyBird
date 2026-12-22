@@ -4,6 +4,7 @@ name: Hiring posts
 # Tavily or Exa) into data/posts.json on the `data` branch. The hourly Pages build
 # (pages.yml) picks the file up from there. Each source without its key is skipped.
 #
+# Tavily and Exa search only from 8:00 to 23:00 India time (data/post_queries.yaml).
 # Free limits are enforced in code: the counts live in data/state/posts_state.json.
 # Only runs on main write anything. A manual run on another branch is a dry run, without
 # the search keys, because its searches could not be counted.
