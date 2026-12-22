@@ -199,3 +199,21 @@ def test_watchlist_resolves_and_takes_priority(tmp_path, client):
         companies, [Company(id="other.ai", name="X", ats="ashby", ats_slug="SARVAM")]
     )
     assert len(merged) == 1 and merged[0].id == "sarvam.ai"
+
+
+def test_rebuild_writes_the_same_feed_without_fetching(client, tmp_path):
+    _, first = do_run(client, tmp_path, NOW)
+    before = json.loads((tmp_path / "jobs.json").read_text(encoding="utf-8"))
+    (tmp_path / "jobs.json").unlink()
+    done = jobs.rebuild(COMPANIES, tmp_path / "s.json.gz", tmp_path / "jobs.json")
+    assert done == (NOW, len(first))  # dated at the last check, not at the rebuild
+    assert json.loads((tmp_path / "jobs.json").read_text(encoding="utf-8")) == before
+    assert jobs.rebuild(COMPANIES, tmp_path / "none.json.gz", tmp_path / "x.json") is None
+
+
+def test_fetches_stay_about_an_hour_apart(tmp_path):
+    path = tmp_path / "last_fetch.json"
+    assert jobs.fetch_due(path, NOW)
+    jobs.save_last_fetch(path, NOW)
+    assert not jobs.fetch_due(path, NOW + timedelta(minutes=30))
+    assert jobs.fetch_due(path, NOW + timedelta(minutes=55))

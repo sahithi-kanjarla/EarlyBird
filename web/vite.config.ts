@@ -5,12 +5,13 @@ import react from '@vitejs/plugin-react'
 import { defineConfig, type Plugin } from 'vite'
 
 const DATA_DIR = resolve(import.meta.dirname, '../data')
-const FEED = /^(jobs\.json|companies_index\.json|startups\.json|opportunities\.json|news\.json|details\/\d{2}\.json)$/
+const LISTS = ['jobs', 'companies_index', 'startups', 'opportunities', 'news', 'posts', 'logos'].map((n) => `${n}.json`)
+const FEED = new RegExp(`^(${LISTS.join('|').replaceAll('.', '\\.')}|details/\\d{2}\\.json)$`)
 
 function feedFiles(): string[] {
   const details = resolve(DATA_DIR, 'details')
   const shards = existsSync(details) ? readdirSync(details).map((f) => `details/${f}`) : []
-  return ['jobs.json', 'companies_index.json', 'startups.json', 'opportunities.json', 'news.json', ...shards].filter((f) => FEED.test(f))
+  return [...LISTS, ...shards].filter((f) => FEED.test(f))
 }
 
 /** Serve the pipeline's data/*.json at ./data/ in dev, and copy it into the build. */
