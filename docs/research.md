@@ -120,3 +120,22 @@ Its `JobPost` fields line up with ours. Worth borrowing:
    aggregator's CC BY-NC lists or Simplify's unlicensed data.
 4. Plan for a separate data branch (Phase 4) so frequent data commits do not bloat history.
 5. Keep the repo public so GitHub Actions minutes are unlimited.
+
+# Comparable job tools (piece 5, 2026-12-22)
+
+Read through web search over each tool's public and help pages; their sites could not be
+opened from the build environment. Most comparison pages are written by a competitor, so
+feature claims are only roughly reliable. Nothing useful turned up for hopinjobs.com.
+
+| Tool | Does well | Limits | What we took |
+| --- | --- | --- | --- |
+| [Teal](https://www.tealhq.com/tools/job-tracker) | A [checklist for each stage](https://help.tealhq.com/en/articles/9530119-job-tracker-guidance) of an application; highlights the skills a job names | The free plan shows only the top keywords | Next steps on every tracker card; **all** the skills a job names, with yours ticked |
+| [Huntr](https://huntr.co/product/job-tracker) | A clear board; [metrics](https://help.huntr.co/en/articles/10042709-maps-and-metrics) of how the search is going; contacts per job | Free plan is capped at about 100 jobs | Applied this week, total and answered, on the Tracker |
+| [Simplify](https://simplify.jobs/blog/best-job-application-trackers-2026) | Fills in application forms; the user reviews and submits | Needs a browser extension | Nothing: an extension is a project of its own, and auto-apply is a non-goal |
+| [Jobright](https://jobright.ai/compare/simplify) | Scores every job against the profile; rewrites the resume | Paid for most AI features; the score is not explained much | Already ours: scores with reasons and gaps, and tailoring that never invents |
+
+**Where JobScoop differs:** careers pages only, a date and source on every job, no account, no
+limits, and it says plainly what you don't match.
+
+**Ideas for later:** contacts per tracked job; a small browser extension that saves a job from
+any careers page.

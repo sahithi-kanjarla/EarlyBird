@@ -16,7 +16,6 @@ import { Jobs } from './pages/Jobs'
 import { Posts } from './pages/Posts'
 import { Profile } from './pages/Profile'
 import { Saved } from './pages/Saved'
-import { Soon } from './pages/Soon'
 import { News } from './pages/News'
 import { Programs } from './pages/Programs'
 import { Startups } from './pages/Startups'
@@ -249,8 +248,7 @@ export default function App() {
     else if (route.page === 'startups') body = <Startups {...props} />
     else if (route.page === 'programs') body = <Programs {...props} />
     else if (route.page === 'news') body = <News {...props} />
-    else if (route.page === 'tracker') body = <Tracker tracker={tracker} now={now} />
-    else body = <Soon page={page} />
+    else body = <Tracker tracker={tracker} now={now} />
   }
 
   const open = ready && openId ? (ready.feed.jobs.find((j) => j.id === openId) ?? null) : null
@@ -271,6 +269,7 @@ export default function App() {
         onHide={route.page === 'saved' || !open ? undefined : () => hidden.toggle(open.id)}
         onClose={closeJob}
         scored={open ? scored.get(open.id) : undefined}
+        skills={profileStore.profile?.skills}
       />
       {askApplied && (
         <ApplyPrompt

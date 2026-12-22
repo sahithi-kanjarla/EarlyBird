@@ -14,8 +14,7 @@ import {
   rememberApplyClick,
   syncSaved,
   takePendingApply,
-  type JobSnapshot,
-} from './tracker'
+  type JobSnapshot, progress, toggleStep } from './tracker'
 import type { Job } from '../types'
 
 const NOW = new Date('2026-12-22T10:00:00Z')
@@ -110,5 +109,23 @@ describe('browser notifications', () => {
       ['e', scored(75)],
     ])
     expect(strongNew(jobs, s, NOW, 70, new Set(['e'])).map((j) => j.id)).toEqual(['a'])
+  })
+})
+
+describe('next steps and progress', () => {
+  const at = new Date('2026-12-22T10:00:00Z')
+  const snap = (id: string) => ({ id, title: 'Dev', company: 'Acme', apply_url: 'https://x' })
+  it('ticks a step for the current stage only', () => {
+    let t = toggleStep(move(emptyTracker(), 'a', 'applied', at, snap('a')), 'a', 0)
+    expect(t.items.a.done).toEqual(['applied:0'])
+    t = toggleStep(move(t, 'a', 'interview', at), 'a', 0)
+    expect(t.items.a.done).toEqual(['applied:0', 'interview:0'])
+    expect(toggleStep(t, 'a', 0).items.a.done).toEqual(['applied:0'])
+  })
+  it('counts applications and answers', () => {
+    let t = move(emptyTracker(), 'a', 'applied', new Date('2026-12-01T10:00:00Z'), snap('a'))
+    t = move(t, 'b', 'applied', at, snap('b'))
+    t = move(t, 'a', 'rejected', at)
+    expect(progress(t, at)).toEqual({ sent: 2, week: 1, answered: 1 })
   })
 })
