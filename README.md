@@ -32,6 +32,7 @@ uv run python -m pipeline opportunities     # programs, hackathons, good first i
 uv run python -m pipeline news              # 10 tech headlines -> data/news.json
 uv run python -m pipeline tailor --job <id>  # resume + letters for one job (docs/tailoring.md)
 uv run python -m pipeline serve             # local API for the Tailor button
+uv run python -m pipeline alerts --dry-run  # strong new matches (Telegram: docs/alerts.md)
 
 cd web && npm install && npm run dev   # http://localhost:5173
 ```
@@ -62,6 +63,15 @@ closing within 14 days is flagged on Today. The Tech news page has ten headlines
 from TechCrunch, Inc42, YourStory and the Hacker News front page, each with one line from
 the publisher (or a short AI line if an LLM is set). Both refresh daily with the startups.
 Details: [docs/opportunities-and-news.md](docs/opportunities-and-news.md).
+
+## Tracker and alerts
+
+The **Tracker** tab follows each job from Saved to Applied, Screening, Interview and
+Offer. After you click Apply, it asks "Did you apply?", and after 7 quiet days it reminds
+you to follow up, with a short draft. For alerts, the hourly GitHub run sends a
+**Telegram** message for strong new matches once you add a bot token, a chat id and your
+profile as repository secrets. The site can also show browser notifications while it's
+open. Setup: [docs/alerts.md](docs/alerts.md).
 
 ## Resume tailoring
 

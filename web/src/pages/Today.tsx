@@ -1,4 +1,4 @@
-import { ArrowRight, Briefcase, CalendarClock, Globe2, ListChecks, MapPin, Rocket, Sunrise } from 'lucide-react'
+import { ArrowRight, Briefcase, CalendarClock, Globe2, MailCheck, MapPin, Rocket, Sunrise } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 import { JobRow } from '../components/JobRow'
 import { PageHeader } from '../components/Page'
@@ -10,6 +10,7 @@ import { closingSoon, CLOSING_DAYS, daysLeft, farAway, nextDate, rankOpportuniti
 import { keepMatches, sortJobs } from '../lib/rank'
 import { applyProfile, isHiring, money, rankStartups, STAGE_LABEL } from '../lib/startups'
 import { countBy, perDay, summary, topCompanies } from '../lib/stats'
+import { daysSince, followUpDraft, followUpsDue, markFollowedUp, type TrackerStore } from '../lib/tracker'
 import { jobsHref } from '../routes'
 import { NewsRow } from './News'
 import type { PageProps } from './types'
@@ -89,7 +90,64 @@ function TypeMeters({ counts, total }: { counts: Record<string, number>; total: 
   )
 }
 
-const NEXT = [{ icon: ListChecks, title: 'Application tracker', text: 'Saved, applied, interview and offer in one board.' }]
+/** Applications with no news for N days, each with a short follow-up email to copy. */
+function FollowUps({ tracker, now, name }: { tracker: TrackerStore; now: Date; name: string }) {
+  const [open, setOpen] = useState<string | null>(null)
+  const due = followUpsDue(tracker.data, now).slice(0, 4)
+  if (!due.length) return null
+  return (
+    <Card>
+      <CardHeader
+        title="Follow up"
+        sub={`No news for ${tracker.data.followUpDays}+ days`}
+        action={
+          <a href="#/tracker" className="text-[13px] font-semibold text-brand hover:underline">
+            Tracker
+          </a>
+        }
+      />
+      <ul className="px-2 pb-3">
+        {due.map((it) => (
+          <li key={it.id} className="rounded-lg px-3 py-2">
+            <div className="flex items-start gap-3">
+              <span className="grid size-7 shrink-0 place-items-center rounded-lg bg-fresh-soft text-fresh-ink">
+                <MailCheck className="size-4" aria-hidden />
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="block truncate text-sm font-medium text-ink-2">{it.title}</span>
+                <span className="block truncate text-xs text-muted">
+                  {it.company} · applied {daysSince(it.applied_at, now)} days ago
+                </span>
+              </span>
+            </div>
+            <div className="mt-1.5 flex gap-3 pl-10 text-[13px] font-medium">
+              <button
+                type="button"
+                onClick={() => setOpen(open === it.id ? null : it.id)}
+                className="text-brand hover:underline"
+                aria-expanded={open === it.id}
+              >
+                {open === it.id ? 'Hide draft' : 'Draft email'}
+              </button>
+              <button type="button" onClick={() => tracker.update((t) => markFollowedUp(t, it.id, new Date()))} className="text-muted hover:text-ink">
+                Done
+              </button>
+            </div>
+            {open === it.id && (
+              <textarea
+                readOnly
+                value={followUpDraft(it, name)}
+                aria-label={`Follow-up email for ${it.title}`}
+                rows={9}
+                className="mt-2 w-full rounded-lg border border-line bg-subtle p-2 text-[13px] text-ink-2"
+              />
+            )}
+          </li>
+        ))}
+      </ul>
+    </Card>
+  )
+}
 
 /** Deadlines in the next two weeks, or failing that the next few dates coming up. */
 function ClosingSoon({ opportunities, now, profile }: Pick<PageProps, 'opportunities' | 'now' | 'profile'>) {
@@ -204,7 +262,7 @@ function HiddenStartups({ startups, profile }: Pick<PageProps, 'startups' | 'pro
   )
 }
 
-export function Today({ feed, now, saved, hidden, openJob, profile, scored, startups, opportunities, news }: PageProps) {
+export function Today({ feed, now, saved, hidden, openJob, profile, scored, startups, opportunities, news, tracker }: PageProps) {
   const [view, setView] = useState<View>(profile ? 'match' : 'all')
   const visible = feed.jobs.filter((j) => !hidden.items.has(j.id))
   const s = summary(visible, now)
@@ -315,25 +373,10 @@ export function Today({ feed, now, saved, hidden, openJob, profile, scored, star
               {!companies.length && <li className="px-3 py-2 text-sm text-muted">No new roles yet.</li>}
             </ul>
           </Card>
+          <FollowUps tracker={tracker} now={now} name={profile?.name ?? ''} />
           <ClosingSoon opportunities={opportunities} now={now} profile={profile} />
           <HiddenStartups startups={startups} profile={profile} />
           <TechToday news={news} now={now} />
-          <Card>
-            <CardHeader title="Coming next" />
-            <ul className="space-y-1 px-2 pb-3">
-              {NEXT.map(({ icon: Icon, title, text }) => (
-                <li key={title} className="flex items-start gap-3 rounded-lg px-3 py-2">
-                  <span className="grid size-7 shrink-0 place-items-center rounded-lg bg-subtle text-muted">
-                    <Icon className="size-4" aria-hidden />
-                  </span>
-                  <span>
-                    <span className="block text-sm font-medium text-ink-2">{title}</span>
-                    <span className="block text-xs text-muted">{text}</span>
-                  </span>
-                </li>
-              ))}
-            </ul>
-          </Card>
         </div>
       </div>
     </div>

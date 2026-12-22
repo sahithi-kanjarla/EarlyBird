@@ -19,7 +19,7 @@ export const PAGES: PageInfo[] = [
   { id: 'startups', label: 'Startups', icon: Rocket, group: 'main', blurb: 'Hidden startups: small, quiet, real, with their open roles and founders.' },
   { id: 'programs', label: 'Opportunities', icon: Award, group: 'main', blurb: 'GSoC, Outreachy, LFX, hackathons and good first issues, with deadlines.' },
   { id: 'news', label: 'Tech news', icon: Newspaper, group: 'main', blurb: 'Eight to ten headlines a day, one line each.' },
-  { id: 'tracker', label: 'Tracker', icon: ListChecks, group: 'soon', blurb: 'Saved, applied, interview and offer stages in one board.' },
+  { id: 'tracker', label: 'Tracker', icon: ListChecks, group: 'main', blurb: 'Saved, applied, interview and offer stages in one board.' },
   { id: 'profile', label: 'Profile', icon: UserRound, group: 'account', blurb: 'Your locations, roles and skills, used to rank jobs.' },
 ]
 

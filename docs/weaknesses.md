@@ -86,3 +86,24 @@ have in mind. Tick items off here as they are done.
 - [ ] **Tectonic isn't tested here** (its downloads are blocked in this cloud); pdflatex is.
 - [ ] **The API key is stored in localStorage**, readable by anyone using that browser.
   The page says to use a free-tier key.
+
+## Phase 8: Tracker and alerts
+
+- [ ] **The tracker lives in one browser.** Export and import move it, but there is no sync
+  between phone and laptop. Phase 9 (Gmail) can update stages from hiring-system emails.
+- [ ] **"Did you apply?" depends on the click.** An apply started from somewhere else (an
+  email, the company site) has to be added by hand from Saved.
+- [ ] **Alerts see a job at the next hourly run.** GitHub can delay scheduled runs at busy
+  times, so "about an hour" isn't a guarantee. A missed hour is covered because "new"
+  means first seen in the last 2 hours.
+- [ ] **Alerts use the pipeline's matcher; the site uses the web matcher.** They agree on
+  the jobs tried (57% for the same job), but they are two copies of the same rules.
+  Skills learned on the site (saves and hides) don't reach the alerts.
+- [ ] **The profile must be pasted into a GitHub secret** and updated there whenever it
+  changes on the site.
+- [ ] **Browser notifications only work with the site open**; there's no push service.
+- [ ] **Not tested with a real Telegram bot here** (no token in this cloud). Sending and
+  `--setup` are tested against Telegram's documented responses.
+- [ ] **A failed Telegram send is not retried** until a job is new again. The step logs
+  the error, and the job isn't marked as sent, so the next hour tries again while it is
+  still within 2 hours.

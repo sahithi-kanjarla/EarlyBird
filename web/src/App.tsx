@@ -21,6 +21,10 @@ import { Programs } from './pages/Programs'
 import { Startups } from './pages/Startups'
 import { Today } from './pages/Today'
 import { PAGES, parseRoute } from './routes'
+import { ApplyPrompt } from './components/ApplyPrompt'
+import { notifyNew } from './lib/notify'
+import { move, rememberApplyClick, syncSaved, takePendingApply, useTracker, type JobSnapshot } from './lib/tracker'
+import { Tracker } from './pages/Tracker'
 import type { Feed, Job } from './types'
 import { useFeed } from './useFeed'
 
@@ -63,6 +67,8 @@ export default function App() {
   const startups = useStartups()
   const opportunities = useOpportunities()
   const news = useNews()
+  const tracker = useTracker()
+  const [askApplied, setAskApplied] = useState<JobSnapshot | null>(null)
   const [now, setNow] = useState(() => new Date())
   const route = parseRoute(hash)
   const page = PAGES.find((p) => p.id === route.page)!
@@ -112,12 +118,60 @@ export default function App() {
     () => scoreAll(readyFeed?.jobs ?? [], readyFeed?.companies ?? {}, profileStore.profile, learned.weights, new Date(hourKey * 3_600_000)),
     [readyFeed, profileStore.profile, learned.weights, hourKey],
   )
+  // Tracker: saved jobs appear in its Saved column; it keeps a copy of each job.
+  const snapshots = useMemo(() => {
+    const m = new Map<string, JobSnapshot>()
+    for (const j of readyFeed?.jobs ?? []) {
+      const company = readyFeed?.companies[j.company_id]?.name ?? j.company_id
+      m.set(j.id, {
+        id: j.id,
+        title: j.title,
+        company,
+        apply_url: j.apply_url,
+        location: j.locations?.slice(0, 2).join(', '),
+      })
+    }
+    return m
+  }, [readyFeed])
+  useEffect(() => {
+    if (readyFeed) tracker.update((t) => syncSaved(t, savedSet.items, snapshots, new Date()))
+  }, [readyFeed, savedSet.items, snapshots, tracker])
+
+  // "Did you apply?": remember a click on any job's Apply link, ask when the tab is back.
+  useEffect(() => {
+    const byUrl = new Map([...snapshots.values()].map((s) => [s.apply_url, s]))
+    const onClick = (e: MouseEvent) => {
+      const a = (e.target as Element | null)?.closest?.('a')
+      const s = a ? byUrl.get(a.getAttribute('href') ?? '') : undefined
+      if (s && (tracker.data.items[s.id]?.stage ?? 'saved') === 'saved') rememberApplyClick(s, new Date())
+    }
+    const onBack = () => {
+      if (document.visibilityState !== 'visible') return
+      const p = takePendingApply(new Date())
+      if (p) setAskApplied(p)
+    }
+    document.addEventListener('click', onClick, true)
+    document.addEventListener('visibilitychange', onBack)
+    window.addEventListener('focus', onBack)
+    return () => {
+      document.removeEventListener('click', onClick, true)
+      document.removeEventListener('visibilitychange', onBack)
+      window.removeEventListener('focus', onBack)
+    }
+  }, [snapshots, tracker.data.items])
+
+  // Browser notification for strong new matches (if turned on), when the feed (re)loads.
+  useEffect(() => {
+    if (ready && !ready.sample) notifyNew(ready.feed.jobs, scored, new Date(), (j) => ready.feed.companies[j.company_id]?.name ?? j.company_id)
+  }, [ready, scored])
+
   const nav: NavInfo = {
     page: route.page,
     now,
     counts: {
       jobs: ready ? ready.feed.jobs.filter((j) => isFresh(j, 24, now) && !hidden.items.has(j.id) && scored.get(j.id)?.match?.ok !== false).length : undefined,
       saved: saved.items.size,
+      tracker: Object.values(tracker.data.items).filter((t) => t.stage !== 'saved' && t.stage !== 'rejected').length || undefined,
     },
     feed: ready ? { generatedAt: ready.feed.generated_at, companies: Object.keys(ready.feed.companies).length, sample: ready.sample } : undefined,
   }
@@ -137,7 +191,19 @@ export default function App() {
       </Card>
     )
   } else {
-    const props = { feed: feed.feed, now, saved, hidden, openJob, profile: profileStore.profile, scored, startups, opportunities, news }
+    const props = {
+      feed: feed.feed,
+      now,
+      saved,
+      hidden,
+      openJob,
+      profile: profileStore.profile,
+      scored,
+      startups,
+      opportunities,
+      news,
+      tracker,
+    }
     if (route.page === 'today') body = <Today {...props} />
     else if (route.page === 'posts') body = <Posts {...props} />
     else if (route.page === 'profile') body = <Profile store={profileStore} learned={learned} />
@@ -146,6 +212,7 @@ export default function App() {
     else if (route.page === 'startups') body = <Startups {...props} />
     else if (route.page === 'programs') body = <Programs {...props} />
     else if (route.page === 'news') body = <News {...props} />
+    else if (route.page === 'tracker') body = <Tracker tracker={tracker} now={now} />
     else body = <Soon page={page} />
   }
 
@@ -168,6 +235,16 @@ export default function App() {
         onClose={closeJob}
         scored={open ? scored.get(open.id) : undefined}
       />
+      {askApplied && (
+        <ApplyPrompt
+          job={askApplied}
+          onYes={() => {
+            tracker.update((t) => move(t, askApplied.id, 'applied', new Date(), askApplied))
+            setAskApplied(null)
+          }}
+          onNo={() => setAskApplied(null)}
+        />
+      )}
     </div>
   )
 }

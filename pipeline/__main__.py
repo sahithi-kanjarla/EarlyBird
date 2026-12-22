@@ -22,6 +22,7 @@ STARTUPS_FILE = DATA_DIR / "startups.json"
 OPPORTUNITIES_LIST = DATA_DIR / "opportunities.yaml"
 OPPORTUNITIES_FILE = DATA_DIR / "opportunities.json"
 NEWS_FILE = DATA_DIR / "news.json"
+ALERTS_STATE = DATA_DIR / "state" / "alerts.json"
 
 
 def cmd_info(_: argparse.Namespace) -> int:
@@ -342,6 +343,68 @@ def cmd_serve(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_alerts(args: argparse.Namespace) -> int:
+    """Telegram message for strong fresh matches; --setup finds your chat id."""
+    import os
+
+    import httpx
+
+    from pipeline import alerts
+    from pipeline.profile import load_profile
+
+    load_settings()  # reads .env
+    token = os.getenv("TELEGRAM_BOT_TOKEN", "").strip()
+    chat_id = os.getenv("TELEGRAM_CHAT_ID", "").strip()
+    with httpx.Client(timeout=20) as client:
+        if args.setup:
+            if not token:
+                print("Set TELEGRAM_BOT_TOKEN first (from @BotFather), then message your bot.")
+                return 1
+            try:
+                found = alerts.chats(client, token)
+            except RuntimeError as e:
+                print(f"{e}. Check the token from @BotFather.")
+                return 1
+            if not found:
+                print(
+                    "No messages yet. Send your bot any message in Telegram, then run this again."
+                )
+            for cid, name in found:
+                print(f"TELEGRAM_CHAT_ID={cid}   ({name})")
+            return 0
+        profile, notes = load_profile(args.profile)
+        if profile is None:
+            print(f"No profile at {args.profile}: no alerts. ({'; '.join(notes)})")
+            return 0
+        feed = json.loads(FEED_FILE.read_text(encoding="utf-8"))
+        now = (
+            datetime.fromisoformat(feed["generated_at"]) if args.at_feed_time else datetime.now(UTC)
+        )
+        min_score = args.min_score or int(os.getenv("ALERT_MIN_SCORE") or 70)
+        sent = alerts.load_sent(ALERTS_STATE, now)
+        found = alerts.pick(feed, profile, now, sent, min_score)
+        print(f"Strong fresh matches (score >= {min_score}): {len(found)}")
+        for a in found:
+            print(f"  {a.match.score:>3}  {a.job['title'][:60]} | {a.company}")
+        if not found:
+            return 0
+        text = alerts.message(found, os.getenv("JOBSCOOP_SITE", "").strip())
+        if args.dry_run or not (token and chat_id):
+            print("" if args.dry_run else "No TELEGRAM_BOT_TOKEN / TELEGRAM_CHAT_ID: not sent.")
+            print(text)
+            return 0
+        try:
+            alerts.send(client, token, chat_id, text, silent=alerts.quiet(now))
+        except (RuntimeError, httpx.HTTPError) as e:
+            print(f"Not sent: {e}. These jobs will be tried again next run.")
+            return 1
+    stamp = now.isoformat(timespec="seconds")
+    sent.update({a.job["id"]: stamp for a in found})
+    alerts.save_sent(ALERTS_STATE, sent)
+    print(f"Sent to Telegram{' (silently, night time)' if alerts.quiet(now) else ''}.")
+    return 0
+
+
 def cmd_check(args: argparse.Namespace) -> int:
     from pipeline import discover as d
     from pipeline.http import PoliteClient
@@ -421,6 +484,13 @@ def build_parser() -> argparse.ArgumentParser:
     tp.add_argument("--no-llm", action="store_true", help="rules only, no LLM rewording")
     tp.add_argument("--no-pdf", action="store_true", help="write .tex only")
     tp.set_defaults(func=cmd_tailor)
+    ap = sub.add_parser("alerts", help="Telegram alert for strong fresh matches")
+    ap.add_argument("--profile", type=Path, default=PROFILE_FILE)
+    ap.add_argument("--min-score", type=int, default=0, help="default ALERT_MIN_SCORE or 70")
+    ap.add_argument("--dry-run", action="store_true", help="print the message, don't send")
+    ap.add_argument("--setup", action="store_true", help="find your TELEGRAM_CHAT_ID")
+    ap.add_argument("--at-feed-time", action="store_true", help="judge freshness as of the feed")
+    ap.set_defaults(func=cmd_alerts)
     sp = sub.add_parser("serve", help="local API for the Tailor button (127.0.0.1)")
     sp.add_argument("--port", type=int, default=8765)
     sp.add_argument("--no-llm", action="store_true")
