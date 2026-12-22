@@ -112,6 +112,12 @@ def _lists(path: Path = SIGNALS_FILE) -> tuple[frozenset[str], frozenset[str], f
     return low(data.get("service")), low(data.get("famous")), low(data.get("product"))
 
 
+@lru_cache(maxsize=2)
+def _agencies(path: Path = SIGNALS_FILE) -> frozenset[str]:
+    data = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
+    return frozenset(n.lower() for n in data.get("agency") or [])
+
+
 def _listed(company: Company, names: frozenset[str]) -> bool:
     name = company.name.lower().strip()
     if name in names:
@@ -143,6 +149,19 @@ def is_agency(texts: list[str]) -> bool:
     jobs only)."""
     hits = sum(bool(FOR_A_CLIENT.search(plain_letters(t))) for t in texts)
     return hits >= AGENCY_POSTS and hits >= AGENCY_SHARE * len(texts)
+
+
+# "RM Staffing B.V.", "Kendrick Recruitment": the name says it, whatever the posts say.
+AGENCY_NAME = re.compile(
+    r"\b(staffing|recruit(ment|ers|ing)|manpower|head\s?hunt(ers?|ing)|talent solutions)\b"
+    r"|\bstaff$",
+    re.I,
+)
+
+
+def named_agency(company: Company) -> bool:
+    """A staffing agency by its name, or by our own short list (`agency:` in the signals file)."""
+    return bool(AGENCY_NAME.search(company.name)) or _listed(company, _agencies())
 
 
 def is_famous(company: Company) -> bool:

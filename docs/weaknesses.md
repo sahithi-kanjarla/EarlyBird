@@ -188,3 +188,13 @@ have in mind. Tick items off here as they are done.
 - [ ] **The message to a startup is a draft from rules.** It quotes the startup's own one-liner
   and a pitch from your files; the reason you like them is left as a [bracket] for you.
 - [ ] **No reply tracking for startups you write to.** Add them to the tracker by hand.
+
+## Companies found on 2026-12-22
+
+- [ ] **3,900 leads are still unread.** The big check hit its 4.5 hour limit; the daily run takes
+  up to 1,500 a day.
+- [ ] **Some company names are just the address of their board** ("Thf", "Astpl", "Aga"): Keka does
+  not give a name, and those companies have no website we could confirm.
+- [ ] **25 random new companies were read by hand**: no scams, no staffing agencies. An agency that
+  neither says so in its name nor writes "our client" still gets through (GeekSoft Consulting
+  might be one).
