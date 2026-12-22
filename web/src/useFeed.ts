@@ -24,8 +24,23 @@ async function loadRealFeed(): Promise<Feed> {
   }
 }
 
+const REFRESH_MS = 30 * 60_000
+
 export function useFeed(): FeedState {
   const [state, setState] = useState<FeedState>({ status: 'loading' })
+  // Reload the real feed when the tab comes back after a while (it updates hourly).
+  useEffect(() => {
+    let loadedAt = Date.now()
+    const onFocus = () => {
+      if (Date.now() - loadedAt < REFRESH_MS) return
+      loadedAt = Date.now()
+      loadRealFeed()
+        .then((feed) => setState((old) => (old.status === 'ready' && old.sample ? old : { status: 'ready', feed, sample: false })))
+        .catch(() => {})
+    }
+    window.addEventListener('focus', onFocus)
+    return () => window.removeEventListener('focus', onFocus)
+  }, [])
   useEffect(() => {
     loadRealFeed()
       .then((feed) => setState({ status: 'ready', feed, sample: false }))

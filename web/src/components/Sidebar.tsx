@@ -89,14 +89,16 @@ function SidebarBody({ info, collapsed, onNavigate }: { info: NavInfo; collapsed
     <>
       <nav aria-label="Sections" className={cx('flex flex-1 flex-col gap-6 pt-3', collapsed ? 'px-3' : 'overflow-y-auto px-3')}>
         <div className="space-y-0.5">{group('main')}</div>
-        <div>
-          {collapsed ? (
-            <div className="mx-2 mb-2 border-t border-line" aria-hidden />
-          ) : (
-            <p className="px-3 pb-1.5 text-[11px] font-semibold tracking-wider text-faint uppercase">Coming next</p>
-          )}
-          <div className="space-y-0.5">{group('soon')}</div>
-        </div>
+        {PAGES.some((p) => p.group === 'soon') && (
+          <div>
+            {collapsed ? (
+              <div className="mx-2 mb-2 border-t border-line" aria-hidden />
+            ) : (
+              <p className="px-3 pb-1.5 text-[11px] font-semibold tracking-wider text-faint uppercase">Coming next</p>
+            )}
+            <div className="space-y-0.5">{group('soon')}</div>
+          </div>
+        )}
       </nav>
       <div className="space-y-2 p-3">
         {!collapsed && <FeedStatus info={info} />}

@@ -1,3 +1,4 @@
+import { AlertsSetup } from '../components/AlertsSetup'
 import { ClipboardPaste, Download, FileUp, RotateCcw, Trash2, Upload } from 'lucide-react'
 import { useRef, useState, type ReactNode } from 'react'
 import { PageHeader } from '../components/Page'
@@ -359,6 +360,7 @@ export function Profile({ store, learned }: { store: ProfileStore; learned: Lear
       </div>
 
       <TailorSetup />
+      <AlertsSetup />
 
       <Card className="flex flex-wrap items-center justify-between gap-3 px-5 py-4">
         <p className="text-sm text-muted">

@@ -1,3 +1,4 @@
+import type { TrackerStore } from '../lib/tracker'
 import type { NewsState } from '../lib/news'
 import type { OpportunitiesState } from '../lib/opportunities'
 import type { Profile } from '../lib/profile'
@@ -18,4 +19,5 @@ export interface PageProps {
   startups: StartupsState
   opportunities: OpportunitiesState
   news: NewsState
+  tracker: TrackerStore
 }
