@@ -1,5 +1,6 @@
 import type { Profile } from '../lib/profile'
 import type { Scored } from '../lib/rank'
+import type { StartupsState } from '../lib/startups'
 import type { StoredSet } from '../lib/store'
 import type { Feed, Job } from '../types'
 
@@ -12,4 +13,5 @@ export interface PageProps {
   openJob: (job: Job) => void
   profile: Profile | null
   scored: Map<string, Scored>
+  startups: StartupsState
 }

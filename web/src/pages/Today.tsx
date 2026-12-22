@@ -7,6 +7,7 @@ import { cx } from '../lib/cx'
 import { DEFAULT_FILTERS, filterJobs } from '../lib/filter'
 import { isFresh, sinceLabel } from '../lib/fresh'
 import { keepMatches, sortJobs } from '../lib/rank'
+import { applyProfile, isHiring, money, rankStartups, STAGE_LABEL } from '../lib/startups'
 import { countBy, perDay, summary, topCompanies } from '../lib/stats'
 import { jobsHref } from '../routes'
 import type { PageProps } from './types'
@@ -87,7 +88,6 @@ function TypeMeters({ counts, total }: { counts: Record<string, number>; total: 
 }
 
 const NEXT = [
-  { icon: Rocket, title: 'Hidden startups', text: 'Funded teams that hire quietly.' },
   { icon: Award, title: 'Programs closing soon', text: 'GSoC, Outreachy, LFX and more.' },
   { icon: Newspaper, title: 'Tech today', text: 'Eight headlines, one line each.' },
 ]
@@ -100,7 +100,47 @@ const VIEW_TEXT: Record<View, [string, string]> = {
   all: ['Freshest roles', 'Posted in the last 48 hours, newest first'],
 }
 
-export function Today({ feed, now, saved, hidden, openJob, profile, scored }: PageProps) {
+function HiddenStartups({ startups, profile }: Pick<PageProps, 'startups' | 'profile'>) {
+  if (startups.status !== 'ready') return null
+  const top = rankStartups(applyProfile(startups.data.startups, profile), profile)
+    .filter((s) => s.hidden)
+    .slice(0, 4)
+  return (
+    <Card>
+      <CardHeader
+        title="Hidden startups"
+        sub={startups.sample ? 'Sample data' : 'Small, quiet and real'}
+        action={
+          <a href="#/startups" className="text-[13px] font-semibold text-brand hover:underline">
+            See all
+          </a>
+        }
+      />
+      <ul className="px-2 pb-3">
+        {top.map((s) => (
+          <li key={s.id}>
+            <a href="#/startups" className="flex items-start gap-3 rounded-lg px-3 py-2 hover:bg-subtle">
+              <span className="grid size-7 shrink-0 place-items-center rounded-lg bg-fresh-soft text-fresh-ink">
+                <Rocket className="size-4" aria-hidden />
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="block truncate text-sm font-medium text-ink-2">{s.name}</span>
+                <span className="block truncate text-xs text-muted">
+                  {[s.stage && (STAGE_LABEL[s.stage] ?? s.stage), money(s.total_raised_usd), s.team_size && `${s.team_size} people`, isHiring(s) && 'hiring', s.location]
+                    .filter(Boolean)
+                    .join(' · ')}
+                </span>
+              </span>
+            </a>
+          </li>
+        ))}
+        {!top.length && <li className="px-3 py-2 text-sm text-muted">None found yet.</li>}
+      </ul>
+    </Card>
+  )
+}
+
+export function Today({ feed, now, saved, hidden, openJob, profile, scored, startups }: PageProps) {
   const [view, setView] = useState<View>(profile ? 'match' : 'all')
   const visible = feed.jobs.filter((j) => !hidden.items.has(j.id))
   const s = summary(visible, now)
@@ -211,6 +251,7 @@ export function Today({ feed, now, saved, hidden, openJob, profile, scored }: Pa
               {!companies.length && <li className="px-3 py-2 text-sm text-muted">No new roles yet.</li>}
             </ul>
           </Card>
+          <HiddenStartups startups={startups} profile={profile} />
           <Card>
             <CardHeader title="Coming next" />
             <ul className="space-y-1 px-2 pb-3">

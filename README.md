@@ -27,6 +27,7 @@ uv run python -m pipeline discover          # collect new boards to check (weekl
 uv run python -m pipeline check             # check 300 of them -> data/companies.yaml
 uv run python -m pipeline jobs --fresh 24   # fetch jobs -> data/jobs.json, print fresh ones
 uv run python -m pipeline match --top 20    # rank them against profile/profile.yaml
+uv run python -m pipeline startups          # hidden startups -> data/startups.json (docs/startups.md)
 
 cd web && npm install && npm run dev   # http://localhost:5173
 ```
@@ -39,6 +40,14 @@ everything. Company lists come partly from the career-ops employer registry
 
 Optional settings go in `.env` (see `.env.example`). Must-have companies go in the
 `watchlist:` section of `profile/profile.yaml` (see `profile.example/`).
+
+## Hidden startups
+
+The Startups page lists young companies from funding news, SEC Form D filings and
+accelerator portfolios, and marks the hidden ones: small, quiet, and with a sign they are
+real (a reported round, a filing, open roles). A daily workflow refreshes
+`data/startups.json`. No API key or LLM is needed; set `JOBSCOOP_CONTACT` to also read
+SEC filings. Sources, rules and weak spots: [docs/startups.md](docs/startups.md).
 
 ## Your profile
 
