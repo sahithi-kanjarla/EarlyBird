@@ -14,7 +14,7 @@ export interface PageInfo {
 export const PAGES: PageInfo[] = [
   { id: 'today', label: 'Overview', icon: LayoutGrid, group: 'main', blurb: 'What opened since you last looked.' },
   { id: 'jobs', label: 'Jobs', icon: Briefcase, group: 'main', blurb: 'Roles straight from company careers pages.' },
-  { id: 'posts', label: 'Hiring posts', icon: Megaphone, group: 'main', blurb: 'LinkedIn and X hiring posts, checked against careers pages.' },
+  { id: 'posts', label: 'Hiring posts', icon: Megaphone, group: 'main', blurb: 'Live posts from founders and teams who say they are hiring.' },
   { id: 'saved', label: 'Saved', icon: Bookmark, group: 'main', blurb: 'Jobs you bookmarked, kept in this browser.' },
   { id: 'startups', label: 'Startups', icon: Rocket, group: 'main', blurb: 'Hidden startups: small, quiet, real, with their open roles and founders.' },
   { id: 'programs', label: 'Opportunities', icon: Award, group: 'main', blurb: 'GSoC, Outreachy, LFX, hackathons and good first issues, with deadlines.' },

@@ -14,21 +14,22 @@ async function load<T>(url: string): Promise<T | null> {
   }
 }
 
-/** A pipeline file next to jobs.json (e.g. "news.json"), or the bundled fictional sample
- *  when the pipeline has not made it yet. */
-export function useDataFile<T>(name: string, sampleUrl: string): DataState<T> {
+/** A pipeline file next to jobs.json (e.g. "news.json"). When the pipeline has not made it
+ *  yet: the bundled fictional sample, or `empty` for files that have no sample. `empty`
+ *  must be a constant, so the effect does not run again on every render. */
+export function useDataFile<T>(name: string, sampleUrl: string | null, empty?: T): DataState<T> {
   const [state, setState] = useState<DataState<T>>({ status: 'loading' })
   useEffect(() => {
     let live = true
     ;(async () => {
       const real = await load<T>(new URL(name, new URL(FEED_URL, window.location.href)).href)
-      const data = real ?? (await load<T>(sampleUrl))
+      const data = real ?? (sampleUrl ? await load<T>(sampleUrl) : empty)
       if (!data) throw new Error(`no ${name}`)
-      if (live) setState({ status: 'ready', data, sample: !real })
+      if (live) setState({ status: 'ready', data, sample: !real && !!sampleUrl })
     })().catch((e: Error) => live && setState({ status: 'error', message: e.message }))
     return () => {
       live = false
     }
-  }, [name, sampleUrl])
+  }, [name, sampleUrl, empty])
   return state
 }

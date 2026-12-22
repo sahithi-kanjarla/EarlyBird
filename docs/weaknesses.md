@@ -127,3 +127,14 @@ have in mind. Tick items off here as they are done.
   the script is your own copy, not a published app.
 - [ ] **The tracker still lives in one browser.** Each browser that has the link applies
   the same emails, so phone and laptop agree on stages from email, but not on manual moves.
+
+## Hiring posts
+
+- [ ] **Tavily, Exa and Reddit are untested with real keys.** They follow each API's
+  documented shape. Check the first run's summary in the Actions tab after adding a key.
+- [ ] **Exa is off by default**: its public terms do not allow showing results without its
+  written OK.
+- [ ] **Reddit may refuse a key.** New API apps need Reddit's approval.
+- [ ] **Search engines see only some public posts**, often hours or days late, so this is not
+  every LinkedIn or X hiring post. The one-click searches on the page cover the rest.
+- [ ] **Company and role are read by rules**, so some rows say "Company named in the post".

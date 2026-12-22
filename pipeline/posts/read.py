@@ -1,0 +1,349 @@
+"""Turn a raw post into a row, or say why it is dropped. Rules only, no AI.
+
+Dropped: job seekers, staffing agencies, posts that ask for money, posts with no date or
+no role we cover, and jobs tied to a place outside India (remote ones stay unless they
+name another region)."""
+
+from __future__ import annotations
+
+import hashlib
+import re
+from datetime import UTC, datetime, timedelta
+
+from pipeline.enrich import min_years, skills_in
+from pipeline.posts.dates import date_in_url
+from pipeline.posts.model import Post, RawPost
+from pipeline.region import INDIA
+from pipeline.rules import load_rules
+from pipeline.text import html_to_text
+
+# A monthly "Who is hiring?" thread stays current for its month; other posts go stale fast.
+MAX_AGE = {"hn": timedelta(days=31)}
+DEFAULT_AGE = timedelta(days=14)
+
+
+def _rx(*parts: str) -> re.Pattern[str]:
+    return re.compile("|".join(parts), re.I)
+
+
+HIRING = _rx(
+    r"\b(?:we(?:'re| are)|i(?:'m| am)|is|are|now|actively|also|still)\s+(?:\w+\s+)?hiring\b",
+    r"\bhiring\s*(?:[:!|\]\-–—]|for\b|an?\b|our\b|now\b|alert\b|founding|software|senior|junior|"
+    r"full|back|front|ai\b|ml\b|sde|freshers?\b|interns?\b|engineers?|developers?)",
+    r"#(?:we(?:are)?)?hiring\b",
+    r"\bjoin (?:our|the|my) (?:\w+ )?team\b",
+    r"\blooking for (?:an? |our |some |\d+ )?(?:\w+[ -]){0,4}"
+    r"(?:engineers?|developers?|interns?|generalists?|scientists?)\b",
+    r"\bopen (?:roles?|positions?)\b",
+    r"\bwe(?:'re| are) (?:building (?:out )?(?:the|our) team|growing (?:the|our) team)\b",
+)
+SEEKER = _rx(
+    r"#?open\s?to\s?work\b",
+    r"\[\s*for\s*hire\s*\]",
+    r"\bfor hire\b",
+    r"\bhire me\b",
+    r"\bseeking (?:a |an |new |my )*(?:\w+ ){0,3}(?:role|job|opportunit|position|internship|work)",
+    r"\b(?:i am|i'm|i’m|currently|actively) (?:\w+ )?(?:looking|searching|open) (?:for|to) "
+    r"(?:a |an |any |my |new |full[- ]time |remote )*(?:\w+ ){0,3}"
+    r"(?:roles?|jobs?|opportunit\w+|positions?|internships?|work)\b",
+    r"\b(?:any|is any|if any)(?:one|body|\s?company|\s?startup)?(?: here)? (?:is )?hiring\b",
+    r"\bany (?:leads|referrals)\b",
+    r"\bneed a referral\b",
+    r"\bmy (?:resume|cv|portfolio)\b",
+    r"\bi was (?:laid off|let go)\b",
+)
+AGENCY = _rx(
+    r"\bstaffing\b",
+    r"\brecruit(?:ment|ing) (?:agency|firm|partner|consultan)",
+    r"\bplacement (?:agency|firm|consultan)",
+    r"\bour (?:esteemed |reputed |direct |us )?clients?\b.{0,40}\b(?:hiring|looking|seeking)",
+    r"\b(?:hiring|role|position|opening|requirement)s? (?:for|with) (?:our|a|one of our) "
+    r"(?:\w+ ){0,2}clients?\b",
+    r"\bon behalf of (?:our|a) client",
+    r"\bc2c\b|\bcorp[- ]to[- ]corp\b|\bw2 only\b|\bbench sales\b|\bthird[- ]party payroll\b",
+    r"\bend client\b|\bdirect client\b",
+)
+MONEY = _rx(
+    r"\b(?:registration|training|security|processing) (?:fee|deposit)",
+    r"\brefundable deposit\b",
+    r"\bearn (?:₹|rs\.?|\$)\s?\d+[\d,]* (?:per|a) (?:day|hour)\b",
+)
+CLOSED = _rx(
+    r"\bno longer accepting\b",
+    r"\bapplications? (?:are |is )?(?:now )?closed\b",
+    r"\b(?:role|position)s? (?:has been |have been |is |are |now )*(?:filled|closed)\b",
+)
+UNPAID = _rx(
+    r"\bunpaid\b",
+    r"\bequity[- ]only\b",
+    r"\bno (?:pay|salary|stipend)\b",
+    r"\bcommission[- ]only\b",
+)
+
+REMOTE = _rx(r"\bremote\b", r"\bwork from (?:home|anywhere)\b", r"\bwfh\b")
+OFFICE = re.compile(r"\bon-?site\b|\bhybrid\b|\bin[- ](?:person|office)\b", re.I)
+NOT_REMOTE = _rx(r"\b(?:no|not|non)[- ]remote\b", r"\bremote\s*[:=]?\s*no\b", r"\bon-?site only\b")
+WORLDWIDE = _rx(
+    r"\bworld-?wide\b",
+    r"\banywhere in the world\b",
+    r"\bremote[^|.\n]{0,25}\b(?:global(?:ly)?|anywhere|international|any time ?zone|apac|asia)\b",
+    r"\b(?:global(?:ly)?|fully distributed|anywhere)[^|.\n]{0,15}\bremote\b",
+)
+# Case matters: "US" is a country, "us" is not.
+_REGION = (
+    r"(?:U\.?S\.?A?\b|United States|North America|Americas|Canada|E\.?U\.?\b|Europe(?:an)?|"
+    r"U\.?K\.?\b|EMEA|LATAM|Latin America|Germany|France|Spain|Poland|Australia|Israel|CET|"
+    r"[EP]S?T\b|[EPC]T\b|Ireland|Netherlands|Switzerland|Brazil|Mexico|Japan|Singapore|NYC|SF\b)"
+)
+REGION_ONLY = re.compile(
+    rf"(?i:\bremote)[^|.\n]{{0,45}}\b{_REGION}|\b{_REGION}[^|.\n]{{0,20}}(?i:\bremote\b)|"
+    rf"\b{_REGION}[- ](?i:only|based|residents?|citizens?)\b|"
+    r"(?i:\b(?:must|need to) (?:be |live |reside )+(?:\w+ )?in the )(?:US|U\.S\.|UK|EU)\b|"
+    r"(?i:authorized to work in the )(?:US|U\.S\.|United States|UK)"
+)
+FOREIGN = re.compile(
+    rf"\b{_REGION}|\b(?:San Francisco|Bay Area|New York|Seattle|Austin|Boston|London|Berlin|"
+    r"Paris|Amsterdam|Toronto|Vancouver|Dublin|Sydney|Melbourne|Dubai|Tel Aviv|Los Angeles|"
+    r"Chicago|Denver|Palo Alto|Mountain View|Munich|Zurich|Stockholm|Barcelona|Madrid|Lisbon|"
+    r"Tokyo|Jakarta|Manila|Lagos|Nairobi|Pakistan|Lahore|Karachi|Philippines|UAE|Bangladesh)\b|"
+    r"\b[A-Z][A-Za-z]+, [A-Z]{2}\b"  # "Austin, TX"
+)
+
+# ---------- roles ----------
+
+_MOD = (
+    r"founding|senior|sr\.?|junior|jr\.?|lead|staff|principal|associate|software|full[- ]?stack|"
+    r"back[- ]?end|front[- ]?end|ai|ml|ai/ml|ml/ai|machine learning|deep learning|llms?|gen[- ]?ai|"
+    r"generative ai|agentic|data|product|platform|infra(?:structure)?|devops|cloud|mobile|android|"
+    r"ios|flutter|react(?:\.?js)?(?: native)?|next\.?js|node(?:\.?js)?|python|java(?:script)?|"
+    r"golang|go|rust|typescript|web|embedded|applied|research|forward[- ]deployed|solutions?|"
+    r"security|nlp|computer vision|systems?|distributed systems|robotics|c\+\+|\.net|ruby|rails|"
+    r"django|kotlin|swift|site reliability|graduate|trainee|summer|analytics|gen|quant|firmware"
+)
+_NOUN = (
+    r"(?:engineering |development |developer |engineer |science )?interns?(?:hips?)?|"
+    r"engineers?|developers?|scientists?|programmers?|architects?|analysts?"
+)
+ROLE = re.compile(
+    rf"(?<![\w/])((?:(?:{_MOD})[\s/&,-]+){{1,5}}(?:{_NOUN}))(?!\w)|"
+    r"\b(founder[’']?s?[’']? office(?: (?:intern|associate|analyst))?|chief of staff|"
+    r"sde(?:[- ]?(?:1|2|3|i{1,3}))?(?: interns?)?|swe interns?|"
+    r"members? of (?:the )?technical staff|"
+    r"(?:founding |startup |technical )generalist|associate product manager)\b",
+    re.I,
+)
+SKIP_KEYS = {"gtm", "product_manager", "qa"}
+SENIOR = _rx(r"\b(?:senior|sr\.?|lead|staff|principal|architect|sde[- ]?(?:3|iii))\b")
+FRESHER = _rx(
+    r"\bfreshers?\b", r"\bnew[- ]grads?\b", r"\binterns?(?:hips?)?\b", r"\b2026 (?:batch|grad)",
+    r"\bbatch (?:of )?2026\b", r"\bentry[- ]level\b", r"\b0\s?[-–]\s?[12]\s?(?:years?|yrs?)",
+    r"\bno experience (?:needed|required)\b",
+)  # fmt: skip
+_UPPER = {w: w.upper() for w in ("ai", "ml", "sde", "swe", "nlp", "llm", "ii", "iii")}
+_CASED = _UPPER | {
+    "ai/ml": "AI/ML",
+    "ml/ai": "ML/AI",
+    "genai": "GenAI",
+    "ios": "iOS",
+    "devops": "DevOps",
+    "fullstack": "Full-stack",
+    "typescript": "TypeScript",
+    "javascript": "JavaScript",
+    "of": "of",
+    ".net": ".NET",
+}
+
+
+_URL = re.compile(r"https?://\S+")
+
+
+def _tidy_role(text: str) -> str:
+    text = re.sub(r"\s+", " ", text.replace("’", "'")).strip(" ,/&-")
+    text = re.sub(r"(?i)\bsr\b\.?", "Senior", text)
+    text = re.sub(r"(?i)\bjr\b\.?", "Junior", text)
+    text = re.sub(
+        r"(?i)\b(engineer|developer|scientist|programmer|architect|analyst)s\b", r"\1", text
+    )
+    text = re.sub(r"(?i)\binterns?(hips?)?\b", "Intern", text)
+    out = [_CASED.get(w.lower(), w if w[:1].isupper() else w.capitalize()) for w in text.split()]
+    # An all-capitals post ("SOFTWARE ENGINEER") reads better in title case.
+    return " ".join(w.capitalize() if len(w) > 5 and w.isupper() else w for w in out)
+
+
+def _keys(role: str) -> list[str]:
+    """Role keys (data/match_rules.json); an intern title is judged by its field."""
+    low = role.lower()
+    keys = [r.key for r in load_rules().roles if r.title.search(low)]
+    if not keys and re.search(r"\b(?:engineer|developer|programmer|swe)", low):
+        keys = ["software"]
+    return [k for k in keys if k not in SKIP_KEYS]
+
+
+def roles_in(text: str) -> list[str]:
+    """Roles named in the text, tidied, in order, each once."""
+    out: dict[str, str] = {}
+    for m in ROLE.finditer(text):
+        role = _tidy_role(m.group(1) or m.group(2))
+        if _keys(role):
+            out.setdefault(re.sub(r"[^a-z]", "", role.lower()), role)
+    return list(out.values())
+
+
+# ---------- company and place ----------
+
+_NAME = r"([A-Z][\w&.'’-]*(?:\s+[A-Z][\w&.'’-]*){0,3})"
+_BEFORE_AT = r"(?i:hiring|build(?:ing)?|join(?: us)?|team|role|engineer|developer|intern)"
+COMPANY = [
+    re.compile(
+        rf"{_NAME}(?:\s+\((?:YC [A-Z]\d\d|[\w.]+)\))?\s+(?:[Ii]s|[Aa]re)\s+(?:\w+\s+)?[Hh]iring"
+    ),
+    re.compile(rf"{_BEFORE_AT} (?:at|@) {_NAME}"),
+    re.compile(rf"\b[Aa]t\s+{_NAME},?\s+(?:we|We)\b"),
+    re.compile(rf"(?i:company|organi[sz]ation|startup)\s*(?:name)?\s*[:\-–]\s*{_NAME}"),
+    re.compile(rf"\b[Jj]oin\s+{_NAME}"),
+]
+NOT_NAMES = {
+    "we", "i", "our", "the", "my", "this", "hiring", "dm", "apply", "linkedin", "india",
+    "remote", "bengaluru", "bangalore", "hyderabad", "pune", "mumbai", "delhi", "us", "ai",
+    "who", "now", "startup", "team", "company", "x", "twitter", "reddit", "he", "she", "they",
+    "everyone", "someone", "anyone", "yc", "it", "a", "an", "and", "hey", "please",
+}  # fmt: skip
+
+
+def company_in(text: str) -> str | None:
+    for pattern in COMPANY:
+        for m in pattern.finditer(text):
+            name = m.group(1).strip(" .,'’-")
+            words = name.split()
+            while words and words[-1].lower() in {
+                "is",
+                "are",
+                "we",
+                "as",
+                "to",
+                "and",
+                "in",
+                "for",
+            }:
+                words.pop()
+            name = " ".join(words)
+            if len(name) > 1 and name.lower() not in NOT_NAMES and not ROLE.search(name):
+                return name[:60]
+    return None
+
+
+def india_place(text: str) -> str | None:
+    """ "Bengaluru" or "Hyderabad, Pune" or "India": the places in India a text names."""
+    found = list(dict.fromkeys(m.group(0).title() for m in INDIA.finditer(text)))
+    cities = [c for c in found if c != "India"]
+    cities = list(dict.fromkeys("Bengaluru" if c == "Bangalore" else c for c in cities))
+    return ", ".join(cities[:2]) or (found[0] if found else None)
+
+
+# ---------- the whole post ----------
+
+
+def _hn_header(text: str) -> tuple[str | None, str]:
+    """ "Acme (YC S24) | Founding Engineer | Remote (India) | ..." -> (company, header)."""
+    head = text.split("\n", 1)[0]
+    if "|" not in head and len(re.findall(r"\s[–—-]\s", head)) >= 2:
+        head = re.sub(r"\s[–—-]\s", " | ", head)
+    if "|" not in head:
+        return None, ""
+    head = head[:300]  # some posts put everything in one paragraph
+    name = re.sub(r"\s*[(\[<].*|\s*https?:.*|\s+-\s.*", "", head.split("|")[0]).strip()
+    return (name[:60] or None), head
+
+
+def fingerprint(company: str | None, role: str, text: str) -> str:
+    """The same company and role is the same post, wherever it was shared; with no company
+    name, the same opening words are."""
+    if company:
+        base = re.sub(r"[^a-z0-9]", "", company.lower()) + "|" + re.sub(r"\W", "", role.lower())
+    else:
+        base = " ".join(re.findall(r"[a-z0-9]+", text.lower())[:25])
+    return hashlib.sha1(base.encode()).hexdigest()[:12]
+
+
+def read(raw: RawPost, now: datetime) -> tuple[Post | None, str]:
+    """(post, fingerprint), or (None, why it was dropped)."""
+    # Hacker News opens paragraphs with <p> and never closes them.
+    text = html_to_text(raw.text.replace("<p>", "\n")) if "<" in raw.text else raw.text.strip()
+    thread = raw.via == "hn"
+    company, head = _hn_header(text) if thread else (None, "")
+    if thread and not head:
+        return None, "no company line"
+    whole = f"{raw.title}\n{text}".strip()
+
+    posted = date_in_url(raw.url) or raw.posted_at
+    if not posted:
+        return None, "no date"
+    posted = posted.astimezone(UTC)
+    if now - posted > MAX_AGE.get(raw.site, DEFAULT_AGE):
+        return None, "too old"
+    if posted - now > timedelta(hours=2):
+        return None, "date in the future"
+    if SEEKER.search(whole):
+        return None, "job seeker"
+    if not thread and not HIRING.search(whole):
+        return None, "not a hiring post"
+    if AGENCY.search(whole):
+        return None, "agency"
+    if MONEY.search(whole):
+        return None, "asks for money"
+    if CLOSED.search(whole):
+        return None, "closed"
+    if UNPAID.search(whole):
+        return None, "unpaid"
+
+    # A thread post names its roles in its first line; the rest often names other people's.
+    roles = (roles_in(_URL.sub(" ", head)) if thread else roles_in(raw.title)) or roles_in(
+        _URL.sub(" ", whole)
+    )
+    if not roles:
+        return None, "no role we cover"
+    open_roles = [r for r in roles if not SENIOR.search(r)]
+    if SENIOR.search(roles[0]) and open_roles:
+        roles = [*open_roles, *(r for r in roles if r not in open_roles)]
+
+    where = head if thread else whole
+    india = india_place(where)
+    remote = bool(REMOTE.search(where)) and not NOT_REMOTE.search(where)
+    # "Remote (US or India)" is open to India, so India wins over a region limit.
+    wide = bool(WORLDWIDE.search(where))
+    if not india and not wide and REGION_ONLY.search(where):
+        return None, "another region only"
+    # "London | hybrid, partly remote" and "SF | onsite (remote for the right person)".
+    if remote and not wide and OFFICE.search(where) and FOREIGN.search(where):
+        remote = False
+    if not india and not remote and (thread or FOREIGN.search(where)):
+        return None, "outside India"
+
+    years = min_years(whole)
+    if not open_roles or (years is not None and years >= 3):
+        level = "senior"
+    elif FRESHER.search(whole) or years == 0:
+        level = "fresher"
+    else:
+        level = "open"
+    company = company or company_in(whole)
+    # Hacker News keeps the post number after "?"; elsewhere that part is only tracking.
+    address = raw.url if raw.site == "hn" else raw.url.split("?")[0]
+    post = Post(
+        id=hashlib.sha1(address.encode()).hexdigest()[:12],
+        site=raw.site,
+        via=raw.via,
+        url=raw.url,
+        role=roles[0],
+        more_roles=len(roles) - 1,
+        company=company,
+        place=india,
+        remote=remote,
+        remote_open=remote and (wide or bool(india)),
+        level=level,
+        keys=sorted({k for r in roles for k in _keys(r)}),
+        skills=skills_in(whole)[:8],
+        posted_at=posted,
+        found_at=now,
+    )
+    return post, fingerprint(company, roles[0], text)
