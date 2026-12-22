@@ -329,7 +329,8 @@ def test_commoncrawl_finds_freshteam_and_zoho_hosts(monkeypatch):
 
 def test_hosted_hiring_systems_are_never_a_company_website():
     with client() as c:
-        assert d.careers_page_with_jobs(c, "https://axmed.teamtailor.com", NOW) is None
+        site = lead("axmed.teamtailor.com", ats="site")
+        assert d.check_lead(c, site, NOW).company is None and site.status == "no_board"
     assert d._ignored("axmed.teamtailor.com") and d._ignored("lobox.com")
     assert d._ignored("altais.zohorecruit.eu") and d._ignored("acme.freshteam.com")
 

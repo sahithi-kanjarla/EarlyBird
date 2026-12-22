@@ -108,6 +108,12 @@ def _merge_job(state, job, first_fetch, closed_by_title, report, now) -> None:
         job.is_repost = old.is_repost
         job.baseline = old.baseline
         job.description = job.description or old.description
+        if not job.locations and old.locations:  # read once from the job's own page
+            job.locations, job.remote, job.remote_scope = (
+                old.locations,
+                old.remote,
+                old.remote_scope,
+            )
         if old.skills is not None and old.title == job.title:  # already read
             job.skills, job.domains, job.exp_min = old.skills, old.domains, old.exp_min
             job.full_text = None

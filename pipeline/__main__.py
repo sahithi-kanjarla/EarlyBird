@@ -568,6 +568,10 @@ def cmd_logos(args: argparse.Namespace) -> int:
     return 0
 
 
+def _counts(c) -> str:
+    return ", ".join(f"{k} {n}" for k, n in c.most_common())
+
+
 def cmd_check(args: argparse.Namespace) -> int:
     from pipeline import discover as d
     from pipeline.http import PoliteClient
@@ -596,6 +600,11 @@ def cmd_check(args: argparse.Namespace) -> int:
         print(f"{ats}: {dict(counts.most_common())}")
         for status in counts:
             print(f"  {status}: {', '.join(report.examples[f'{ats} {status}'])}")
+    if report.lists:
+        print("Plain job lists accepted (titles read from the page):")
+        print("\n".join(f"  {line}" for line in report.lists))
+    if report.why_none:
+        print("Websites with no board we can read: " + _counts(report.why_none))
     print(f"Checked {report.checked} leads: {dict(report.statuses)}")
     print(
         f"Added {report.verified + report.unverified} companies "

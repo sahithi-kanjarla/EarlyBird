@@ -20,6 +20,7 @@ SUPPORTED = {
     "freshteam",
     "zoho_recruit",
     "careers_page",
+    "careers_list",
 }
 
 
