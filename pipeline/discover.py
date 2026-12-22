@@ -29,11 +29,19 @@ from concurrent.futures import ThreadPoolExecutor
 from dataclasses import asdict, dataclass, field
 from datetime import datetime, timedelta
 from pathlib import Path
+from urllib.parse import urljoin
 
 from pipeline.companies import SUPPORTED, load_companies, save_companies
-from pipeline.fetchers import FETCHERS
+from pipeline.fetchers import FETCHERS, jsonld
 from pipeline.http import PoliteClient
-from pipeline.links import NOT_SLUGS, boards_in, boards_on_site, domain_of, find_board
+from pipeline.links import (
+    CAREER_LINK,
+    NOT_SLUGS,
+    boards_in,
+    boards_on_site,
+    domain_of,
+    find_board,
+)
 from pipeline.models import Company
 
 # ---- leads ------------------------------------------------------------------------
@@ -527,6 +535,33 @@ def guess_website(
     return None
 
 
+CAREERS_PAGE_TRIES = 4
+CAREERS_PAGE_LINKS = 10  # job pages read per careers page while checking a lead
+
+
+def careers_page_with_jobs(client: PoliteClient, website: str, now: datetime) -> str | None:
+    """For a company website that links no supported hiring system: its own careers page
+    with schema.org JobPosting data, as a `careers_page` slug (`acme.com/careers`), or
+    None. Only pages on the company's own domain count."""
+    home = registrable(domain_of(website))
+    root = f"https://{domain_of(website)}"
+    tries = [f"{root}/careers", f"{root}/jobs"]
+    try:
+        page = client.get(root, cache=False)
+        if page.status == 200:
+            tries += [urljoin(root, h) for h in CAREER_LINK.findall(page.text)[:3]]
+    except Exception:
+        pass
+    for url in list(dict.fromkeys(tries))[:CAREERS_PAGE_TRIES]:
+        if not url.startswith("https://") or registrable(domain_of(url)) != home:
+            continue
+        slug = url.split("://", 1)[1].split("?")[0].rstrip("/")
+        probe = Company(id=PLACEHOLDER_ID, name=home, ats="careers_page", ats_slug=slug)
+        if jsonld.read(client, probe, now, CAREERS_PAGE_LINKS).status == "ok":
+            return slug
+    return None
+
+
 def board_name(client: PoliteClient, ats: str, slug: str) -> str | None:
     """The company name the ATS gives for a board, when it is cheap to ask (Greenhouse)."""
     if ats != "greenhouse":
@@ -551,10 +586,14 @@ def check_lead(
     lead.checked_at, lead.tries, lead.note = stamp, lead.tries + 1, None
     ats, slug, linked = lead.ats, lead.slug, False
     if ats == "site":
-        board = find_board(client, lead.website or f"https://{slug}")
+        site = lead.website or f"https://{slug}"
+        board = find_board(client, site)
         if not board or board[0] not in SUPPORTED:
-            lead.status = "no_board"
-            return CheckResult(lead)
+            page = careers_page_with_jobs(client, site, now)
+            if not page:
+                lead.status = "no_board"
+                return CheckResult(lead)
+            board = ("careers_page", page)
         (ats, slug), linked = board, True
         lead.note = f"board {ats}:{slug}"
     probe = Company(id=PLACEHOLDER_ID, name=lead.name or slug, ats=ats, ats_slug=slug)  # type: ignore[arg-type]
@@ -601,6 +640,7 @@ def check_lead(
         ats=ats,  # type: ignore[arg-type]
         ats_slug=slug,
         ats_linked=linked,
+        careers_url=f"https://{slug}" if ats == "careers_page" else None,  # type: ignore[arg-type]
         sources=[*lead.sources, "discovered"],
         first_seen_at=now,
     )

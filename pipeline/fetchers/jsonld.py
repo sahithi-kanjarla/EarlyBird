@@ -182,6 +182,11 @@ def job_links(page: str, page_url: str) -> list[str]:
 
 
 def fetch(client: PoliteClient, company: Company, now: datetime, known: set[str]) -> BoardResult:
+    return read(client, company, now)
+
+
+def read(client: PoliteClient, company: Company, now: datetime, max_links: int = MAX_LINKS):
+    """Read the careers page (and up to `max_links` job pages it links to)."""
     slug = company.ats_slug or ""
     url = f"https://{slug}"
     try:
@@ -192,7 +197,7 @@ def fetch(client: PoliteClient, company: Company, now: datetime, known: set[str]
             return BoardResult("careers_page", slug, "error", error=f"HTTP {resp.status}")
         found = [(raw, url) for raw in postings_in(resp.text)]
         if not found:
-            for link in job_links(resp.text, url):
+            for link in job_links(resp.text, url)[:max_links]:
                 page = client.get(link)
                 if page.status == 200:
                     found += [(raw, link) for raw in postings_in(page.text)]

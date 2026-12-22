@@ -87,3 +87,32 @@ def test_robots_401_means_allowed():
 
     with make_client(handler) as c:
         assert c.allowed("https://api.x.test/posting-api/job-board/a")
+
+
+def test_retry_after_zero_still_backs_off():
+    slept = []
+
+    def handler(req):
+        if req.url.path == "/robots.txt":
+            return httpx.Response(404)
+        return httpx.Response(429, headers={"retry-after": "0"})
+
+    c = PoliteClient(
+        "t", transport=httpx.MockTransport(handler), sleep=slept.append, retries=2, backoff=1.0
+    )
+    assert c.get("https://x.test/a").status == 429
+    assert [s for s in slept if s >= 0.5] == [1.0, 2.0]  # backoff, not Retry-After: 0
+
+
+def test_workable_429_pauses_the_whole_host():
+    slept, calls = [], []
+
+    def handler(req):
+        if req.url.path == "/robots.txt":
+            return httpx.Response(404)
+        calls.append(req.url.path)
+        return httpx.Response(429 if len(calls) == 1 else 200, text="{}")
+
+    c = PoliteClient("t", transport=httpx.MockTransport(handler), sleep=slept.append)
+    assert c.get("https://apply.workable.com/api/v1/widget/accounts/a").status == 200
+    assert len(calls) == 2 and slept and max(slept) > 55  # waited out the 60 s cooldown

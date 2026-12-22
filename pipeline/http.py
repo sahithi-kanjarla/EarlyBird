@@ -31,6 +31,9 @@ HOST_INTERVALS = {
     # slugs that do not exist, so it gets the slowest pace.
     "apply.workable.com": 2.0,
 }
+# After a 429, every request to these hosts waits this long (seconds), not just the one
+# that got it: Workable keeps throttling for minutes when asked again too soon.
+HOST_COOLDOWN = {"apply.workable.com": 60.0}
 # Hosts that are one service behind many subdomains share one pacing slot.
 SHARED_HOSTS = (".keka.com", ".recruitee.com")
 # Data hosts whose robots.txt says "Disallow: /" for crawlers but, in its own comments,
@@ -84,6 +87,7 @@ class PoliteClient:
         )
         self._host_locks: dict[str, threading.Lock] = {}
         self._last_call: dict[str, float] = {}
+        self._cooldown: dict[str, float] = {}  # host -> monotonic time it may be asked again
         self._robots: dict[str, RobotFileParser | None] = {}
         self._lock = threading.Lock()
 
@@ -160,7 +164,8 @@ class PoliteClient:
             lock = self._host_locks.setdefault(host, threading.Lock())
         interval = HOST_INTERVALS.get(host, DEFAULT_INTERVAL)
         with lock:
-            wait = self._last_call.get(host, 0.0) + interval - time.monotonic()
+            start = max(self._last_call.get(host, 0.0) + interval, self._cooldown.get(host, 0.0))
+            wait = start - time.monotonic()
             if wait > 0:
                 self.sleep(wait)
             self._last_call[host] = time.monotonic()
@@ -179,6 +184,12 @@ class PoliteClient:
                     raise
                 self.sleep(self.backoff * 2**attempt)
                 continue
+            if resp.status_code == 429 and host in HOST_COOLDOWN:
+                pause = HOST_COOLDOWN[host] * (attempt + 1)
+                with self._lock:
+                    self._cooldown[host] = time.monotonic() + pause
+                if attempt < attempts - 1:
+                    continue  # the next _pace waits out the cooldown
             if resp.status_code in RETRY_STATUS and attempt < attempts - 1:
                 self.sleep(self._retry_delay(resp, attempt))
                 continue
