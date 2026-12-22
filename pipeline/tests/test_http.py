@@ -87,3 +87,18 @@ def test_robots_401_means_allowed():
 
     with make_client(handler) as c:
         assert c.allowed("https://api.x.test/posting-api/job-board/a")
+
+
+def test_query_in_url_is_kept_and_merged_with_params():
+    seen = []
+
+    def handler(req):
+        if req.url.path == "/robots.txt":
+            return httpx.Response(404)
+        seen.append(str(req.url))
+        return httpx.Response(200, text="{}")
+
+    with make_client(handler) as c:
+        c.get("https://x.test/s?tags=front_page&n=50")
+        c.get("https://x.test/s?tags=a", params={"page": "2"})
+    assert seen == ["https://x.test/s?tags=front_page&n=50", "https://x.test/s?tags=a&page=2"]

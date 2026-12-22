@@ -1,0 +1,122 @@
+{
+ "generated_at": "2026-12-22T06:00:00+00:00",
+ "closing_days": 14,
+ "count": 6,
+ "checked": [
+  "sample"
+ ],
+ "problems": [],
+ "items": [
+  {
+   "id": "sample-mentorship",
+   "name": "Example Open Source Mentorship 2027",
+   "org": "Example Foundation",
+   "url": "https://example.org/mentorship",
+   "kind": "open_source",
+   "what": "Fictional sample: a paid remote open-source mentorship.",
+   "tags": [
+    "open_source",
+    "paid",
+    "remote",
+    "india_ok"
+   ],
+   "status": "upcoming",
+   "opens_at": "2027-03-15T18:00:00Z",
+   "deadline": "2027-03-30T18:00:00Z",
+   "deadline_label": "Proposals due",
+   "milestones": [
+    {
+     "label": "Proposals open",
+     "at": "2027-03-15T18:00:00Z"
+    },
+    {
+     "label": "Proposals due",
+     "at": "2027-03-30T18:00:00Z"
+    }
+   ],
+   "source": "sample"
+  },
+  {
+   "id": "sample-internship",
+   "name": "Example Remote Internship",
+   "org": "Example Conservancy",
+   "url": "https://example.org/internship",
+   "kind": "open_source",
+   "what": "Fictional sample: twice-yearly paid remote internships.",
+   "tags": [
+    "open_source",
+    "paid",
+    "remote"
+   ],
+   "status": "closed",
+   "milestones": [
+    {
+     "label": "Applications open",
+     "text": "early February / late August"
+    }
+   ],
+   "note": "Dates as the site words them.",
+   "source": "sample"
+  },
+  {
+   "id": "sample-fellowship",
+   "name": "Example Fellowship",
+   "org": "Example Org",
+   "url": "https://example.org/fellowship",
+   "kind": "fellowship",
+   "what": "Fictional sample: a 12-week remote fellowship.",
+   "tags": [
+    "open_source",
+    "remote"
+   ],
+   "status": "unknown"
+  },
+  {
+   "id": "mlh:https://hack-one.example/",
+   "name": "Hack One (sample)",
+   "org": "MLH",
+   "url": "https://hack-one.example/",
+   "kind": "hackathon",
+   "tags": [
+    "hackathon",
+    "in_person",
+    "india_ok"
+   ],
+   "status": "upcoming",
+   "starts_at": "2027-01-15T04:30:00Z",
+   "ends_at": "2027-01-16T12:30:00Z",
+   "location": "Pune, IN"
+  },
+  {
+   "id": "mlh:https://online-hack.example/",
+   "name": "Online Hack (sample)",
+   "org": "MLH",
+   "url": "https://online-hack.example/",
+   "kind": "hackathon",
+   "tags": [
+    "hackathon",
+    "online",
+    "india_ok"
+   ],
+   "status": "upcoming",
+   "starts_at": "2027-01-22T16:00:00Z",
+   "ends_at": "2027-01-24T16:00:00Z",
+   "location": "Online"
+  },
+  {
+   "id": "gh:example/project#1",
+   "name": "Add a --json flag to the export command (sample)",
+   "org": "example/project",
+   "url": "https://github.com/example/project/issues/1",
+   "kind": "issue",
+   "what": "2 comments",
+   "tags": [
+    "open_source",
+    "good_first_issue",
+    "python"
+   ],
+   "status": "open",
+   "opens_at": "2026-12-20T10:00:00Z"
+  }
+ ]
+}

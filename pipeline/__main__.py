@@ -17,12 +17,10 @@ FEED_FILE = DATA_DIR / "jobs.json"
 PROFILE_FILE = ROOT / "profile" / "profile.yaml"
 LEADS_FILE = DATA_DIR / "state" / "leads.json.gz"
 
-# Commands that exist in the PRD but are built in later phases.
 STARTUPS_FILE = DATA_DIR / "startups.json"
-PLANNED = {
-    "opportunities": "Phase 6",
-    "news": "Phase 6",
-}
+OPPORTUNITIES_LIST = DATA_DIR / "opportunities.yaml"
+OPPORTUNITIES_FILE = DATA_DIR / "opportunities.json"
+NEWS_FILE = DATA_DIR / "news.json"
 
 
 def cmd_info(_: argparse.Namespace) -> int:
@@ -251,6 +249,56 @@ def cmd_startups(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_opportunities(args: argparse.Namespace) -> int:
+    """Programs, hackathons and good first issues -> data/opportunities.json."""
+    import os
+
+    from pipeline.http import PoliteClient
+    from pipeline.opportunities import run as orun
+
+    settings = load_settings()
+    now = datetime.now(UTC)
+    token = os.getenv("GITHUB_TOKEN", "").strip()
+    with PoliteClient(settings.user_agent, cache_dir=CACHE_DIR / "http", timeout=30) as client:
+        items, report = orun.collect(client, OPPORTUNITIES_LIST, now, token)
+    orun.write(args.out, items, report, now)
+    kinds: dict[str, int] = {}
+    for o in items:
+        kinds[o.kind] = kinds.get(o.kind, 0) + 1
+    print(f"Opportunities: {len(items)} ({', '.join(f'{n} {k}' for k, n in kinds.items())})")
+    print(f"Checked: {', '.join(report.checked) or 'nothing'}")
+    for p in report.problems:
+        print(f"  problem: {p}")
+    for o in items:
+        if o.kind != "issue":
+            when = o.deadline or o.starts_at or o.opens_at
+            day = when.date().isoformat() if when else "-"
+            print(f"  {o.status:9} {day:10}  {o.name[:50]:50} {o.location}")
+    return 0
+
+
+def cmd_news(args: argparse.Namespace) -> int:
+    """Tech news: 8-10 headlines with one-line summaries -> data/news.json."""
+    from pipeline import technews
+    from pipeline.http import PoliteClient
+    from pipeline.llm import from_settings
+
+    settings = load_settings()
+    now = datetime.now(UTC)
+    llm = None if args.no_llm else from_settings(settings, CACHE_DIR / "llm")
+    with PoliteClient(settings.user_agent, cache_dir=CACHE_DIR / "http", timeout=30) as client:
+        items, report = technews.collect(client)
+    top = technews.rank(items, now)
+    technews.summarize(top, llm)
+    technews.write(args.out, top, report, now)
+    print(f"Fetched: {report.fetched}; kept {len(top)}")
+    for p in report.problems:
+        print(f"  problem: {p}")
+    for it in top:
+        print(f"  {it.score:5.1f}  {it.source[:11]:11}  {it.title[:70]}")
+    return 0
+
+
 def cmd_check(args: argparse.Namespace) -> int:
     from pipeline import discover as d
     from pipeline.http import PoliteClient
@@ -271,11 +319,6 @@ def cmd_check(args: argparse.Namespace) -> int:
         f"({report.verified} verified, {report.unverified} not verified yet). "
         f"{report.remaining} leads still to check."
     )
-    return 0
-
-
-def cmd_planned(args: argparse.Namespace) -> int:
-    print(f"'{args.command}' is not built yet ({PLANNED[args.command]}).")
     return 0
 
 
@@ -324,8 +367,13 @@ def build_parser() -> argparse.ArgumentParser:
     stp.add_argument("--top", type=int, default=15)
     stp.add_argument("--no-llm", action="store_true", help="rules only, even if an LLM is set")
     stp.set_defaults(func=cmd_startups)
-    for name, phase in PLANNED.items():
-        sub.add_parser(name, help=f"not built yet ({phase})").set_defaults(func=cmd_planned)
+    op = sub.add_parser("opportunities", help="programs and hackathons -> opportunities.json")
+    op.add_argument("--out", type=Path, default=OPPORTUNITIES_FILE)
+    op.set_defaults(func=cmd_opportunities)
+    np_ = sub.add_parser("news", help="8-10 tech headlines -> data/news.json")
+    np_.add_argument("--out", type=Path, default=NEWS_FILE)
+    np_.add_argument("--no-llm", action="store_true", help="feed summaries only")
+    np_.set_defaults(func=cmd_news)
     return parser
 
 

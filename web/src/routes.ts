@@ -17,8 +17,8 @@ export const PAGES: PageInfo[] = [
   { id: 'posts', label: 'Hiring posts', icon: Megaphone, group: 'main', blurb: 'LinkedIn and X hiring posts, checked against careers pages.' },
   { id: 'saved', label: 'Saved', icon: Bookmark, group: 'main', blurb: 'Jobs you bookmarked, kept in this browser.' },
   { id: 'startups', label: 'Startups', icon: Rocket, group: 'main', blurb: 'Hidden startups: small, quiet, real, with their open roles and founders.' },
-  { id: 'programs', label: 'Programs', icon: Award, group: 'soon', blurb: 'GSoC, Outreachy, LFX and other paid programs, with deadlines.' },
-  { id: 'news', label: 'Tech news', icon: Newspaper, group: 'soon', blurb: 'Eight to ten headlines a day, one line each.' },
+  { id: 'programs', label: 'Opportunities', icon: Award, group: 'main', blurb: 'GSoC, Outreachy, LFX, hackathons and good first issues, with deadlines.' },
+  { id: 'news', label: 'Tech news', icon: Newspaper, group: 'main', blurb: 'Eight to ten headlines a day, one line each.' },
   { id: 'tracker', label: 'Tracker', icon: ListChecks, group: 'soon', blurb: 'Saved, applied, interview and offer stages in one board.' },
   { id: 'profile', label: 'Profile', icon: UserRound, group: 'account', blurb: 'Your locations, roles and skills, used to rank jobs.' },
 ]
