@@ -14,6 +14,7 @@ from pathlib import Path
 
 from pipeline import region as region_mod
 from pipeline import state as state_mod
+from pipeline.company_type import is_agency
 from pipeline.enrich import company_row, job_facts
 from pipeline.fetchers import FETCHERS, BoardResult
 from pipeline.freshness import age_label, is_fresh, merge_duplicates, shown_time
@@ -138,6 +139,15 @@ def hot_boards(st: state_mod.State, now: datetime, region: str = "india") -> set
     }
 
 
+def agencies(open_jobs: list[Job], ids: set[str]) -> set[str]:
+    """Which of these companies are staffing agencies, by their posts we have text for."""
+    texts: dict[str, list[str]] = {}
+    for j in open_jobs:
+        if j.company_id in ids and j.description:
+            texts.setdefault(j.company_id, []).append(j.description)
+    return {cid for cid, found in texts.items() if is_agency(found)}
+
+
 def feed(
     st: state_mod.State, companies: dict[str, Company], now: datetime, region: str = "all"
 ) -> list[Job]:
@@ -152,6 +162,8 @@ def feed(
         if not region_mod.keep(job, region):
             continue
         recent.append(verify(job, companies[job.company_id]))
+    out = agencies(st.open_jobs(), {j.company_id for j in recent})
+    recent = [j for j in recent if j.company_id not in out]
     merged = merge_duplicates(recent)
     merged.sort(key=lambda j: shown_time(j) or j.first_seen_at, reverse=True)
     return merged
@@ -215,6 +227,8 @@ def write_hiring(
     """`hiring_companies.json`: every listed company with an open job for this region (of any
     age), newest first, with the day we added it. The Startups page shows the new ones."""
     roles = Counter(j.company_id for j in open_jobs if region_mod.keep(j, region))
+    for cid in agencies(open_jobs, set(roles)):
+        del roles[cid]
     rows = [
         {
             "id": c.id,

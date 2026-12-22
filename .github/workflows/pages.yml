@@ -1,13 +1,15 @@
 name: Fetch jobs and deploy
 
-# Two kinds of run:
-# - fetch: check the careers pages (15-20 min), send Telegram alerts (if set up), save the
-#   job history, build the web app and deploy it to GitHub Pages.
-# - rebuild: build and deploy from the saved job history, in about a minute.
+# Three kinds of run, each ending with a build and a deploy to GitHub Pages:
+# - fetch: check every careers page that is due (about 5 min), save the job history.
+# - quick: check only the few hundred boards that posted a job for India in the last two
+#   weeks (about 2 min), so their next job is seen in minutes, not at the next full fetch.
+# - rebuild: no fetching, only the saved job history (about a minute).
+# Both kinds of fetch send Telegram alerts (if set up).
 #
 # A push to main rebuilds, so every merge reaches the site. The schedule fetches about once
 # an hour: GitHub drops many scheduled runs, so it is asked four times an hour, and a run
-# that comes less than 50 minutes after the last fetch only rebuilds. Two more things keep
+# that comes less than 50 minutes after the last full fetch is a quick one. Two more things keep
 # the data fresh when GitHub skips the schedule: this workflow also runs after the other
 # data workflows finish (which puts their results on the site at once), and a push that finds
 # old data deploys first, then starts a fetch. A run started by hand fetches unless
@@ -24,6 +26,7 @@ on:
   workflow_run:
     workflows:
       - Daily startups, opportunities and news
+      - Opportunities
       - Tech news
       - Hiring posts
       - Company logos
@@ -34,6 +37,10 @@ on:
     inputs:
       rebuild_only:
         description: "Deploy from the saved data without fetching"
+        type: boolean
+        default: false
+      quick:
+        description: "Check only boards with a recent job for India"
         type: boolean
         default: false
       warm_pass:
@@ -88,16 +95,18 @@ jobs:
           .github/scripts/data-branch.sh restore data/startups.json data/startups_older.json
           data/opportunities.json data/news.json data/posts.json data/logos.json
 
-      - name: Fetch or rebuild?
+      - name: Fetch, quick or rebuild?
         id: mode
         env:
           EVENT: ${{ github.event_name }}
           REBUILD_ONLY: ${{ inputs.rebuild_only }}
+          QUICK: ${{ inputs.quick }}
         run: |
           fetch=true
           due=$(uv run python -m pipeline fetch-due)
           if [ "$EVENT" = push ] || [ "$REBUILD_ONLY" = true ]; then fetch=false
-          elif [ "$EVENT" != workflow_dispatch ]; then fetch=$due; fi
+          elif [ "$QUICK" = true ]; then fetch=quick
+          elif [ "$EVENT" != workflow_dispatch ] && [ "$due" = false ]; then fetch=quick; fi
           # Without any job history there is nothing to rebuild from.
           [ -f "$STATE" ] || fetch=true
           [ "$fetch" = true ] && due=false
@@ -112,13 +121,15 @@ jobs:
         run: uv run python -m pipeline rebuild | tee -a "$GITHUB_STEP_SUMMARY"
 
       - name: Fetch jobs
-        if: steps.mode.outputs.fetch == 'true'
+        if: steps.mode.outputs.fetch != 'false'
         env:
+          FETCH: ${{ steps.mode.outputs.fetch }}
           JOBSCOOP_CONTACT: ${{ vars.JOBSCOOP_CONTACT || vars.EARLYBIRD_CONTACT }}
           JOBSCOOP_REGION: ${{ vars.JOBSCOOP_REGION }} # empty means "india"
         run: |
           start=$(date +%s)
-          uv run python -m pipeline jobs
+          quick=(); if [ "$FETCH" = quick ]; then quick=(--quick); fi
+          uv run python -m pipeline jobs "${quick[@]}"
           echo "### Fetch jobs took $(( ($(date +%s) - start) / 60 )) min $(( ($(date +%s) - start) % 60 )) s" >> "$GITHUB_STEP_SUMMARY"
           uv run python -m pipeline stats | tee -a "$GITHUB_STEP_SUMMARY"
 
@@ -134,7 +145,7 @@ jobs:
       # JOBSCOOP_PROFILE (the text of your profile.yaml); skips quietly without them.
       # A failure here never stops the deploy. See docs/alerts.md.
       - name: Alerts
-        if: github.ref == 'refs/heads/main' && steps.mode.outputs.fetch == 'true'
+        if: github.ref == 'refs/heads/main' && steps.mode.outputs.fetch != 'false'
         continue-on-error: true
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
@@ -153,9 +164,10 @@ jobs:
           rm -f profile/profile.yaml
 
       - name: Save job history
-        if: github.ref == 'refs/heads/main' && steps.mode.outputs.fetch == 'true'
+        if: github.ref == 'refs/heads/main' && steps.mode.outputs.fetch != 'false'
         run: |
-          files=("$STATE" "$LAST_FETCH")
+          files=("$STATE")
+          [ -f "$LAST_FETCH" ] && files+=("$LAST_FETCH")
           [ -f "$ALERTS" ] && files+=("$ALERTS")
           .github/scripts/data-branch.sh save "${files[@]}"
 
