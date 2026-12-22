@@ -225,7 +225,7 @@ def test_freshteam_reads_job_pages_linked_from_the_list(client, fake_ats):
     assert res.company_name == "63 Ideas Infolabs Private Limited (Ninjacart)"
     j = next(x for x in res.jobs if x.title == "Sales HRBP")
     assert j.id == "freshteam:ninjacart:1d8yS9-LquXv"
-    assert j.posted_at.isoformat() == "2025-08-30T06:16:29+00:00"
+    assert j.posted_at is None  # datePosted moves on some boards: not a publish date
     assert j.locations == ["Bangalore, Karnataka, India"] and j.description
     assert str(j.apply_url).startswith("https://ninjacart.freshteam.com/jobs/1d8yS9-LquXv/")
     assert j.type == "full_time"
@@ -243,7 +243,7 @@ def test_freshteam_empty_unknown_and_other_themes(client, fake_ats):
     # a job page that fails: the board is an error, not a shorter list (that would close jobs)
     fake_ats.edit[("freshteam", "ninjacart")] = lambda path: "1d8yS9" not in path
     broken = FETCHERS["freshteam"](client, company("freshteam", "ninjacart"), NOW, set())
-    assert broken.status == "error" and "2 of 3" in broken.error
+    assert broken.status == "error" and "1 of 3" in broken.error
     page = (Path(__file__).parent / "fixtures" / "freshteam" / "kwtsteel.html").read_text(
         encoding="utf-8"
     )

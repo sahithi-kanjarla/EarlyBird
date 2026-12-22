@@ -11,7 +11,7 @@ from __future__ import annotations
 
 import html
 import re
-from datetime import UTC, datetime
+from datetime import datetime
 
 from pipeline.fetchers import jsonld
 from pipeline.fetchers.base import BoardResult, build_job
@@ -26,16 +26,6 @@ JOB_LINK = re.compile(
 # One request per job page. A board is read in full or not at all: a partial list would
 # mark the unread jobs closed.
 MAX_JOBS = 300
-
-
-def parse_date(value: object) -> datetime | None:
-    """'2025-08-30 06:16:29 UTC' -> aware datetime."""
-    try:
-        return datetime.strptime(str(value).removesuffix(" UTC"), "%Y-%m-%d %H:%M:%S").replace(
-            tzinfo=UTC
-        )
-    except ValueError:
-        return None
 
 
 def job_links(page: str) -> dict[str, str]:
@@ -64,7 +54,10 @@ def parse_job(raw: dict, company: Company, slug: str, now: datetime, job_id: str
         apply_url=url,
         now=now,
         locations=places(raw),
-        posted_at=parse_date(raw.get("datePosted")),
+        # datePosted is not used: on some boards (cashflo-talent, remotestar-team) it moved
+        # to a few minutes before each fetch, so it is not a publish date. Age comes from
+        # when we first saw the job.
+        posted_at=None,
         workplace="remote" if remote else None,
         type_hint=jsonld._type_hint(raw),
         description=html_to_text(html.unescape(str(raw.get("description") or ""))) or None,
@@ -88,20 +81,23 @@ def fetch(client: PoliteClient, company: Company, now: datetime, known: set[str]
             return BoardResult(
                 "freshteam", slug, "error", error=f"{len(links)} jobs, over {MAX_JOBS}"
             )
-        jobs, name = [], None
+        jobs, name, failed = [], None, 0
         for job_id, path in links.items():
             page = client.get(base + path)
             if page.status != 200:
+                failed += 1
                 continue
-            raw = next((p for p in jsonld.postings_in(page.text)), None)
+            raw = next((p for p in jsonld.postings_in(page.text)), None)  # none: not public
             if raw:
                 jobs.append(parse_job(raw, company, slug, now, job_id, base + path))
                 org = raw.get("hiringOrganization")
                 if isinstance(org, dict) and not name and org.get("name"):
                     name = html.unescape(str(org["name"]))
-        if len(jobs) < 0.9 * len(links):
-            error = f"read {len(jobs)} of {len(links)} job pages"
+        if failed > 0.1 * len(links):
+            error = f"{failed} of {len(links)} job pages failed"
             return BoardResult("freshteam", slug, "error", error=error)
+        if not jobs:
+            return BoardResult("freshteam", slug, "empty")
         return BoardResult("freshteam", slug, "ok", jobs, company_name=name)
     except RobotsBlocked as exc:
         return BoardResult("freshteam", slug, "blocked", error=str(exc))

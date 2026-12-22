@@ -162,14 +162,22 @@ because the dev container cannot reach these hosts.
   kwtsteel look nothing alike), so only the links are read from it.
 - Each job page carries a schema.org `JobPosting`: `title`, `url`, `description` (HTML,
   entity-escaped **inside** the JSON string, so the block must be parsed before it is
-  unescaped), `datePosted` (`"2025-08-30 06:16:29 UTC"`), `employmentType`
+  unescaped), `datePosted` (`"2025-08-30 06:16:29 UTC"`; **not used**, see below), `employmentType`
   (`FULL_TIME`, `INTERN`, `CONTRACTOR`...), `remote` (`"true"`/`"false"` as a string),
   `hiringOrganization.name` (the legal name, e.g. "63 Ideas Infolabs Private Limited
   (Ninjacart)"), `jobLocation.address` with the city in `addressRegion` and the state
   in `addressLocality` (swapped).
-- One request per job: a 23-job board took 12 s at our 0.5 s pacing. A board is read in
-  full (up to 300 jobs) or counted as an error, never cut short, because a job missing
-  from a run is marked closed.
+- One request per job: a 23-job board took 12 s at our 0.5 s pacing (remotestar-team,
+  107 jobs, about a minute). A board is read in full (up to 300 jobs) or counted as an
+  error, never cut short, because a job missing from a run is marked closed.
+- `datePosted` is not a publish date everywhere. On 16 of 18 boards it looked real
+  (ninjacart's jobs date from August 2025), but on cashflo-talent and remotestar-team
+  some jobs carried a time a few minutes before each of two fetches an hour apart (25 of
+  36 and 48 of 107 jobs "posted" in the last 24 hours). We can't tell those from real
+  dates, so it is not used; a job's age comes from when we first saw it, and jobs from a
+  board's first fetch show "date unknown".
+- Some linked job pages carry no JobPosting (mesh: one of two). They are skipped. A board
+  where more than a tenth of the job pages fail to load counts as an error.
 - Unknown slug: 200 with a small page "We couldn't find ... claim it now". No jobs:
   200 with "No jobs found" and no job links. No ETag.
 
@@ -192,6 +200,9 @@ Checked live 2026-12-22 (cheq.zohorecruit.in: 7 jobs, drinkprime.zohorecruit.in:
   `Job_Type` ("Full time", "Internship", "Contract"), `Remote_Job` (bool),
   `Date_Opened` (`"2026-06-19"`; missing on some sites, e.g. cheq), `Job_Description`
   (HTML), `Work_Experience`, `Industry`, `Currency`, `Publish`.
+- `Date_Opened` is the day the recruiter opened the position, which can be before the
+  day it went on the careers site. That can only make a new job look older (a missed
+  "fresh" tag), never make an old one look new, so we use it as the posted date.
 - `<input ... id="meta">` has `org_info.company_name` and `org_info.website`.
 - Job page: `https://<host>/jobs/Careers/<id>/<Title-With-Dashes>?source=CareerSite`.
 - Unknown name: 200 with a small error page that has no `jobs` input.
