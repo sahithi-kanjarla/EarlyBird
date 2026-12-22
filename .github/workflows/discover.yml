@@ -124,6 +124,12 @@ jobs:
           [ -f "$GUESSES" ] && files+=("$GUESSES")
           .github/scripts/data-branch.sh save "${files[@]}"
 
+      # A run on any other branch is a dry run: show what it would commit, and keep its
+      # results as a download.
+      - name: Show the companies a dry run would add
+        if: ${{ !cancelled() && github.ref != 'refs/heads/main' }}
+        run: git diff --no-color -U0 -- data/companies.yaml || true
+
       # A run on any other branch is a dry run: keep its results as a download instead.
       - name: Upload results (dry run)
         if: ${{ !cancelled() && github.ref != 'refs/heads/main' }}
