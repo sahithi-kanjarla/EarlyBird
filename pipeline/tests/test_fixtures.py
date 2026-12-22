@@ -96,3 +96,31 @@ def test_unknown_slug_is_404(ats):
 def test_lever_empty_board_is_200_with_empty_list():
     case = load("lever/_empty.json")
     assert case["status"] == 200 and json.loads(case["body"]) == []
+
+
+WORKABLE = ["seekho", "sakana-ai"]
+RECRUITEE = ["bunq", "channable", "lenskartcareers"]
+
+
+@pytest.mark.parametrize("slug", WORKABLE)
+def test_workable_widget(slug):
+    data = load(f"workable/{slug}.json")
+    assert {"name", "jobs"} <= set(data)
+    for j in data["jobs"]:
+        assert j["shortcode"] and j["title"]
+        assert j["url"].startswith("https://apply.workable.com/j/")
+        datetime.strptime(j["published_on"], "%Y-%m-%d")  # a bare date, no time
+        assert isinstance(j["telecommuting"], bool)
+        assert isinstance(j["locations"], list) and "description" in j  # with details=true
+
+
+@pytest.mark.parametrize("slug", RECRUITEE)
+def test_recruitee_offers(slug):
+    data = load(f"recruitee/{slug}.json")
+    assert set(data) == {"offers"}
+    for o in data["offers"]:
+        assert isinstance(o["id"], int) and o["title"] and o["status"] == "published"
+        datetime.strptime(o["published_at"], "%Y-%m-%d %H:%M:%S UTC")
+        assert o["careers_url"].startswith("https://")
+        assert {"remote", "hybrid", "on_site", "locations", "salary"} <= set(o)
+        assert "employment_type_code" in o and "description" in o

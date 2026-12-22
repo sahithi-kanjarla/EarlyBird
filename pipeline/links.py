@@ -22,6 +22,9 @@ PATTERNS: list[tuple[str, re.Pattern[str]]] = [
     ("ashby", re.compile(r"api\.ashbyhq\.com/posting-api/job-board/([\w.%-]+)", re.I)),
     ("ashby", re.compile(r"jobs\.ashbyhq\.com/([\w.%-]+)", re.I)),
     ("keka", re.compile(r"//([a-z0-9-]+)\.keka\.com/careers", re.I)),
+    ("workable", re.compile(r"apply\.workable\.com/api/v\d/(?:widget/)?accounts/([\w-]+)", re.I)),
+    ("workable", re.compile(r"apply\.workable\.com/([\w-]+)", re.I)),
+    ("recruitee", re.compile(r"//([a-z0-9-]+)\.recruitee\.com", re.I)),
 ]
 NOT_SLUGS = {
     "www",
@@ -36,7 +39,7 @@ NOT_SLUGS = {
     "static",
     "assets",
 }
-NOT_SLUGS |= {"favicon.ico"}
+NOT_SLUGS |= {"favicon.ico", "j", "careers", "login"}
 CAREER_LINK = re.compile(
     r"""href=["']([^"'#]*(?:career|jobs|join|hiring|work-with-us|openings)[^"']*)["']""", re.I
 )
@@ -48,9 +51,10 @@ def boards_in(text: str) -> Counter[tuple[str, str]]:
     found: Counter[tuple[str, str]] = Counter()
     for ats, pattern in PATTERNS:
         for match in pattern.finditer(text):
-            slug = unquote(match.group(1)).strip().rstrip(".")
-            if slug and slug.lower() not in NOT_SLUGS:
-                found[(ats, slug)] += 1
+            parts = [unquote(g).strip().rstrip(".") for g in match.groups()]
+            if any(not p or p.lower() in NOT_SLUGS for p in parts):
+                continue
+            found[(ats, "/".join(parts))] += 1
     return found
 
 

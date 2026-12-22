@@ -22,9 +22,17 @@ from urllib.robotparser import RobotFileParser
 import httpx
 
 DEFAULT_INTERVAL = 0.25
-HOST_INTERVALS = {"api.lever.co": 1.0, "api.eu.lever.co": 1.0, "keka.com": 0.5}
+HOST_INTERVALS = {
+    "api.lever.co": 1.0,
+    "api.eu.lever.co": 1.0,
+    "keka.com": 0.5,
+    "recruitee.com": 0.5,
+    # Workable throttles hard (429 for minutes) when a client asks too fast, above all for
+    # slugs that do not exist, so it gets the slowest pace.
+    "apply.workable.com": 2.0,
+}
 # Hosts that are one service behind many subdomains share one pacing slot.
-SHARED_HOSTS = (".keka.com",)
+SHARED_HOSTS = (".keka.com", ".recruitee.com")
 # Data hosts whose robots.txt says "Disallow: /" for crawlers but, in its own comments,
 # invites downloads and API use: "of course you are welcome to download our data via
 # https" (data.commoncrawl.org) and "doesn't mean that you should not talk to the CDX
@@ -178,10 +186,13 @@ class PoliteClient:
         raise AssertionError("unreachable")
 
     def _retry_delay(self, resp: httpx.Response, attempt: int) -> float:
+        """Retry-After when given (capped at 60 s), never less than our own backoff: some
+        servers send `Retry-After: 0` with a 429."""
+        own = self.backoff * 2**attempt
         after = resp.headers.get("retry-after", "")
         if after.isdigit():
-            return min(float(after), 60.0)
-        return self.backoff * 2**attempt
+            return max(min(float(after), 60.0), own)
+        return own
 
     def _cache_path(self, url: str) -> Path | None:
         if not self.cache_dir:

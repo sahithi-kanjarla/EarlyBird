@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from datetime import datetime
+from datetime import UTC, date, datetime, time
 from typing import Literal
 
 from pipeline import classify
@@ -72,3 +72,17 @@ def build_job(
         salary=salary,
         source=ats,
     )
+
+
+def day_time(day: date | str | None, now: datetime) -> datetime | None:
+    """A posting date with no time of day (Workable, JSON-LD) as a datetime: noon UTC of
+    that day, never later than `now`. Noon keeps the error within about half a day either
+    way, so a job posted late yesterday in some time zone still counts as fresh today."""
+    if not day:
+        return None
+    if isinstance(day, str):
+        try:
+            day = date.fromisoformat(day[:10])
+        except ValueError:
+            return None
+    return min(datetime.combine(day, time(12), UTC), now)

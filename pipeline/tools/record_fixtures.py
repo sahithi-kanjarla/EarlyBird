@@ -27,12 +27,16 @@ GREENHOUSE = "https://boards-api.greenhouse.io/v1/boards/{slug}"
 LEVER = "https://api.lever.co/v0/postings/{slug}"
 ASHBY = "https://api.ashbyhq.com/posting-api/job-board/{slug}"
 KEKA = "https://{slug}.keka.com/careers/api/jobs/default/active"
+WORKABLE = "https://apply.workable.com/api/v1/widget/accounts/{slug}"
+RECRUITEE = "https://{slug}.recruitee.com/api/offers/"
 
 COMPANIES = {
     "greenhouse": ["stripe", "razorpaysoftwareprivatelimited", "groww"],
     "lever": ["palantir", "cred", "meesho"],
     "ashby": ["openai", "sarvam", "ramp"],
     "keka": ["scimplify", "bondada", "dashtech"],
+    "workable": ["seekho", "sakana-ai", "semios"],
+    "recruitee": ["bunq", "channable", "lenskartcareers"],
 }
 MISSING_SLUG = "earlybird-no-such-company-404"
 INTERN = re.compile(r"\bintern(ship)?\b|co-?op", re.I)
@@ -124,6 +128,30 @@ def record_keka(client: httpx.Client, slug: str) -> None:
     )
 
 
+def record_workable(client: httpx.Client, slug: str) -> None:
+    data = get(client, WORKABLE.format(slug=slug), details="true").json()
+    jobs = pick(
+        data["jobs"],
+        date_of=lambda j: j["published_on"],
+        title_of=lambda j: j["title"],
+        has_salary=lambda j: False,
+    )
+    save(FIXTURES / "workable" / f"{slug}.json", {**data, "jobs": jobs})
+
+
+def record_recruitee(client: httpx.Client, slug: str) -> None:
+    data = get(client, RECRUITEE.format(slug=slug)).json()
+    offers = pick(
+        data["offers"],
+        date_of=lambda j: j["published_at"],
+        title_of=lambda j: j["title"],
+        has_salary=lambda j: bool((j.get("salary") or {}).get("max")),
+    )
+    for o in offers:
+        o["open_questions"] = o.get("open_questions", [])[:1]  # application form: not used
+    save(FIXTURES / "recruitee" / f"{slug}.json", {**data, "offers": offers})
+
+
 def record_edge_cases(client: httpx.Client) -> None:
     """Unknown slugs (404) and an empty board, so fetchers can be tested on them."""
     cases = {
@@ -147,6 +175,8 @@ def main() -> None:
         "lever": record_lever,
         "ashby": record_ashby,
         "keka": record_keka,
+        "workable": record_workable,
+        "recruitee": record_recruitee,
     }
     only = set(sys.argv[1:]) or set(recorders)
     agent = {"User-Agent": settings.user_agent}
@@ -160,7 +190,13 @@ def main() -> None:
         if only == set(recorders):
             print("edge cases")
             record_edge_cases(client)
-        elif "keka" in only:
+        if "recruitee" in only:
+            r = get(client, RECRUITEE.format(slug="livestorm"))
+            save(
+                FIXTURES / "recruitee" / "_not_found.json",
+                {"status": r.status_code, "body": r.text},
+            )
+        if "keka" in only and only != set(recorders):
             r = get(client, KEKA.format(slug="earlybird-no-such-company"))
             body = {"status": r.status_code, "body": r.text}
             save(FIXTURES / "keka" / "_not_found.json", body)

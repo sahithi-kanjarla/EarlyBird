@@ -86,3 +86,63 @@ def test_keka_apply_host_counts_as_ats(client):
     c = company("keka", "bondada", "bondada.in")
     res = FETCHERS["keka"](client, c, NOW, set())
     assert res.jobs and all(apply_host_ok(j, c) for j in res.jobs)
+
+
+def test_workable_parses_jobs_and_day_dates(client):
+    res = FETCHERS["workable"](client, company("workable", "seekho", "seekho.in"), NOW, set())
+    assert res.status == "ok" and len(res.jobs) == 2
+    intern = next(j for j in res.jobs if "Intern" in j.title)
+    assert intern.type == "internship"  # title wins over employment_type "Temporary"
+    assert intern.id == "workable:seekho:7B13E288CD"
+    assert str(intern.apply_url) == "https://apply.workable.com/j/7B13E288CD"
+    assert intern.locations == ["Bengaluru, Karnataka, India"]
+    # published_on is a bare date: noon UTC that day
+    assert intern.posted_at == datetime(2026, 12, 15, 12, 0, tzinfo=UTC)
+    assert intern.description and "<" not in intern.description
+    freshers = next(j for j in res.jobs if "Freshers" in j.title)
+    assert freshers.type == "new_grad"
+
+
+def test_workable_apply_host_counts_as_ats(client):
+    from pipeline.verify import apply_host_ok
+
+    c = company("workable", "sakana-ai", "sakana.ai")
+    res = FETCHERS["workable"](client, c, NOW, set())
+    assert res.status == "ok" and len(res.jobs) == 5
+    assert all(apply_host_ok(j, c) for j in res.jobs)
+
+
+def test_recruitee_parses_offers(client):
+    res = FETCHERS["recruitee"](
+        client, company("recruitee", "channable", "channable.com"), NOW, set()
+    )
+    assert res.status == "ok" and len(res.jobs) == 5
+    job = next(j for j in res.jobs if j.title == "Customer Success Manager France")
+    assert job.id.startswith("recruitee:channable:")
+    assert job.posted_at == datetime(2026, 12, 8, 9, 0, 31, tzinfo=UTC)
+    assert job.remote == "hybrid" and job.locations == ["Utrecht, Netherlands"]
+    assert job.salary and job.salary.min == 3750 and job.salary.currency == "EUR"
+    assert job.salary.interval == "month"
+    assert job.type == "contract"  # fulltime_fixed_term
+    assert job.apply_url.host == "jobs.channable.com"  # the company's own domain
+
+
+def test_recruitee_job_links_on_company_or_recruitee_domain(client):
+    from pipeline.verify import apply_host_ok
+
+    for slug, domain in (("bunq", "bunq.com"), ("lenskartcareers", "lenskart.com")):
+        c = company("recruitee", slug, domain)
+        res = FETCHERS["recruitee"](client, c, NOW, set())
+        assert res.jobs and all(apply_host_ok(j, c) for j in res.jobs)
+    lenskart = FETCHERS["recruitee"](client, company("recruitee", "lenskartcareers"), NOW, set())
+    assert any(j.type == "internship" for j in lenskart.jobs)
+    assert all("India" in j.locations[0] for j in lenskart.jobs)
+
+
+def test_day_time_is_noon_utc_and_never_in_the_future():
+    from pipeline.fetchers.base import day_time
+
+    assert day_time("2026-12-20", NOW) == datetime(2026, 12, 20, 12, tzinfo=UTC)
+    early = datetime(2026, 12, 21, 3, 0, tzinfo=UTC)
+    assert day_time("2026-12-21", early) == early
+    assert day_time("", NOW) is None and day_time("soon", NOW) is None

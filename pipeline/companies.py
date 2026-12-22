@@ -10,7 +10,15 @@ from pipeline.http import PoliteClient
 from pipeline.links import board_from_url, domain_of, find_board
 from pipeline.models import Company
 
-SUPPORTED = {"greenhouse", "lever", "ashby", "keka"}
+SUPPORTED = {
+    "greenhouse",
+    "lever",
+    "ashby",
+    "keka",
+    "workable",
+    "recruitee",
+    "careers_page",
+}
 
 
 def load_companies(path: Path) -> list[Company]:
@@ -48,7 +56,7 @@ def resolve_watchlist(client: PoliteClient, entries: list[dict]) -> tuple[list[C
         url = entry["careers_url"]
         board = board_from_url(url) or find_board(client, url)
         if not board or board[0] not in SUPPORTED:
-            problems.append(f"{entry.get('name', url)}: no Greenhouse/Lever/Ashby/Keka board found")
+            problems.append(f"{entry.get('name', url)}: no supported hiring system found")
             continue
         site = entry.get("website") or url
         if board_from_url(site):
