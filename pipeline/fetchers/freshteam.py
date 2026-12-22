@@ -41,6 +41,16 @@ def job_links(page: str) -> dict[str, str]:
     return {m.group(2): m.group(1) for m in JOB_LINK.finditer(page)}
 
 
+def places(raw: dict) -> list[str]:
+    """Freshteam puts the city in `addressRegion` and the state in `addressLocality`."""
+    loc = raw.get("jobLocation")
+    addr = loc.get("address") if isinstance(loc, dict) else None
+    if not isinstance(addr, dict):
+        return jsonld._places(raw)
+    parts = (addr.get("addressRegion"), addr.get("addressLocality"), addr.get("addressCountry"))
+    return [", ".join(str(p).strip() for p in parts if p and str(p).strip())]
+
+
 def parse_job(raw: dict, company: Company, slug: str, now: datetime, job_id: str, url: str) -> Job:
     remote = str(raw.get("remote", "")).lower() == "true"
     return build_job(
@@ -51,7 +61,7 @@ def parse_job(raw: dict, company: Company, slug: str, now: datetime, job_id: str
         title=html.unescape(str(raw.get("title") or "")),
         apply_url=url,
         now=now,
-        locations=jsonld._places(raw),
+        locations=places(raw),
         posted_at=parse_date(raw.get("datePosted")),
         workplace="remote" if remote else None,
         type_hint=jsonld._type_hint(raw),

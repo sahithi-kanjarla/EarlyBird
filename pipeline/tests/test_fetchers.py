@@ -226,7 +226,7 @@ def test_freshteam_reads_job_pages_linked_from_the_list(client, fake_ats):
     j = next(x for x in res.jobs if x.title == "Sales HRBP")
     assert j.id == "freshteam:ninjacart:1d8yS9-LquXv"
     assert j.posted_at.isoformat() == "2025-08-30T06:16:29+00:00"
-    assert any("India" in loc for loc in j.locations) and j.description
+    assert j.locations == ["Bangalore, Karnataka, India"] and j.description
     assert str(j.apply_url).startswith("https://ninjacart.freshteam.com/jobs/1d8yS9-LquXv/")
     assert j.type == "full_time"
     # one list page plus one page per job
