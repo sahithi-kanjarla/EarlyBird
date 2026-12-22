@@ -6851,6 +6851,7 @@
   - commoncrawl:CC-MAIN-2026-51
   - career-ops
   - discovered
+  - yc:Summer 2023
   first_seen_at: '2026-12-21T15:28:31.019412Z'
 - id: artifactuprising.com
   name: Artifact Uprising
@@ -6890,6 +6891,7 @@
   sources:
   - career-ops
   - discovered
+  - yc:Winter 2024
   first_seen_at: '2026-12-21T15:28:31.019412Z'
 - id: artisanpartners.com
   name: Artisan Partners
@@ -6927,6 +6929,7 @@
   sources:
   - career-ops
   - discovered
+  - yc:Winter 2024
   first_seen_at: '2026-12-21T15:28:31.019412Z'
 - id: artsy.net
   name: Artsy and Artnet
@@ -6972,6 +6975,18 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-21T15:28:31.019412Z'
+- id: arzana.com
+  name: Arzana
+  website: https://arzana.com/
+  careers_url: https://arzana.com/careers
+  ats: careers_page
+  ats_slug: arzana.com/careers
+  ats_linked: true
+  sources:
+  - yc:Spring 2026
+  - yc-hiring
+  - discovered
+  first_seen_at: '2026-12-22T23:54:43.011453Z'
 - id: asana.com
   name: Asana
   website: https://asana.com/
@@ -7212,6 +7227,7 @@
   sources:
   - career-ops
   - discovered
+  - yc:Winter 2018
   first_seen_at: '2026-12-21T15:28:31.019412Z'
 - id: assembly.health
   name: Assembly Health
@@ -8246,6 +8262,7 @@
   sources:
   - career-ops
   - discovered
+  - yc:Summer 2022
   first_seen_at: '2026-12-21T15:28:31.019412Z'
 - id: aureliussystems.com
   name: Aurelius Systems
@@ -8307,6 +8324,18 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-21T15:28:31.019412Z'
+- id: aurorincad.com
+  name: Aurorin CAD
+  website: https://aurorincad.com/
+  careers_url: https://aurorincad.com/careers
+  ats: careers_page
+  ats_slug: aurorincad.com/careers
+  ats_linked: true
+  sources:
+  - yc:Winter 2026
+  - yc-hiring
+  - discovered
+  first_seen_at: '2026-12-22T23:54:43.011453Z'
 - id: aurumanalytica.in
   name: Aurumanalytica
   website: https://aurumanalytica.in/
@@ -10606,6 +10635,18 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-22T05:19:26.441410Z'
+- id: besimple.ai
+  name: Besimple AI
+  website: https://besimple.ai/
+  careers_url: https://besimple.ai/careers
+  ats: careers_page
+  ats_slug: besimple.ai/careers
+  ats_linked: true
+  sources:
+  - yc:Spring 2025
+  - yc-hiring
+  - discovered
+  first_seen_at: '2026-12-22T23:54:43.011453Z'
 - id: bespokelabs.ai
   name: Bespoke Labs
   website: https://bespokelabs.ai/
@@ -10826,6 +10867,7 @@
   sources:
   - career-ops
   - discovered
+  - yc:Winter 2026
   first_seen_at: '2026-12-21T15:28:31.019412Z'
 - id: beyondsoft.com
   name: Beyondsoft
@@ -12480,6 +12522,18 @@
   - commoncrawl:CC-MAIN-2026-51
   - discovered
   first_seen_at: '2026-12-22T18:51:38.936090Z'
+- id: booko.com
+  name: Booko
+  website: https://booko.com/
+  careers_url: https://booko.com/careers
+  ats: careers_page
+  ats_slug: booko.com/careers
+  ats_linked: true
+  sources:
+  - yc:Winter 2026
+  - yc-hiring
+  - discovered
+  first_seen_at: '2026-12-22T23:54:43.011453Z'
 - id: boomi.com
   name: Boomi
   website: https://boomi.com/
@@ -12815,6 +12869,7 @@
   sources:
   - career-ops
   - discovered
+  - yc:Winter 2024
   first_seen_at: '2026-12-21T15:28:31.019412Z'
 - id: braincorp.com
   name: Brain Corp
@@ -13398,6 +13453,7 @@
   - commoncrawl:CC-MAIN-2026-51
   - career-ops
   - discovered
+  - yc:Winter 2022
   first_seen_at: '2026-12-21T15:28:31.019412Z'
 - id: brolli.com
   name: Textilservice Brolli GesmbH
@@ -14220,6 +14276,7 @@
   sources:
   - career-ops
   - discovered
+  - yc:Winter 2021
   first_seen_at: '2026-12-21T15:28:31.019412Z'
 - id: cambio.ai
   name: Cambio
@@ -16236,6 +16293,18 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-21T15:28:31.019412Z'
+- id: chasi.ai
+  name: Chasi
+  website: https://chasi.ai/
+  careers_url: https://chasi.ai/careers
+  ats: careers_page
+  ats_slug: chasi.ai/careers
+  ats_linked: true
+  sources:
+  - yc:Winter 2026
+  - yc-hiring
+  - discovered
+  first_seen_at: '2026-12-22T23:54:43.011453Z'
 - id: chatbase.co
   name: Chatbase
   website: https://chatbase.co/
@@ -16585,6 +16654,7 @@
   sources:
   - career-ops
   - discovered
+  - yc:Winter 2022
   first_seen_at: '2026-12-21T15:28:31.019412Z'
 - id: cint.com
   name: Cint
@@ -16675,6 +16745,7 @@
   sources:
   - career-ops
   - discovered
+  - yc:Winter 2024
   first_seen_at: '2026-12-21T15:28:31.019412Z'
 - id: circleci.com
   name: CircleCI
@@ -16830,6 +16901,7 @@
   sources:
   - yc-india
   - discovered
+  - yc:Winter 2019
   first_seen_at: '2026-12-22T14:04:20.700419Z'
 - id: citylitics.com
   name: Citylitics
@@ -17708,6 +17780,7 @@
   sources:
   - career-ops
   - discovered
+  - yc:Winter 2023
   first_seen_at: '2026-12-21T15:28:31.019412Z'
 - id: cluse.com
   name: CLUSE
@@ -18104,6 +18177,7 @@
   sources:
   - career-ops
   - discovered
+  - yc:Summer 2024
   first_seen_at: '2026-12-21T15:28:31.019412Z'
 - id: codesphere.com
   name: Codesphere
@@ -20057,6 +20131,18 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-21T15:28:31.019412Z'
+- id: corgi.com
+  name: Corgi
+  website: https://corgi.com/
+  careers_url: https://corgi.com/careers
+  ats: careers_page
+  ats_slug: corgi.com/careers
+  ats_linked: true
+  sources:
+  - yc:Summer 2024
+  - yc-hiring
+  - discovered
+  first_seen_at: '2026-12-22T23:54:43.011453Z'
 - id: corinthvetclinic.com
   name: Corinth Veterinary Clinic
   website: https://corinthvetclinic.com/
@@ -22215,6 +22301,7 @@
   sources:
   - career-ops
   - discovered
+  - yc:Summer 2024
   first_seen_at: '2026-12-21T15:28:31.019412Z'
 - id: datamark-inc.workable
   name: Datamark, Inc.
@@ -23833,6 +23920,18 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-21T15:28:31.019412Z'
+- id: directshifts.com
+  name: DirectShifts
+  website: https://directshifts.com/
+  careers_url: https://directshifts.com/careers
+  ats: careers_page
+  ats_slug: directshifts.com/careers
+  ats_linked: true
+  sources:
+  - yc:Summer 2019
+  - yc-hiring
+  - discovered
+  first_seen_at: '2026-12-22T23:54:43.011453Z'
 - id: disatech.com
   name: DISA Tech
   website: https://disatech.com/
@@ -24201,6 +24300,18 @@
   - commoncrawl:CC-MAIN-2026-51
   - discovered
   first_seen_at: '2026-12-22T05:19:26.441410Z'
+- id: dodo.ai
+  name: Dodo
+  website: https://dodo.ai/
+  careers_url: https://dodo.ai/careers
+  ats: careers_page
+  ats_slug: dodo.ai/careers
+  ats_linked: true
+  sources:
+  - yc:Summer 2024
+  - yc-hiring
+  - discovered
+  first_seen_at: '2026-12-22T23:54:43.011453Z'
 - id: doe.so
   name: Doe
   website: https://doe.so/
@@ -26620,6 +26731,7 @@
   - commoncrawl:CC-MAIN-2026-51
   - career-ops
   - discovered
+  - yc:Winter 2021
   first_seen_at: '2026-12-21T15:28:31.019412Z'
 - id: endeavorflow.com
   name: Endeavor
@@ -28730,6 +28842,7 @@
   sources:
   - curated
   - checked-by-hand
+  - yc:Summer 2019
 - id: fanaticscommerce.greenhouse
   name: Fanatics Commerce
   ats: greenhouse
@@ -29325,6 +29438,18 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-21T15:28:31.019412Z'
+- id: financialdatasets.ai
+  name: Financial Datasets
+  website: https://financialdatasets.ai/
+  careers_url: https://financialdatasets.ai/careers
+  ats: careers_page
+  ats_slug: financialdatasets.ai/careers
+  ats_linked: true
+  sources:
+  - yc:Summer 2026
+  - yc-hiring
+  - discovered
+  first_seen_at: '2026-12-22T23:54:43.011453Z'
 - id: financialtechnologypartners.greenhouse
   name: FT Partners
   ats: greenhouse
@@ -30003,6 +30128,18 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-21T15:28:31.019412Z'
+- id: flintk12.com
+  name: Flint
+  website: https://flintk12.com/
+  careers_url: https://flintk12.com/careers
+  ats: careers_page
+  ats_slug: flintk12.com/careers
+  ats_linked: true
+  sources:
+  - yc:Summer 2023
+  - yc-hiring
+  - discovered
+  first_seen_at: '2026-12-22T23:54:43.011453Z'
 - id: flipdish.com
   name: Flipdish
   website: https://flipdish.com/
@@ -30861,6 +30998,7 @@
   sources:
   - career-ops
   - discovered
+  - yc:Summer 2023
   first_seen_at: '2026-12-21T15:28:31.019412Z'
 - id: forumvc.com
   name: Forum Ventures
@@ -31344,6 +31482,18 @@
   - commoncrawl:CC-MAIN-2026-51
   - discovered
   first_seen_at: '2026-12-22T05:19:26.441410Z'
+- id: freyavoice.ai
+  name: Freya
+  website: https://freyavoice.ai/
+  careers_url: https://freyavoice.ai/careers
+  ats: careers_page
+  ats_slug: freyavoice.ai/careers
+  ats_linked: true
+  sources:
+  - yc:Summer 2025
+  - yc-hiring
+  - discovered
+  first_seen_at: '2026-12-22T23:54:43.011453Z'
 - id: friendli.ai
   name: FriendliAI
   website: https://friendli.ai/
@@ -31669,6 +31819,7 @@
   sources:
   - career-ops
   - discovered
+  - yc:Winter 2024
   first_seen_at: '2026-12-21T15:28:31.019412Z'
 - id: fuseglobal.com
   name: FuseGlobal
@@ -32876,6 +33027,18 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-21T15:28:31.019412Z'
+- id: getfinn.us
+  name: Finn
+  website: https://getfinn.us/
+  careers_url: https://getfinn.us/careers
+  ats: careers_page
+  ats_slug: getfinn.us/careers
+  ats_linked: true
+  sources:
+  - yc:Winter 2023
+  - yc-hiring
+  - discovered
+  first_seen_at: '2026-12-22T23:54:43.011453Z'
 - id: getfivestar.com
   name: Five Star Solutions
   website: https://getfivestar.com/
@@ -32935,6 +33098,7 @@
   sources:
   - yc-india
   - discovered
+  - yc:Fall 2025
   first_seen_at: '2026-12-22T14:04:20.700419Z'
 - id: getmaintainx.com
   name: MaintainX
@@ -33114,6 +33278,18 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-21T15:28:31.019412Z'
+- id: getstructured.ai
+  name: Structured AI
+  website: https://getstructured.ai/
+  careers_url: https://getstructured.ai/careers
+  ats: careers_page
+  ats_slug: getstructured.ai/careers
+  ats_linked: true
+  sources:
+  - yc:Fall 2025
+  - yc-hiring
+  - discovered
+  first_seen_at: '2026-12-22T23:54:43.011453Z'
 - id: getsymmetry.com
   name: Symmetry
   website: https://getsymmetry.com/
@@ -33381,6 +33557,7 @@
   sources:
   - career-ops
   - discovered
+  - yc:Summer 2022
   first_seen_at: '2026-12-21T15:28:31.019412Z'
 - id: givelify.com
   name: Givelify
@@ -34891,6 +35068,18 @@
   - commoncrawl:CC-MAIN-2026-51
   - discovered
   first_seen_at: '2026-12-22T05:19:26.441410Z'
+- id: greptile.com
+  name: Greptile
+  website: https://greptile.com/
+  careers_url: https://greptile.com/careers
+  ats: careers_page
+  ats_slug: greptile.com/careers
+  ats_linked: true
+  sources:
+  - yc:Winter 2024
+  - yc-hiring
+  - discovered
+  first_seen_at: '2026-12-22T23:54:43.011453Z'
 - id: gresearch.com
   name: G-Research
   website: https://gresearch.com/
@@ -35705,6 +35894,18 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-22T05:19:26.441410Z'
+- id: hamming.ai
+  name: Hamming AI
+  website: https://hamming.ai/
+  careers_url: https://hamming.ai/careers
+  ats: careers_page
+  ats_slug: hamming.ai/careers
+  ats_linked: true
+  sources:
+  - yc:Summer 2024
+  - yc-hiring
+  - discovered
+  first_seen_at: '2026-12-22T23:54:43.011453Z'
 - id: hamsa.com
   name: Hamsa
   website: https://hamsa.com/
@@ -36869,6 +37070,18 @@
   - commoncrawl:CC-MAIN-2026-51
   - discovered
   first_seen_at: '2026-12-22T05:19:26.441410Z'
+- id: heycharge.com
+  name: HeyCharge
+  website: https://heycharge.com/
+  careers_url: https://heycharge.com/careers
+  ats: careers_page
+  ats_slug: heycharge.com/careers
+  ats_linked: true
+  sources:
+  - yc:Summer 2021
+  - yc-hiring
+  - discovered
+  first_seen_at: '2026-12-22T23:54:43.011453Z'
 - id: heyharper.com
   name: Hey Harper
   website: https://heyharper.com/
@@ -37316,6 +37529,17 @@
   - commoncrawl:CC-MAIN-2026-51
   - discovered
   first_seen_at: '2026-12-22T18:51:38.936090Z'
+- id: hokali.com
+  name: HOKALI
+  website: https://hokali.com/
+  ats: workable
+  ats_slug: hokali
+  ats_linked: true
+  sources:
+  - yc:Winter 2022
+  - yc-hiring
+  - discovered
+  first_seen_at: '2026-12-22T23:54:43.011453Z'
 - id: holderconstruction.com
   name: Holder Construction
   website: https://holderconstruction.com/
@@ -37807,6 +38031,7 @@
   - commoncrawl:CC-MAIN-2026-51
   - career-ops
   - discovered
+  - yc:Summer 2020
   first_seen_at: '2026-12-21T15:28:31.019412Z'
 - id: hourglasscosmetics.com
   name: Hourglass Cosmetics
@@ -37983,6 +38208,18 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-21T15:28:31.019412Z'
+- id: hub.xyz
+  name: Hub Labs
+  website: https://hub.xyz/
+  careers_url: https://hub.xyz/careers
+  ats: careers_page
+  ats_slug: hub.xyz/careers
+  ats_linked: true
+  sources:
+  - yc:Spring 2026
+  - yc-hiring
+  - discovered
+  first_seen_at: '2026-12-22T23:54:43.011453Z'
 - id: hubble.com
   name: Hubble Network
   website: https://hubble.com/
@@ -38125,6 +38362,7 @@
   sources:
   - career-ops
   - discovered
+  - yc:Winter 2026
   first_seen_at: '2026-12-21T15:28:31.019412Z'
 - id: humancomputerlab.com
   name: Human Computer Lab
@@ -39034,6 +39272,7 @@
   sources:
   - career-ops
   - discovered
+  - yc:Winter 2020
   first_seen_at: '2026-12-21T15:26:56.456064Z'
 - id: inato.com
   name: Inato
@@ -39383,6 +39622,7 @@
   sources:
   - career-ops
   - discovered
+  - yc:Winter 2025
   first_seen_at: '2026-12-21T15:28:31.019412Z'
 - id: infinitefield.xyz
   name: Field Technologies FZCO
@@ -39676,6 +39916,7 @@
   sources:
   - career-ops
   - discovered
+  - yc:Fall 2024
   first_seen_at: '2026-12-21T15:28:31.019412Z'
 - id: innatera.com
   name: Innatera Nanosystems
@@ -39938,6 +40179,17 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-22T05:19:26.441410Z'
+- id: instrumentl.com
+  name: Instrumentl
+  website: https://instrumentl.com/
+  ats: lever
+  ats_slug: Instrumentl
+  ats_linked: true
+  sources:
+  - yc:Summer 2016
+  - yc-hiring
+  - discovered
+  first_seen_at: '2026-12-22T23:54:43.011453Z'
 - id: insurify.com
   name: Insurify
   website: https://insurify.com/
@@ -40012,6 +40264,18 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-21T15:28:31.019412Z'
+- id: intelligence-factory.com
+  name: Intelligence Factory
+  website: https://intelligence-factory.com/
+  careers_url: https://intelligence-factory.com/careers
+  ats: careers_page
+  ats_slug: intelligence-factory.com/careers
+  ats_linked: true
+  sources:
+  - yc:Spring 2026
+  - yc-hiring
+  - discovered
+  first_seen_at: '2026-12-22T23:54:43.011453Z'
 - id: intelligence.ai
   name: Intelligence
   website: https://intelligence.ai/
@@ -40114,6 +40378,18 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-21T15:28:31.019412Z'
+- id: interfaze.ai
+  name: Interfaze
+  website: https://interfaze.ai/
+  careers_url: https://interfaze.ai/careers
+  ats: careers_page
+  ats_slug: interfaze.ai/careers
+  ats_linked: true
+  sources:
+  - yc:Spring 2026
+  - yc-hiring
+  - discovered
+  first_seen_at: '2026-12-22T23:54:43.011453Z'
 - id: interfere.com
   name: Interfere
   website: https://interfere.com/
@@ -40442,6 +40718,7 @@
   sources:
   - career-ops
   - discovered
+  - yc:Winter 2023
   first_seen_at: '2026-12-21T15:28:31.019412Z'
 - id: inworld.ai
   name: Inworld AI
@@ -41034,6 +41311,18 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-22T05:19:26.441410Z'
+- id: jarmin.ai
+  name: Jarmin
+  website: https://jarmin.ai/
+  careers_url: https://jarmin.ai/careers
+  ats: careers_page
+  ats_slug: jarmin.ai/careers
+  ats_linked: true
+  sources:
+  - yc:Fall 2025
+  - yc-hiring
+  - discovered
+  first_seen_at: '2026-12-22T23:54:43.011453Z'
 - id: jaspertx.com
   name: Jasper Therapeutics
   website: https://jaspertx.com/
@@ -41970,6 +42259,7 @@
   - commoncrawl:CC-MAIN-2026-51
   - career-ops
   - discovered
+  - yc:Winter 2019
   first_seen_at: '2026-12-21T15:28:31.019412Z'
 - id: kaluza.com
   name: Kaluza
@@ -43122,6 +43412,7 @@
   sources:
   - career-ops
   - discovered
+  - yc:Summer 2022
   first_seen_at: '2026-12-21T15:28:31.019412Z'
 - id: knowunity.ai
   name: Knowunity GmbH
@@ -43788,6 +44079,18 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-21T15:28:31.019412Z'
+- id: lamarhealth.com
+  name: Lamar Health
+  website: https://lamarhealth.com/
+  careers_url: https://lamarhealth.com/company/careers
+  ats: careers_page
+  ats_slug: lamarhealth.com/company/careers
+  ats_linked: true
+  sources:
+  - yc:Winter 2021
+  - yc-hiring
+  - discovered
+  first_seen_at: '2026-12-22T23:54:43.011453Z'
 - id: lambda.ai
   name: Lambda
   website: https://lambda.ai/
@@ -44457,6 +44760,7 @@
   - commoncrawl:CC-MAIN-2026-51
   - career-ops
   - discovered
+  - yc:Winter 2024
   first_seen_at: '2026-12-21T15:28:31.019412Z'
 - id: leitnerlaw.eu
   name: LeitnerLaw Rechtsanwälte
@@ -45994,6 +46298,7 @@
   - commoncrawl:CC-MAIN-2026-51
   - discovered
   - no-website
+  - yc:Winter 2020
   first_seen_at: '2026-12-22T18:51:38.936090Z'
 - id: loopio.com
   name: Loopio
@@ -46325,6 +46630,18 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-21T15:28:31.019412Z'
+- id: lumari.ai
+  name: Lumari
+  website: https://lumari.ai/
+  careers_url: https://lumari.ai/careers
+  ats: careers_page
+  ats_slug: lumari.ai/careers
+  ats_linked: true
+  sources:
+  - yc:Spring 2025
+  - yc-hiring
+  - discovered
+  first_seen_at: '2026-12-22T23:54:43.011453Z'
 - id: lumary.io
   name: Lumary
   website: https://lumary.io/
@@ -46975,6 +47292,7 @@
   sources:
   - career-ops
   - discovered
+  - yc:Winter 2023
   first_seen_at: '2026-12-21T15:28:31.019412Z'
 - id: magicschool.ai
   name: MagicSchool AI
@@ -47324,6 +47642,18 @@
   - commoncrawl:CC-MAIN-2026-51
   - discovered
   first_seen_at: '2026-12-22T18:51:38.936090Z'
+- id: manicule.com
+  name: Manicule
+  website: https://manicule.com/
+  careers_url: https://manicule.com/careers
+  ats: careers_page
+  ats_slug: manicule.com/careers
+  ats_linked: true
+  sources:
+  - yc:Spring 2026
+  - yc-hiring
+  - discovered
+  first_seen_at: '2026-12-22T23:54:43.011453Z'
 - id: manifestcyber.com
   name: Manifest
   website: https://manifestcyber.com/
@@ -47568,6 +47898,7 @@
   sources:
   - yc-india
   - discovered
+  - yc:Summer 2021
   first_seen_at: '2026-12-22T14:04:20.700419Z'
 - id: marketingarchitects.com
   name: Marketing Architects
@@ -48434,6 +48765,7 @@
   - career-ops
   - commoncrawl:CC-MAIN-2026-51
   - discovered
+  - yc:Winter 2021
   first_seen_at: '2026-12-22T18:51:38.936090Z'
 - id: medra.ai
   name: Medra
@@ -49034,6 +49366,7 @@
   sources:
   - career-ops
   - discovered
+  - yc:Winter 2023
   first_seen_at: '2026-12-21T15:28:31.019412Z'
 - id: metal.so
   name: Metal
@@ -49647,6 +49980,7 @@
   sources:
   - career-ops
   - discovered
+  - yc:Winter 2022
   first_seen_at: '2026-12-21T15:28:31.019412Z'
 - id: miodottore.it
   name: MioDottore
@@ -54439,6 +54773,7 @@
   sources:
   - career-ops
   - discovered
+  - yc:Summer 2021
   first_seen_at: '2026-12-21T15:28:31.019412Z'
 - id: odysseyhotelgroup.com
   name: Odyssey Hotel Group
@@ -55479,6 +55814,17 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-21T15:28:31.019412Z'
+- id: open.cx
+  name: Open
+  website: https://open.cx/
+  ats: workable
+  ats_slug: open-252
+  ats_linked: true
+  sources:
+  - yc:Winter 2024
+  - yc-hiring
+  - discovered
+  first_seen_at: '2026-12-22T23:54:43.011453Z'
 - id: openai.com
   name: OpenAI
   website: https://openai.com/
@@ -56687,6 +57033,18 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-21T15:28:31.019412Z'
+- id: oway.io
+  name: Oway
+  website: https://oway.io/
+  careers_url: https://oway.io/careers
+  ats: careers_page
+  ats_slug: oway.io/careers
+  ats_linked: true
+  sources:
+  - yc:Summer 2024
+  - yc-hiring
+  - discovered
+  first_seen_at: '2026-12-22T23:54:43.011453Z'
 - id: owenscompanies.com
   name: Owens Companies
   website: https://owenscompanies.com/
@@ -56748,6 +57106,18 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-21T15:28:31.019412Z'
+- id: oxus-ai.com
+  name: Oxus
+  website: https://oxus-ai.com/
+  careers_url: https://oxus-ai.com/careers
+  ats: careers_page
+  ats_slug: oxus-ai.com/careers
+  ats_linked: true
+  sources:
+  - yc:Winter 2026
+  - yc-hiring
+  - discovered
+  first_seen_at: '2026-12-22T23:54:43.011453Z'
 - id: oxygenhouse.com
   name: Oxygen House
   website: https://oxygenhouse.com/
@@ -56870,6 +57240,7 @@
   sources:
   - career-ops
   - discovered
+  - yc:Winter 2013
   first_seen_at: '2026-12-21T15:28:31.019412Z'
 - id: pado.co
   name: PADO
@@ -57365,6 +57736,7 @@
   sources:
   - career-ops
   - discovered
+  - yc:Winter 2026
   first_seen_at: '2026-12-21T15:28:31.019412Z'
 - id: paramountassure.keka
   name: Paramountassure
@@ -57809,6 +58181,7 @@
   sources:
   - career-ops
   - discovered
+  - yc:Winter 2026
   first_seen_at: '2026-12-21T15:28:31.019412Z'
 - id: paxos.com
   name: Paxos
@@ -58760,6 +59133,7 @@
   sources:
   - career-ops
   - discovered
+  - yc:Winter 2021
   first_seen_at: '2026-12-21T15:28:31.019412Z'
 - id: phoenixtailings.com
   name: Phoenix Tailings
@@ -59990,6 +60364,7 @@
   sources:
   - career-ops
   - discovered
+  - yc:Winter 2024
   first_seen_at: '2026-12-21T15:28:31.019412Z'
 - id: pointonenav.com
   name: Point One Navigation
@@ -60397,6 +60772,7 @@
   - commoncrawl:CC-MAIN-2026-51
   - career-ops
   - discovered
+  - yc:Winter 2020
   first_seen_at: '2026-12-21T15:28:31.019412Z'
 - id: postscript.io
   name: Postscript
@@ -60712,6 +61088,7 @@
   sources:
   - career-ops
   - discovered
+  - yc:Summer 2017
   first_seen_at: '2026-12-21T15:28:31.019412Z'
 - id: prelude.so
   name: Prelude
@@ -61060,6 +61437,18 @@
   - commoncrawl:CC-MAIN-2026-51
   - discovered
   first_seen_at: '2026-12-22T05:19:26.441410Z'
+- id: procindex.com
+  name: ProcIndex
+  website: https://procindex.com/
+  careers_url: https://procindex.com/careers
+  ats: careers_page
+  ats_slug: procindex.com/careers
+  ats_linked: true
+  sources:
+  - yc:Summer 2025
+  - yc-hiring
+  - discovered
+  first_seen_at: '2026-12-22T23:54:43.011453Z'
 - id: procogia.com
   name: ProCogia
   website: https://procogia.com/
@@ -61332,6 +61721,18 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-21T15:28:31.019412Z'
+- id: promptless.ai
+  name: Promptless
+  website: https://promptless.ai/
+  careers_url: https://promptless.ai/jobs
+  ats: careers_page
+  ats_slug: promptless.ai/jobs
+  ats_linked: true
+  sources:
+  - yc:Winter 2025
+  - yc-hiring
+  - discovered
+  first_seen_at: '2026-12-22T23:54:43.011453Z'
 - id: prontous.com
   name: Pronto Fulfillment LLC
   website: https://prontous.com/
@@ -61465,6 +61866,18 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-22T05:19:26.441410Z'
+- id: prosights.co
+  name: ProSights
+  website: https://prosights.co/
+  careers_url: https://prosights.co/careers
+  ats: careers_page
+  ats_slug: prosights.co/careers
+  ats_linked: true
+  sources:
+  - yc:Winter 2024
+  - yc-hiring
+  - discovered
+  first_seen_at: '2026-12-22T23:54:43.011453Z'
 - id: proskillservices.com
   name: ProSkill Services
   website: https://proskillservices.com/
@@ -62891,6 +63304,18 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-21T15:28:31.019412Z'
+- id: rainbrand.com
+  name: Rainbrand
+  website: https://rainbrand.com/
+  careers_url: https://rainbrand.com/careers
+  ats: careers_page
+  ats_slug: rainbrand.com/careers
+  ats_linked: true
+  sources:
+  - yc:Spring 2026
+  - yc-hiring
+  - discovered
+  first_seen_at: '2026-12-22T23:54:43.011453Z'
 - id: raindrop.ai
   name: Raindrop
   website: https://www.raindrop.ai/
@@ -63197,6 +63622,7 @@
   ats_linked: true
   sources:
   - curated
+  - yc:Winter 2015
 - id: rclco.com
   name: RCLCO
   website: https://rclco.com/
@@ -63360,6 +63786,7 @@
   sources:
   - career-ops
   - discovered
+  - yc:Winter 2022
   first_seen_at: '2026-12-21T15:28:31.019412Z'
 - id: reallygreatreading.com
   name: Really Great Reading
@@ -64033,6 +64460,7 @@
   sources:
   - career-ops
   - discovered
+  - yc:Winter 2023
   first_seen_at: '2026-12-21T15:28:31.019412Z'
 - id: relae.co
   name: Relae
@@ -64045,6 +64473,18 @@
   - commoncrawl:CC-MAIN-2026-51
   - discovered
   first_seen_at: '2026-12-22T05:19:26.441410Z'
+- id: relari.ai
+  name: Relari
+  website: https://relari.ai/
+  careers_url: https://relari.ai/careers
+  ats: careers_page
+  ats_slug: relari.ai/careers
+  ats_linked: true
+  sources:
+  - yc:Winter 2024
+  - yc-hiring
+  - discovered
+  first_seen_at: '2026-12-22T23:54:43.011453Z'
 - id: relationalai.com
   name: RelationalAI
   website: https://relationalai.com/
@@ -64873,6 +65313,7 @@
   sources:
   - career-ops
   - discovered
+  - yc:Winter 2025
   first_seen_at: '2026-12-21T15:28:31.019412Z'
 - id: revivn.com
   name: Revivn
@@ -64985,6 +65426,18 @@
   - commoncrawl:CC-MAIN-2026-51
   - discovered
   first_seen_at: '2026-12-21T15:28:31.019412Z'
+- id: rhem.ai
+  name: Rhem Labs
+  website: https://rhem.ai/
+  careers_url: https://rhem.ai/careers
+  ats: careers_page
+  ats_slug: rhem.ai/careers
+  ats_linked: true
+  sources:
+  - yc:Fall 2026
+  - yc-hiring
+  - discovered
+  first_seen_at: '2026-12-22T23:54:43.011453Z'
 - id: rheoengineering.com
   name: Rheo Engineering
   website: https://rheoengineering.com/
@@ -65477,6 +65930,18 @@
   - commoncrawl:CC-MAIN-2026-51
   - discovered
   first_seen_at: '2026-12-22T05:19:26.441410Z'
+- id: rivet.dev
+  name: Rivet
+  website: https://rivet.dev/
+  careers_url: https://rivet.dev/careers
+  ats: careers_page
+  ats_slug: rivet.dev/careers
+  ats_linked: true
+  sources:
+  - yc:Winter 2023
+  - yc-hiring
+  - discovered
+  first_seen_at: '2026-12-22T23:54:43.011453Z'
 - id: rivet.us
   name: Rivet Industries
   website: https://rivet.us/
@@ -65537,6 +66002,18 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-21T15:28:31.019412Z'
+- id: rmfg.com
+  name: RMFG
+  website: https://rmfg.com/
+  careers_url: https://rmfg.com/careers
+  ats: careers_page
+  ats_slug: rmfg.com/careers
+  ats_linked: true
+  sources:
+  - yc:Summer 2021
+  - yc-hiring
+  - discovered
+  first_seen_at: '2026-12-22T23:54:43.011453Z'
 - id: rnrs.solutions
   name: RNRS Solutions
   website: https://rnrs.solutions/
@@ -66060,6 +66537,18 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-21T15:28:31.019412Z'
+- id: rubbrband.com
+  name: Rubbrband
+  website: https://rubbrband.com/
+  careers_url: https://rubbrband.com/careers
+  ats: careers_page
+  ats_slug: rubbrband.com/careers
+  ats_linked: true
+  sources:
+  - yc:Winter 2023
+  - yc-hiring
+  - discovered
+  first_seen_at: '2026-12-22T23:54:43.011453Z'
 - id: rubiconmd.com
   name: RubiconMD
   website: https://rubiconmd.com/
@@ -66268,6 +66757,7 @@
   sources:
   - career-ops
   - discovered
+  - yc:Winter 2024
   first_seen_at: '2026-12-21T15:28:31.019412Z'
 - id: runway.com
   name: CFO.ai
@@ -67844,6 +68334,7 @@
   sources:
   - hn:november-2026
   - discovered
+  - yc:Summer 2020
   first_seen_at: '2026-12-22T05:19:26.441410Z'
 - id: seamflow.com
   name: Seamflow
@@ -68208,6 +68699,7 @@
   sources:
   - career-ops
   - discovered
+  - yc:Winter 2016
   first_seen_at: '2026-12-21T15:28:31.019412Z'
 - id: senecaholdings.com
   name: Seneca Holdings
@@ -68648,6 +69140,18 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-22T05:19:26.441410Z'
+- id: servo7.com
+  name: Servo7
+  website: https://servo7.com/
+  careers_url: https://servo7.com/careers
+  ats: careers_page
+  ats_slug: servo7.com/careers
+  ats_linked: true
+  sources:
+  - yc:Winter 2026
+  - yc-hiring
+  - discovered
+  first_seen_at: '2026-12-22T23:54:43.011453Z'
 - id: ses.ai
   name: SES AI
   website: https://ses.ai/
@@ -69541,6 +70045,18 @@
   - commoncrawl:CC-MAIN-2026-51
   - discovered
   first_seen_at: '2026-12-22T05:19:26.441410Z'
+- id: silmaril.security
+  name: Silmaril
+  website: https://silmaril.security/
+  careers_url: https://silmaril.security/careers
+  ats: careers_page
+  ats_slug: silmaril.security/careers
+  ats_linked: true
+  sources:
+  - yc:Spring 2026
+  - yc-hiring
+  - discovered
+  first_seen_at: '2026-12-22T23:54:43.011453Z'
 - id: silnahealth.com
   name: Silna Health
   website: https://silnahealth.com/
@@ -71142,6 +71658,18 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-22T05:19:26.441410Z'
+- id: solvatechnology.com
+  name: Solva
+  website: https://solvatechnology.com/
+  careers_url: https://solvatechnology.com/careers
+  ats: careers_page
+  ats_slug: solvatechnology.com/careers
+  ats_linked: true
+  sources:
+  - yc:Summer 2025
+  - yc-hiring
+  - discovered
+  first_seen_at: '2026-12-22T23:54:43.011453Z'
 - id: solvd.com
   name: Solvd
   website: https://solvd.com/
@@ -71401,6 +71929,17 @@
   - commoncrawl:CC-MAIN-2026-51
   - discovered
   first_seen_at: '2026-12-22T05:19:26.441410Z'
+- id: sortingrobotics.com
+  name: Sorting Robotics
+  website: https://sortingrobotics.com/
+  ats: workable
+  ats_slug: sorting-robotics
+  ats_linked: true
+  sources:
+  - yc:Winter 2019
+  - yc-hiring
+  - discovered
+  first_seen_at: '2026-12-22T23:54:43.011453Z'
 - id: sosafe-awareness.com
   name: SoSafe
   website: https://sosafe-awareness.com/
@@ -71449,6 +71988,17 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-21T15:28:31.019412Z'
+- id: soundboks.com
+  name: SOUNDBOKS
+  website: https://soundboks.com/
+  ats: recruitee
+  ats_slug: soundboks
+  ats_linked: true
+  sources:
+  - yc:Winter 2016
+  - yc-hiring
+  - discovered
+  first_seen_at: '2026-12-22T23:54:43.011453Z'
 - id: source.ai
   name: Source
   website: https://source.ai/
@@ -71629,6 +72179,7 @@
   sources:
   - career-ops
   - discovered
+  - yc:Winter 2022
   first_seen_at: '2026-12-21T15:28:31.019412Z'
 - id: spaice.tech
   name: SPAICE
@@ -72155,6 +72706,18 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-22T05:19:26.441410Z'
+- id: spott.io
+  name: Spott
+  website: https://spott.io/
+  careers_url: https://spott.io/careers
+  ats: careers_page
+  ats_slug: spott.io/careers
+  ats_linked: true
+  sources:
+  - yc:Winter 2025
+  - yc-hiring
+  - discovered
+  first_seen_at: '2026-12-22T23:54:43.011453Z'
 - id: spotter.com
   name: Spotter
   website: https://spotter.com/
@@ -72801,6 +73364,7 @@
   sources:
   - yc-india
   - discovered
+  - yc:Winter 2020
   first_seen_at: '2026-12-22T14:04:20.700419Z'
 - id: steadfasthealth.com
   name: Steadfast Health
@@ -72874,6 +73438,18 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-22T18:51:38.936090Z'
+- id: steinmetzmotors.com
+  name: Steinmetz
+  website: https://steinmetzmotors.com/
+  careers_url: https://steinmetzmotors.com/careers
+  ats: careers_page
+  ats_slug: steinmetzmotors.com/careers
+  ats_linked: true
+  sources:
+  - yc:Winter 2025
+  - yc-hiring
+  - discovered
+  first_seen_at: '2026-12-22T23:54:43.011453Z'
 - id: stellar.org
   name: Stellar Development Foundation
   website: https://stellar.org/
@@ -73272,6 +73848,7 @@
   - commoncrawl:CC-MAIN-2026-51
   - career-ops
   - discovered
+  - yc:Summer 2009
   first_seen_at: '2026-12-21T15:28:31.019412Z'
 - id: strivacity.com
   name: Strivacity
@@ -74801,6 +75378,18 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-22T05:19:26.441410Z'
+- id: taigabilling.com
+  name: Taiga
+  website: https://taigabilling.com/
+  careers_url: https://taigabilling.com/careers
+  ats: careers_page
+  ats_slug: taigabilling.com/careers
+  ats_linked: true
+  sources:
+  - yc:Spring 2026
+  - yc-hiring
+  - discovered
+  first_seen_at: '2026-12-22T23:54:43.011453Z'
 - id: tailor.tech
   name: Tailor
   website: https://tailor.tech/
@@ -74809,6 +75398,7 @@
   sources:
   - career-ops
   - discovered
+  - yc:Summer 2022
   first_seen_at: '2026-12-21T15:28:31.019412Z'
 - id: tailorcare.com
   name: TailorCare
@@ -75175,6 +75765,18 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-21T15:28:31.019412Z'
+- id: tasklet.ai
+  name: Tasklet
+  website: https://tasklet.ai/
+  careers_url: https://tasklet.ai/careers
+  ats: careers_page
+  ats_slug: tasklet.ai/careers
+  ats_linked: true
+  sources:
+  - yc:Spring 2026
+  - yc-hiring
+  - discovered
+  first_seen_at: '2026-12-22T23:54:43.011453Z'
 - id: taskrabbit.com
   name: Taskrabbit
   website: https://taskrabbit.com/
@@ -75440,6 +76042,18 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-22T05:19:26.441410Z'
+- id: teamout.com
+  name: TeamOut
+  website: https://teamout.com/
+  careers_url: https://careers.teamout.com/independent-trip-designer
+  ats: careers_page
+  ats_slug: careers.teamout.com/independent-trip-designer
+  ats_linked: true
+  sources:
+  - yc:Winter 2022
+  - yc-hiring
+  - discovered
+  first_seen_at: '2026-12-22T23:54:43.011453Z'
 - id: teampumpkin.keka
   name: Teampumpkin
   ats: keka
@@ -75815,6 +76429,7 @@
   sources:
   - career-ops
   - discovered
+  - yc:Fall 2024
   first_seen_at: '2026-12-21T15:28:31.019412Z'
 - id: tellius.com
   name: Tellius
@@ -77287,6 +77902,7 @@
   - commoncrawl:CC-MAIN-2026-51
   - career-ops
   - discovered
+  - yc:Summer 2024
   first_seen_at: '2026-12-21T15:28:31.019412Z'
 - id: thunes.com
   name: Thunes
@@ -77883,6 +78499,18 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-21T15:28:31.019412Z'
+- id: topkey.io
+  name: Topkey
+  website: https://topkey.io/
+  careers_url: https://topkey.io/careers
+  ats: careers_page
+  ats_slug: topkey.io/careers
+  ats_linked: true
+  sources:
+  - yc:Winter 2021
+  - yc-hiring
+  - discovered
+  first_seen_at: '2026-12-22T23:54:43.011453Z'
 - id: topkidsacademy.com
   name: Top Kids Academy
   website: https://topkidsacademy.com/
@@ -78778,6 +79406,7 @@
   - commoncrawl:CC-MAIN-2026-51
   - career-ops
   - discovered
+  - yc:Summer 2019
   first_seen_at: '2026-12-21T15:28:31.019412Z'
 - id: trnsact.com
   name: Trnsact
@@ -79170,6 +79799,17 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-21T15:28:31.019412Z'
+- id: tryriot.com
+  name: Riot
+  website: https://tryriot.com/
+  ats: workable
+  ats_slug: riot
+  ats_linked: true
+  sources:
+  - yc:Winter 2020
+  - yc-hiring
+  - discovered
+  first_seen_at: '2026-12-22T23:54:43.011453Z'
 - id: trysalient.com
   name: Salient
   website: https://www.trysalient.com/
@@ -79330,6 +79970,18 @@
   sources:
   - curated
   - guessed
+- id: turingsaas.com
+  name: Turing Labs Inc.
+  website: https://turingsaas.com/
+  careers_url: https://turingsaas.com/careers
+  ats: careers_page
+  ats_slug: turingsaas.com/careers
+  ats_linked: true
+  sources:
+  - yc:Winter 2020
+  - yc-hiring
+  - discovered
+  first_seen_at: '2026-12-22T23:54:43.011453Z'
 - id: turionspace.com
   name: Turion Space
   website: https://turionspace.com/
@@ -79338,6 +79990,7 @@
   sources:
   - career-ops
   - discovered
+  - yc:Summer 2021
   first_seen_at: '2026-12-21T15:28:31.019412Z'
 - id: turnkey.com
   name: Turnkey
@@ -80240,6 +80893,18 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-21T15:28:31.019412Z'
+- id: unravelcarbon.com
+  name: Unravel Carbon
+  website: https://unravelcarbon.com/
+  careers_url: https://unravelcarbon.com/careers
+  ats: careers_page
+  ats_slug: unravelcarbon.com/careers
+  ats_linked: true
+  sources:
+  - yc:Winter 2022
+  - yc-hiring
+  - discovered
+  first_seen_at: '2026-12-22T23:54:43.011453Z'
 - id: unstructured.io
   name: Unstructured
   website: https://unstructured.io/
@@ -80590,6 +81255,18 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-21T15:28:31.019412Z'
+- id: uselemma.ai
+  name: Lemma
+  website: https://uselemma.ai/
+  careers_url: https://uselemma.ai/careers
+  ats: careers_page
+  ats_slug: uselemma.ai/careers
+  ats_linked: true
+  sources:
+  - yc:Fall 2025
+  - yc-hiring
+  - discovered
+  first_seen_at: '2026-12-22T23:54:43.011453Z'
 - id: usemast.com
   name: Mast
   website: https://usemast.com/
@@ -81665,6 +82342,18 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-22T05:19:26.441410Z'
+- id: verdun.ai
+  name: Verdun
+  website: https://verdun.ai/
+  careers_url: https://verdun.ai/careers
+  ats: careers_page
+  ats_slug: verdun.ai/careers
+  ats_linked: true
+  sources:
+  - yc:Fall 2026
+  - yc-hiring
+  - discovered
+  first_seen_at: '2026-12-22T23:54:43.011453Z'
 - id: vergegenomics.com
   name: Verge Genomics
   website: http://vergegenomics.com/
@@ -82056,6 +82745,7 @@
   sources:
   - career-ops
   - discovered
+  - yc:Summer 2016
   first_seen_at: '2026-12-21T15:28:31.019412Z'
 - id: veterinarianpartners.com
   name: Veterinarian Partners
@@ -82449,6 +83139,7 @@
   sources:
   - career-ops
   - discovered
+  - yc:Summer 2020
   first_seen_at: '2026-12-21T15:28:31.019412Z'
 - id: vital-lyfe.com
   name: Vital Lyfe
@@ -82832,6 +83523,7 @@
   sources:
   - career-ops
   - discovered
+  - yc:Winter 2023
   first_seen_at: '2026-12-21T15:28:31.019412Z'
 - id: voortman.net
   name: Voortman Steel Machinery
@@ -83296,6 +83988,18 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-21T15:28:31.019412Z'
+- id: warpbuild.com
+  name: WarpBuild
+  website: https://warpbuild.com/
+  careers_url: https://warpbuild.com/jobs
+  ats: careers_page
+  ats_slug: warpbuild.com/jobs
+  ats_linked: true
+  sources:
+  - yc:Summer 2021
+  - yc-hiring
+  - discovered
+  first_seen_at: '2026-12-22T23:54:43.011453Z'
 - id: warren.eu
   name: Warren
   website: https://warren.eu/
@@ -83662,6 +84366,7 @@
   - commoncrawl:CC-MAIN-2026-51
   - career-ops
   - discovered
+  - yc:Summer 2013
   first_seen_at: '2026-12-21T15:28:31.019412Z'
 - id: webfx.com
   name: WebFX
@@ -83712,6 +84417,7 @@
   sources:
   - yc-india
   - discovered
+  - yc:Winter 2021
   first_seen_at: '2026-12-22T14:04:20.700419Z'
 - id: weekend.com
   name: Weekend (fmr. Volley)
@@ -83945,6 +84651,18 @@
   - commoncrawl:CC-MAIN-2026-51
   - discovered
   first_seen_at: '2026-12-22T05:19:26.441410Z'
+- id: westgatesupply.com
+  name: Westgate
+  website: https://westgatesupply.com/
+  careers_url: https://westgatesupply.com/careers
+  ats: careers_page
+  ats_slug: westgatesupply.com/careers
+  ats_linked: true
+  sources:
+  - yc:Summer 2024
+  - yc-hiring
+  - discovered
+  first_seen_at: '2026-12-22T23:54:43.011453Z'
 - id: westmag.com
   name: Western Magnetics Company
   website: https://westmag.com/
@@ -84148,6 +84866,18 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-21T15:28:31.019412Z'
+- id: whitespacehq.ai
+  name: Whitespace
+  website: https://whitespacehq.ai/
+  careers_url: https://whitespacehq.ai/careers
+  ats: careers_page
+  ats_slug: whitespacehq.ai/careers
+  ats_linked: true
+  sources:
+  - yc:Summer 2026
+  - yc-hiring
+  - discovered
+  first_seen_at: '2026-12-22T23:54:43.011453Z'
 - id: whitetech.com
   name: WhiteTech
   website: https://whitetech.com/
@@ -84698,6 +85428,7 @@
   sources:
   - career-ops
   - discovered
+  - yc:Summer 2023
   first_seen_at: '2026-12-21T15:28:31.019412Z'
 - id: withwaymo.com
   name: Waymo
@@ -84827,6 +85558,7 @@
   - commoncrawl:CC-MAIN-2026-51
   - career-ops
   - discovered
+  - yc:Winter 2020
   first_seen_at: '2026-12-21T15:28:31.019412Z'
 - id: wonderschool.com
   name: Wonderschool
@@ -85661,6 +86393,7 @@
   sources:
   - career-ops
   - discovered
+  - yc:Winter 2020
   first_seen_at: '2026-12-21T15:28:31.019412Z'
 - id: ycombinator.com
   name: Y Combinator
@@ -86027,6 +86760,18 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-22T05:19:26.441410Z'
+- id: zatanna.ai
+  name: Zatanna
+  website: https://zatanna.ai/
+  careers_url: https://zatanna.ai/careers
+  ats: careers_page
+  ats_slug: zatanna.ai/careers
+  ats_linked: true
+  sources:
+  - yc:Winter 2026
+  - yc-hiring
+  - discovered
+  first_seen_at: '2026-12-22T23:54:43.011453Z'
 - id: zattoo.com
   name: Zattoo
   website: https://zattoo.com/
@@ -86733,6 +87478,7 @@
   sources:
   - commoncrawl:CC-MAIN-2026-51
   - discovered
+  - yc:Summer 2020
   first_seen_at: '2026-12-22T18:51:38.936090Z'
 - id: zuora.greenhouse
   name: Zuora
