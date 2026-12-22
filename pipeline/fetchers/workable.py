@@ -54,11 +54,12 @@ def fetch(client: PoliteClient, company: Company, now: datetime, known: set[str]
             return BoardResult("workable", slug, "not_found")
         if resp.status != 200:
             return BoardResult("workable", slug, "error", error=f"HTTP {resp.status}")
-        listed = resp.json().get("jobs") or []
+        data = resp.json()
+        name, listed = data.get("name") or None, data.get("jobs") or []
         if not listed:
-            return BoardResult("workable", slug, "empty", from_cache=resp.from_cache)
+            return BoardResult("workable", slug, "empty", company_name=name)
         jobs = [parse_job(j, company, slug, now) for j in listed]
-        return BoardResult("workable", slug, "ok", jobs, from_cache=resp.from_cache)
+        return BoardResult("workable", slug, "ok", jobs, company_name=name)
     except RobotsBlocked as exc:
         return BoardResult("workable", slug, "blocked", error=str(exc))
     except Exception as exc:

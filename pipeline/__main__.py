@@ -15,6 +15,7 @@ STATE_FILE = DATA_DIR / "state" / "jobs_state.json.gz"
 FEED_FILE = DATA_DIR / "jobs.json"
 PROFILE_FILE = ROOT / "profile" / "profile.yaml"
 LEADS_FILE = DATA_DIR / "state" / "leads.json.gz"
+GUESSES_FILE = DATA_DIR / "state" / "guesses.json.gz"
 
 # Commands that exist in the PRD but are built in later phases.
 PLANNED = {
@@ -174,13 +175,25 @@ def cmd_check(args: argparse.Namespace) -> int:
     print(f"Checking up to {args.limit} leads, saving every {args.save_every}...", flush=True)
     with PoliteClient(settings.user_agent, cache_dir=CACHE_DIR / "http", timeout=20) as client:
         report = d.run_check(
-            client, LEADS_FILE, COMPANIES_FILE, now, args.limit, args.workers, args.save_every
+            client,
+            LEADS_FILE,
+            COMPANIES_FILE,
+            now,
+            args.limit,
+            args.workers,
+            args.save_every,
+            guesses_path=GUESSES_FILE,
+            guess=not args.no_guess,
         )
     print(f"Checked {report.checked} leads: {dict(report.statuses)}")
     print(
         f"Added {report.verified + report.unverified} companies "
-        f"({report.verified} verified, {report.unverified} not verified yet). "
+        f"({report.verified} verified, {report.unverified} not verified yet; "
+        f"{report.guessed} found by a verified website guess). "
         f"{report.remaining} leads still to check."
+    )
+    print(
+        f"Added by system: {dict(report.by_ats)} | guessed websites visited: {report.sites_asked}"
     )
     return 0
 
@@ -218,6 +231,9 @@ def build_parser() -> argparse.ArgumentParser:
     cp.add_argument("--workers", type=int, default=16)
     cp.add_argument(
         "--save-every", type=int, default=200, help="save progress after every N checks"
+    )
+    cp.add_argument(
+        "--no-guess", action="store_true", help="do not guess websites for leads without one"
     )
     cp.set_defaults(func=cmd_check)
     for name, phase in PLANNED.items():

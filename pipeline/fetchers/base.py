@@ -24,6 +24,7 @@ class BoardResult:
     jobs: list[Job] = field(default_factory=list)
     error: str | None = None
     from_cache: bool = False
+    company_name: str | None = None  # when the ATS names the company (Workable, Recruitee)
 
     @property
     def fetched(self) -> bool:

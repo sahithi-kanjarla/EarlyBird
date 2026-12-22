@@ -103,7 +103,10 @@ def fetch(client: PoliteClient, company: Company, now: datetime, known: set[str]
         if not offers:
             return BoardResult("recruitee", slug, "empty", from_cache=resp.from_cache)
         jobs = [parse_job(o, company, slug, now) for o in offers]
-        return BoardResult("recruitee", slug, "ok", jobs, from_cache=resp.from_cache)
+        name = offers[0].get("company_name") or None
+        return BoardResult(
+            "recruitee", slug, "ok", jobs, from_cache=resp.from_cache, company_name=name
+        )
     except RobotsBlocked as exc:
         return BoardResult("recruitee", slug, "blocked", error=str(exc))
     except Exception as exc:

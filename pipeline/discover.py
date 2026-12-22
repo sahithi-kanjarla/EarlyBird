@@ -7,7 +7,9 @@
    - Hacker News "Ask HN: Who is hiring?" threads: founders posting their own jobs
 2. `check` decides a batch of due leads:
    - fetch the board; gone and empty boards are set aside (empty ones are retried later)
-   - find the company's website: from the source, or the domain the job posts name
+   - find the company's website: from the source, or the domain the job posts name, or
+     (when neither gives one) a guess from the slug and name that counts only when the
+     guessed website links to this exact board
    - verified when that website links to the board; otherwise added as "not verified
      yet" only if the names match and either the job posts mention the website's domain
      or the source gave that website and its name is exactly the board slug.
@@ -123,12 +125,15 @@ def good_slug(slug: str) -> bool:
 
 REGISTRY = "https://raw.githubusercontent.com/santifer/career-ops/main/employers/boards/{ats}/{part}.ndjson"
 REGISTRY_PARTS = "0123456789abcdefghijklmnopqrstuvwxyz"
+# Registry folders we can fetch. Its smartrecruiters and workday folders are not used:
+# see docs/ats-notes.md for why those two systems are skipped.
+REGISTRY_ATS = ("greenhouse", "lever", "ashby", "keka", "workable", "recruitee")
 
 
 def registry_leads(client: PoliteClient) -> list[Lead]:
     """Boards from the career-ops employer registry (CC BY 4.0). Retired rows skipped."""
     out = []
-    for ats in ("greenhouse", "lever", "ashby", "keka"):
+    for ats in REGISTRY_ATS:
         for part in REGISTRY_PARTS:
             resp = client.get(REGISTRY.format(ats=ats, part=part))
             if resp.status != 200:
@@ -157,13 +162,16 @@ def registry_leads(client: PoliteClient) -> list[Lead]:
 
 CC_INFO = "https://index.commoncrawl.org/collinfo.json"
 CC_BASE = "https://data.commoncrawl.org/cc-index/collections/{id}/indexes/"
-# SURT key prefixes of board pages, and how to read the slug out of a key.
+# SURT key prefixes of board pages, and how to read the slug out of a key: from the first
+# path part ("path"), or from the subdomain ("host:<path the page must start with>").
 CC_PREFIXES: list[tuple[str, str, str]] = [
     ("greenhouse", "io,greenhouse,job-boards)/", "path"),
     ("greenhouse", "io,greenhouse,boards)/", "path"),
     ("greenhouse", "io,greenhouse,eu,job-boards)/", "path"),
     ("ashby", "com,ashbyhq,jobs)/", "path"),
-    ("keka", "com,keka,", "host"),
+    ("keka", "com,keka,", "host:/careers"),
+    ("workable", "com,workable,apply)/", "path"),
+    ("recruitee", "com,recruitee,", "host:/"),
 ]
 
 
@@ -173,7 +181,7 @@ def _cc_slug(key: str, prefix: str, mode: str) -> str | None:
         slug = re.split(r"[/?#]", rest, maxsplit=1)[0]
     else:  # subdomain: "com,keka,acme)/careers/..."
         host, _, path = rest.partition(")")
-        if "," in host or not path.startswith("/careers"):
+        if "," in host or not path.startswith(mode.removeprefix("host:")):
             return None
         slug = host
     return slug if good_slug(slug) else None
@@ -334,6 +342,10 @@ IGNORED_DOMAINS = {
     "lever.co",
     "ashbyhq.com",
     "keka.com",
+    "workable.com",
+    "recruitee.com",
+    "smartrecruiters.com",
+    "myworkdayjobs.com",
     "crunchbase.com",
     "techcrunch.com",
     "forbes.com",
@@ -411,6 +423,120 @@ def infer_website(text: str, lead: Lead) -> str | None:
 
 PLACEHOLDER_ID = "pending.invalid"
 
+# ---- website guesses -------------------------------------------------------------------
+#
+# Many leads come with a board and nothing else. A website guessed from the slug or name is
+# accepted only when that website links to this exact board (the same proof `check` asks
+# of any website). Name similarity alone is never enough: a board called "slice" once
+# turned out to be a US pizza chain, not the Indian fintech.
+
+GUESS_TLDS = ("com", "ai", "io", "co", "in", "co.in", "dev", "app")
+MAX_GUESSES = 16
+GUESS_PAGES = 3  # homepage, then /careers and /jobs (or the first careers link)
+# Endings that boards add to a company name: "lenskartcareers" -> "lenskart".
+SLUG_ENDINGS = ("careers", "career", "jobs", "hiring", "hq", "team", "official", "inc")
+NAME_NOISE = {
+    "inc",
+    "llc",
+    "ltd",
+    "limited",
+    "pvt",
+    "private",
+    "gmbh",
+    "bv",
+    "corp",
+    "corporation",
+    "co",
+    "the",
+    "plc",
+    "sa",
+    "ag",
+}
+
+
+def guess_domains(lead: Lead, name: str | None = None) -> list[str]:
+    """Candidate websites for a lead, most likely first: the slug with every TLD, then the
+    company name, the slug without endings like "careers", and spelling variants, each with
+    the four commonest TLDs."""
+    slug = lead.slug.lower()
+    words = [w for w in re.findall(r"[a-z0-9]+", (name or lead.name or "").lower())]
+    words = [w for w in words if w not in NAME_NOISE]
+    bases: list[str] = [slug]
+    if words:
+        bases += ["".join(words), "-".join(words)]
+    trimmed = re.sub(r"[-_]\d+$", "", slug)  # Workable adds "-1", "-3" to repeated names
+    bases.append(trimmed)
+    for end in SLUG_ENDINGS:
+        if trimmed.endswith(end) and len(trimmed) > len(end) + 2:
+            bases.append(trimmed[: -len(end)].rstrip("-_."))
+    bases += [slug.replace("-", ""), slug.replace("_", "-"), slug.replace(".", "")]
+    ok = [
+        b for b in dict.fromkeys(bases) if re.fullmatch(r"[a-z0-9](?:[a-z0-9-]{0,40}[a-z0-9])?", b)
+    ]
+    out = [f"{ok[0]}.{tld}" for tld in GUESS_TLDS] if ok else []
+    for base in ok[1:]:
+        out += [f"{base}.{tld}" for tld in GUESS_TLDS[:4]]
+    return list(dict.fromkeys(out))[:MAX_GUESSES]
+
+
+class GuessCache:
+    """What each guessed website links to, kept between runs (`data/state/guesses.json.gz`)
+    so a site is asked once, not once per lead or per run. Entries expire after 60 days."""
+
+    TTL = timedelta(days=60)
+
+    def __init__(self, path: Path | None, now: datetime):
+        self.path, self.now = path, now
+        self.sites: dict[str, dict] = {}
+        if path and path.exists():
+            self.sites = json.loads(gzip.decompress(path.read_bytes()))
+        self.asked = 0  # sites actually visited this run
+
+    def boards(self, client: PoliteClient, domain: str) -> list[str]:
+        hit = self.sites.get(domain)
+        if hit and self.now - datetime.fromisoformat(hit["at"]) < self.TTL:
+            return hit["boards"]
+        self.asked += 1
+        found = boards_on_site(client, f"https://{domain}", max_pages=GUESS_PAGES)
+        boards = sorted(f"{a}:{s.lower()}" for a, s in found)
+        self.sites[domain] = {"at": self.now.isoformat(timespec="seconds"), "boards": boards}
+        return boards
+
+    def save(self) -> None:
+        if not self.path:
+            return
+        self.path.parent.mkdir(parents=True, exist_ok=True)
+        fresh = {
+            d: v
+            for d, v in self.sites.items()
+            if self.now - datetime.fromisoformat(v["at"]) < self.TTL
+        }
+        tmp = self.path.with_suffix(".tmp")
+        tmp.write_bytes(gzip.compress(json.dumps(fresh, separators=(",", ":")).encode()))
+        tmp.replace(self.path)
+
+
+def guess_website(
+    client: PoliteClient, lead: Lead, ats: str, slug: str, name: str | None, cache: GuessCache
+) -> str | None:
+    """The first guessed domain whose website links to exactly this board, or None."""
+    want = f"{ats}:{slug.lower()}"
+    for domain in guess_domains(lead, name):
+        if want in cache.boards(client, domain):
+            return domain
+    return None
+
+
+def board_name(client: PoliteClient, ats: str, slug: str) -> str | None:
+    """The company name the ATS gives for a board, when it is cheap to ask (Greenhouse)."""
+    if ats != "greenhouse":
+        return None
+    try:
+        resp = client.get(f"https://boards-api.greenhouse.io/v1/boards/{slug}")
+        return (resp.json().get("name") or None) if resp.status == 200 else None
+    except Exception:
+        return None
+
 
 @dataclass
 class CheckResult:
@@ -418,7 +544,9 @@ class CheckResult:
     company: Company | None = None
 
 
-def check_lead(client: PoliteClient, lead: Lead, now: datetime) -> CheckResult:
+def check_lead(
+    client: PoliteClient, lead: Lead, now: datetime, guesses: GuessCache | None = None
+) -> CheckResult:
     stamp = now.isoformat(timespec="seconds")
     lead.checked_at, lead.tries, lead.note = stamp, lead.tries + 1, None
     ats, slug, linked = lead.ats, lead.slug, False
@@ -442,6 +570,13 @@ def check_lead(client: PoliteClient, lead: Lead, now: datetime) -> CheckResult:
         return CheckResult(lead)
     text = "\n".join(f"{j.title}\n{j.description or ''}\n{j.apply_url}" for j in res.jobs).lower()
     website = lead.website or infer_website(text, lead)
+    guessed = False
+    if not website and guesses is not None:
+        name = lead.name or res.company_name or board_name(client, ats, slug)
+        domain = guess_website(client, lead, ats, slug, name, guesses)
+        if domain:
+            website, linked, guessed = f"https://{domain}", True, True
+            lead.name = lead.name or name
     if not website:
         lead.status = "no_website"
         return CheckResult(lead)
@@ -457,10 +592,11 @@ def check_lead(client: PoliteClient, lead: Lead, now: datetime) -> CheckResult:
         lead.status, lead.note = "no_proof", f"jobs never mention {domain}"
         return CheckResult(lead)
     lead.status = "added"
-    lead.note = f"{domain} ({'verified' if linked else 'not verified yet'}, {len(res.jobs)} jobs)"
+    how = "guessed, verified" if guessed else "verified" if linked else "not verified yet"
+    lead.note = f"{domain} ({how}, {len(res.jobs)} jobs)"
     company = Company(
         id=domain,
-        name=lead.name or _title(slug),
+        name=lead.name or res.company_name or _title(slug),
         website=f"https://{domain}",  # type: ignore[arg-type]
         ats=ats,  # type: ignore[arg-type]
         ats_slug=slug,
@@ -498,7 +634,10 @@ class CheckReport:
     statuses: Counter[str] = field(default_factory=Counter)
     verified: int = 0
     unverified: int = 0
+    guessed: int = 0  # verified companies whose website came from a guess
+    sites_asked: int = 0  # guessed websites visited this run (the rest came from the cache)
     remaining: int = 0
+    by_ats: Counter[str] = field(default_factory=Counter)  # companies added, by system
 
 
 SAVE_EVERY = 200
@@ -517,10 +656,15 @@ def run_check(
     workers: int = 16,
     save_every: int = SAVE_EVERY,
     progress: Callable[[str], None] | None = _say,
+    guesses_path: Path | None = None,
+    guess: bool = True,
 ) -> CheckReport:
     """Check up to `limit` due leads. Work is saved every `save_every` checks, so a run
-    that is stopped (for example by a CI time limit) keeps what it already checked."""
+    that is stopped (for example by a CI time limit) keeps what it already checked.
+    `guess`: try website guesses for leads with no website (results cached in
+    `guesses_path`)."""
     leads = load_leads(leads_path)
+    guesses = GuessCache(guesses_path, now) if guess else None
     companies = load_companies(companies_path)
     have_ids = {c.id for c in companies}
     have_boards = {(c.ats, (c.ats_slug or "").lower()) for c in companies}
@@ -541,7 +685,7 @@ def run_check(
     with ThreadPoolExecutor(max_workers=workers) as pool:
         for start in range(0, len(batch), step):
             chunk = batch[start : start + step]
-            for r in pool.map(lambda lead: check_lead(client, lead, now), chunk):
+            for r in pool.map(lambda lead: check_lead(client, lead, now, guesses), chunk):
                 c = r.company
                 if c and (c.id in have_ids or (c.ats, (c.ats_slug or "").lower()) in have_boards):
                     r.lead.status, r.company = "known", None
@@ -551,12 +695,19 @@ def run_check(
                     added.append(c)
                     report.verified += c.ats_linked
                     report.unverified += not c.ats_linked
+                    report.guessed += "guessed" in (r.lead.note or "")
+                    report.by_ats[c.ats] += 1
                 report.statuses[r.lead.status] += 1
             report.checked += len(chunk)
             saved_added = _save(leads, leads_path, companies, added, companies_path, saved_added)
+            if guesses:
+                guesses.save()
             if progress:
                 progress(f"  checked {report.checked}/{len(batch)}, added {len(added)} so far")
     _save(leads, leads_path, companies, added, companies_path, saved_added)
+    if guesses:
+        guesses.save()
+        report.sites_asked = guesses.asked
     return report
 
 

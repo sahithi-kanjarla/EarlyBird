@@ -23,6 +23,9 @@ def ashby_job(i: int, text: str) -> dict:
 
 
 BOARDS = {
+    "pizzaco": [ashby_job(6, "Nothing about our site.")],
+    "slicey": [ashby_job(7, "Nothing.")],
+    "lenskartcareers": [ashby_job(8, "Nothing.")],
     "linkedco": [ashby_job(1, "Build things.")],
     "mentionco": [ashby_job(2, "Learn more at https://www.mentionco.com/about")],
     "exactco": [ashby_job(3, "No links here.")],
@@ -31,9 +34,18 @@ BOARDS = {
     "emptyco": [],
 }
 SITES = {
+    # Guesses: pizzaco.com is a different company that links some other board; pizzaco.io
+    # is the real site. slicey.com exists but never links the board.
+    "pizzaco.com": '<a href="https://jobs.ashbyhq.com/bigpizza">Jobs</a>',
+    "pizzaco.io": '<a href="https://jobs.ashbyhq.com/PizzaCo">Careers</a>',
+    "slicey.com": "<p>Order pizza</p>",
+    "lenskart.com": '<a href="/careers">Careers</a>',
     "linkedco.com": '<a href="https://jobs.ashbyhq.com/linkedco">Jobs</a>',
     "founder.com": '<a href="https://jobs.ashbyhq.com/linkedco">Jobs</a>',
 }
+
+
+VISITS: dict[str, int] = {}
 
 
 def handler(req: httpx.Request) -> httpx.Response:
@@ -45,8 +57,11 @@ def handler(req: httpx.Request) -> httpx.Response:
         if slug in BOARDS:
             return httpx.Response(200, json={"jobs": BOARDS[slug]})
         return httpx.Response(404, text="Not Found")
+    VISITS[host] = VISITS.get(host, 0) + 1
     if host in SITES and path == "/":
         return httpx.Response(200, text=SITES[host])
+    if host == "lenskart.com" and path == "/careers":
+        return httpx.Response(200, text='<a href="https://jobs.ashbyhq.com/lenskartcareers">x</a>')
     return httpx.Response(404)
 
 
@@ -127,9 +142,16 @@ def test_add_leads_merges_sources_and_fills_website():
 def test_slug_and_domain_helpers():
     assert d._cc_slug("com,ashbyhq,jobs)/acme/123", "com,ashbyhq,jobs)/", "path") == "acme"
     assert d._cc_slug("com,ashbyhq,jobs)/robots.txt", "com,ashbyhq,jobs)/", "path") is None
-    assert d._cc_slug("com,keka,acme)/careers/jobdetails/9", "com,keka,", "host") == "acme"
-    assert d._cc_slug("com,keka,acme)/hrms", "com,keka,", "host") is None
-    assert d._cc_slug("com,keka,cdn)/careers/x", "com,keka,", "host") is None
+    keka = "host:/careers"
+    assert d._cc_slug("com,keka,acme)/careers/jobdetails/9", "com,keka,", keka) == "acme"
+    assert d._cc_slug("com,keka,acme)/hrms", "com,keka,", keka) is None
+    assert d._cc_slug("com,keka,cdn)/careers/x", "com,keka,", keka) is None
+    assert d._cc_slug("com,recruitee,bunq)/o/branch-manager", "com,recruitee,", "host:/") == "bunq"
+    assert d._cc_slug("com,recruitee,www)/", "com,recruitee,", "host:/") is None
+    wk = "com,workable,apply)/"
+    assert d._cc_slug("com,workable,apply)/seekho/j/7b13e288cd", wk, "path") == "seekho"
+    assert d._cc_slug("com,workable,apply)/j/7b13e288cd", wk, "path") is None
+    assert d._cc_slug("com,workable,apply)/api/v1/x", wk, "path") is None
     assert not d.good_slug("12345") and not d.good_slug("a)b") and d.good_slug("acme-ai")
     assert d.registrable("careers.acme.co.in") == "acme.co.in"
     assert d.registrable("www.acme.com") == "acme.com"
@@ -200,3 +222,74 @@ def test_check_saves_progress_so_a_stopped_run_keeps_its_work(tmp_path):
     assert lines == ["  checked 2/3, added 1 so far", "  checked 3/3, added 1 so far"]
     ids = {c.id for c in load_companies(companies_path)}
     assert ids == {"linkedco.com", "exactco.com", "mentionco.com"}
+
+
+def test_guess_domains_order_and_variants():
+    got = d.guess_domains(lead("lenskartcareers"))
+    assert got[:3] == ["lenskartcareers.com", "lenskartcareers.ai", "lenskartcareers.io"]
+    assert "lenskart.com" in got and "lenskart.co.in" not in got  # 2nd base: top 4 TLDs only
+    named = d.guess_domains(lead("acme-1", name="Acme Robotics Pvt Ltd"))
+    assert "acmerobotics.com" in named and "acme-robotics.com" in named
+    assert all("pvt" not in g and "ltd" not in g for g in named)
+    assert len(d.guess_domains(lead("a-b_c.d", name="Some Long Name"))) <= d.MAX_GUESSES
+
+
+def test_guessed_website_counts_only_when_it_links_the_exact_board(tmp_path):
+    leads_path, companies_path = tmp_path / "leads.json.gz", tmp_path / "companies.yaml"
+    guesses_path = tmp_path / "guesses.json.gz"
+    found = [lead("pizzaco"), lead("slicey"), lead("lenskartcareers")]
+    d.save_leads({x.key: x for x in found}, leads_path)
+    VISITS.clear()
+    report = d.run_check(
+        client(), leads_path, companies_path, NOW, progress=None, guesses_path=guesses_path
+    )
+    got = d.load_leads(leads_path)
+    assert got["ashby:pizzaco"].status == "added"
+    assert "pizzaco.io (guessed, verified" in got["ashby:pizzaco"].note
+    assert got["ashby:slicey"].status == "no_website"  # slicey.com exists but never links it
+    assert got["ashby:lenskartcareers"].status == "added"  # board linked from lenskart.com/careers
+    companies = {c.id: c for c in load_companies(companies_path)}
+    assert set(companies) == {"pizzaco.io", "lenskart.com"}
+    assert all(c.ats_linked for c in companies.values())
+    assert report.guessed == 2 and report.verified == 2 and report.by_ats == {"ashby": 2}
+    # every guessed site is remembered, so a later run asks none of them again
+    assert guesses_path.exists() and report.sites_asked > 0
+    later = NOW + timedelta(days=61)
+    for x in got.values():
+        x.status, x.checked_at = "pending", None
+    d.save_leads(got, leads_path)
+    VISITS.clear()
+    again = d.run_check(
+        client(),
+        leads_path,
+        tmp_path / "c2.yaml",
+        NOW + timedelta(days=1),
+        progress=None,
+        guesses_path=guesses_path,
+    )
+    assert again.sites_asked == 0
+    assert not set(VISITS) & {"pizzaco.com", "pizzaco.io", "slicey.com", "lenskart.com"}
+    del later
+
+
+def test_no_guess_flag_keeps_old_behaviour(tmp_path):
+    leads_path = tmp_path / "leads.json.gz"
+    d.save_leads({"ashby:pizzaco": lead("pizzaco")}, leads_path)
+    d.run_check(client(), leads_path, tmp_path / "c.yaml", NOW, progress=None, guess=False)
+    assert d.load_leads(leads_path)["ashby:pizzaco"].status == "no_website"
+
+
+def test_board_patterns_for_new_systems():
+    from pipeline.links import boards_in
+
+    page = (
+        '<a href="https://apply.workable.com/seekho/">Jobs</a>'
+        '<a href="https://apply.workable.com/j/7B13E288CD">One job</a>'
+        '<script src="https://apply.workable.com/api/v1/widget/accounts/sakana-ai"></script>'
+        '<a href="https://bunq.recruitee.com/o/x">x</a> https://www.recruitee.com/'
+    )
+    assert set(boards_in(page)) == {
+        ("workable", "seekho"),
+        ("workable", "sakana-ai"),
+        ("recruitee", "bunq"),
+    }

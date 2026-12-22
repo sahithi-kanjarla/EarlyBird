@@ -74,13 +74,15 @@ def find_board(client: PoliteClient, start_url: str) -> tuple[str, str] | None:
     return found.most_common(1)[0][0] if found else None
 
 
-def boards_on_site(client: PoliteClient, start_url: str) -> Counter[tuple[str, str]]:
+def boards_on_site(
+    client: PoliteClient, start_url: str, max_pages: int = MAX_PAGES
+) -> Counter[tuple[str, str]]:
     """Every board referenced on the first site pages that mention any (max 4 pages)."""
     found: Counter[tuple[str, str]] = Counter()
     queue = [start_url]
     seen: set[str] = set()
     root = f"{urlparse(start_url).scheme}://{urlparse(start_url).netloc}"
-    while queue and len(seen) < MAX_PAGES:
+    while queue and len(seen) < max_pages:
         url = queue.pop(0)
         if url in seen:
             continue
