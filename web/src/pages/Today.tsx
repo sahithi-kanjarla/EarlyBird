@@ -1,4 +1,4 @@
-import { ArrowRight, Award, Briefcase, Globe2, MapPin, Newspaper, Rocket, Sunrise } from 'lucide-react'
+import { ArrowRight, Briefcase, CalendarClock, Globe2, ListChecks, MapPin, Rocket, Sunrise } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 import { JobRow } from '../components/JobRow'
 import { PageHeader } from '../components/Page'
@@ -6,10 +6,12 @@ import { Card, CardHeader, CompanyAvatar, Segmented } from '../components/ui'
 import { cx } from '../lib/cx'
 import { DEFAULT_FILTERS, filterJobs } from '../lib/filter'
 import { isFresh, sinceLabel } from '../lib/fresh'
+import { closingSoon, CLOSING_DAYS, daysLeft, farAway, nextDate, rankOpportunities, shortDate, statusAt } from '../lib/opportunities'
 import { keepMatches, sortJobs } from '../lib/rank'
 import { applyProfile, isHiring, money, rankStartups, STAGE_LABEL } from '../lib/startups'
 import { countBy, perDay, summary, topCompanies } from '../lib/stats'
 import { jobsHref } from '../routes'
+import { NewsRow } from './News'
 import type { PageProps } from './types'
 
 function Kpi({ href, label, value, sub, icon, accent }: { href: string; label: string; value: number; sub: string; icon: ReactNode; accent?: boolean }) {
@@ -87,10 +89,72 @@ function TypeMeters({ counts, total }: { counts: Record<string, number>; total: 
   )
 }
 
-const NEXT = [
-  { icon: Award, title: 'Programs closing soon', text: 'GSoC, Outreachy, LFX and more.' },
-  { icon: Newspaper, title: 'Tech today', text: 'Eight headlines, one line each.' },
-]
+const NEXT = [{ icon: ListChecks, title: 'Application tracker', text: 'Saved, applied, interview and offer in one board.' }]
+
+/** Deadlines in the next two weeks, or failing that the next few dates coming up. */
+function ClosingSoon({ opportunities, now, profile }: Pick<PageProps, 'opportunities' | 'now' | 'profile'>) {
+  if (opportunities.status !== 'ready') return null
+  const items = opportunities.data.items.filter((o) => o.kind !== 'issue' && !farAway(o, profile) && statusAt(o, now) !== 'closed')
+  const soon = items.filter((o) => closingSoon(o, now))
+  const shown = (soon.length ? soon : rankOpportunities(items.filter((o) => nextDate(o, now)), profile, now)).slice(0, 4)
+  if (!shown.length) return null
+  return (
+    <Card>
+      <CardHeader
+        title={soon.length ? 'Closing soon' : 'Coming up'}
+        sub={opportunities.sample ? 'Sample data' : soon.length ? `Deadlines in the next ${CLOSING_DAYS} days` : 'Programs and hackathons'}
+        action={
+          <a href="#/programs" className="text-[13px] font-semibold text-brand hover:underline">
+            See all
+          </a>
+        }
+      />
+      <ul className="px-2 pb-3">
+        {shown.map((o) => {
+          const next = nextDate(o, now)
+          const left = closingSoon(o, now) ? daysLeft(o, now) : null
+          return (
+            <li key={o.id}>
+              <a href={o.url} target="_blank" rel="noreferrer" className="flex items-start gap-3 rounded-lg px-3 py-2 hover:bg-subtle">
+                <span className={cx('grid size-7 shrink-0 place-items-center rounded-lg', left !== null ? 'bg-fresh-soft text-fresh-ink' : 'bg-subtle text-muted')}>
+                  <CalendarClock className="size-4" aria-hidden />
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate text-sm font-medium text-ink-2">{o.name}</span>
+                  <span className="block truncate text-xs text-muted">
+                    {[left !== null ? (left === 0 ? 'Closes today' : `${left} days left`) : next && `${next.label} ${shortDate(next.at)}`, o.location].filter(Boolean).join(' · ')}
+                  </span>
+                </span>
+              </a>
+            </li>
+          )
+        })}
+      </ul>
+    </Card>
+  )
+}
+
+function TechToday({ news, now }: Pick<PageProps, 'news' | 'now'>) {
+  if (news.status !== 'ready' || !news.data.items.length) return null
+  return (
+    <Card>
+      <CardHeader
+        title="Tech today"
+        sub={news.sample ? 'Sample data' : 'Top headlines, one line each'}
+        action={
+          <a href="#/news" className="text-[13px] font-semibold text-brand hover:underline">
+            See all
+          </a>
+        }
+      />
+      <ol className="pb-2">
+        {news.data.items.slice(0, 8).map((it) => (
+          <NewsRow key={it.id} it={it} now={now} compact />
+        ))}
+      </ol>
+    </Card>
+  )
+}
 
 type View = 'match' | 'chances' | 'all'
 
@@ -140,7 +204,7 @@ function HiddenStartups({ startups, profile }: Pick<PageProps, 'startups' | 'pro
   )
 }
 
-export function Today({ feed, now, saved, hidden, openJob, profile, scored, startups }: PageProps) {
+export function Today({ feed, now, saved, hidden, openJob, profile, scored, startups, opportunities, news }: PageProps) {
   const [view, setView] = useState<View>(profile ? 'match' : 'all')
   const visible = feed.jobs.filter((j) => !hidden.items.has(j.id))
   const s = summary(visible, now)
@@ -251,7 +315,9 @@ export function Today({ feed, now, saved, hidden, openJob, profile, scored, star
               {!companies.length && <li className="px-3 py-2 text-sm text-muted">No new roles yet.</li>}
             </ul>
           </Card>
+          <ClosingSoon opportunities={opportunities} now={now} profile={profile} />
           <HiddenStartups startups={startups} profile={profile} />
+          <TechToday news={news} now={now} />
           <Card>
             <CardHeader title="Coming next" />
             <ul className="space-y-1 px-2 pb-3">

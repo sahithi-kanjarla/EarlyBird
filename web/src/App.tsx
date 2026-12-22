@@ -6,6 +6,8 @@ import { Card } from './components/ui'
 import { isFresh } from './lib/fresh'
 import { useLearned } from './lib/learn'
 import { useProfile } from './lib/profile'
+import { useNews } from './lib/news'
+import { useOpportunities } from './lib/opportunities'
 import { useStartups } from './lib/startups'
 import { scoreAll } from './lib/rank'
 import { useStoredSet, type StoredSet } from './lib/store'
@@ -14,6 +16,8 @@ import { Posts } from './pages/Posts'
 import { Profile } from './pages/Profile'
 import { Saved } from './pages/Saved'
 import { Soon } from './pages/Soon'
+import { News } from './pages/News'
+import { Programs } from './pages/Programs'
 import { Startups } from './pages/Startups'
 import { Today } from './pages/Today'
 import { PAGES, parseRoute } from './routes'
@@ -57,6 +61,8 @@ export default function App() {
   const profileStore = useProfile()
   const learned = useLearned()
   const startups = useStartups()
+  const opportunities = useOpportunities()
+  const news = useNews()
   const [now, setNow] = useState(() => new Date())
   const route = parseRoute(hash)
   const page = PAGES.find((p) => p.id === route.page)!
@@ -131,13 +137,15 @@ export default function App() {
       </Card>
     )
   } else {
-    const props = { feed: feed.feed, now, saved, hidden, openJob, profile: profileStore.profile, scored, startups }
+    const props = { feed: feed.feed, now, saved, hidden, openJob, profile: profileStore.profile, scored, startups, opportunities, news }
     if (route.page === 'today') body = <Today {...props} />
     else if (route.page === 'posts') body = <Posts {...props} />
     else if (route.page === 'profile') body = <Profile store={profileStore} learned={learned} />
     else if (route.page === 'jobs') body = <Jobs key={hash} {...props} initial={route.filters} />
     else if (route.page === 'saved') body = <Saved {...props} />
     else if (route.page === 'startups') body = <Startups {...props} />
+    else if (route.page === 'programs') body = <Programs {...props} />
+    else if (route.page === 'news') body = <News {...props} />
     else body = <Soon page={page} />
   }
 

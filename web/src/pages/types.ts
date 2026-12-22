@@ -1,3 +1,5 @@
+import type { NewsState } from '../lib/news'
+import type { OpportunitiesState } from '../lib/opportunities'
 import type { Profile } from '../lib/profile'
 import type { Scored } from '../lib/rank'
 import type { StartupsState } from '../lib/startups'
@@ -14,4 +16,6 @@ export interface PageProps {
   profile: Profile | null
   scored: Map<string, Scored>
   startups: StartupsState
+  opportunities: OpportunitiesState
+  news: NewsState
 }

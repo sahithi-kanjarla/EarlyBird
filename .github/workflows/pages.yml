@@ -43,9 +43,9 @@ jobs:
       - name: Restore job history
         run: .github/scripts/data-branch.sh restore "$STATE"
 
-      # Written daily by startups.yml; the build copies it into the site.
-      - name: Restore startups
-        run: .github/scripts/data-branch.sh restore data/startups.json
+      # Written daily by daily.yml; the build copies them into the site.
+      - name: Restore startups, opportunities and news
+        run: .github/scripts/data-branch.sh restore data/startups.json data/opportunities.json data/news.json
 
       - name: Fetch jobs
         env:

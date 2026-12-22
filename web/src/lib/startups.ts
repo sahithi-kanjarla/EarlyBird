@@ -1,7 +1,6 @@
-import { useEffect, useState } from 'react'
 import type { Profile } from './profile'
 import type { Feed, Job } from '../types'
-import { FEED_URL } from './config'
+import { useDataFile, type DataState } from './datafile'
 
 export interface StartupSource {
   kind: 'news' | 'sec' | 'portfolio' | 'producthunt' | 'discovery'
@@ -64,42 +63,12 @@ export interface StartupsFile {
   startups: Startup[]
 }
 
-export type StartupsState =
-  | { status: 'loading' }
-  | { status: 'error'; message: string }
-  | { status: 'ready'; data: StartupsFile; sample: boolean }
+export type StartupsState = DataState<StartupsFile>
 
-const startupsUrl = () => new URL('startups.json', new URL(FEED_URL, window.location.href)).href
 const SAMPLE_URL = new URL('../../sample-data/startups.json', import.meta.url).href
 
-async function load(url: string): Promise<StartupsFile | null> {
-  const r = await fetch(url, { cache: 'no-cache' })
-  if (r.status === 404) return null
-  if (!r.ok) throw new Error(`HTTP ${r.status}`)
-  try {
-    return (await r.json()) as StartupsFile
-  } catch {
-    return null // an HTML fallback page: not generated yet
-  }
-}
-
 /** data/startups.json, or the bundled fictional sample when the pipeline has not made one. */
-export function useStartups(): StartupsState {
-  const [state, setState] = useState<StartupsState>({ status: 'loading' })
-  useEffect(() => {
-    let live = true
-    ;(async () => {
-      const real = await load(startupsUrl())
-      const data = real ?? (await load(SAMPLE_URL))
-      if (!data) throw new Error('no startups file')
-      if (live) setState({ status: 'ready', data, sample: !real })
-    })().catch((e: Error) => live && setState({ status: 'error', message: e.message }))
-    return () => {
-      live = false
-    }
-  }, [])
-  return state
-}
+export const useStartups = () => useDataFile<StartupsFile>('startups.json', SAMPLE_URL)
 
 export const nameKey = (s: string) =>
   s
