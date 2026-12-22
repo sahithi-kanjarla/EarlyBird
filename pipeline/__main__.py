@@ -483,7 +483,12 @@ def cmd_check(args: argparse.Namespace) -> int:
             args.save_every,
             guesses_path=GUESSES_FILE,
             guess=not args.no_guess,
+            only=args.system,
         )
+    for ats, counts in sorted(report.results.items()):
+        print(f"{ats}: {dict(counts.most_common())}")
+        for status in counts:
+            print(f"  {status}: {', '.join(report.examples[f'{ats} {status}'])}")
     print(f"Checked {report.checked} leads: {dict(report.statuses)}")
     print(
         f"Added {report.verified + report.unverified} companies "
@@ -548,6 +553,7 @@ def build_parser() -> argparse.ArgumentParser:
     cp = sub.add_parser("check", help="check a batch of leads -> data/companies.yaml")
     cp.add_argument("--limit", type=int, default=300, help="leads to check this run")
     cp.add_argument("--workers", type=int, default=16)
+    cp.add_argument("--system", help="only leads of this hiring system, e.g. keka")
     cp.add_argument(
         "--save-every", type=int, default=200, help="save progress after every N checks"
     )

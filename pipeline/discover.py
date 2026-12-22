@@ -795,6 +795,8 @@ class CheckReport:
     sites_asked: int = 0  # guessed websites visited this run (the rest came from the cache)
     remaining: int = 0
     by_ats: Counter[str] = field(default_factory=Counter)  # companies added, by system
+    results: dict[str, Counter[str]] = field(default_factory=dict)  # by system, then result
+    examples: dict[str, list[str]] = field(default_factory=dict)  # "keka empty" -> a few slugs
 
 
 class Throttle:
@@ -837,11 +839,12 @@ def run_check(
     progress: Callable[[str], None] | None = _say,
     guesses_path: Path | None = None,
     guess: bool = True,
+    only: str | None = None,
 ) -> CheckReport:
     """Check up to `limit` due leads. Work is saved every `save_every` checks, so a run
     that is stopped (for example by a CI time limit) keeps what it already checked.
     `guess`: try website guesses for leads with no website (results cached in
-    `guesses_path`)."""
+    `guesses_path`). `only`: leads of this one system."""
     leads = load_leads(leads_path)
     guesses = GuessCache(guesses_path, now) if guess else None
     companies = load_companies(companies_path)
@@ -854,7 +857,7 @@ def run_check(
     }
     todo = []
     for lead in sorted(leads.values(), key=_priority):
-        if not due(lead, now):
+        if not due(lead, now) or (only and lead.ats != only):
             continue
         if (lead.ats, lead.slug.lower()) in have_boards or (
             lead.ats == "site" and lead.slug in have_ids
@@ -911,6 +914,10 @@ def run_check(
                     report.guessed += "guessed" in (r.lead.note or "")
                     report.by_ats[c.ats] += 1
                 report.statuses[r.lead.status] += 1
+                report.results.setdefault(r.lead.ats, Counter())[r.lead.status] += 1
+                seen = report.examples.setdefault(f"{r.lead.ats} {r.lead.status}", [])
+                if len(seen) < 5:
+                    seen.append(r.lead.slug + (f" ({r.lead.note})" if r.lead.note else ""))
             report.checked += len(chunk)
             saved_added = _save(leads, leads_path, companies, added, companies_path, saved_added)
             if guesses:

@@ -25,6 +25,9 @@ on:
       recheck:
         description: "With import_runs: lead results to check again, e.g. no_website"
         default: ""
+      system:
+        description: "Check only this hiring system, e.g. keka"
+        default: ""
 
 permissions:
   actions: read # download a dry run's saved leads
@@ -94,10 +97,11 @@ jobs:
         env:
           JOBSCOOP_CONTACT: ${{ vars.JOBSCOOP_CONTACT || vars.EARLYBIRD_CONTACT }}
           LIMIT: ${{ inputs.limit || '2000' }}
+          SYSTEM: ${{ inputs.system }}
         run: |
           start=$(date +%s)
           before=$(grep -c '^- id:' data/companies.yaml || true)
-          uv run python -m pipeline check --limit "$LIMIT" --workers 40 | tee check.log
+          uv run python -m pipeline check --limit "$LIMIT" --workers 40 ${SYSTEM:+--system "$SYSTEM"} | tee check.log
           after=$(grep -c '^- id:' data/companies.yaml || true)
           {
             echo "### Check took $(( ($(date +%s) - start) / 60 )) min"

@@ -464,3 +464,13 @@ def test_a_throttled_system_is_left_for_the_next_run(tmp_path):
     report = d.run_check(c, path, tmp_path / "c.yaml", NOW, workers=1, progress=None, guess=False)
     assert len(asked) == 3 and report.statuses["put off (throttled)"] == 7
     assert sum(x.status == "pending" for x in d.load_leads(path).values()) == 7
+
+
+def test_check_can_be_limited_to_one_system_and_reports_by_system(tmp_path):
+    path = tmp_path / "leads.json.gz"
+    d.save_leads({x.key: x for x in [lead("silentco"), lead("someco", ats="lever")]}, path)
+    report = d.run_check(
+        client(), path, tmp_path / "c.yaml", NOW, progress=None, guess=False, only="ashby"
+    )
+    assert report.results == {"ashby": {"no_website": 1}}
+    assert report.examples == {"ashby no_website": ["silentco"]}
