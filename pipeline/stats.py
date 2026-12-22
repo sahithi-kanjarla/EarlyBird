@@ -6,9 +6,9 @@ from __future__ import annotations
 import re
 from collections import Counter
 from dataclasses import dataclass, field
-from datetime import datetime
+from datetime import datetime, timedelta
 
-from pipeline.freshness import is_fresh
+from pipeline.freshness import is_fresh, shown_time
 from pipeline.models import Company, Job
 from pipeline.state import State
 
@@ -33,6 +33,11 @@ class Stats:
     india_fresh: int = 0
     early: Counter[str] = field(default_factory=Counter)  # internship / new_grad, open
     early_fresh: Counter[str] = field(default_factory=Counter)
+    active_boards: int = 0  # boards with a job new in the last 7 days
+
+
+ACTIVE_DAYS = 7  # as in jobs.ACTIVE_DAYS
+SLOTS = 4  # as in jobs.SLOTS
 
 
 def compute(companies: list[Company], state: State, now: datetime) -> Stats:
@@ -41,10 +46,14 @@ def compute(companies: list[Company], state: State, now: datetime) -> Stats:
         s.companies[c.ats] += 1
         s.verified[c.ats] += c.ats_linked
     listed = {c.id for c in companies}
+    active: set[str] = set()
     for job in state.open_jobs():
         if job.company_id not in listed:
             continue
         fresh = is_fresh(job, 24, now)
+        when = shown_time(job) or job.posted_at
+        if when and now - when < timedelta(days=ACTIVE_DAYS):
+            active.add(job.id.rsplit(":", 1)[0])
         s.open_jobs[job.source] += 1
         s.fresh_24h[job.source] += fresh
         if in_india(job):
@@ -53,6 +62,7 @@ def compute(companies: list[Company], state: State, now: datetime) -> Stats:
         if job.type in ("internship", "new_grad"):
             s.early[job.type] += 1
             s.early_fresh[job.type] += fresh
+    s.active_boards = len(active)
     return s
 
 
@@ -76,5 +86,11 @@ def lines(s: Stats) -> list[str]:
     out.append(
         f"- Internships: {s.early['internship']:,} open, {s.early_fresh['internship']:,} fresh;"
         f" new grad: {s.early['new_grad']:,} open, {s.early_fresh['new_grad']:,} fresh"
+    )
+    total = sum(s.companies.values())
+    per_run = s.active_boards + (total - s.active_boards) // SLOTS
+    out.append(
+        f"- Boards with a job new in 7 days: {s.active_boards:,}; a scheduled run checks about "
+        f"{per_run:,} of {total:,} (those, plus a quarter of the quiet ones)"
     )
     return out

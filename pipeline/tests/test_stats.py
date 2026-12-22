@@ -46,6 +46,7 @@ def test_stats_count_systems_india_and_early_career():
     assert s.early == {"internship": 1, "new_grad": 1} and s.early_fresh["internship"] == 0
     text = "\n".join(stats.lines(s))
     assert "| workable | 1 | 1 | 3 | 2 |" in text and "India jobs: 1 open" in text
+    assert s.active_boards == 1 and "checks about 1 of 1" in text
 
 
 def test_india_matches_cities_not_words_inside_others():
