@@ -1,7 +1,7 @@
-import { Award, Bookmark, Briefcase, LayoutGrid, ListChecks, Newspaper, Rocket, UserRound, type LucideIcon } from 'lucide-react'
+import { Award, Bookmark, Briefcase, LayoutGrid, ListChecks, Megaphone, Newspaper, Rocket, UserRound, type LucideIcon } from 'lucide-react'
 import { DEFAULT_FILTERS, type Filters, type TypeFilter, type Window } from './lib/filter'
 
-export type Page = 'today' | 'jobs' | 'saved' | 'startups' | 'programs' | 'news' | 'tracker' | 'profile'
+export type Page = 'today' | 'jobs' | 'saved' | 'posts' | 'startups' | 'programs' | 'news' | 'tracker' | 'profile'
 
 export interface PageInfo {
   id: Page
@@ -14,12 +14,13 @@ export interface PageInfo {
 export const PAGES: PageInfo[] = [
   { id: 'today', label: 'Overview', icon: LayoutGrid, group: 'main', blurb: 'What opened since you last looked.' },
   { id: 'jobs', label: 'Jobs', icon: Briefcase, group: 'main', blurb: 'Roles straight from company careers pages.' },
+  { id: 'posts', label: 'Hiring posts', icon: Megaphone, group: 'main', blurb: 'LinkedIn and X hiring posts, checked against careers pages.' },
   { id: 'saved', label: 'Saved', icon: Bookmark, group: 'main', blurb: 'Jobs you bookmarked, kept in this browser.' },
   { id: 'startups', label: 'Startups', icon: Rocket, group: 'soon', blurb: 'Recently funded startups, their open roles and founders.' },
   { id: 'programs', label: 'Programs', icon: Award, group: 'soon', blurb: 'GSoC, Outreachy, LFX and other paid programs, with deadlines.' },
   { id: 'news', label: 'Tech news', icon: Newspaper, group: 'soon', blurb: 'Eight to ten headlines a day, one line each.' },
   { id: 'tracker', label: 'Tracker', icon: ListChecks, group: 'soon', blurb: 'Saved, applied, interview and offer stages in one board.' },
-  { id: 'profile', label: 'Profile', icon: UserRound, group: 'account', blurb: 'Your locations, roles and skills, used to rank jobs. For now, edit profile/profile.yaml.' },
+  { id: 'profile', label: 'Profile', icon: UserRound, group: 'account', blurb: 'Your locations, roles and skills, used to rank jobs.' },
 ]
 
 export interface Route {

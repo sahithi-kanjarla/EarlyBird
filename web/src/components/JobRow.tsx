@@ -2,6 +2,8 @@ import { BadgeCheck, Bookmark, EyeOff, ArrowUpRight } from 'lucide-react'
 import { ageLabel, hoursAgo } from '../lib/fresh'
 import { TYPE_LABEL, placeText, salaryText, workMode } from '../lib/labels'
 import type { CompanyInfo, Job } from '../types'
+import type { Scored } from '../lib/rank'
+import { CompBadge, MatchLine, MatchPill } from './MatchInfo'
 import { Badge, CompanyAvatar, FreshBar } from './ui'
 import { cx } from '../lib/cx'
 
@@ -21,7 +23,7 @@ export function AgeLabel({ job, now }: { job: Job; now: Date }) {
   )
 }
 
-export function JobRow({ job, company, now, saved, onSave, onHide, onOpen }: { job: Job; company?: CompanyInfo; now: Date } & JobActions) {
+export function JobRow({ job, company, now, saved, onSave, onHide, onOpen, scored }: { job: Job; company?: CompanyInfo; now: Date; scored?: Scored } & JobActions) {
   const name = company?.name ?? job.company_id
   const type = TYPE_LABEL[job.type]
   const mode = workMode(job)
@@ -48,10 +50,13 @@ export function JobRow({ job, company, now, saved, onSave, onHide, onOpen }: { j
           {job.locations.length > 0 && <span className="truncate">· {placeText(job)}</span>}
         </p>
         <div className="mt-2 flex flex-wrap gap-1.5">
+          {scored?.match && <MatchPill match={scored.match} />}
           {type && <Badge tone={job.type === 'full_time' ? 'plain' : 'outline'}>{type}</Badge>}
           {mode && <Badge>{mode}</Badge>}
           {salary && <Badge>{salary}</Badge>}
+          {scored && <CompBadge comp={scored.comp} />}
         </div>
+        {scored && <MatchLine scored={scored} />}
         {/* Phone: age and actions under the details. */}
         <div className="mt-3 flex items-center justify-between gap-3 sm:hidden">
           <div className="flex items-center gap-2">

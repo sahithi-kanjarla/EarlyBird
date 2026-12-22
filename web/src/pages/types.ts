@@ -1,3 +1,5 @@
+import type { Profile } from '../lib/profile'
+import type { Scored } from '../lib/rank'
 import type { StoredSet } from '../lib/store'
 import type { Feed, Job } from '../types'
 
@@ -8,4 +10,6 @@ export interface PageProps {
   saved: StoredSet
   hidden: StoredSet
   openJob: (job: Job) => void
+  profile: Profile | null
+  scored: Map<string, Scored>
 }

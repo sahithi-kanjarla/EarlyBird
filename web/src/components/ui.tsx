@@ -9,7 +9,7 @@ export function Card({ className, children }: { className?: string; children: Re
 
 export function CardHeader({ title, sub, action }: { title: string; sub?: ReactNode; action?: ReactNode }) {
   return (
-    <header className="flex items-start justify-between gap-3 px-5 pt-4 pb-3">
+    <header className="flex flex-wrap items-start justify-between gap-3 px-5 pt-4 pb-3">
       <div className="min-w-0">
         <h2 className="text-[15px] font-semibold text-ink">{title}</h2>
         {sub && <p className="mt-0.5 text-[13px] text-muted">{sub}</p>}
@@ -89,7 +89,7 @@ export function Segmented<T extends string | number>({
           onClick={() => onChange(o.id)}
           aria-pressed={value === o.id}
           className={cx(
-            'h-8 rounded-md px-3 text-[13px] font-medium transition-colors',
+            'h-8 rounded-md px-3 text-[13px] font-medium whitespace-nowrap transition-colors',
             value === o.id ? 'bg-surface text-ink shadow-card ring-1 ring-line' : 'text-muted hover:text-ink',
           )}
         >

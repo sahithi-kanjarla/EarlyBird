@@ -86,3 +86,22 @@ def test_company_row():
     assert row["domains"] == ["ai", "fintech"]
     assert row["open_roles"] == 12 and row["yc"] == "Spring 2026" and row["team_size"] == 9
     assert row["location"] == "Bengaluru, India" and "famous" not in row
+
+
+def test_write_feed_and_index(tmp_path):
+    import json
+
+    from pipeline.jobs import write_feed, write_index
+
+    c = company()
+    jobs = [job("Software Engineer, New Grad", "Python and RAG for fintech payments", "new_grad")]
+    write_feed(tmp_path / "jobs.json", jobs, {c.id: c}, NOW, {c.id: 40})
+    data = json.loads((tmp_path / "jobs.json").read_text())
+    row = data["jobs"][0]
+    assert row["skills"] == ["Python", "RAG"] and row["domains"] == ["ai", "fintech"]
+    assert row["exp_min"] == 0 and "description" not in row
+    assert data["companies"][c.id]["open_roles"] == 40
+    write_index(tmp_path / "companies_index.json", [c, c])
+    assert json.loads((tmp_path / "companies_index.json").read_text()) == [
+        ["acme.dev", "Acme", "unknown", ""]
+    ]

@@ -1,11 +1,12 @@
 import { ArrowRight, Award, Briefcase, Globe2, MapPin, Newspaper, Rocket, Sunrise } from 'lucide-react'
-import type { ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
 import { JobRow } from '../components/JobRow'
 import { PageHeader } from '../components/Page'
-import { Card, CardHeader, CompanyAvatar } from '../components/ui'
+import { Card, CardHeader, CompanyAvatar, Segmented } from '../components/ui'
 import { cx } from '../lib/cx'
 import { DEFAULT_FILTERS, filterJobs } from '../lib/filter'
 import { isFresh, sinceLabel } from '../lib/fresh'
+import { keepMatches, sortJobs } from '../lib/rank'
 import { countBy, perDay, summary, topCompanies } from '../lib/stats'
 import { jobsHref } from '../routes'
 import type { PageProps } from './types'
@@ -91,10 +92,31 @@ const NEXT = [
   { icon: Newspaper, title: 'Tech today', text: 'Eight headlines, one line each.' },
 ]
 
-export function Today({ feed, now, saved, hidden, openJob }: PageProps) {
+type View = 'match' | 'chances' | 'all'
+
+const VIEW_TEXT: Record<View, [string, string]> = {
+  match: ['Top matches for you', 'Posted in the last 48 hours, best match first'],
+  chances: ['Best chances', 'Good matches with low competition, last 48 hours'],
+  all: ['Freshest roles', 'Posted in the last 48 hours, newest first'],
+}
+
+export function Today({ feed, now, saved, hidden, openJob, profile, scored }: PageProps) {
+  const [view, setView] = useState<View>(profile ? 'match' : 'all')
   const visible = feed.jobs.filter((j) => !hidden.items.has(j.id))
   const s = summary(visible, now)
-  const top = filterJobs(feed.jobs, feed.companies, { ...DEFAULT_FILTERS, hours: 48 }, saved.items, hidden.items, now)
+  const fresh = filterJobs(feed.jobs, feed.companies, { ...DEFAULT_FILTERS, hours: 48 }, saved.items, hidden.items, now)
+  const top = view === 'all' ? fresh : sortJobs(keepMatches(fresh, scored, !profile), scored, view)
+  const [title, sub] = VIEW_TEXT[view]
+  const views: { id: View; label: string }[] = profile
+    ? [
+        { id: 'match', label: 'Matches' },
+        { id: 'chances', label: 'Best chances' },
+        { id: 'all', label: 'Show all' },
+      ]
+    : [
+        { id: 'all', label: 'Newest' },
+        { id: 'chances', label: 'Best chances' },
+      ]
   const fresh48 = visible.filter((j) => isFresh(j, 48, now))
   const companies = topCompanies(fresh48, feed.companies)
   const hour = now.getHours()
@@ -128,15 +150,15 @@ export function Today({ feed, now, saved, hidden, openJob }: PageProps) {
 
       <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_340px]">
         <Card className="min-w-0 self-start overflow-hidden">
-          <CardHeader
-            title="Freshest roles"
-            sub="Posted in the last 48 hours, newest first"
-            action={
-              <a href={jobsHref({ hours: 48 })} className="inline-flex shrink-0 items-center gap-1 text-[13px] font-semibold text-brand hover:underline">
-                View all <ArrowRight className="size-3.5" aria-hidden />
-              </a>
-            }
-          />
+          <CardHeader title={title} sub={sub} action={<Segmented label="Show" value={view} options={views} onChange={setView} />} />
+          {!profile && (
+            <a href="#/profile" className="mx-5 mb-3 flex items-center justify-between gap-3 rounded-lg border border-dashed border-line-strong px-4 py-3 text-sm text-ink-2 hover:border-ink">
+              <span>
+                <span className="font-semibold text-ink">Rank these for you.</span> Import your profile.yaml or fill in your roles, places and skills.
+              </span>
+              <ArrowRight className="size-4 shrink-0" aria-hidden />
+            </a>
+          )}
           {top.length ? (
             <ul className="border-t border-line">
               {top.slice(0, 7).map((j) => (
@@ -149,11 +171,14 @@ export function Today({ feed, now, saved, hidden, openJob }: PageProps) {
                   onSave={() => saved.toggle(j.id)}
                   onHide={() => hidden.toggle(j.id)}
                   onOpen={() => openJob(j)}
+                  scored={scored.get(j.id)}
                 />
               ))}
             </ul>
           ) : (
-            <p className="border-t border-line px-5 py-10 text-center text-sm text-muted">Nothing new in the last 48 hours. Run the pipeline again to check.</p>
+            <p className="border-t border-line px-5 py-10 text-center text-sm text-muted">
+              {view !== 'all' && fresh.length ? 'None of the last 48 hours pass your filters. Try "Show all".' : 'Nothing new in the last 48 hours. Run the pipeline again to check.'}
+            </p>
           )}
           {top.length > 7 && (
             <a href={jobsHref({ hours: 48 })} className="block border-t border-line px-5 py-3 text-center text-[13px] font-semibold text-ink-2 hover:bg-subtle">

@@ -123,6 +123,13 @@ def write_feed(
     _write_json(path, data)
 
 
+def write_index(path: Path, companies: list[Company]) -> None:
+    """`companies_index.json`: every company we check, as [domain, name, ats, slug].
+    The web app loads it only to look up a company named in a pasted hiring post."""
+    rows = sorted({(c.id, c.name, c.ats, c.ats_slug or "") for c in companies})
+    _write_json(path, [list(r) for r in rows])
+
+
 def _write_json(path: Path, data: object) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     tmp = path.with_suffix(".tmp")
@@ -164,6 +171,7 @@ def run(
     by_id = {c.id: c for c in companies}
     jobs = feed(st, by_id, now)
     write_feed(feed_path, jobs, by_id, now, Counter(j.company_id for j in st.open_jobs()))
+    write_index(feed_path.parent / "companies_index.json", companies)
     state_mod.save(st, state_path)
     report.open_jobs = len(st.open_jobs())
     report.feed_jobs = len(jobs)

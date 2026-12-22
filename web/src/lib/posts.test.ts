@@ -1,0 +1,94 @@
+import { describe, expect, it } from 'vitest'
+import type { Feed, Job } from '../types'
+import { boardUrl, linkedinUrl, lookupCompany, parsePost, searchLinks, type IndexRow } from './posts'
+import { normalizeProfile } from './profile'
+
+const job = (id: string, company_id: string, title: string) =>
+  ({ id, company_id, title, type: 'full_time', locations: ['Bengaluru'], remote: 'onsite', remote_scope: 'unknown', apply_url: 'https://x', first_seen_at: '2026-12-21T00:00:00Z', last_seen_at: '2026-12-21T00:00:00Z', is_repost: false, baseline: false, verified: true, source: 'ashby', shard: 0 }) as Job
+
+const feed: Feed = {
+  generated_at: '2026-12-21T12:00:00Z',
+  window_days: 7,
+  count: 3,
+  companies: { 'kitepay.in': { name: 'Kitepay', ats: 'ashby', ats_linked: true }, 'tidewell.io': { name: 'Tidewell', ats: 'greenhouse', ats_linked: true } },
+  jobs: [job('1', 'kitepay.in', 'Backend Engineer'), job('2', 'kitepay.in', 'Product Designer'), job('3', 'tidewell.io', 'Data Engineer')],
+}
+const index: IndexRow[] = [
+  ['kitepay.in', 'Kitepay', 'ashby', 'kitepay'],
+  ['tidewell.io', 'Tidewell', 'greenhouse', 'tidewell'],
+  ['quietco.dev', 'Quiet Co', 'lever', 'quietco'],
+]
+
+describe('search links', () => {
+  it('builds LinkedIn and X searches from the profile, newest first', () => {
+    const { profile } = normalizeProfile({ roles: { primary: ['Backend Engineer'] }, locations: { preferred: ['Hyderabad', 'Remote'] }, remote: { accept: ['india'] } })
+    const links = searchLinks(profile)
+    const li = links.filter((l) => l.site === 'linkedin')
+    expect(li[0].label).toBe('Hiring: Backend Engineer')
+    const u = new URL(li[0].url)
+    expect(u.hostname).toBe('www.linkedin.com')
+    expect(u.searchParams.get('keywords')).toBe('"hiring" "Backend Engineer" Hyderabad OR remote')
+    expect(u.searchParams.get('sortBy')).toBe('"date_posted"')
+    expect(links.some((l) => l.site === 'x' && new URL(l.url).searchParams.get('f') === 'live')).toBe(true)
+    expect(searchLinks(null).length).toBeGreaterThan(2)
+    expect(linkedinUrl('a b')).toContain('keywords=a+b')
+  })
+})
+
+describe('reading a pasted post', () => {
+  it('finds company, role and an ATS link', () => {
+    const p = parsePost("🚀 We're hiring a Founding Backend Engineer at Kitepay! Remote (India). Apply: https://jobs.ashbyhq.com/kitepay/123")
+    expect(p.companies[0]).toBe('Kitepay')
+    expect(p.role).toBe('Founding Backend Engineer')
+    expect(p.boards).toEqual([{ ats: 'ashby', slug: 'kitepay' }])
+    expect(p.source).toBe('other')
+  })
+  it('reads "X is hiring" and a company website', () => {
+    const p = parsePost('Quiet Co is hiring! Looking for a Data Engineer. See careers.quietco.dev/jobs')
+    expect(p.companies).toContain('Quiet Co')
+    expect(p.role).toBe('Data Engineer')
+    const q = parsePost('Tidewell is hiring https://careers.tidewell.io/open-roles')
+    expect(q.domains).toEqual(['tidewell.io'])
+  })
+  it('uses the words in a LinkedIn post link', () => {
+    const p = parsePost('https://www.linkedin.com/posts/jane-doe_hiring-backend-engineer-activity-7212345678901234567-AbCd')
+    expect(p.source).toBe('linkedin')
+    expect(p.url).toContain('linkedin.com/posts')
+    expect(p.role?.toLowerCase()).toContain('backend engineer')
+  })
+  it('reads role lines and X handles', () => {
+    const p = parsePost('Role: ML Engineer\nDM me! @tidewellhq https://x.com/someone/status/1')
+    expect(p.role).toBe('ML Engineer')
+    expect(p.companies).toContain('tidewellhq')
+    expect(p.source).toBe('x')
+  })
+})
+
+describe('looking the company up', () => {
+  it('finds the company and its matching careers-page role', () => {
+    const r = lookupCompany(parsePost('We are hiring a Backend Engineer at Kitepay'), index, feed)
+    expect(r.companyId).toBe('kitepay.in')
+    expect(r.jobs.map((j) => j.id)).toEqual(['1'])
+    expect(r.otherJobs).toBe(1)
+  })
+  it('matches by board link even when the name is missing', () => {
+    const r = lookupCompany(parsePost('Apply here https://boards.greenhouse.io/tidewell/jobs/9 for Data Engineer'), index, feed)
+    expect(r.companyId).toBe('tidewell.io')
+    expect(r.jobs[0].title).toBe('Data Engineer')
+  })
+  it('knows a listed company without fresh jobs, and an unknown one', () => {
+    const quiet = lookupCompany(parsePost('Quiet Co is hiring a Backend Engineer'), index, feed)
+    expect(quiet.inList).toBe(true)
+    expect(quiet.jobs).toEqual([])
+    const none = lookupCompany(parsePost('Nobody Labs is hiring a Backend Engineer'), index, feed)
+    expect(none.inList).toBe(false)
+    expect(none.name).toBe('Nobody Labs')
+  })
+  it('falls back to feed companies when the index is not loaded', () => {
+    expect(lookupCompany(parsePost('Tidewell is hiring'), [], feed).companyId).toBe('tidewell.io')
+  })
+  it('builds board links', () => {
+    expect(boardUrl('lever', 'quietco')).toBe('https://jobs.lever.co/quietco')
+    expect(boardUrl('workday', 'x')).toBeNull()
+  })
+})
