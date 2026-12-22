@@ -1,0 +1,108 @@
+[
+ {
+  "name": "Razorpay",
+  "slug": "razorpay",
+  "website": "https://razorpay.com",
+  "all_locations": "Bengaluru, KA, India",
+  "regions": [
+   "India",
+   "South Asia",
+   "Remote",
+   "Partly Remote"
+  ],
+  "status": "Active",
+  "isHiring": true,
+  "batch": "Winter 2015",
+  "team_size": 2700
+ },
+ {
+  "name": "Drip Capital",
+  "slug": "drip-capital",
+  "website": "http://dripcapital.com",
+  "all_locations": "MH, India",
+  "regions": [
+   "India",
+   "South Asia",
+   "Remote",
+   "Partly Remote"
+  ],
+  "status": "Active",
+  "isHiring": true,
+  "batch": "Summer 2015",
+  "team_size": 280
+ },
+ {
+  "name": "Wifi Dabba, Inc.",
+  "slug": "wifi-dabba-inc",
+  "website": "https://dabba.com",
+  "all_locations": "Bengaluru, KA, India",
+  "regions": [
+   "India",
+   "South Asia"
+  ],
+  "status": "Active",
+  "isHiring": true,
+  "batch": "Winter 2017",
+  "team_size": 21
+ },
+ {
+  "name": "Markupwand",
+  "slug": "markupwand",
+  "website": "http://markupwand.com",
+  "all_locations": "Bengaluru, KA, India",
+  "regions": [
+   "India",
+   "South Asia"
+  ],
+  "status": "Inactive",
+  "isHiring": false,
+  "batch": "Summer 2012",
+  "team_size": 3
+ },
+ {
+  "name": "Rescale",
+  "slug": "rescale",
+  "website": "https://rescale.com",
+  "all_locations": "San Francisco, CA, USA",
+  "regions": [
+   "United States of America",
+   "America / Canada",
+   "Remote",
+   "Partly Remote"
+  ],
+  "status": "Active",
+  "isHiring": true,
+  "batch": "Winter 2012",
+  "team_size": 250
+ },
+ {
+  "name": "Gusto",
+  "slug": "gusto",
+  "website": "https://gusto.com",
+  "all_locations": "San Francisco, CA, USA",
+  "regions": [
+   "United States of America",
+   "America / Canada",
+   "Remote",
+   "Partly Remote"
+  ],
+  "status": "Active",
+  "isHiring": true,
+  "batch": "Winter 2012",
+  "team_size": 3000
+ },
+ {
+  "name": "Sculpt",
+  "slug": "sculpt",
+  "website": "",
+  "all_locations": "Pune, MH, India",
+  "regions": [
+   "India",
+   "South Asia"
+  ],
+  "status": "Active",
+  "isHiring": false,
+  "batch": "Summer 2022",
+  "team_size": 2
+ }
+]

@@ -323,6 +323,23 @@ def _hn_post_leads(text: str, tag: str) -> list[Lead]:
     return []
 
 
+YC_ALL = "https://yc-oss.github.io/api/companies/all.json"
+
+
+def yc_india_leads(client: PoliteClient) -> list[Lead]:
+    """Active Y Combinator companies in India, from yc-oss (a daily public mirror of YC's
+    directory, also read by pipeline/startups). Each becomes a website lead: `check` then
+    looks for a job board or careers page on the site. About 11 MB, cached with an ETag."""
+    return [
+        Lead("site", d, name=c.get("name"), website=f"https://{d}", sources=["yc-india"])
+        for c in client.get(YC_ALL).json()
+        if c.get("status") == "Active"
+        and "India" in (c.get("regions") or [])
+        and (d := domain_of(c.get("website") or ""))
+        and not _ignored(d)
+    ]
+
+
 # ---- check ---------------------------------------------------------------------------
 
 IGNORED_DOMAINS = {
@@ -719,10 +736,16 @@ def due(lead: Lead, now: datetime) -> bool:
     return now - datetime.fromisoformat(lead.checked_at) >= wait
 
 
+INDIA_SOURCES = ("yc-india",)
+
+
 def _priority(lead: Lead) -> tuple[int, str]:
-    """Leads with a known website first, then founder posts, then the rest."""
+    """India sources first, then leads with a known website, then founder posts, then
+    the rest."""
+    if any(s in INDIA_SOURCES for s in lead.sources):
+        return (0, lead.key)
     hn = any(s.startswith("hn:") for s in lead.sources)
-    return (0 if lead.website else 1 if hn else 2, lead.key)
+    return (1 if lead.website else 2 if hn else 3, lead.key)
 
 
 @dataclass

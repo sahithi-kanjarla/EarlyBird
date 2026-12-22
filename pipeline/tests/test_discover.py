@@ -1,4 +1,5 @@
 from datetime import UTC, datetime, timedelta
+from pathlib import Path
 
 import httpx
 import pytest
@@ -336,3 +337,33 @@ def test_board_with_no_website_is_kept_unverified_only_with_india_jobs():
     other = lead("Acme-Careers", ats="lever", name="Acme")
     assert d._board_only(client(), other, "lever", "Acme-Careers", abroad, NOW).company is None
     assert other.status == "no_website"
+
+
+def test_yc_india_leads_are_active_indian_companies_with_a_website():
+    fixture = Path(__file__).parent / "fixtures" / "discover" / "yc_all.json"
+
+    def serve(req):
+        if req.url.path == "/robots.txt":
+            return httpx.Response(404)
+        assert str(req.url) == d.YC_ALL
+        return httpx.Response(200, content=fixture.read_bytes())
+
+    c = PoliteClient("t", transport=httpx.MockTransport(serve), sleep=lambda s: None)
+    found = d.yc_india_leads(c)
+    # Markupwand is inactive, Rescale and Gusto are in the US, Sculpt has no website
+    assert [(x.slug, x.name) for x in found] == [
+        ("razorpay.com", "Razorpay"),
+        ("dripcapital.com", "Drip Capital"),
+        ("dabba.com", "Wifi Dabba, Inc."),
+    ]
+    assert all(x.ats == "site" and x.sources == ["yc-india"] for x in found)
+    assert found[1].website == "https://dripcapital.com"
+
+
+def test_india_leads_are_checked_first():
+    leads = [
+        lead("zeta", "https://zeta.com"),
+        lead("acme"),
+        lead("b.in", ats="site", sources=["yc-india"]),
+    ]
+    assert [x.slug for x in sorted(leads, key=d._priority)] == ["b.in", "zeta", "acme"]
