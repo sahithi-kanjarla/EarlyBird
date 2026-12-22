@@ -26,6 +26,7 @@ class Settings:
     llm_fallback_base_url: str = ""  # optional second provider, tried when the first fails
     llm_fallback_model: str = ""
     llm_fallback_api_key: str = ""
+    region: str = "india"  # which jobs the feed keeps: "india" (in India or open to it) or "all"
 
     @property
     def user_agent(self) -> str:
@@ -49,4 +50,5 @@ def load_settings(env_file: Path | None = None) -> Settings:
         llm_fallback_base_url=os.getenv("LLM_FALLBACK_BASE_URL", "").strip(),
         llm_fallback_model=os.getenv("LLM_FALLBACK_MODEL", "").strip(),
         llm_fallback_api_key=os.getenv("LLM_FALLBACK_API_KEY", "").strip(),
+        region=os.getenv("JOBSCOOP_REGION", "").strip().lower() or "india",
     )

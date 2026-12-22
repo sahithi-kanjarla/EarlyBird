@@ -77,6 +77,7 @@ def cmd_jobs(args: argparse.Namespace) -> int:
             args.include_dead,
             check_all=args.all or bool(args.only),
             always=always,
+            region=settings.region,
         )
     print_report(report)
     if args.fresh:
