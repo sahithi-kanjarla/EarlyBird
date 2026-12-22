@@ -57,7 +57,7 @@ jobs:
         id: discover
         timeout-minutes: 45
         env:
-          EARLYBIRD_CONTACT: ${{ vars.EARLYBIRD_CONTACT }}
+          JOBSCOOP_CONTACT: ${{ vars.JOBSCOOP_CONTACT || vars.EARLYBIRD_CONTACT }}
         run: |
           start=$(date +%s)
           uv run python -m pipeline discover
@@ -67,7 +67,7 @@ jobs:
         id: check
         timeout-minutes: 270 # progress is saved every 200 checks, so a stop here loses little
         env:
-          EARLYBIRD_CONTACT: ${{ vars.EARLYBIRD_CONTACT }}
+          JOBSCOOP_CONTACT: ${{ vars.JOBSCOOP_CONTACT || vars.EARLYBIRD_CONTACT }}
           LIMIT: ${{ inputs.limit || '2000' }}
         run: |
           start=$(date +%s)

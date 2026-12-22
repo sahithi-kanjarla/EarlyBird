@@ -98,7 +98,7 @@ def fake_ats() -> FakeAts:
 @pytest.fixture
 def client(fake_ats) -> PoliteClient:
     c = PoliteClient(
-        "Earlybird/test", transport=httpx.MockTransport(fake_ats), sleep=lambda s: None
+        "JobScoop/test", transport=httpx.MockTransport(fake_ats), sleep=lambda s: None
     )
     yield c
     c.close()

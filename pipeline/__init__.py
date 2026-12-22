@@ -1,1 +1,1 @@
-"""Earlybird data pipeline: fetches, normalizes and writes `data/*.json`."""
+"""JobScoop data pipeline: fetches, normalizes and writes `data/*.json`."""

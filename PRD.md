@@ -1,4 +1,4 @@
-# PRD: Opportunity Radar (working name)
+# PRD: JobScoop
 
 A free, open-source job search platform for students and recent grads. It finds **fresh, verified jobs and internships straight from company careers pages**, surfaces **funded startups people can reach out to**, keeps **other paid opportunities** (GSoC, Outreachy, fellowships) and a **short daily tech news** section in view, and helps the user **apply fast** with a resume tailored to each job.
 

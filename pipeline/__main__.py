@@ -26,7 +26,7 @@ PLANNED = {
 
 def cmd_info(_: argparse.Namespace) -> int:
     s = load_settings()
-    print(f"Earlybird {VERSION}")
+    print(f"JobScoop {VERSION}")
     print(f"User-Agent: {s.user_agent}")
     print(f"Data dir:   {DATA_DIR}")
     print(f"LLM:        {'configured' if s.llm_enabled else 'not configured (optional)'}")
@@ -191,8 +191,8 @@ def cmd_planned(args: argparse.Namespace) -> int:
 
 
 def build_parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(prog="python -m pipeline", description="Earlybird pipeline")
-    parser.add_argument("--version", action="version", version=f"Earlybird {VERSION}")
+    parser = argparse.ArgumentParser(prog="python -m pipeline", description="JobScoop pipeline")
+    parser.add_argument("--version", action="version", version=f"JobScoop {VERSION}")
     sub = parser.add_subparsers(dest="command", required=True)
     sub.add_parser("info", help="show settings").set_defaults(func=cmd_info)
     sub.add_parser("schema", help="print data model JSON Schema").set_defaults(func=cmd_schema)

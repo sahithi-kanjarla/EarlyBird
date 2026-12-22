@@ -35,7 +35,7 @@ Learn:
 - A daily trend log (`trends/daily.jsonl`) is a cheap health signal.
 
 Avoid:
-- It **rotates fake browser User-Agents**. We send one honest `Earlybird/<version>`.
+- It **rotates fake browser User-Agents**. We send one honest `JobScoop/<version>`.
 - Its Ashby fetcher uses `jobs.ashbyhq.com/api/non-user-graphql`, which robots.txt
   disallows. We use the public posting API.
 - It keeps jobs up to 30 days and has no freshness or `first_seen_at` logic. Freshness is

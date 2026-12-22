@@ -1,4 +1,4 @@
-"""Data model for everything Earlybird stores (PRD section 5).
+"""Data model for everything JobScoop stores (PRD section 5).
 
 Every source is normalized into these classes before it is written to `data/*.json`.
 Datetimes are timezone-aware UTC.

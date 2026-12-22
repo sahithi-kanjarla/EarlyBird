@@ -6,7 +6,7 @@ from pipeline.http import PoliteClient, RobotsBlocked
 
 def make_client(handler, tmp_path=None, **kw):
     return PoliteClient(
-        "Earlybird/test",
+        "JobScoop/test",
         cache_dir=tmp_path,
         transport=httpx.MockTransport(handler),
         sleep=lambda s: None,
@@ -25,7 +25,7 @@ def test_sends_user_agent_and_returns_body():
 
     with make_client(handler) as c:
         assert c.get("https://x.test/a").json() == {"ok": 1}
-    assert seen["ua"] == "Earlybird/test"
+    assert seen["ua"] == "JobScoop/test"
 
 
 def test_retries_on_429_then_succeeds():

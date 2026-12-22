@@ -26,8 +26,8 @@ class Settings:
 
     @property
     def user_agent(self) -> str:
-        """`Earlybird/<version>`, plus `(+contact)` when EARLYBIRD_CONTACT is set."""
-        base = f"Earlybird/{VERSION}"
+        """`JobScoop/<version>`, plus `(+contact)` when JOBSCOOP_CONTACT is set."""
+        base = f"JobScoop/{VERSION}"
         return f"{base} (+{self.contact})" if self.contact else base
 
     @property
@@ -38,7 +38,8 @@ class Settings:
 def load_settings(env_file: Path | None = None) -> Settings:
     load_dotenv(env_file or ROOT / ".env", override=False)
     return Settings(
-        contact=os.getenv("EARLYBIRD_CONTACT", "").strip(),
+        # EARLYBIRD_CONTACT is the name used before the rename; still read so old setups work.
+        contact=(os.getenv("JOBSCOOP_CONTACT") or os.getenv("EARLYBIRD_CONTACT", "")).strip(),
         llm_base_url=os.getenv("LLM_BASE_URL", "").strip(),
         llm_model=os.getenv("LLM_MODEL", "").strip(),
         llm_api_key=os.getenv("LLM_API_KEY", "").strip(),
