@@ -19,8 +19,23 @@ def test_greenhouse_first_fetch_gets_descriptions(client, fake_ats):
     assert j.description and "&lt;" not in j.description and "<div" not in j.description
     assert len(j.description) <= 1010
     assert any(x.type == "internship" for x in res.jobs)  # "Finance & Strategy Intern"
-    # 5 new ids is under the one-by-one limit, so each description is fetched by id
-    assert sum("/jobs/" in c for c in fake_ats.calls) == 5
+    # every job is new (a first fetch): one ?content=true call, not one call per job
+    assert sum("content=true" in c for c in fake_ats.calls) == 1
+    assert not any("/jobs/" in c for c in fake_ats.calls)
+
+
+def test_greenhouse_few_new_jobs_are_fetched_by_id(client, fake_ats):
+    first = FETCHERS["greenhouse"](
+        client, company("greenhouse", "stripe", "stripe.com"), NOW, set()
+    )
+    known = {j.id for j in first.jobs[1:]}  # one of five is new
+    fake_ats.calls.clear()
+    again = FETCHERS["greenhouse"](
+        client, company("greenhouse", "stripe", "stripe.com"), NOW, known
+    )
+    assert again.status == "ok" and sum(j.description is not None for j in again.jobs) == 1
+    assert sum("/jobs/" in c for c in fake_ats.calls) == 1
+    assert not any("content=" in c for c in fake_ats.calls)
 
 
 def test_greenhouse_known_jobs_skip_description_calls(client, fake_ats):

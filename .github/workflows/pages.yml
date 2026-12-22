@@ -10,6 +10,11 @@ on:
   schedule:
     - cron: "17 * * * *" # hourly at minute 17 (on-the-hour schedules are often delayed)
   workflow_dispatch:
+    inputs:
+      warm_pass:
+        description: "Dry runs only: fetch every board a second time to time a warm run"
+        type: boolean
+        default: false
 
 permissions:
   contents: write # push the job history to the `data` branch
@@ -33,7 +38,7 @@ defaults:
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 120 # 2 min with 400 boards today; room for the list to grow several times
+    timeout-minutes: 120 # a first fetch of 7,316 boards takes about 47 min; hourly runs much less
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v6
@@ -58,6 +63,14 @@ jobs:
           uv run python -m pipeline jobs
           echo "### Fetch jobs took $(( ($(date +%s) - start) / 60 )) min $(( ($(date +%s) - start) % 60 )) s" >> "$GITHUB_STEP_SUMMARY"
           uv run python -m pipeline stats | tee -a "$GITHUB_STEP_SUMMARY"
+
+      # Measures a warm run (jobs known, ETags cached) for docs/deploy.md. Never on main.
+      - name: Fetch jobs again (warm pass)
+        if: inputs.warm_pass && github.ref != 'refs/heads/main'
+        run: |
+          start=$(date +%s)
+          uv run python -m pipeline jobs --all
+          echo "### Warm pass (all boards) took $(( ($(date +%s) - start) / 60 )) min" >> "$GITHUB_STEP_SUMMARY"
 
       # Optional. Needs repository secrets TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID and
       # JOBSCOOP_PROFILE (the text of your profile.yaml); skips quietly without them.
