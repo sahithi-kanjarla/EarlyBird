@@ -1,8 +1,26 @@
 import { useDataFile, type DataState } from './datafile'
+import { canonSkill, wantedDomains } from './match'
 import type { Profile } from './profile'
+import { hasPhrase, norm } from './rules'
 import { prefersIndia } from './startups'
 
-export type OppKind = 'open_source' | 'fellowship' | 'hackathon' | 'issue' | 'program'
+export type OppKind =
+  | 'hackathon'
+  | 'competition'
+  | 'research'
+  | 'paper'
+  | 'fellowship'
+  | 'grant'
+  | 'scholarship'
+  | 'startup'
+  | 'open_source'
+  | 'issue'
+  | 'course'
+  | 'event'
+  | 'talk'
+  | 'earn'
+  | 'community'
+  | 'program'
 export type OppStatus = 'open' | 'upcoming' | 'closed' | 'unknown'
 
 export interface Milestone {
@@ -27,6 +45,13 @@ export interface Opportunity {
   ends_at?: string
   location?: string
   milestones?: Milestone[]
+  who?: string // empty: the organiser does not say, or we are not sure
+  cost?: string
+  pay?: string
+  grad_ok?: boolean // can a 2026 graduate enter? missing: not stated
+  india_ok?: boolean
+  first_seen_at?: string
+  deadline_text?: string // the official page's own sentence
   note?: string
   source?: string
   checked_at?: string
@@ -55,7 +80,7 @@ const time = (iso?: string) => (iso ? new Date(iso).getTime() : NaN)
 export function statusAt(o: Opportunity, now: Date): OppStatus {
   const t = now.getTime()
   if (o.deadline && time(o.deadline) < t) return 'closed'
-  if (o.kind === 'hackathon' && o.ends_at && time(o.ends_at) < t) return 'closed'
+  if (o.ends_at && !o.deadline && time(o.ends_at) < t) return 'closed'
   if (o.opens_at && o.deadline && time(o.opens_at) <= t) return 'open'
   return o.status
 }
@@ -79,20 +104,33 @@ export function nextDate(o: Opportunity, now: Date): { label: string; at: string
   return null
 }
 
-const LANG: Record<string, RegExp> = { python: /python|django|fastapi|flask/i, typescript: /typescript|javascript|react|node/i }
-
 /** Why this fits the profile, as short reasons ("Python", "Online"). Empty means no signal. */
 export function fitReasons(o: Opportunity, profile: Profile | null): string[] {
   if (!profile) return []
-  const skills = profile.skills.join(' ')
-  const out: string[] = []
-  for (const [lang, re] of Object.entries(LANG)) if (o.tags.includes(lang) && re.test(skills)) out.push(lang === 'python' ? 'Python' : 'TypeScript')
-  if (prefersIndia(profile)) {
-    if (o.tags.includes('india') || o.location?.endsWith(', IN')) out.push('In India')
-    else if (o.tags.includes('online')) out.push('Online')
+  const mine = new Map(profile.skills.map((s) => [canonSkill(s).toLowerCase(), canonSkill(s)]))
+  const out = o.tags.flatMap((t) => mine.get(t) ?? [])
+  if (o.tags.includes('ai') && wantedDomains(profile).includes('ai')) out.push('AI')
+  const where = norm(`${o.location ?? ''} ${o.tags.join(' ')}`)
+  const city = profile.locations.preferred.find((c) => norm(c) !== 'remote' && (hasPhrase(where, c) || (norm(c) === 'bengaluru' && hasPhrase(where, 'bangalore'))))
+  if (city) out.push(`In ${city}`)
+  else if (prefersIndia(profile)) {
+    if (o.tags.includes('india') || /, (IN|India)\b/.test(o.location ?? '')) out.push('In India')
+    else if (o.tags.includes('online') || o.tags.includes('remote')) out.push('Online')
   }
-  if (o.tags.includes('paid') && profile.types_wanted.includes('internship')) out.push('Paid')
-  return out
+  if (o.tags.includes('paid')) out.push('Paid')
+  return [...new Set(out)]
+}
+
+/** Someone who graduated in 2026 and lives in India can enter, as far as anyone says. */
+export function canEnter(o: Opportunity, profile: Profile | null): boolean {
+  return o.grad_ok !== false && o.india_ok !== false && !farAway(o, profile) && (o.kind !== 'issue' || fitsSkills(o, profile))
+}
+
+/** Issue groups are named by skill; "india" holds projects built in India. */
+function fitsSkills(o: Opportunity, profile: Profile | null): boolean {
+  if (!profile?.skills.length || o.tags.includes('india')) return true
+  const mine = new Set(profile.skills.map((s) => canonSkill(s).toLowerCase()))
+  return o.tags.some((t) => mine.has(t))
 }
 
 /** Hackathons outside India and not online are of little use to someone who wants India. */
@@ -100,26 +138,63 @@ export function farAway(o: Opportunity, profile: Profile | null): boolean {
   return o.kind === 'hackathon' && prefersIndia(profile) && o.tags.includes('in_person') && !o.location?.endsWith(', IN')
 }
 
-/** Closing soonest first, then upcoming by date, then the rest; fit breaks ties. */
+/** A site to look through yourself, not one opportunity. */
+export const isList = (o: Opportunity) => o.tags.includes('browse')
+
+/** Papers and talks need work already done, so they come after things anyone can start. */
+const minor = (o: Opportunity) => o.kind === 'paper' || o.kind === 'talk'
+
+export const NEW_DAYS = 7
+export function isNew(o: Opportunity, now: Date): boolean {
+  return !!o.first_seen_at && now.getTime() - time(o.first_seen_at) < NEW_DAYS * DAY
+}
+
+/** Closing soon and new first, then open, upcoming and undated; lists to browse last. */
 export function rankOpportunities(list: Opportunity[], profile: Profile | null, now: Date): Opportunity[] {
   const order: Record<OppStatus, number> = { open: 0, upcoming: 1, unknown: 2, closed: 3 }
   const when = (o: Opportunity) => time(nextDate(o, now)?.at) || Infinity
   return [...list].sort(
     (a, b) =>
       Number(closingSoon(b, now)) - Number(closingSoon(a, now)) ||
+      Number(isNew(b, now)) - Number(isNew(a, now)) ||
+      Number(isList(a)) - Number(isList(b)) ||
       order[statusAt(a, now)] - order[statusAt(b, now)] ||
+      Number(minor(a)) - Number(minor(b)) ||
       fitReasons(b, profile).length - fitReasons(a, profile).length ||
       when(a) - when(b),
   )
 }
 
 export const KIND_LABEL: Record<OppKind, string> = {
-  open_source: 'Open source',
-  fellowship: 'Fellowship',
   hackathon: 'Hackathon',
-  issue: 'Good first issue',
+  competition: 'Competition',
+  research: 'Research',
+  paper: 'Call for papers',
+  fellowship: 'Fellowship',
+  grant: 'Grant',
+  scholarship: 'Scholarship',
+  startup: 'Startup program',
+  open_source: 'Open source program',
+  issue: 'Beginner issue',
+  course: 'Free course',
+  event: 'Event',
+  talk: 'Call for talks',
+  earn: 'Earn',
+  community: 'Community',
   program: 'Program',
 }
+
+/** The type filter: a few plain groups instead of sixteen kinds. */
+export const GROUPS: { id: string; label: string; kinds: OppKind[] }[] = [
+  { id: 'compete', label: 'Hackathons and contests', kinds: ['hackathon', 'competition'] },
+  { id: 'opensource', label: 'Open source', kinds: ['open_source', 'issue'] },
+  { id: 'research', label: 'Research', kinds: ['research', 'paper'] },
+  { id: 'money', label: 'Fellowships and grants', kinds: ['fellowship', 'grant', 'scholarship', 'program'] },
+  { id: 'startup', label: 'Startup programs', kinds: ['startup'] },
+  { id: 'learn', label: 'Courses', kinds: ['course'] },
+  { id: 'events', label: 'Events and talks', kinds: ['event', 'talk', 'community'] },
+  { id: 'earn', label: 'Earn on the side', kinds: ['earn'] },
+]
 
 export const STATUS_LABEL: Record<OppStatus, string> = { open: 'Open', upcoming: 'Upcoming', closed: 'Closed', unknown: 'Check site' }
 

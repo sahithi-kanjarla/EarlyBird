@@ -1,0 +1,48 @@
+name: Opportunities
+
+# Twice a day: read programs, competitions, events, paper deadlines and beginner-friendly
+# issues into data/opportunities.json on the `data` branch. The Pages build picks it up.
+# data/state/opportunities_seen.json remembers when each item first appeared ("New").
+#
+# Only runs on main write anything. A manual run on another branch is a dry run.
+on:
+  schedule:
+    - cron: "41 2,14 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write # push the files to the `data` branch
+
+concurrency:
+  group: opportunities-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  OPPORTUNITIES: data/opportunities.json
+  SEEN: data/state/opportunities_seen.json
+  PYTHONUNBUFFERED: "1"
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  opportunities:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: "3.11"
+      - run: uv sync --locked
+      - name: Restore what was seen before
+        run: .github/scripts/data-branch.sh restore "$SEEN"
+      - name: Collect
+        env:
+          JOBSCOOP_CONTACT: ${{ vars.JOBSCOOP_CONTACT || vars.EARLYBIRD_CONTACT }}
+          GITHUB_TOKEN: ${{ github.token }} # read-only search for beginner-friendly issues
+        run: uv run python -m pipeline opportunities | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Save
+        if: github.ref == 'refs/heads/main'
+        run: .github/scripts/data-branch.sh save "$OPPORTUNITIES" "$SEEN"
