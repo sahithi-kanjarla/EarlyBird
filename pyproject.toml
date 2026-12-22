@@ -1,5 +1,5 @@
 [project]
-name = "earlybird"
+name = "jobscoop"
 version = "0.1.0"
 description = "Fresh jobs straight from company careers pages, for students and new grads."
 readme = "PRD.md"

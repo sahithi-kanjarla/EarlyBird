@@ -1,4 +1,4 @@
-# Putting Earlybird online (free)
+# Putting JobScoop online (free)
 
 ## On your laptop
 
@@ -18,7 +18,7 @@ Free for public repositories (Actions minutes are free and unlimited there). No 
 1. Create a repository on GitHub and push this project to it.
 2. In the repository: **Settings > Pages > Build and deployment > Source: GitHub Actions**.
 3. Optional: **Settings > Secrets and variables > Actions > Variables**, add
-   `EARLYBIRD_CONTACT` (for example your repo URL). It is added to the User-Agent.
+   `JOBSCOOP_CONTACT` (for example your repo URL). It is added to the User-Agent.
 4. **Actions > Fetch jobs and deploy > Run workflow** for the first run. After that it
    runs by itself.
 

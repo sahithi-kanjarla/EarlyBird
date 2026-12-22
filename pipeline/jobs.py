@@ -12,6 +12,7 @@ from datetime import datetime, timedelta
 from pathlib import Path
 
 from pipeline import state as state_mod
+from pipeline.enrich import company_row, job_facts
 from pipeline.fetchers import FETCHERS, BoardResult
 from pipeline.freshness import age_label, is_fresh, merge_duplicates, shown_time
 from pipeline.http import PoliteClient
@@ -81,14 +82,23 @@ def shard_of(job_id: str) -> int:
     return zlib.crc32(job_id.encode()) % DETAIL_SHARDS
 
 
-def write_feed(path: Path, jobs: list[Job], companies: dict[str, Company], now: datetime) -> None:
+def write_feed(
+    path: Path,
+    jobs: list[Job],
+    companies: dict[str, Company],
+    now: datetime,
+    open_roles: dict[str, int] | None = None,
+) -> None:
     """Write the list (`jobs.json`, small) and the details (`details/NN.json`).
-    Each list entry has `shard`: the details file holding its description."""
+    Each list entry has `shard`: the details file holding its description, plus the
+    skills, domains and years asked that matching needs (pipeline/enrich.py).
+    `open_roles`: open jobs per company id across all its boards (default: count `jobs`)."""
     used = {j.company_id for j in jobs}
     rows, shards = [], {}
     for j in jobs:
         row = j.model_dump(mode="json", exclude_none=True)
         detail = {k: row.pop(k) for k in DETAIL_FIELDS if k in row}
+        row.update(job_facts(j).as_row())
         row["shard"] = shard_of(j.id)
         shards.setdefault(row["shard"], {})[j.id] = detail
         rows.append(row)
@@ -97,8 +107,10 @@ def write_feed(path: Path, jobs: list[Job], companies: dict[str, Company], now: 
         "window_days": FEED_DAYS,
         "count": len(jobs),
         "companies": {
-            cid: companies[cid].model_dump(
-                mode="json", include={"name", "website", "ats", "ats_linked"}
+            cid: company_row(
+                companies[cid],
+                [j for j in jobs if j.company_id == cid],
+                (open_roles or Counter(j.company_id for j in jobs)).get(cid, 0),
             )
             for cid in sorted(used)
         },
@@ -109,6 +121,13 @@ def write_feed(path: Path, jobs: list[Job], companies: dict[str, Company], now: 
     for n in range(DETAIL_SHARDS):
         _write_json(details / f"{n:02d}.json", shards.get(n, {}))
     _write_json(path, data)
+
+
+def write_index(path: Path, companies: list[Company]) -> None:
+    """`companies_index.json`: every company we check, as [domain, name, ats, slug].
+    The web app loads it only to look up a company named in a pasted hiring post."""
+    rows = sorted({(c.id, c.name, c.ats, c.ats_slug or "") for c in companies})
+    _write_json(path, [list(r) for r in rows])
 
 
 def _write_json(path: Path, data: object) -> None:
@@ -151,7 +170,8 @@ def run(
     report.merge = state_mod.merge(st, results, now)
     by_id = {c.id: c for c in companies}
     jobs = feed(st, by_id, now)
-    write_feed(feed_path, jobs, by_id, now)
+    write_feed(feed_path, jobs, by_id, now, Counter(j.company_id for j in st.open_jobs()))
+    write_index(feed_path.parent / "companies_index.json", companies)
     state_mod.save(st, state_path)
     report.open_jobs = len(st.open_jobs())
     report.feed_jobs = len(jobs)

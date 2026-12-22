@@ -1,6 +1,6 @@
 """A polite HTTP client shared by every fetcher.
 
-- One honest User-Agent (`Earlybird/<version>`).
+- One honest User-Agent (`JobScoop/<version>`).
 - robots.txt is checked once per host and respected.
 - At most one request per `min_interval` seconds per host (Lever asks for 1 s).
 - Retries on timeouts, 429 and 5xx, with exponential backoff and `Retry-After`.

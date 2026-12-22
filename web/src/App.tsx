@@ -1,17 +1,34 @@
 import { CircleAlert } from 'lucide-react'
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { JobDrawer } from './components/JobDrawer'
 import { MobileBar, Sidebar, type NavInfo } from './components/Sidebar'
 import { Card } from './components/ui'
 import { isFresh } from './lib/fresh'
-import { useStoredSet } from './lib/store'
+import { useLearned } from './lib/learn'
+import { useProfile } from './lib/profile'
+import { scoreAll } from './lib/rank'
+import { useStoredSet, type StoredSet } from './lib/store'
 import { Jobs } from './pages/Jobs'
+import { Posts } from './pages/Posts'
+import { Profile } from './pages/Profile'
 import { Saved } from './pages/Saved'
 import { Soon } from './pages/Soon'
 import { Today } from './pages/Today'
 import { PAGES, parseRoute } from './routes'
-import type { Job } from './types'
+import type { Feed, Job } from './types'
 import { useFeed } from './useFeed'
+
+/** Saving teaches the matcher "more like this"; hiding teaches "less like this". */
+function learning(set: StoredSet, feed: Feed | null, record: ReturnType<typeof useLearned>['record'], delta: 1 | -1): StoredSet {
+  return {
+    ...set,
+    toggle: (id: string) => {
+      const job = feed?.jobs.find((j) => j.id === id)
+      if (job && !set.items.has(id)) record(job, feed!.companies[job.company_id], delta)
+      set.toggle(id)
+    },
+  }
+}
 
 function Loading() {
   return (
@@ -33,8 +50,10 @@ export default function App() {
   const [collapsed, setCollapsed] = useState(() => localStorage.getItem('jobscoop:sidebar') === 'collapsed')
   const [openId, setOpenId] = useState<string | null>(null)
   const feed = useFeed()
-  const saved = useStoredSet('jobscoop:saved', 'earlybird:saved')
-  const hidden = useStoredSet('jobscoop:hidden', 'earlybird:hidden')
+  const savedSet = useStoredSet('jobscoop:saved', 'earlybird:saved')
+  const hiddenSet = useStoredSet('jobscoop:hidden', 'earlybird:hidden')
+  const profileStore = useProfile()
+  const learned = useLearned()
   const [now, setNow] = useState(() => new Date())
   const route = parseRoute(hash)
   const page = PAGES.find((p) => p.id === route.page)!
@@ -75,11 +94,20 @@ export default function App() {
   const closeJob = useCallback(() => setOpenId(null), [])
 
   const ready = feed.status === 'ready' ? feed : null
+  const readyFeed = ready?.feed ?? null
+  const saved = useMemo(() => learning(savedSet, readyFeed, learned.record, 1), [savedSet, readyFeed, learned.record])
+  const hidden = useMemo(() => learning(hiddenSet, readyFeed, learned.record, -1), [hiddenSet, readyFeed, learned.record])
+  // Scores change with the profile, what was learned and the hour, not every minute.
+  const hourKey = Math.floor(now.getTime() / 3_600_000)
+  const scored = useMemo(
+    () => scoreAll(readyFeed?.jobs ?? [], readyFeed?.companies ?? {}, profileStore.profile, learned.weights, new Date(hourKey * 3_600_000)),
+    [readyFeed, profileStore.profile, learned.weights, hourKey],
+  )
   const nav: NavInfo = {
     page: route.page,
     now,
     counts: {
-      jobs: ready ? ready.feed.jobs.filter((j) => isFresh(j, 24, now) && !hidden.items.has(j.id)).length : undefined,
+      jobs: ready ? ready.feed.jobs.filter((j) => isFresh(j, 24, now) && !hidden.items.has(j.id) && scored.get(j.id)?.match?.ok !== false).length : undefined,
       saved: saved.items.size,
     },
     feed: ready ? { generatedAt: ready.feed.generated_at, companies: Object.keys(ready.feed.companies).length, sample: ready.sample } : undefined,
@@ -100,8 +128,10 @@ export default function App() {
       </Card>
     )
   } else {
-    const props = { feed: feed.feed, now, saved, hidden, openJob }
+    const props = { feed: feed.feed, now, saved, hidden, openJob, profile: profileStore.profile, scored }
     if (route.page === 'today') body = <Today {...props} />
+    else if (route.page === 'posts') body = <Posts {...props} />
+    else if (route.page === 'profile') body = <Profile store={profileStore} learned={learned} />
     else if (route.page === 'jobs') body = <Jobs key={hash} {...props} initial={route.filters} />
     else if (route.page === 'saved') body = <Saved {...props} />
     else body = <Soon page={page} />
@@ -124,6 +154,7 @@ export default function App() {
         onSave={() => open && saved.toggle(open.id)}
         onHide={route.page === 'saved' || !open ? undefined : () => hidden.toggle(open.id)}
         onClose={closeJob}
+        scored={open ? scored.get(open.id) : undefined}
       />
     </div>
   )

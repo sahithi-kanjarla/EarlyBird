@@ -1,4 +1,4 @@
-# Earlybird
+# JobScoop
 
 Fresh jobs and internships (posted in the last 24-48 hours), straight from company
 careers pages. Work in progress: see `PRD.md` for the plan and phases.
@@ -26,6 +26,7 @@ uv run python -m pipeline seed              # find job boards -> data/companies.
 uv run python -m pipeline discover          # collect new boards to check (weekly is plenty)
 uv run python -m pipeline check             # check 300 of them -> data/companies.yaml
 uv run python -m pipeline jobs --fresh 24   # fetch jobs -> data/jobs.json, print fresh ones
+uv run python -m pipeline match --top 20    # rank them against profile/profile.yaml
 
 cd web && npm install && npm run dev   # http://localhost:5173
 ```
@@ -38,3 +39,12 @@ everything. Company lists come partly from the career-ops employer registry
 
 Optional settings go in `.env` (see `.env.example`). Must-have companies go in the
 `watchlist:` section of `profile/profile.yaml` (see `profile.example/`).
+
+## Your profile
+
+Open **Profile** in the app and import your `profile.yaml` (or fill in the form). It
+stays in your browser. Jobs and Today are then ranked for you: hard filters (roles,
+places, remote scope, level, dealbreakers, pay floor), a score with reasons and gaps,
+a competition estimate and a "Best chances" sort. **Hiring posts** builds LinkedIn and
+X searches from your profile and checks pasted posts against careers pages. How it
+all works: `docs/matching.md`.

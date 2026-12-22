@@ -4,7 +4,10 @@ import { useJobDetails } from '../lib/details'
 import { shownTime } from '../lib/fresh'
 import { TYPE_LABEL, salaryText, workMode } from '../lib/labels'
 import type { CompanyInfo, Job } from '../types'
+import { LEVEL_LABEL } from '../lib/competition'
+import type { Scored } from '../lib/rank'
 import { AgeLabel } from './JobRow'
+import { CompBadge, MatchPill } from './MatchInfo'
 import { Badge, CompanyAvatar, FreshBar } from './ui'
 import { cx } from '../lib/cx'
 
@@ -16,6 +19,46 @@ interface Props {
   onSave: () => void
   onHide?: () => void
   onClose: () => void
+  scored?: Scored
+}
+
+const TYPE_TEXT = { product: 'Product company', service: 'Service company', unknown: 'Product or service: not known yet' }
+
+/** Why this job ranks where it does, and how crowded it probably is. */
+function Fit({ scored, company }: { scored: Scored; company?: CompanyInfo }) {
+  const m = scored.match
+  return (
+    <div className="mt-5 space-y-3 rounded-xl border border-line p-4">
+      {m ? (
+        <div>
+          <div className="flex items-center gap-2">
+            <MatchPill match={m} />
+            <span className="text-sm font-semibold text-ink">{m.ok ? 'Why it matches' : `Filtered out: ${m.whyNot}`}</span>
+          </div>
+          {m.reasons.length > 0 && <p className="mt-1.5 text-sm text-ink-2">{m.reasons.join(' · ')}</p>}
+          {m.gaps.length > 0 && <p className="mt-1 text-sm text-muted">{m.gaps.join(' · ')}</p>}
+        </div>
+      ) : (
+        <p className="text-sm text-muted">
+          <a href="#/profile" className="font-semibold text-ink underline">Set up your profile</a> to see how well this fits.
+        </p>
+      )}
+      <div>
+        <div className="flex items-center gap-2">
+          <CompBadge comp={scored.comp} />
+          <span className="sr-only">{LEVEL_LABEL[scored.comp.level]}</span>
+        </div>
+        <p className="mt-1.5 text-sm text-ink-2">{scored.comp.reasons.join(' · ') || 'Nothing unusual.'}</p>
+        <p className="mt-1 text-xs text-muted">An estimate from what we can see. We don't know how many people applied.</p>
+      </div>
+      {company?.type && (
+        <p className="text-sm text-ink-2">
+          <span className="font-semibold text-ink">{TYPE_TEXT[company.type]}</span>
+          {company.type !== 'unknown' && company.type_reason && <span className="text-muted"> · {company.type_reason}</span>}
+        </p>
+      )}
+    </div>
+  )
 }
 
 function Fact({ label, children }: { label: string; children: ReactNode }) {
@@ -28,7 +71,7 @@ function Fact({ label, children }: { label: string; children: ReactNode }) {
 }
 
 /** Full details of one job in a panel that slides in from the right. */
-export function JobDrawer({ job, company, now, saved, onSave, onHide, onClose }: Props) {
+export function JobDrawer({ job, company, now, saved, onSave, onHide, onClose, scored }: Props) {
   const details = useJobDetails(job)
   const closeRef = useRef<HTMLButtonElement>(null)
 
@@ -87,6 +130,8 @@ export function JobDrawer({ job, company, now, saved, onSave, onHide, onClose }:
               </Badge>
             )}
           </div>
+
+          {scored && <Fit scored={scored} company={company} />}
 
           <dl className="mt-5 grid grid-cols-2 gap-x-6 gap-y-4 rounded-xl border border-line p-4">
             <Fact label="Location">{job.locations.join(' · ') || 'Not stated'}</Fact>

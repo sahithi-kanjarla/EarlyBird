@@ -45,7 +45,7 @@ jobs:
 
       - name: Fetch jobs
         env:
-          EARLYBIRD_CONTACT: ${{ vars.EARLYBIRD_CONTACT }}
+          JOBSCOOP_CONTACT: ${{ vars.JOBSCOOP_CONTACT || vars.EARLYBIRD_CONTACT }}
         run: |
           start=$(date +%s)
           uv run python -m pipeline jobs

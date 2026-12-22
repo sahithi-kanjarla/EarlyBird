@@ -1,0 +1,328 @@
+// Match jobs to the profile in the browser (PRD 6.6). Same rules as pipeline/match.py;
+// pipeline/tests/fixtures/match_cases.json keeps the two in step. Adds learning (learn.ts).
+import type { CompanyInfo, Job } from '../types'
+import { shownTime } from './fresh'
+import { isFresher, lakh, parsePay, type Profile } from './profile'
+import { hasPhrase, norm, RULES, type Rules } from './rules'
+
+export interface Match {
+  ok: boolean
+  score: number
+  whyNot: string | null
+  reasons: string[]
+  gaps: string[]
+}
+
+const SENIOR_LEVELS = new Set(['senior', 'staff', 'director'])
+const SENIOR_NUMERAL = /\b(iii|iv|v|vi)\s*$|\b(iii|iv)\b/i
+const MID_NUMERAL = /\b(ii|2)\s*$/i
+const US_PLACE = /\b(usa|united states|us)\b|,\s*[a-z]{2}\s*,\s*usa/i
+const INDIA =
+  /\b(india|bengaluru|bangalore|hyderabad|mumbai|pune|gurugram|gurgaon|delhi|noida|chennai|kolkata|ahmedabad|jaipur|kochi|coimbatore|indore|chandigarh)\b/i
+const CITY_ALIASES: Record<string, string> = { bengaluru: 'bangalore', bangalore: 'bengaluru', gurugram: 'gurgaon', gurgaon: 'gurugram', mumbai: 'bombay' }
+const PUSH_FAMOUS = /big|famous|faang|maang|hyped|viral|well[- ]known|large/i
+const GENERIC = new Set(['engineer', 'engineering', 'developer', 'role', 'roles', 'senior', 'junior', 'the'])
+
+// ---------- roles ----------
+
+export function roleKeys(phrase: string, rules: Rules = RULES): string[] {
+  const text = norm(phrase)
+  const role = rules.roles.find((r) => r.triggers.some((t) => hasPhrase(text, t)))
+  return role ? [role.key] : []
+}
+
+/** Role keys a title is. A title whose first match is an exclusive role is only that role. */
+export function titleKeys(title: string, rules: Rules = RULES): string[] {
+  const t = norm(title)
+  const hits = rules.roles.filter((r) => r.title.test(t))
+  if (hits.length && hits[0].exclusive) return [hits[0].key]
+  return hits.filter((r) => !r.exclusive).map((r) => r.key)
+}
+
+export function titleMatches(title: string, phrase: string, rules: Rules = RULES): boolean {
+  const keys = roleKeys(phrase, rules)
+  if (keys.length) {
+    const have = titleKeys(title, rules)
+    return keys.some((k) => have.includes(k))
+  }
+  const core = norm(phrase)
+    .split(' ')
+    .filter((w) => !GENERIC.has(w))
+  return core.length > 0 && core.every((w) => hasPhrase(title, w))
+}
+
+type Tier = 'primary' | 'also_fine' | 'fresher_only'
+
+export function roleFit(title: string, p: Profile): [Tier | null, string | null] {
+  const tiers: [Tier, string[]][] = [
+    ['primary', p.roles.primary],
+    ['also_fine', p.roles.also_fine],
+    ['fresher_only', p.roles.only_if_fresher_friendly],
+  ]
+  for (const [tier, phrases] of tiers) {
+    for (const phrase of phrases) if (titleMatches(title, phrase)) return [tier, phrase]
+  }
+  return [null, null]
+}
+
+// ---------- small facts ----------
+
+export function fresherFriendly(job: Job): boolean {
+  return job.exp_min === 0 || job.type === 'new_grad' || job.type === 'internship' || job.level === 'entry' || job.level === 'intern'
+}
+
+export function inIndia(job: Job): boolean {
+  return job.remote_scope === 'india' || job.locations.some((l) => INDIA.test(l))
+}
+
+function placeMatches(location: string, place: string): boolean {
+  if (hasPhrase(location, place)) return true
+  const alias = CITY_ALIASES[norm(place)]
+  return !!alias && hasPhrase(location, alias)
+}
+
+/** Top of the stated pay range, yearly, in INR; null when not stated. */
+export function salaryInr(job: Job, rules: Rules = RULES): number | null {
+  const s = job.salary
+  if (!s) return null
+  const top = s.max ?? s.min
+  if (!top) return s.text ? parsePay(s.text) : null
+  const rate = rules.fxToInr[(s.currency ?? 'INR').toUpperCase()]
+  if (rate === undefined) return null
+  const interval = (s.interval ?? 'year').toLowerCase()
+  const per = interval.includes('month') ? 12 : interval.includes('hour') ? 2080 : 1
+  return top * rate * per
+}
+
+function dealbreakerHit(title: string, keywords: string[], rules: Rules): string | null {
+  const t = norm(title)
+  for (const kw of keywords) {
+    const exp = rules.dealbreakers.filter((d) => d.triggers.some((x) => norm(kw).includes(x)))
+    if (exp.some((d) => d.title.test(t))) return kw
+    if (!exp.length && kw.split(/\s+/).length <= 4 && hasPhrase(t, kw)) return kw
+  }
+  return null
+}
+
+function wantsServiceOut(p: Profile, rules: Rules): boolean {
+  return p.company_preferences.product_only || p.dealbreakers.company_type.some((t) => rules.serviceTypes.has(norm(t).replace(/ /g, '_')))
+}
+
+/** The job's remote scope; when unstated, a hint from the title (a region) or where the company is. */
+export function remoteScope(job: Job, company: CompanyInfo | undefined, rules: Rules = RULES): string {
+  if (job.remote_scope !== 'unknown') return job.remote_scope
+  const region = rules.remoteRegions.exec([job.title, ...job.locations].join(' '))
+  if (region) return `region:${region[1].toLowerCase()}`
+  const where = company?.location ?? ''
+  if (INDIA.test(where)) return 'india_based'
+  if (US_PLACE.test(where)) return 'us_based'
+  return 'unknown'
+}
+
+// ---------- hard filters ----------
+
+function locationBlock(job: Job, company: CompanyInfo | undefined, p: Profile, gaps: string[]): string | null {
+  if (job.remote === 'remote') {
+    const scope = remoteScope(job, company)
+    if (scope === 'india_based') {
+      gaps.push('remote; company is in India, so India likely works')
+      return null
+    }
+    if (scope.startsWith('region:')) return `remote, ${scope.split(':')[1]} only`
+    if (scope === 'us_based') {
+      gaps.push('remote, from where not stated; company is US-based')
+      return null
+    }
+    if (p.remote.reject.includes(scope)) return `remote, ${scope.replace('_', ' ')}`
+    if (p.remote.accept.length && !p.remote.accept.includes(scope)) {
+      if (scope !== 'unknown') return `remote, ${scope.replace('_', ' ')}`
+      gaps.push('remote, but from where is not stated')
+    }
+    return null
+  }
+  const places = p.locations.preferred.filter((x) => norm(x) !== 'remote')
+  if (!places.length) return null
+  if (!job.locations.length) {
+    gaps.push('location not stated')
+    return null
+  }
+  if (job.locations.some((l) => places.some((pl) => placeMatches(l, pl)))) return null
+  const reloc = p.locations.open_to_relocate
+  const canMove = (where: string) => (norm(where) === 'india' ? inIndia(job) : job.locations.some((l) => placeMatches(l, where)))
+  const mayMove = reloc === true || (Array.isArray(reloc) && reloc.some(canMove))
+  if (!mayMove) return `not in your locations (${job.locations[0]})`
+  const need = parsePay(p.locations.relocate_if_pay_at_least)
+  const pay = salaryInr(job)
+  if (need && pay !== null && pay < need) return `outside your cities and pays under ${lakh(need)}`
+  if (need && pay === null) gaps.push(`outside your cities; you'd move for ${lakh(need)}+, pay not stated`)
+  return null
+}
+
+export function hardFilter(job: Job, company: CompanyInfo | undefined, p: Profile, rules: Rules = RULES): [string | null, string[]] {
+  const gaps: string[] = []
+  const title = job.title
+  const wanted = new Set(p.types_wanted)
+  if (wanted.size && !wanted.has(job.type) && job.type !== 'unknown') return [`not a type you want (${job.type})`, gaps]
+  const hit = dealbreakerHit(title, p.dealbreakers.role_keywords, rules)
+  if (hit) return [`role you skip (${hit})`, gaps]
+  if (company?.type === 'service' && wantsServiceOut(p, rules)) return ['service company', gaps]
+  const exp = job.exp_min
+  if (isFresher(p)) {
+    if (job.level && SENIOR_LEVELS.has(job.level)) return [`${job.level} level`, gaps]
+    if (SENIOR_NUMERAL.test(title)) return ['senior level (III or above)', gaps]
+    if (MID_NUMERAL.test(title)) gaps.push('level II, usually 2+ years')
+    if (exp !== undefined && exp >= 3) return [`asks ${exp}+ years`, gaps]
+  }
+  const [tier] = roleFit(title, p)
+  if (tier === null && p.roles.primary.length + p.roles.also_fine.length > 0) return ['not one of your roles', gaps]
+  if (tier === null || tier === 'fresher_only') {
+    if (p.dealbreakers.experience_required_for.some((r) => titleMatches(title, r))) {
+      if (exp !== undefined && exp >= 1) return [`asks ${exp}+ years for a role you take only as a fresher`, gaps]
+      if (exp === undefined && !fresherFriendly(job)) gaps.push('check the years it asks for')
+    }
+  }
+  if (tier === 'fresher_only' && !fresherFriendly(job)) return ["only if fresher-friendly, and this one doesn't say so", gaps]
+  const why = locationBlock(job, company, p, gaps)
+  if (why) return [why, gaps]
+  const pay = salaryInr(job, rules)
+  const floor = parsePay(p.pay_floor)
+  if (pay !== null && floor && pay < floor) return [`pay under your floor (${lakh(pay)})`, gaps]
+  return [null, gaps]
+}
+
+// ---------- score ----------
+
+export function canonSkill(name: string, rules: Rules = RULES): string {
+  const low = norm(name).replace(' basics', '').trim()
+  if (rules.skillAliases[low]) return rules.skillAliases[low]
+  return Object.keys(rules.skills).find((c) => norm(c) === low) ?? name.trim()
+}
+
+function skillPart(job: Job, p: Profile): [number, string[], string[]] {
+  const mine = new Set(p.skills.map((s) => canonSkill(s)))
+  const theirs = [...new Set(job.skills ?? [])]
+  if (!theirs.length) return [10, [], []]
+  const hit = theirs.filter((s) => mine.has(s))
+  const missing = theirs.filter((s) => !mine.has(s))
+  return [
+    Math.round(25 * Math.min(1, hit.length / 3)),
+    hit.length ? [`matches ${hit.slice(0, 3).join(', ')}`] : [],
+    missing.length ? [`gap: ${missing.slice(0, 3).join(', ')}`] : [],
+  ]
+}
+
+function levelPart(job: Job, p: Profile, reasons: string[], gaps: string[]): number {
+  if (!isFresher(p)) return 7
+  if (fresherFriendly(job)) {
+    reasons.push('fresher friendly')
+    return 10
+  }
+  if (job.exp_min === undefined) return 5
+  gaps.push(`asks ${job.exp_min}+ years`)
+  return job.exp_min === 1 ? 7 : 2
+}
+
+function placePart(job: Job, company: CompanyInfo | undefined, p: Profile, reasons: string[]): number {
+  if (job.remote === 'remote') {
+    const scope = remoteScope(job, company)
+    const i = p.remote.prefer.indexOf(scope)
+    if (i >= 0) {
+      reasons.push(scope === 'global' ? 'remote, worldwide' : `remote, ${scope}`)
+      return 10 - i
+    }
+    return ({ india_based: 7, unknown: 4, us_based: 2 } as Record<string, number>)[scope] ?? 5
+  }
+  const places = p.locations.preferred.filter((x) => norm(x) !== 'remote')
+  for (const l of job.locations) {
+    const place = places.find((pl) => placeMatches(l, pl))
+    if (place) {
+      reasons.push(`in ${place}`)
+      return 8
+    }
+  }
+  return 4
+}
+
+export function wantedDomains(p: Profile, rules: Rules = RULES): string[] {
+  const out: string[] = []
+  for (const phrase of p.company_preferences.best_fit_domains) {
+    for (const [key, d] of Object.entries(rules.domains)) {
+      if (d.triggers.some((t) => hasPhrase(phrase, t)) && !out.includes(key)) out.push(key)
+    }
+  }
+  return out
+}
+
+function domainPart(job: Job, company: CompanyInfo | undefined, p: Profile, reasons: string[]): number {
+  const have = new Set([...(job.domains ?? []), ...(company?.domains ?? [])])
+  const hit = wantedDomains(p).find((k) => have.has(k))
+  if (!hit) return 0
+  reasons.push(RULES.domains[hit].label)
+  return 10
+}
+
+function freshPart(job: Job, now: Date, reasons: string[]): number {
+  const t = shownTime(job)
+  if (!t) return 0
+  const hours = (now.getTime() - t.getTime()) / 3_600_000
+  if (hours < 6) {
+    reasons.push(`posted ${Math.max(1, Math.floor(hours))}h ago`)
+    return 5
+  }
+  return hours < 24 ? 4 : hours < 48 ? 2 : 0
+}
+
+const STAGE_GROUPS: Record<string, string[]> = { early: ['pre_seed', 'seed', 'series_a'], growth: ['series_b', 'series_c'] }
+
+export function stageOk(stage: string | undefined, wanted: string[]): boolean {
+  if (!stage || !wanted.length) return false
+  const want = new Set(wanted.map((w) => norm(w).replace(/ /g, '_')))
+  const s = norm(stage).replace(/ /g, '_')
+  return want.has(s) || (STAGE_GROUPS[s] ?? []).some((x) => want.has(x))
+}
+
+function companyPart(job: Job, company: CompanyInfo | undefined, p: Profile, reasons: string[]): number {
+  const prefs = p.company_preferences
+  let points = 0
+  if (company && stageOk(company.stage, prefs.stage_preference)) {
+    points += 3
+    reasons.push(`${company.stage!.toLowerCase()} stage`)
+  }
+  if (company?.type === 'product') points += 1
+  if (job.verified) points += 1
+  if (company?.famous && prefs.push_down.some((x) => PUSH_FAMOUS.test(x))) points -= 8
+  const watch = new Set(p.watchlist.map((w) => norm(w.name)))
+  if (company && watch.has(norm(company.name))) {
+    points += 5
+    reasons.push('on your watchlist')
+  }
+  return points
+}
+
+/** Hard filters, score 0-100, reasons and gaps. `learned` is a -8..8 nudge from save/hide. */
+export function matchJob(job: Job, company: CompanyInfo | undefined, p: Profile, now: Date, learned = 0): Match {
+  const [whyNot, gaps] = hardFilter(job, company, p)
+  const reasons: string[] = []
+  const [tier, phrase] = roleFit(job.title, p)
+  let score = tier === 'primary' ? 35 : tier === 'also_fine' ? 22 : tier === 'fresher_only' ? 18 : 0
+  if (phrase) reasons.push(`${phrase} role`)
+  else gaps.push('role outside your list')
+  const [s, r, g] = skillPart(job, p)
+  score += s
+  reasons.push(...r)
+  gaps.push(...g)
+  score += levelPart(job, p, reasons, gaps)
+  score += placePart(job, company, p, reasons)
+  score += domainPart(job, company, p, reasons)
+  score += freshPart(job, now, reasons)
+  score += companyPart(job, company, p, reasons)
+  const pay = salaryInr(job)
+  const great = parsePay(p.pay_great)
+  if (pay !== null && great && pay >= great) {
+    score += 5
+    reasons.push(`pays ${lakh(great)}+`)
+  }
+  if (learned >= 3) reasons.push('like jobs you saved')
+  score += learned
+  return { ok: whyNot === null, score: Math.max(0, Math.min(100, Math.round(score))), whyNot, reasons, gaps }
+}
