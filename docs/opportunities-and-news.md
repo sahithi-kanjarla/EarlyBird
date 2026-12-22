@@ -1,7 +1,7 @@
 # Opportunities and tech news (Phase 6)
 
-Two commands, both run daily by `.github/workflows/daily.yml` and saved to the `data`
-branch (like `startups.json`):
+Two commands, both saved to the `data` branch (like `startups.json`). `opportunities` runs
+daily (`daily.yml`); `news` runs every 3 hours (`news.yml`):
 
 ```bash
 uv run python -m pipeline opportunities   # -> data/opportunities.json
@@ -27,7 +27,6 @@ uv run python -m pipeline news            # -> data/news.json (add --no-llm to s
 - **MLH Fellowship** redirects to `fellowship.mlh.com`, also blocked. It is hand-kept too.
 - **Devfolio**'s robots.txt says "AI training crawlers and bulk data collectors are not allowed". We link to it and never read it.
 - **Unstop** is a job board, so it is a link only.
-- **The Verge** couldn't be added to this cloud environment's allowed hosts. The other feeds cover it.
 - **The raw "good first issue" search** across all of GitHub is mostly tiny new repos. We search only the projects listed in `data/opportunities.yaml`.
 
 ## Rules
@@ -35,9 +34,11 @@ uv run python -m pipeline news            # -> data/news.json (add --no-llm to s
 - **No guessed dates.** `data/opportunities.yaml` holds no dates. Real dates come only from a reader, and Outreachy's loose wording ("early February") is shown as written, with a note.
 - **Status as of today.** The browser works out open, upcoming or closed again from the dates, so a file that is a day old is still right. "Closing soon" means the deadline is within 14 days.
 - **Fit reasons** come from the profile: the issue's language matches your skills, a hackathon is in India or online when you prefer India, or a program is paid when you want internships. In-person hackathons abroad are hidden for an India profile; a button shows them.
-- **News ranking.** Only items from the last 36 hours are kept. Each item gets a freshness score that halves every 12 hours, plus up to 60 points from HN points, plus 10 for a topic in `rules/domains`. At most 3 items per source and 10 in total.
-- **One story, one entry.** If most of the important words of one headline appear in another, they are the same story, and only the stronger copy is kept (for example Acko's IPO filing on both Inc42 and YourStory).
-- **Summaries.** By default this is the publisher's first sentence. If an LLM is set, the ten items go to it in one batched call. A summary with a number that is not in the source text is thrown away.
+- **News sources.** AI labs (OpenAI, Anthropic, Google DeepMind, Google AI, Hugging Face), developer tools (GitHub), press (TechCrunch, The Verge, Ars Technica), Simon Willison's blog, Hacker News, and Inc42 and YourStory for India. All are the publishers' own feeds or APIs except Anthropic, which has no feed: its public news page is read, and its robots.txt allows everything. robots.txt is checked again on every run.
+- **Kinds and ranking.** Each story is an AI release, AI, developer tools, tech or India. Points: 70, 35, 25, 15 and 0; plus up to 45 from Hacker News points, 14 for every other source that has the story, and 12 for an official announcement; minus 20 for funding and stock news. Shopping, reviews and TV pieces are left out.
+- **Days.** The last 7 days, up to 25 stories a day, at most 3 Indian startup stories a day and 6 from one source (10 from Hacker News). A run adds to the last file, so a story stays after it leaves its feed.
+- **One story, one entry.** Stories are merged when they share a link, most of the important headline words, or the same model name and version ("Claude Opus 5.6") within 2 days. The official source leads, and the others are listed as "Also on".
+- **Summaries.** One or two whole sentences from the publisher's feed. A sentence that is cut off is dropped, never shown. When a feed gives none (Hacker News gives only titles), the linked page's own description is used if its robots.txt allows. If an LLM is set, it writes a plain headline and summary; an answer with a number or name that is not in the source is thrown away.
 
 ## Weak spots
 

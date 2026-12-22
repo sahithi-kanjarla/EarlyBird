@@ -7,6 +7,7 @@ import { Card, CardHeader, CompanyAvatar, Segmented } from '../components/ui'
 import { cx } from '../lib/cx'
 import { DEFAULT_FILTERS, filterJobs } from '../lib/filter'
 import { isFresh, sinceLabel } from '../lib/fresh'
+import { topNews } from '../lib/news'
 import { closingSoon, CLOSING_DAYS, daysLeft, farAway, nextDate, rankOpportunities, shortDate, statusAt } from '../lib/opportunities'
 import { keepMatches, sortJobs } from '../lib/rank'
 import { applyProfile, isHiring, money, rankStartups, STAGE_LABEL } from '../lib/startups'
@@ -199,7 +200,7 @@ function TechToday({ news, now }: Pick<PageProps, 'news' | 'now'>) {
     <Card>
       <CardHeader
         title="Tech today"
-        sub={news.sample ? 'Sample data' : 'Top headlines, one line each'}
+        sub={news.sample ? 'Sample data' : 'The biggest stories, AI first'}
         action={
           <a href="#/news" className="text-[13px] font-semibold text-brand hover:underline">
             See all
@@ -207,7 +208,7 @@ function TechToday({ news, now }: Pick<PageProps, 'news' | 'now'>) {
         }
       />
       <ol className="pb-2">
-        {news.data.items.slice(0, 8).map((it) => (
+        {topNews(news.data.items, now, 8).map((it) => (
           <NewsRow key={it.id} it={it} now={now} compact />
         ))}
       </ol>

@@ -15,7 +15,8 @@
    "points": 640,
    "comments": 210,
    "discussion": "https://example.com/discuss/1",
-   "score": 120
+   "score": 120,
+   "kind": "dev"
   },
   {
    "id": "s2",
@@ -28,7 +29,8 @@
    "topics": [
     "fintech"
    ],
-   "score": 95
+   "score": 95,
+   "kind": "india"
   },
   {
    "id": "s3",
@@ -38,7 +40,8 @@
    "published": "2026-12-21T22:00:00Z",
    "summary": "Fictional sample summary.",
    "summary_by": "feed",
-   "score": 80
+   "score": 80,
+   "kind": "ai"
   },
   {
    "id": "s4",
@@ -51,7 +54,8 @@
    "topics": [
     "ai"
    ],
-   "score": 70
+   "score": 70,
+   "kind": "tech"
   }
  ]
 }
