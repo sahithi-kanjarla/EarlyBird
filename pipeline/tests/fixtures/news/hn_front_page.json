@@ -7,13 +7,7 @@
  "exhaustiveTypo": true,
  "hits": [
   {
-   "_tags": [
-    "story",
-    "author_ubutler",
-    "story_50999227",
-    "front_page"
-   ],
-   "author": "ubutler",
+   "author": "hn_user",
    "created_at": "2026-12-21T23:34:20Z",
    "created_at_i": 1797896060,
    "num_comments": 469,
@@ -25,13 +19,7 @@
    "url": "https://claude.ai/share/0d902ed2-54a7-4197-9558-4317fb8ca8b1"
   },
   {
-   "_tags": [
-    "story",
-    "author__hmj",
-    "story_50995718",
-    "front_page"
-   ],
-   "author": "_hmj",
+   "author": "hn_user",
    "created_at": "2026-12-21T19:36:02Z",
    "created_at_i": 1797881762,
    "num_comments": 1244,
@@ -44,13 +32,7 @@
    "url": "https://www.anthropic.com/claude-opus-5-6-and-sonnet-5-6"
   },
   {
-   "_tags": [
-    "story",
-    "author_warthog",
-    "story_50993391",
-    "front_page"
-   ],
-   "author": "warthog",
+   "author": "hn_user",
    "created_at": "2026-12-21T17:05:56Z",
    "created_at_i": 1797872756,
    "num_comments": 218,
@@ -62,13 +44,7 @@
    "url": "https://pi.dev/roam"
   },
   {
-   "_tags": [
-    "story",
-    "author_MonLiH",
-    "story_50996047",
-    "front_page"
-   ],
-   "author": "MonLiH",
+   "author": "hn_user",
    "created_at": "2026-12-21T19:52:37Z",
    "created_at_i": 1797882757,
    "num_comments": 233,
@@ -81,13 +57,7 @@
    "url": "https://commontraces.org/"
   },
   {
-   "_tags": [
-    "story",
-    "author_thm",
-    "story_50990681",
-    "front_page"
-   ],
-   "author": "thm",
+   "author": "hn_user",
    "created_at": "2026-12-21T13:58:01Z",
    "created_at_i": 1797861481,
    "num_comments": 404,
@@ -99,13 +69,7 @@
    "url": "https://openai.com/index/voyager/"
   },
   {
-   "_tags": [
-    "story",
-    "author_xnx",
-    "story_50994007",
-    "front_page"
-   ],
-   "author": "xnx",
+   "author": "hn_user",
    "created_at": "2026-12-21T17:48:14Z",
    "created_at_i": 1797875294,
    "num_comments": 148,
@@ -117,13 +81,7 @@
    "url": "https://antigravity.google/blog/antigravity-mobile/"
   },
   {
-   "_tags": [
-    "story",
-    "author_tocariimaa",
-    "story_51000756",
-    "front_page"
-   ],
-   "author": "tocariimaa",
+   "author": "hn_user",
    "created_at": "2026-12-22T02:10:43Z",
    "created_at_i": 1797905443,
    "num_comments": 89,
@@ -135,13 +93,7 @@
    "url": "https://www.kimi.ai/blog/kimi-k3-2-flash"
   },
   {
-   "_tags": [
-    "story",
-    "author_0xbadcafebee",
-    "story_51000839",
-    "front_page"
-   ],
-   "author": "0xbadcafebee",
+   "author": "hn_user",
    "created_at": "2026-12-22T02:18:16Z",
    "created_at_i": 1797905896,
    "num_comments": 151,
