@@ -314,7 +314,7 @@ export function Today({ feed, now, saved, hidden, openJob, profile, scored, star
         <Kpi href={jobsHref({ hours: 48, remoteOnly: true })} label="Remote" value={s.remote48} sub="Last 48 hours" icon={<Globe2 className="size-4" />} />
       </div>
 
-      <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_340px]">
+      <div className="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,1fr)_340px]">
         <Card className="min-w-0 self-start overflow-hidden">
           <CardHeader title={title} sub={sub} action={<Segmented label="Show" value={view} options={views} onChange={setView} />} />
           {!profile && (
