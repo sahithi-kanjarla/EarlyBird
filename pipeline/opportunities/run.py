@@ -28,6 +28,7 @@ class Report:
 class Curated:
     programs: list[Opportunity]
     checks: dict[str, str]  # program id -> reader name
+    urls: dict[str, str]  # program id -> the official page to read, when not its `url`
     repos: dict[str, list[str]]  # language -> repos for good first issues
 
 
@@ -35,8 +36,9 @@ def load_list(path: Path) -> Curated:
     data = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
     rows = data.get("programs", [])
     return Curated(
-        programs=[Opportunity(**{k: v for k, v in r.items() if k != "check"}) for r in rows],
+        programs=[Opportunity(**{k: v for k, v in r.items() if k not in ("check", "check_url")}) for r in rows],
         checks={r["id"]: r["check"] for r in rows if r.get("check")},
+        urls={r["id"]: r["check_url"] for r in rows if r.get("check_url")},
         repos=data.get("good_first_issue_repos", {}),
     )
 
@@ -98,8 +100,9 @@ def check_page(
     `browse` are for the reader's own browser and are never opened here."""
     if "browse" in p.tags:
         return p
+    page = curated.urls.get(p.id, p.url)
     try:
-        r = client.get(p.url, quick=True, cache=False)
+        r = client.get(page, quick=True, cache=False)
     except RobotsBlocked:
         return p
     except Exception as e:  # noqa: BLE001
@@ -112,7 +115,7 @@ def check_page(
         return p
     report.checked.append(p.name)
     deadline, quote, shut = deadlines.read_page(r.text, now)
-    update: dict = {"checked_at": now, "source": p.url}
+    update: dict = {"checked_at": now, "source": page}
     if deadline:
         update |= {"deadline": deadline, "deadline_text": quote, "status": "open"}
         update["deadline_label"] = "Apply by"

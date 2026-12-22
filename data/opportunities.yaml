@@ -5,6 +5,7 @@
 #
 # - Never put a date here. `check: page` reads the deadline off the official page every day
 #   and shows the page's own sentence; other `check` names are readers of their own.
+#   `check_url` names another official page to read it from.
 # - `who`, `cost`, `pay`: only what the organiser says. Leave out what you are not sure of;
 #   the site then says "not stated".
 # - The tag `browse` marks a list to look through yourself. JobScoop never opens those pages
@@ -170,6 +171,7 @@ programs:
     name: SPAR
     org: Kairos
     url: https://sparai.org/
+    check_url: https://forms.sparai.org/spar/mentee-app # states the date with its year
     kind: research
     what: Part-time, remote AI safety research with a mentor, for about three months.
     tags: [remote, ai]
@@ -221,17 +223,6 @@ programs:
     what: Research and engineering posts in the institute's labs.
     tags: [india, browse]
     india_ok: true
-  - id: ias-summer
-    name: Summer Research Fellowship
-    org: Indian Academy of Sciences
-    url: https://webjapps.ias.ac.in/fellowship/
-    kind: research
-    what: Two months of research with a scientist in India.
-    who: Students still enrolled, and teachers
-    tags: [paid, india]
-    grad_ok: false
-    india_ok: true
-    check: page
   - id: mitacs-globalink
     name: Mitacs Globalink Research Internship
     org: Mitacs

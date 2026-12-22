@@ -158,3 +158,11 @@ have in mind. Tick items off here as they are done.
   with JavaScript). They keep the initials.
 - [ ] **A site icon is not always the full logo**; it is the small mark the company chose for
   browser tabs and phone screens.
+
+## Today for you
+
+- [ ] **The list lives in one browser**, like the tracker: ticks on the phone don't show on the
+  laptop.
+- [ ] **The message to a startup is a draft from rules.** It quotes the startup's own one-liner
+  and a pitch from your files; the reason you like them is left as a [bracket] for you.
+- [ ] **No reply tracking for startups you write to.** Add them to the tracker by hand.

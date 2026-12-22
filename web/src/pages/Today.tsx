@@ -1,6 +1,7 @@
 import { CompanyLogo } from '../components/CompanyLogo'
 import { ArrowRight, Briefcase, CalendarClock, Globe2, MailCheck, MapPin, Sunrise } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
+import { DailyCard } from '../components/DailyCard'
 import { InboxCard } from '../components/InboxCard'
 import { JobRow } from '../components/JobRow'
 import { PageHeader } from '../components/Page'
@@ -303,6 +304,8 @@ export function Today({ feed, now, saved, hidden, openJob, profile, scored, star
           </a>
         }
       />
+
+      <DailyCard {...{ feed, now, saved, hidden, openJob, profile, scored, startups, opportunities, news, tracker }} />
 
       <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
         <Kpi accent href={jobsHref()} label="New in 24 hours" value={s.in24h} sub={`${s.in3h} in the last 3 hours`} icon={<Sunrise className="size-4" />} />
