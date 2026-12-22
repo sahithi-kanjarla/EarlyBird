@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import threading
 import time
 import zlib
 from collections import Counter
@@ -41,16 +42,29 @@ class RunReport:
     skipped_quiet: int = 0
     seconds: float = 0.0
     errors: list[str] = field(default_factory=list)
+    # Where the time went: "fetch", "merge", "feed", and "fetch:<ats>" (summed over workers).
+    timings: Counter[str] = field(default_factory=Counter)
 
 
 def fetch_all(
-    client: PoliteClient, companies: list[Company], st: state_mod.State, now: datetime, workers: int
+    client: PoliteClient,
+    companies: list[Company],
+    st: state_mod.State,
+    now: datetime,
+    workers: int,
+    timings: Counter[str] | None = None,
 ) -> list[tuple[Company, BoardResult]]:
     index = state_mod.open_index(st)
+    timings = Counter() if timings is None else timings
+    lock = threading.Lock()
 
     def one(company: Company) -> tuple[Company, BoardResult]:
         key = state_mod.board_key(company.ats, company.ats_slug or "")
-        return company, FETCHERS[company.ats](client, company, now, index.get(key, set()))
+        start = time.monotonic()
+        res = FETCHERS[company.ats](client, company, now, index.get(key, set()))
+        with lock:
+            timings[f"fetch:{company.ats}"] += time.monotonic() - start
+        return company, res
 
     with ThreadPoolExecutor(max_workers=workers) as pool:
         return list(pool.map(one, companies))
@@ -158,16 +172,22 @@ def run(
             active.append(c)
         else:
             report.skipped_quiet += 1
-    results = fetch_all(client, active, st, now, workers)
+    lap = time.monotonic()
+    results = fetch_all(client, active, st, now, workers, report.timings)
+    report.timings["fetch"] = time.monotonic() - lap
     for _company, res in results:
         report.boards[res.status] += 1
         if res.error:
             report.errors.append(f"{res.ats}:{res.slug} {res.error}")
+    lap = time.monotonic()
     report.merge = state_mod.merge(st, results, now)
+    report.timings["merge"] = time.monotonic() - lap
+    lap = time.monotonic()
     by_id = {c.id: c for c in companies}
     jobs = feed(st, by_id, now)
     write_feed(feed_path, jobs, by_id, now)
     state_mod.save(st, state_path)
+    report.timings["feed"] = time.monotonic() - lap
     report.open_jobs = len(st.open_jobs())
     report.feed_jobs = len(jobs)
     report.fresh_24h = sum(is_fresh(j, 24, now) for j in jobs)

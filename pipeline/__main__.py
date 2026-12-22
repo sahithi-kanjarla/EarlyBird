@@ -100,6 +100,8 @@ def print_report(report) -> None:
         f"Feed: {report.feed_jobs} jobs in {FEED_FILE.name} | fresh: {report.fresh_24h} in 24h, "
         f"{report.fresh_48h} in 48h | took {report.seconds:.0f}s"
     )
+    if report.timings:
+        print("Time: " + ", ".join(f"{k} {v:.0f}s" for k, v in sorted(report.timings.items())))
     for err in report.errors[:10]:
         print(f"  error: {err}")
 
