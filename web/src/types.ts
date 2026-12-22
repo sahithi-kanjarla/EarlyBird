@@ -32,6 +32,9 @@ export interface Job {
   salary?: Salary
   source: string
   shard: number // data/details/NN.json holds this job's details
+  skills?: string[] // skills the post mentions (pipeline/enrich.py)
+  domains?: string[] // domain keys from data/match_rules.json
+  exp_min?: number // fewest years of experience it asks for; 0 = welcomes freshers
 }
 
 export interface JobDetails {
@@ -39,11 +42,22 @@ export interface JobDetails {
   verify_reasons?: string[]
 }
 
+export type CompanyType = 'product' | 'service' | 'unknown'
+
 export interface CompanyInfo {
   name: string
   website?: string
   ats: string
   ats_linked: boolean
+  type?: CompanyType
+  type_reason?: string
+  domains?: string[]
+  open_roles?: number // open jobs across its boards, not only the fresh ones
+  stage?: string
+  team_size?: number
+  location?: string
+  yc?: string // Y Combinator batch
+  famous?: boolean
 }
 
 export interface Feed {
