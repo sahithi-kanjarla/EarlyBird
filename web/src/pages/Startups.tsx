@@ -1,10 +1,12 @@
 import { ArrowUpRight, Briefcase, Rocket, SearchX, ShieldCheck, Users } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { EmptyState, PageHeader } from '../components/Page'
-import { Badge, Card, Segmented } from '../components/ui'
+import { AddCompany } from '../components/AddCompany'
+import { Badge, Card, CardHeader, Segmented } from '../components/ui'
 import { PlacePicker } from '../components/PlacePicker'
 import { cx } from '../lib/cx'
 import { sinceLabel } from '../lib/fresh'
+import type { ProfileStore } from '../lib/profile'
 import {
   applyProfile,
   byAge,
@@ -113,7 +115,7 @@ function HiringRow({ c }: { c: HiringCompany }) {
 }
 
 /** Companies on our list with jobs for you, by the day we added them. */
-function Hiring({ now }: { now: Date }) {
+function Hiring({ now, profileStore }: { now: Date; profileStore: ProfileStore }) {
   const file = useLazyFile<HiringFile>('hiring_companies.json', true)
   const [query, setQuery] = useState('')
   const q = query.trim().toLowerCase()
@@ -127,6 +129,12 @@ function Hiring({ now }: { now: Date }) {
   const row = (c: HiringCompany) => <HiringRow key={c.id} c={c} />
   return (
     <>
+      <Card>
+        <CardHeader title="Add a company" sub="Know one that is missing? Paste its website or careers link." />
+        <div className="px-5 pb-5">
+          <AddCompany profileStore={profileStore} />
+        </div>
+      </Card>
       <Card className="p-4">
         <SearchBox value={query} onChange={setQuery} placeholder="Search companies" />
       </Card>
@@ -274,7 +282,7 @@ function StartupCard({ s, feed, now, openJob }: { s: Startup } & Pick<PageProps,
   )
 }
 
-export function Startups({ feed, now, openJob, profile, startups }: PageProps) {
+export function Startups({ feed, now, openJob, profile, startups, profileStore }: PageProps & { profileStore: ProfileStore }) {
   const [tab, setTab] = useState<Tab>('startups')
   const [filters, setFilters] = useState<StartupFilters>(DEFAULT_STARTUP_FILTERS)
   const set = (p: Partial<StartupFilters>) => setFilters((f) => ({ ...f, ...p }))
@@ -295,7 +303,7 @@ export function Startups({ feed, now, openJob, profile, startups }: PageProps) {
     return (
       <div className="space-y-6">
         <PageHeader title="Companies hiring" sub="Companies we check that have open jobs in India, or remote and open to India, by the day we added them." actions={tabs} />
-        <Hiring now={now} />
+        <Hiring now={now} profileStore={profileStore} />
       </div>
     )
   }

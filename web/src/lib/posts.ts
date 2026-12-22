@@ -78,6 +78,15 @@ const BOARD_RE: [string, RegExp][] = [
   ['workable', /apply\.workable\.com\/([\w-]+)/i],
   ['smartrecruiters', /jobs\.smartrecruiters\.com\/([\w-]+)/i],
 ]
+/** The job board a link points to, if it is one. */
+export function board(link: string): { ats: string; slug: string } | null {
+  for (const [ats, re] of BOARD_RE) {
+    const slug = re.exec(link)?.[1]
+    if (slug) return { ats, slug: decodeURIComponent(slug).toLowerCase() }
+  }
+  return null
+}
+
 const NAME = "([A-Z][\\w&.'-]*(?:\\s+[A-Z][\\w&.'-]*){0,3})"
 const COMPANY_PATTERNS = [
   new RegExp(`${NAME}\\s+is\\s+hiring`),
@@ -116,10 +125,10 @@ export function parsePost(input: string): ParsedPost {
   const boards: ParsedPost['boards'] = []
   const domains: string[] = []
   for (const u of urls) {
-    const board = BOARD_RE.map(([ats, re]) => [ats, re.exec(u)?.[1]] as const).find(([, slug]) => slug)
-    if (board) boards.push({ ats: board[0], slug: decodeURIComponent(board[1]!).toLowerCase() })
+    const hit = board(u)
+    if (hit) boards.push(hit)
     const h = hostOf(u)
-    if (h && !board && !SKIP_HOSTS.test(h)) domains.push(h.replace(/^(careers|jobs|apply)\./, ''))
+    if (h && !hit && !SKIP_HOSTS.test(h)) domains.push(h.replace(/^(careers|jobs|apply)\./, ''))
   }
   const companies: string[] = []
   for (const re of COMPANY_PATTERNS) {

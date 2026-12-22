@@ -113,7 +113,7 @@ function PasteCard({ feed, saved, onSaved }: Pick<PageProps, 'feed' | 'saved'> &
                 </p>
               ) : (
                 <p>
-                  {company ? <span className="font-semibold text-ink">{company}</span> : 'This company'} is not in our company list yet, so we can't check its careers page. Add it to your watchlist on the Profile page.
+                  {company ? <span className="font-semibold text-ink">{company}</span> : 'This company'} is not in our company list yet, so we can't check its careers page. You can add it on the Startups page, under Companies hiring.
                 </p>
               )}
               {found.jobs.length > 0 && (

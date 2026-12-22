@@ -1,5 +1,6 @@
 import { ArrowUpRight, Check, MailSearch, Plus, Search, X } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
+import { AddCompany } from '../components/AddCompany'
 import { JobRow } from '../components/JobRow'
 import { EmptyState, PageHeader } from '../components/Page'
 import { Badge, Card, CardHeader } from '../components/ui'
@@ -8,7 +9,7 @@ import { sinceLabel } from '../lib/fresh'
 import { readLink } from '../lib/inbox'
 import { companyBook, mailRank, ruledOut, viewMailJobs, type MailJob, type MailJobs, type MailJobView } from '../lib/mailJobs'
 import { boardUrl, loadCompanyIndex, type IndexRow } from '../lib/posts'
-import { EMPTY_PROFILE, type ProfileStore } from '../lib/profile'
+import type { ProfileStore } from '../lib/profile'
 import { move } from '../lib/tracker'
 import type { PageProps } from './types'
 
@@ -45,7 +46,7 @@ function Steps() {
 }
 
 /** One job known only from an alert email. */
-function AlertRow({ m, note, tracked, onApplied, onDismiss, children }: { m: MailJob; note?: string; tracked: boolean; onApplied: () => void; onDismiss: () => void; children?: React.ReactNode }) {
+function AlertRow({ m, note, tracked, onApplied, onDismiss, below, children }: { m: MailJob; note?: string; tracked: boolean; onApplied: () => void; onDismiss: () => void; below?: React.ReactNode; children?: React.ReactNode }) {
   const small = 'inline-flex h-8 items-center gap-1 rounded-lg border border-line px-2.5 text-[13px] font-medium text-ink-2 hover:bg-subtle'
   return (
     <li className="border-t border-line px-5 py-4 first:border-t-0">
@@ -80,6 +81,7 @@ function AlertRow({ m, note, tracked, onApplied, onDismiss, children }: { m: Mai
           </button>
         </div>
       </div>
+      {below && <div className="mt-3 rounded-lg border border-line p-3">{below}</div>}
     </li>
   )
 }
@@ -88,6 +90,7 @@ export function MailAlerts({ feed, now, saved, hidden, openJob, profile, scored,
   const [index, setIndex] = useState<IndexRow[]>([])
   const [showOut, setShowOut] = useState(false)
   const [limit, setLimit] = useState(PAGE)
+  const [adding, setAdding] = useState<string | null>(null) // the alert whose company is being added
   useEffect(() => {
     let live = true
     void loadCompanyIndex(FEED_URL).then((rows) => live && setIndex(rows))
@@ -113,12 +116,6 @@ export function MailAlerts({ feed, now, saved, hidden, openJob, profile, scored,
     kept.sort((a, b) => order(b) - order(a) || b.mail.at.localeCompare(a.mail.at))
     return { fit: kept, out: dropped }
   }, [views, scored, profile])
-
-  const watched = new Set((profile?.watchlist ?? []).map((w) => w.name.toLowerCase()))
-  const watch = (name: string) => {
-    const p = profile ?? EMPTY_PROFILE
-    profileStore.save({ ...p, watchlist: [...p.watchlist, { name }] })
-  }
 
   const row = (v: MailJobView, note?: string) => {
     if (v.kind === 'verified') {
@@ -150,6 +147,7 @@ export function MailAlerts({ feed, now, saved, hidden, openJob, profile, scored,
         tracked={!!tracker.data.items[id]}
         onApplied={() => tracker.update((t) => move(t, id, 'applied', new Date(), { id, title: m.title, company: m.company, apply_url: m.link, location: m.place }))}
         onDismiss={() => mail.dismiss(m.id)}
+        below={v.kind === 'new' && adding === m.id && <AddCompany profileStore={profileStore} initialName={m.company} />}
       >
         {board && (
           <a href={board} target="_blank" rel="noreferrer" className={button}>
@@ -161,11 +159,9 @@ export function MailAlerts({ feed, now, saved, hidden, openJob, profile, scored,
             <a href={`https://www.google.com/search?${new URLSearchParams({ q: `"${m.company}" careers` })}`} target="_blank" rel="noreferrer" className={button} title="A company we don't check yet. Look for its own careers page before you apply.">
               <Search className="size-3.5" aria-hidden /> Check the company
             </a>
-            {!watched.has(m.company.toLowerCase()) && (
-              <button type="button" onClick={() => watch(m.company)} className={button} title="Add the company to your watchlist">
-                <Plus className="size-3.5" aria-hidden /> Watch
-              </button>
-            )}
+            <button type="button" onClick={() => setAdding(adding === m.id ? null : m.id)} aria-expanded={adding === m.id} className={button} title="Found its careers page? Ask JobScoop to follow it.">
+              <Plus className="size-3.5" aria-hidden /> Add company
+            </button>
           </>
         )}
       </AlertRow>

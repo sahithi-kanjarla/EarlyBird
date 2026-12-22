@@ -253,7 +253,7 @@ export default function App() {
     else if (route.page === 'alerts') body = <MailAlerts {...props} mail={mail} profileStore={profileStore} />
     else if (route.page === 'jobs') body = <Jobs key={hash} {...props} initial={route.filters} />
     else if (route.page === 'saved') body = <Saved {...props} />
-    else if (route.page === 'startups') body = <Startups {...props} />
+    else if (route.page === 'startups') body = <Startups {...props} profileStore={profileStore} />
     else if (route.page === 'programs') body = <Programs {...props} />
     else if (route.page === 'news') body = <News {...props} />
     else body = <Tracker tracker={tracker} now={now} />
