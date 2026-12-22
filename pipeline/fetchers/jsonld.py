@@ -27,7 +27,7 @@ from datetime import datetime
 from urllib.parse import urljoin, urlparse
 
 from pipeline.fetchers.base import BoardResult, build_job, day_time
-from pipeline.http import PoliteClient, RobotsBlocked
+from pipeline.http import Fetched, PoliteClient, RobotsBlocked
 from pipeline.models import Company, Job, Salary
 from pipeline.text import html_to_text
 
@@ -221,12 +221,19 @@ def fetch(client: PoliteClient, company: Company, now: datetime, known: set[str]
     return read(client, company, now)
 
 
-def read(client: PoliteClient, company: Company, now: datetime, max_links: int = MAX_LINKS):
-    """Read the careers page (and up to `max_links` job pages it links to)."""
+def read(
+    client: PoliteClient,
+    company: Company,
+    now: datetime,
+    max_links: int = MAX_LINKS,
+    page: str | None = None,
+) -> BoardResult:
+    """Read the careers page (and up to `max_links` job pages it links to). `page`: its HTML,
+    when the caller has just read it."""
     slug = company.ats_slug or ""
     url = f"https://{slug}"
     try:
-        resp = client.get(url)
+        resp = client.get(url) if page is None else Fetched(url, 200, page)
         if resp.status in (404, 410):
             return BoardResult("careers_page", slug, "not_found")
         if resp.status != 200:
@@ -234,9 +241,9 @@ def read(client: PoliteClient, company: Company, now: datetime, max_links: int =
         found = [(raw, url) for raw in postings_in(resp.text)]
         if not found:
             for link in job_links(resp.text, url)[:max_links]:
-                page = client.get(link)
-                if page.status == 200:
-                    found += [(raw, link) for raw in postings_in(page.text)]
+                job_page = client.get(link)
+                if job_page.status == 200:
+                    found += [(raw, link) for raw in postings_in(job_page.text)]
         jobs = {}
         for raw, where in found:
             if _live(raw, now) and own_posting(raw, company):

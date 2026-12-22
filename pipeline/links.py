@@ -25,6 +25,7 @@ BOARD_URLS = {
     "freshteam": "https://{slug}.freshteam.com/jobs",
     "zoho_recruit": "https://{slug}/jobs/Careers",
     "careers_page": "https://{slug}",
+    "careers_list": "https://{slug}",
 }
 
 
