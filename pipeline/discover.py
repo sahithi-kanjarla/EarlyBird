@@ -182,6 +182,11 @@ CC_PREFIXES: list[tuple[str, str, str]] = [
     ("keka", "com,keka,", "host:/careers"),
     ("workable", "com,workable,apply)/", "path"),
     ("recruitee", "com,recruitee,", "host:/"),
+    ("freshteam", "com,freshteam,", "host:/jobs"),
+    # Zoho Recruit's slug is the whole host (the same name can live on .com, .in or .eu)
+    ("zoho_recruit", "com,zohorecruit,", "host:/jobs"),
+    ("zoho_recruit", "in,zohorecruit,", "host:/jobs"),
+    ("zoho_recruit", "eu,zohorecruit,", "host:/jobs"),
 ]
 
 
@@ -276,6 +281,8 @@ def commoncrawl_leads(client: PoliteClient, collection: str | None = None) -> li
     for ats, prefix, mode in CC_PREFIXES:
         for key in cc.keys(prefix):
             slug = _cc_slug(key, prefix, mode)
+            if slug and ats == "zoho_recruit":
+                slug = f"{slug}.{'.'.join(reversed(prefix.strip(',').split(',')))}"
             if slug:
                 found[(ats, slug)] = None
     tag = f"commoncrawl:{cc.collection}"

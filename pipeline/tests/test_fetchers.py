@@ -1,4 +1,5 @@
 from datetime import UTC, datetime
+from pathlib import Path
 
 from pipeline.fetchers import FETCHERS
 from pipeline.models import Company
@@ -214,3 +215,57 @@ def test_postings_in_handles_graph_lists_and_broken_blocks():
     )
     assert own_posting({"hiringOrganization": "ACME Labs Inc"}, acme)
     assert not own_posting({"hiringOrganization": {"name": "Pizza Hut"}}, acme)
+
+
+def test_freshteam_reads_job_pages_linked_from_the_list(client, fake_ats):
+    res = FETCHERS["freshteam"](
+        client, company("freshteam", "ninjacart", "ninjacart.com"), NOW, set()
+    )
+    assert res.status == "ok" and len(res.jobs) == 3
+    assert res.company_name == "63 Ideas Infolabs Private Limited (Ninjacart)"
+    j = next(x for x in res.jobs if x.title == "Sales HRBP")
+    assert j.id == "freshteam:ninjacart:1d8yS9-LquXv"
+    assert j.posted_at.isoformat() == "2025-08-30T06:16:29+00:00"
+    assert any("India" in loc for loc in j.locations) and j.description
+    assert str(j.apply_url).startswith("https://ninjacart.freshteam.com/jobs/1d8yS9-LquXv/")
+    assert j.type == "full_time"
+    # one list page plus one page per job
+    assert sum("freshteam.com/jobs" in c for c in fake_ats.calls) == 4
+
+
+def test_freshteam_empty_unknown_and_other_themes(client):
+    from pipeline.fetchers import freshteam
+
+    empty = FETCHERS["freshteam"](client, company("freshteam", "amberstudent"), NOW, set())
+    assert empty.status == "empty"
+    gone = FETCHERS["freshteam"](client, company("freshteam", "nosuchco"), NOW, set())
+    assert gone.status == "not_found"
+    page = (Path(__file__).parent / "fixtures" / "freshteam" / "kwtsteel.html").read_text(
+        encoding="utf-8"
+    )
+    assert len(freshteam.job_links(page)) == 20  # a different list-page theme, same links
+
+
+def test_zoho_recruit_reads_the_jobs_on_the_careers_page(client, fake_ats):
+    res = FETCHERS["zoho_recruit"](
+        client, company("zoho_recruit", "drinkprime.zohorecruit.in", "drinkprime.in"), NOW, set()
+    )
+    assert res.status == "ok" and len(res.jobs) == 8 and res.company_name == "DrinkPrime"
+    j = res.jobs[0]
+    assert j.id == "zoho_recruit:drinkprime.zohorecruit.in:219535000000568081"
+    assert j.title == "Senior QA Developer" and j.locations == ["Bangalore South, Karnataka, India"]
+    assert j.posted_at and j.posted_at.date().isoformat() == "2026-06-19"
+    assert str(j.apply_url).startswith(
+        "https://drinkprime.zohorecruit.in/jobs/Careers/219535000000568081/"
+    )
+    assert fake_ats.calls[-1] == "https://drinkprime.zohorecruit.in/jobs/Careers"
+    cheq = FETCHERS["zoho_recruit"](
+        client, company("zoho_recruit", "cheq.zohorecruit.in"), NOW, set()
+    )
+    assert cheq.status == "ok" and all(x.posted_at is None for x in cheq.jobs)  # no Date_Opened
+    gone = FETCHERS["zoho_recruit"](
+        client, company("zoho_recruit", "nosuchco.zohorecruit.in"), NOW, set()
+    )
+    assert gone.status == "not_found"
+    bad = FETCHERS["zoho_recruit"](client, company("zoho_recruit", "cheq"), NOW, set())
+    assert bad.status == "not_found"  # a slug must be the whole host

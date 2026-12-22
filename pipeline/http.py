@@ -28,6 +28,11 @@ HOST_INTERVALS = {
     "api.eu.lever.co": 1.0,
     "keka.com": 0.5,
     "recruitee.com": 0.5,
+    "freshteam.com": 0.5,  # one request per job page
+    # Zoho Recruit careers pages are about 1.7 MB each
+    "zohorecruit.com": 1.0,
+    "zohorecruit.in": 1.0,
+    "zohorecruit.eu": 1.0,
     # Workable throttles hard (429 for minutes) when a client asks too fast, above all for
     # slugs that do not exist, so it gets the slowest pace.
     "apply.workable.com": 2.0,
@@ -36,7 +41,14 @@ HOST_INTERVALS = {
 # that got it: Workable keeps throttling for minutes when asked again too soon.
 HOST_COOLDOWN = {"apply.workable.com": 60.0}
 # Hosts that are one service behind many subdomains share one pacing slot.
-SHARED_HOSTS = (".keka.com", ".recruitee.com")
+SHARED_HOSTS = (
+    ".keka.com",
+    ".recruitee.com",
+    ".freshteam.com",
+    ".zohorecruit.com",
+    ".zohorecruit.in",
+    ".zohorecruit.eu",
+)
 # Data hosts whose robots.txt says "Disallow: /" for crawlers but, in its own comments,
 # invites downloads and API use: "of course you are welcome to download our data via
 # https" (data.commoncrawl.org) and "doesn't mean that you should not talk to the CDX

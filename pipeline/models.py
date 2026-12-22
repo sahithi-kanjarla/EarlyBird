@@ -26,6 +26,7 @@ Ats = Literal[
     "smartrecruiters",
     "workable",
     "recruitee",
+    "freshteam",
     "workday",
     "keka",
     "darwinbox",

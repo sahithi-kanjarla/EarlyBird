@@ -16,8 +16,13 @@ ATS_HOSTS = {
     "ashby": ("jobs.ashbyhq.com",),
     "workable": ("apply.workable.com",),
 }
-# One host per company: <slug>.keka.com, <slug>.recruitee.com
-ATS_SUFFIXES = {"keka": ".keka.com", "recruitee": ".recruitee.com"}
+# One host per company: <slug>.keka.com, <slug>.recruitee.com, ...
+ATS_SUFFIXES: dict[str, str | tuple[str, ...]] = {
+    "keka": ".keka.com",
+    "recruitee": ".recruitee.com",
+    "freshteam": ".freshteam.com",
+    "zoho_recruit": (".zohorecruit.com", ".zohorecruit.in", ".zohorecruit.eu"),
+}
 ATS_NAMES = {
     "greenhouse": "Greenhouse",
     "lever": "Lever",
@@ -25,6 +30,8 @@ ATS_NAMES = {
     "keka": "Keka",
     "workable": "Workable",
     "recruitee": "Recruitee",
+    "freshteam": "Freshteam",
+    "zoho_recruit": "Zoho Recruit",
     "careers_page": "careers page",
 }
 

@@ -69,10 +69,14 @@ def postings_in(page: str) -> list[dict]:
                     walk(node[key])
 
     for block in LD_BLOCK.findall(page):
-        try:
-            walk(json.loads(html.unescape(block.strip()), strict=False))
-        except (json.JSONDecodeError, ValueError):
-            continue
+        # As written first: unescaping would turn &quot; inside a JSON string (Freshteam's
+        # descriptions) into a bare quote. Some sites escape the whole block instead.
+        for text in (block.strip(), html.unescape(block.strip())):
+            try:
+                walk(json.loads(text, strict=False))
+                break
+            except (json.JSONDecodeError, ValueError):
+                continue
     return found
 
 

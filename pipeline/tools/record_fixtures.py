@@ -8,6 +8,7 @@ variety (newest, an internship, one with salary). Re-run when an ATS changes its
 
 from __future__ import annotations
 
+import html
 import json
 import re
 import sys
@@ -172,6 +173,80 @@ def record_careers_page(client: httpx.Client) -> None:
         print(f"  wrote careers_page/{name}")
 
 
+# Freshteam: robots.txt allows only /jobs, so the list page and its job pages are kept
+# (trimmed: scripts and styles dropped, three jobs, descriptions cut). Zoho Recruit: only
+# the page's `meta` and `jobs` inputs are kept (the page itself is about 1.7 MB).
+FRESHTEAM = {"ninjacart": 3, "kwtsteel": 0, "amberstudent": 0, "_not_found": 0}
+ZOHO = {"cheq.zohorecruit.in": 7, "drinkprime.zohorecruit.in": 8}
+NO_SCRIPTS = re.compile(r"<script(?![^>]*ld\+json).*?</script>|<style.*?</style>", re.S)
+
+
+def record_freshteam(client: httpx.Client) -> None:
+    folder = FIXTURES / "freshteam"
+    folder.mkdir(parents=True, exist_ok=True)
+    for slug, keep in FRESHTEAM.items():
+        name = MISSING_SLUG if slug == "_not_found" else slug
+        page = get(client, f"https://{name}.freshteam.com/jobs").text
+        links = sorted(set(re.findall(r'href="(/jobs/([\w-]{6,})/[^"]+)"', page)))[:keep]
+        if keep:
+            ids = [i for _, i in links]
+            page = re.sub(
+                r'<li class="heading">.*?</li>',
+                lambda m, ids=ids: (
+                    m.group(0) if any(f"/jobs/{i}/" in m.group(0) for i in ids) else ""
+                ),
+                page,
+                flags=re.S,
+            )
+        (folder / f"{slug}.html").write_text(NO_SCRIPTS.sub("", page), "utf-8", newline="\n")
+        for path, job_id in links:
+            time.sleep(PAUSE_S)
+            job = get(client, f"https://{slug}.freshteam.com{path}").text
+            blocks = re.findall(r"<script[^>]*ld\+json[^>]*>.*?</script>", job, re.S)
+            blocks = [
+                re.sub(
+                    r'("description"\s*:\s*")(.{1500}).*?(",\s*"datePosted")',
+                    r"\1\2\3",
+                    b,
+                    flags=re.S,
+                )
+                for b in blocks
+            ]
+            out = f"<!DOCTYPE html><html><body>{''.join(blocks)}</body></html>\n"
+            (folder / f"{slug}.{job_id}.html").write_text(out, "utf-8", newline="\n")
+        print(f"  wrote freshteam/{slug} ({len(links)} job pages)")
+
+
+def record_zoho(client: httpx.Client) -> None:
+    folder = FIXTURES / "zoho_recruit"
+    folder.mkdir(parents=True, exist_ok=True)
+
+    def attr(value: object) -> str:
+        return html.escape(json.dumps(value, ensure_ascii=False)).replace("&quot;", "&#34;")
+
+    for host, keep in ZOHO.items():
+        page = get(client, f"https://{host}/jobs/Careers").text
+        found = dict(
+            (name, json.loads(html.unescape(value)))
+            for value, name in re.findall(r'<input type="hidden" value="([^"]*)" id="(\w+)">', page)
+        )
+        jobs = found["jobs"][:keep]
+        for j in jobs:
+            j["Job_Description"] = (j.get("Job_Description") or "")[:600]
+        meta = {
+            k: found["meta"].get(k) for k in ("org_info", "list_url", "page_name", "date_format")
+        }
+        out = (
+            '<!DOCTYPE html><html lang="en"><body>'
+            f'<input type="hidden" value="{attr(meta)}" id="meta">'
+            f'<input type="hidden" value="{attr(jobs)}" id="jobs"></body></html>\n'
+        )
+        (folder / f"{host}.html").write_text(out, "utf-8", newline="\n")
+        print(f"  wrote zoho_recruit/{host} ({len(jobs)} jobs)")
+    gone = get(client, f"https://{MISSING_SLUG}.zohorecruit.in/jobs/Careers").text
+    (folder / "_not_found.html").write_text(NO_SCRIPTS.sub("", gone), "utf-8", newline="\n")
+
+
 def record_edge_cases(client: httpx.Client) -> None:
     """Unknown slugs (404) and an empty board, so fetchers can be tested on them."""
     cases = {
@@ -199,12 +274,15 @@ def main() -> None:
         "recruitee": record_recruitee,
     }
     only = set(sys.argv[1:]) or set(recorders)
-    if "careers_page" in only:
-        only.discard("careers_page")
-        with httpx.Client(headers={"User-Agent": settings.user_agent}, timeout=60) as client:
-            record_careers_page(client)
-        if not only:
-            return
+    pages = {"careers_page": record_careers_page, "freshteam": record_freshteam}
+    pages["zoho_recruit"] = record_zoho
+    for name in sorted(only & set(pages)):
+        only.discard(name)
+        agent = {"User-Agent": settings.user_agent}
+        with httpx.Client(headers=agent, timeout=60, follow_redirects=True) as client:
+            pages[name](client)
+    if not only:
+        return
     agent = {"User-Agent": settings.user_agent}
     with httpx.Client(headers=agent, timeout=60, follow_redirects=True) as client:
         for ats, slugs in COMPANIES.items():

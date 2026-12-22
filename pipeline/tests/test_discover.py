@@ -293,12 +293,37 @@ def test_board_patterns_for_new_systems():
         '<a href="https://apply.workable.com/j/7B13E288CD">One job</a>'
         '<script src="https://apply.workable.com/api/v1/widget/accounts/sakana-ai"></script>'
         '<a href="https://bunq.recruitee.com/o/x">x</a> https://www.recruitee.com/'
+        '<a href="https://ninjacart.freshteam.com/jobs">Careers</a>'
+        ' https://support.freshteam.com/a <a href="https://cheq.zohorecruit.in/jobs/Careers">'
+        " https://www.zohorecruit.com/"
     )
     assert set(boards_in(page)) == {
         ("workable", "seekho"),
         ("workable", "sakana-ai"),
         ("recruitee", "bunq"),
+        ("freshteam", "ninjacart"),
+        ("zoho_recruit", "cheq.zohorecruit.in"),
     }
+
+
+def test_commoncrawl_finds_freshteam_and_zoho_hosts(monkeypatch):
+    keys = {
+        "com,freshteam,": ["com,freshteam,ninjacart)/jobs", "com,freshteam,support)/support/x"],
+        "in,zohorecruit,": ["in,zohorecruit,cheq)/jobs/careers", "in,zohorecruit,cheq)/robots.txt"],
+    }
+
+    class FakeCC:
+        collection = "CC-TEST"
+
+        def __init__(self, client, collection=None):
+            pass
+
+        def keys(self, prefix):
+            return iter(keys.get(prefix, []))
+
+    monkeypatch.setattr(d, "CommonCrawl", FakeCC)
+    found = {(x.ats, x.slug) for x in d.commoncrawl_leads(None)}
+    assert found == {("freshteam", "ninjacart"), ("zoho_recruit", "cheq.zohorecruit.in")}
 
 
 def test_hosted_hiring_systems_are_never_a_company_website():
