@@ -5,6 +5,7 @@
    - career-ops employer registry (CC BY 4.0, credited in THIRD_PARTY.md)
    - Common Crawl's URL index: board pages seen on the open web
    - Hacker News "Ask HN: Who is hiring?" threads: founders posting their own jobs
+   - Y Combinator companies in India, and the startups `pipeline startups` found
 2. `check` decides a batch of due leads:
    - fetch the board; gone and empty boards are set aside (empty ones are retried later)
    - find the company's website: from the source, or the domain the job posts name, or
@@ -386,6 +387,22 @@ def yc_india_leads(client: PoliteClient) -> list[Lead]:
         and (d := domain_of(c.get("website") or ""))
         and not _ignored(d)
     ]
+
+
+def startup_leads(files: list[Path]) -> list[Lead]:
+    """Websites of the startups we found (pipeline/startups), so that `check` looks for
+    their job board or careers page. Startups known by name only have no website to try."""
+    out = {}
+    for file in files:
+        if not file.exists():
+            continue
+        for s in json.loads(file.read_text(encoding="utf-8")).get("startups", []):
+            d = s["id"]
+            if d.startswith("name:") or _ignored(d):
+                continue
+            tag = "india:startups" if s.get("region") == "india" else "startups"
+            out[d] = Lead("site", d, name=s["name"], website=f"https://{d}", sources=[tag])
+    return list(out.values())
 
 
 # ---- check ---------------------------------------------------------------------------

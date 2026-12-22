@@ -1,23 +1,29 @@
 import { ArrowUpRight, Briefcase, Rocket, SearchX, ShieldCheck, Users } from 'lucide-react'
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { EmptyState, PageHeader } from '../components/Page'
 import { Badge, Card, Segmented } from '../components/ui'
 import { cx } from '../lib/cx'
 import { sinceLabel } from '../lib/fresh'
 import {
   applyProfile,
+  byAge,
   DEFAULT_STARTUP_FILTERS,
   filterStartups,
   isHiring,
   jobsOf,
   money,
+  newSince,
   rankStartups,
   STAGE_LABEL,
+  useLazyFile,
   VERIFY_TEXT,
+  type HiringCompany,
+  type HiringFile,
   type Region,
   type StageFilter,
   type Startup,
   type StartupFilters,
+  type StartupsFile,
 } from '../lib/startups'
 import type { PageProps } from './types'
 
@@ -34,8 +40,120 @@ const STAGES: { id: StageFilter; label: string }[] = [
   { id: 'seed', label: 'Seed' },
   { id: 'series_a_b', label: 'Series A–B' },
 ]
+const TABS: { id: Tab; label: string }[] = [
+  { id: 'startups', label: 'Startups' },
+  { id: 'hiring', label: 'Companies hiring' },
+]
+type Tab = 'startups' | 'hiring'
 const PAGE = 40
+const FIRST = 12 // rows of "New today" and "This week" shown before "Show more"
 const REGION_NAME: Record<string, string> = { india: 'India', us: 'US', europe: 'Europe', other: 'Elsewhere' }
+
+const dayLabel = (iso: string) => new Date(iso).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' })
+
+/** Calls `onSeen` when scrolled into view; also a button, for keyboards and old browsers. */
+function More({ left, onSeen, auto }: { left: number; onSeen: () => void; auto: boolean }) {
+  const ref = useRef<HTMLDivElement>(null)
+  const seen = useRef(onSeen)
+  useEffect(() => {
+    seen.current = onSeen
+  })
+  useEffect(() => {
+    if (!auto || !ref.current || !('IntersectionObserver' in window)) return
+    const io = new IntersectionObserver((e) => e.some((x) => x.isIntersecting) && seen.current(), { rootMargin: '400px' })
+    io.observe(ref.current)
+    return () => io.disconnect()
+  }, [auto, left])
+  return (
+    <div ref={ref} className="border-t border-line p-3 text-center">
+      <button type="button" onClick={onSeen} className="h-9 rounded-lg border border-line px-4 text-[13px] font-semibold text-ink-2 hover:bg-subtle">
+        Show {Math.min(PAGE, left)} more of {left}
+      </button>
+    </div>
+  )
+}
+
+/** One dated block ("New today"), with its rows drawn a part at a time. */
+function Section<T>({ title, note, items, first, auto = false, empty, row }: { title: string; note?: string; items: T[]; first: number; auto?: boolean; empty?: ReactNode; row: (x: T) => ReactNode }) {
+  const [limit, setLimit] = useState(first)
+  return (
+    <Card className="overflow-hidden">
+      <div className="flex flex-wrap items-baseline justify-between gap-x-3 border-b border-line px-5 py-3">
+        <h2 className="text-sm font-semibold text-ink">
+          {title} <span className="font-normal text-muted">({items.length})</span>
+        </h2>
+        {note && <p className="text-[13px] text-muted">{note}</p>}
+      </div>
+      {items.length ? <ul>{items.slice(0, limit).map(row)}</ul> : <p className="px-5 py-4 text-sm text-muted">{empty ?? 'None match your filters.'}</p>}
+      {items.length > limit && <More left={items.length - limit} auto={auto} onSeen={() => setLimit((l) => l + PAGE)} />}
+    </Card>
+  )
+}
+
+function HiringRow({ c }: { c: HiringCompany }) {
+  return (
+    <li className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 border-b border-line px-5 py-3 last:border-b-0">
+      <div className="min-w-0">
+        <h3 className="inline text-[15px] font-semibold text-ink">{c.name}</h3>{' '}
+        {c.website && (
+          <a href={c.website} target="_blank" rel="noreferrer" className="text-[13px] text-muted hover:text-ink">
+            {c.website.replace(/^https?:\/\//, '').replace(/\/$/, '')}
+          </a>
+        )}
+        {!c.verified && <span className="text-[13px] text-muted"> · not verified yet</span>}
+      </div>
+      <p className="text-[13px] text-muted">
+        {c.added && `Added ${dayLabel(c.added)} · `}
+        {c.board ? (
+          <a href={c.board} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 font-semibold text-brand hover:underline">
+            {c.roles} open {c.roles === 1 ? 'job' : 'jobs'}
+            <ArrowUpRight className="size-3" aria-hidden />
+          </a>
+        ) : (
+          `${c.roles} open`
+        )}
+      </p>
+    </li>
+  )
+}
+
+/** Companies on our list with jobs for you, by the day we added them. */
+function Hiring({ now }: { now: Date }) {
+  const file = useLazyFile<HiringFile>('hiring_companies.json', true)
+  const [query, setQuery] = useState('')
+  const q = query.trim().toLowerCase()
+  const parts = useMemo(() => {
+    const all = file.status === 'ready' ? file.data.companies : []
+    return byAge(q ? all.filter((c) => `${c.name} ${c.id}`.toLowerCase().includes(q)) : all, now, (c) => c.added)
+  }, [file, q, now])
+  if (file.status !== 'ready') {
+    return <Card className="p-6 text-sm text-muted">{file.status === 'loading' ? 'Loading companies…' : 'The company list is not here yet. It comes with the next jobs update.'}</Card>
+  }
+  const row = (c: HiringCompany) => <HiringRow key={c.id} c={c} />
+  return (
+    <>
+      <Card className="p-4">
+        <SearchBox value={query} onChange={setQuery} placeholder="Search companies" />
+      </Card>
+      <Section key={`t${q}`} title="New today" note="added in the last 24 hours" items={parts.today} first={FIRST} row={row} empty="No company added in the last 24 hours." />
+      <Section key={`w${q}`} title="This week" items={parts.week} first={FIRST} row={row} empty="Nothing else this week." />
+      <Section key={`o${q}`} title="Older" items={parts.older} first={PAGE} auto row={row} empty="Nothing older yet." />
+    </>
+  )
+}
+
+function SearchBox({ value, onChange, placeholder }: { value: string; onChange: (v: string) => void; placeholder: string }) {
+  return (
+    <input
+      type="search"
+      value={value}
+      onChange={(e) => onChange(e.target.value)}
+      placeholder={placeholder}
+      aria-label={placeholder}
+      className="h-9 w-full min-w-0 rounded-lg border border-line bg-surface px-3 text-sm focus:border-brand focus:ring-2 focus:ring-brand/15 focus:outline-none sm:max-w-xs"
+    />
+  )
+}
 
 function Toggle({ on, onChange, children }: { on: boolean; onChange: (v: boolean) => void; children: string }) {
   return (
@@ -129,7 +247,7 @@ function StartupCard({ s, feed, now, openJob }: { s: Startup } & Pick<PageProps,
           </span>
         )}
         <span className="text-muted">
-          Source:{' '}
+          {s.first_seen_at && `Found ${dayLabel(s.first_seen_at)} · `}Source:{' '}
           {s.sources.slice(0, 3).map((src, i) => (
             <span key={src.url}>
               <a href={src.url} target="_blank" rel="noreferrer" className="hover:text-ink hover:underline">
@@ -157,42 +275,54 @@ function StartupCard({ s, feed, now, openJob }: { s: Startup } & Pick<PageProps,
 }
 
 export function Startups({ feed, now, openJob, profile, startups }: PageProps) {
+  const [tab, setTab] = useState<Tab>('startups')
   const [filters, setFilters] = useState<StartupFilters>(DEFAULT_STARTUP_FILTERS)
-  const [limit, setLimit] = useState(PAGE)
-  const set = (p: Partial<StartupFilters>) => {
-    setFilters((f) => ({ ...f, ...p }))
-    setLimit(PAGE)
-  }
-  const all = useMemo(() => (startups.status === 'ready' ? rankStartups(applyProfile(startups.data.startups, profile), profile) : []), [startups, profile])
+  const set = (p: Partial<StartupFilters>) => setFilters((f) => ({ ...f, ...p }))
+  const ready = startups.status === 'ready' ? startups.data : null
+  const hasOlder = !!ready?.older
+  // The new and best startups show at once; the rest of the archive arrives right after.
+  const older = useLazyFile<Pick<StartupsFile, 'startups'>>('startups_older.json', hasOlder)
+  const all = useMemo(() => {
+    const rows = [...(ready?.startups ?? []), ...(older.status === 'ready' ? older.data.startups : [])]
+    const once = [...new Map(rows.map((s) => [s.id, s])).values()]
+    return rankStartups(applyProfile(once, profile), profile)
+  }, [ready, older, profile])
   const list = useMemo(() => filterStartups(all, filters), [all, filters])
+  const parts = useMemo(() => byAge(list, now, newSince, (s) => s.first_seen_at), [list, now])
+  const tabs = <Segmented label="Show" value={tab} options={TABS} onChange={setTab} />
 
+  if (tab === 'hiring') {
+    return (
+      <div className="space-y-6">
+        <PageHeader title="Companies hiring" sub="Companies we check that have open jobs in India, or remote and open to India, by the day we added them." actions={tabs} />
+        <Hiring now={now} />
+      </div>
+    )
+  }
   if (startups.status !== 'ready') {
     return (
       <div className="space-y-6">
-        <PageHeader title="Startups" />
+        <PageHeader title="Startups" actions={tabs} />
         <Card className="p-6 text-sm text-muted">{startups.status === 'loading' ? 'Loading startups…' : `Couldn't load startups: ${startups.message}`}</Card>
       </div>
     )
   }
   const { data, sample } = startups
   const hiddenCount = all.filter((s) => s.hidden).length
+  const total = Math.max(data.count, all.length)
+  const key = JSON.stringify(filters) // new filters start each section from its first rows
+  const row = (s: Startup) => <StartupCard key={s.id} s={s} feed={feed} now={now} openJob={openJob} />
   return (
     <div className="space-y-6">
       <PageHeader
         eyebrow={sample ? 'Sample data: run `python -m pipeline startups` for real startups' : `Updated ${sinceLabel(data.generated_at, now)}`}
         title="Startups"
-        sub="Young companies from funding news, SEC filings and accelerator portfolios. Hidden ones are small, quiet and real: a reported round, a filing or open roles."
+        sub="Young companies from funding news, SEC filings and accelerator portfolios. New ones arrive every day, and none is ever removed. Hidden ones are small, quiet and real."
+        actions={tabs}
       />
       <Card className="flex flex-col gap-3 p-4">
         <div className="flex flex-wrap items-center gap-2">
-          <input
-            type="search"
-            value={filters.query}
-            onChange={(e) => set({ query: e.target.value })}
-            placeholder="Search name, domain, city"
-            aria-label="Search startups"
-            className="h-9 min-w-0 flex-1 rounded-lg border border-line bg-surface px-3 text-sm focus:border-brand focus:ring-2 focus:ring-brand/15 focus:outline-none sm:max-w-xs"
-          />
+          <SearchBox value={filters.query} onChange={(query) => set({ query })} placeholder="Search name, domain, city" />
           <Toggle on={filters.hiddenOnly} onChange={(v) => set({ hiddenOnly: v })}>{`Hidden only (${hiddenCount})`}</Toggle>
           <Toggle on={filters.hiringOnly} onChange={(v) => set({ hiringOnly: v })}>
             Hiring
@@ -202,30 +332,25 @@ export function Startups({ feed, now, openJob, profile, startups }: PageProps) {
           <Segmented label="Region" value={filters.region} options={REGIONS} onChange={(region) => set({ region })} />
           <Segmented label="Stage" value={filters.stage} options={STAGES} onChange={(stage) => set({ stage })} />
         </div>
-      </Card>
-      <Card className="overflow-hidden">
-        <p className="border-b border-line px-5 py-3 text-sm text-muted" aria-live="polite">
-          <span className="font-semibold text-ink">{list.length}</span> of {all.length} startups
+        <p className="text-sm text-muted" aria-live="polite">
+          <span className="font-semibold text-ink">{list.length}</span> of {total} startups
+          {older.status === 'loading' && ' · loading older ones…'}
+          {(older.status === 'error' || older.status === 'missing') && ' · the older ones could not be loaded, reload to try again'}
         </p>
-        {list.length ? (
-          <ul>
-            {list.slice(0, limit).map((s) => (
-              <StartupCard key={s.id} s={s} feed={feed} now={now} openJob={openJob} />
-            ))}
-          </ul>
-        ) : (
-          <EmptyState icon={<SearchX className="size-5" />} title="No startups match">
-            <p>Try another region or stage, or turn off “Hidden only”.</p>
-          </EmptyState>
-        )}
-        {list.length > limit && (
-          <div className="border-t border-line p-3 text-center">
-            <button type="button" onClick={() => setLimit((l) => l + PAGE)} className="h-9 rounded-lg border border-line px-4 text-[13px] font-semibold text-ink-2 hover:bg-subtle">
-              Show {Math.min(PAGE, list.length - limit)} more
-            </button>
-          </div>
-        )}
       </Card>
+      {list.length || older.status === 'loading' ? (
+        <>
+          <Section key={`t${key}`} title="New today" note="found in the last 24 hours" items={parts.today} first={FIRST} row={row} empty="No new startup in the last 24 hours that matches." />
+          <Section key={`w${key}`} title="This week" items={parts.week} first={FIRST} row={row} empty="Nothing else this week that matches." />
+          <Section key={`o${key}`} title="Older" note="everything found before, newest first" items={parts.older} first={PAGE} auto row={row} empty="Nothing older that matches." />
+        </>
+      ) : (
+        <Card>
+          <EmptyState icon={<SearchX className="size-5" />} title="No startups match">
+            <p>Try another word, region or stage, or turn off “Hidden only”.</p>
+          </EmptyState>
+        </Card>
+      )}
       <Card className="p-5 text-[13px] text-muted">
         <h2 className="flex items-center gap-1.5 text-sm font-semibold text-ink">
           <Rocket className="size-4" aria-hidden /> Where these come from

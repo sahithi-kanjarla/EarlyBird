@@ -85,8 +85,8 @@ jobs:
       # Written by other workflows; the build copies the ones that exist into the site.
       - name: Restore startups, opportunities, news, posts and logos
         run: >
-          .github/scripts/data-branch.sh restore data/startups.json data/opportunities.json
-          data/news.json data/posts.json data/logos.json
+          .github/scripts/data-branch.sh restore data/startups.json data/startups_older.json
+          data/opportunities.json data/news.json data/posts.json data/logos.json
 
       - name: Fetch or rebuild?
         id: mode

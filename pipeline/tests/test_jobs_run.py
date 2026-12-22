@@ -10,7 +10,7 @@ from pipeline.companies import load_watchlist, merge_lists, resolve_watchlist
 from pipeline.http import PoliteClient
 from pipeline.links import board_from_url, boards_in, find_board
 from pipeline.models import Company
-from pipeline.state import load
+from pipeline.state import load, save
 from pipeline.verify import verify
 
 NOW = datetime(2026, 12, 21, 14, 0, tzinfo=UTC)
@@ -35,24 +35,40 @@ def do_run(client, tmp_path, now, check_all=True, always=None):
 
 
 def test_schedule_checks_quiet_boards_every_12_hours(client, fake_ats, tmp_path):
-    do_run(client, tmp_path, NOW, check_all=False)
-    report, _ = do_run(client, tmp_path, NOW + timedelta(hours=1), check_all=False)
+    quiet_day = NOW + timedelta(days=60)  # by then no board has a job posted that week
+    do_run(client, tmp_path, quiet_day, check_all=False)
+    report, _ = do_run(client, tmp_path, quiet_day + timedelta(hours=1), check_all=False)
     assert report.skipped_quiet == 3  # three quiet boards; the failing one is retried
     assert report.boards == {"not_found": 1}
 
     report, _ = do_run(
-        client, tmp_path, NOW + timedelta(hours=2), check_all=False, always={"ashby:ramp"}
+        client, tmp_path, quiet_day + timedelta(hours=2), check_all=False, always={"ashby:ramp"}
     )
     assert report.boards == {"ok": 1, "not_found": 1}  # the watchlist board always runs
 
     fake_ats.edit[("lever", "palantir")] = lambda js: [{**js[0], "id": "brand-new"}, *js]
     # 17 hours on, every quiet board is overdue whatever its slot (ramp ran at +2h)
-    report, _ = do_run(client, tmp_path, NOW + timedelta(hours=17), check_all=False)
+    report, _ = do_run(client, tmp_path, quiet_day + timedelta(hours=17), check_all=False)
     assert report.boards["ok"] == 3 and report.skipped_quiet == 0
     st = load(tmp_path / "s.json.gz")
-    assert st.boards["lever:palantir"].last_new_at == NOW + timedelta(hours=17)
-    report, _ = do_run(client, tmp_path, NOW + timedelta(hours=18), check_all=False)
+    assert st.boards["lever:palantir"].last_new_at == quiet_day + timedelta(hours=17)
+    report, _ = do_run(client, tmp_path, quiet_day + timedelta(hours=18), check_all=False)
     assert report.boards["ok"] == 1  # palantir posted something new: checked every run
+
+
+def test_a_board_with_a_fresh_posting_is_active_from_the_first_visit(client, fake_ats, tmp_path):
+    """Its next job is found at the next run, not up to 12 hours later."""
+    when = NOW.replace(tzinfo=None).isoformat() + "Z"
+    fake_ats.edit[("ashby", "ramp")] = lambda js: [{**js[0], "publishedAt": when}, *js[1:]]
+    later = NOW + timedelta(days=6)  # only ramp's edited job is under a week old by then
+    do_run(client, tmp_path, later, check_all=False)
+    st = load(tmp_path / "s.json.gz")
+    assert st.boards["ashby:ramp"].last_new_at == NOW
+    assert jobs.due(st.boards["ashby:ramp"], later + timedelta(hours=1), "ashby:ramp")
+
+    # a history saved before this rule: asked once at the next run, whatever its slot
+    st.boards["ashby:ramp"].last_new_at = None
+    assert "ashby:ramp" in jobs.unmarked(st, later)
 
 
 def test_quiet_boards_are_spread_over_twelve_hourly_runs():
@@ -217,3 +233,58 @@ def test_fetches_stay_about_an_hour_apart(tmp_path):
     jobs.save_last_fetch(path, NOW)
     assert not jobs.fetch_due(path, NOW + timedelta(minutes=30))
     assert jobs.fetch_due(path, NOW + timedelta(minutes=55))
+
+
+def test_hiring_companies_are_those_with_a_job_for_the_region(tmp_path):
+    def job(i, company, place):
+        return jobs.Job(
+            id=f"ashby:x:{i}",
+            company_id=company,
+            title="Engineer",
+            locations=[place],
+            apply_url="https://x.test/1",
+            first_seen_at=NOW,
+            last_seen_at=NOW,
+            source="ashby",
+        )
+
+    listed = [
+        Company(id="old.in", name="Old", ats="keka", ats_slug="old", first_seen_at=NOW),
+        Company(
+            id="new.in",
+            name="New",
+            ats="ashby",
+            ats_slug="new",
+            first_seen_at=NOW + timedelta(days=1),
+        ),
+        Company(id="us.com", name="US", ats="ashby", ats_slug="us", first_seen_at=NOW),
+    ]
+    found = [job(1, "old.in", "Pune"), job(2, "new.in", "Noida"), job(3, "us.com", "Austin")]
+    path = tmp_path / "hiring.json"
+    assert jobs.write_hiring(path, listed, found, NOW, "india") == 2
+    rows = json.loads(path.read_text(encoding="utf-8"))["companies"]
+    assert [(r["id"], r["roles"], r["board"]) for r in rows] == [
+        ("new.in", 1, "https://jobs.ashbyhq.com/new"),
+        ("old.in", 1, "https://old.keka.com/careers"),
+    ]
+
+
+def test_a_quick_run_checks_only_boards_with_recent_jobs_for_the_region(client, fake_ats, tmp_path):
+    state, feed_file = tmp_path / "s.json.gz", tmp_path / "jobs.json"
+    do_run(client, tmp_path, NOW)
+    st = load(state)
+    for j in st.jobs.values():  # one board has a recent job in India, the others do not
+        j.locations = ["Pune"] if j.id.startswith("ashby:ramp:") else ["Austin"]
+        j.posted_at = NOW - timedelta(days=1)
+    assert jobs.hot_boards(st, NOW) == {"ashby:ramp"}
+    save(st, state)
+
+    def quick(minutes):
+        when = NOW + timedelta(minutes=minutes)
+        return jobs.run(client, COMPANIES, state, feed_file, when, region="india", quick=True)[0]
+
+    assert quick(5).boards == {}  # checked just now
+    fake_ats.edit[("ashby", "ramp")] = lambda js: [{**js[0], "id": "brand-new"}, *js]
+    report = quick(20)
+    assert report.boards == {"ok": 1} and report.merge.new == ["ashby:ramp:brand-new"]
+    assert report.merge.closed == []  # boards not asked keep their jobs

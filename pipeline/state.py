@@ -15,6 +15,7 @@ from pydantic import BaseModel, Field
 
 from pipeline.enrich import read_facts
 from pipeline.fetchers.base import BoardResult
+from pipeline.freshness import shown_time
 from pipeline.models import Company, Job, UtcDatetime
 from pipeline.text import norm_title
 
@@ -84,6 +85,11 @@ def merge(state: State, results: list[tuple[Company, BoardResult]], now: datetim
             _merge_job(state, job, first_fetch, closed_by_title, report, now)
         if not first_fetch and len(report.new) > new_before:
             board.last_new_at = now
+        # A board that posted a job two days ago is active even if we met it yesterday, with
+        # all its jobs at once: without this it was asked every 12 hours, not every run.
+        posted = max((j.posted_at for j in res.jobs if j.posted_at), default=None)
+        if posted and posted <= now and (not board.last_new_at or posted > board.last_new_at):
+            board.last_new_at = posted
         for job_id in index.get(key, set()) - present:
             state.jobs[job_id].closed_at = now
             report.closed.append(job_id)
@@ -138,8 +144,10 @@ def _prune(state: State, now: datetime) -> None:
         if job.closed_at and now - job.closed_at > FORGET_CLOSED:
             del state.jobs[job_id]
             continue
-        newest = max(job.first_seen_at, job.posted_at or job.first_seen_at)
-        if job.description and now - newest > KEEP_DESCRIPTION:
+        # Its real age, as the feed counts it: a job from months ago that we first saw
+        # yesterday is not shown, so its text is not kept either.
+        age = now - (shown_time(job) or job.first_seen_at)
+        if job.description and age > KEEP_DESCRIPTION:
             job.description = job.skills = job.domains = job.exp_min = None
 
 
