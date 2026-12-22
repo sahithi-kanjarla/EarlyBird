@@ -23,6 +23,7 @@ STARTUPS_FILE = DATA_DIR / "startups.json"
 OPPORTUNITIES_LIST = DATA_DIR / "opportunities.yaml"
 OPPORTUNITIES_FILE = DATA_DIR / "opportunities.json"
 NEWS_FILE = DATA_DIR / "news.json"
+LAST_FETCH = DATA_DIR / "state" / "last_fetch.json"
 ALERTS_STATE = DATA_DIR / "state" / "alerts.json"
 
 
@@ -79,12 +80,36 @@ def cmd_jobs(args: argparse.Namespace) -> int:
             always=always,
             region=settings.region,
         )
+    if not (args.only or args.limit):
+        jobs.save_last_fetch(LAST_FETCH, now)
     print_report(report)
     if args.fresh:
         by_id = {c.id: c for c in companies}
         print(f"\nFresh jobs (last {args.fresh:g}h):")
         lines = list(jobs.fresh_lines(feed, by_id, args.fresh, now))
         print("\n".join(lines) if lines else "  none right now")
+    return 0
+
+
+def cmd_rebuild(_: argparse.Namespace) -> int:
+    """Rewrite jobs.json from the saved job history, without fetching."""
+    from pipeline import companies as comp
+    from pipeline import jobs
+
+    listed = comp.merge_lists(comp.load_companies(COMPANIES_FILE))
+    done = jobs.rebuild(listed, STATE_FILE, FEED_FILE, load_settings().region)
+    if done is None:
+        print("No job history yet. Run `python -m pipeline jobs` first.")
+        return 1
+    print(f"Feed: {done[1]} jobs from the history last updated {done[0]:%Y-%m-%d %H:%M} UTC")
+    return 0
+
+
+def cmd_fetch_due(_: argparse.Namespace) -> int:
+    """Print "true" when the last full fetch is old enough for a new one (for pages.yml)."""
+    from pipeline import jobs
+
+    print("true" if jobs.fetch_due(LAST_FETCH, datetime.now(UTC)) else "false")
     return 0
 
 
@@ -470,6 +495,12 @@ def build_parser() -> argparse.ArgumentParser:
     jp.add_argument("--include-dead", action="store_true", help="retry boards that keep failing")
     jp.add_argument("--all", action="store_true", help="check every board, ignoring the schedule")
     jp.set_defaults(func=cmd_jobs)
+    sub.add_parser("rebuild", help="rewrite data/jobs.json from the job history").set_defaults(
+        func=cmd_rebuild
+    )
+    sub.add_parser("fetch-due", help="is it time for the next fetch? (true/false)").set_defaults(
+        func=cmd_fetch_due
+    )
     sp = sub.add_parser("seed", help="find job boards for companies -> data/companies.yaml")
     sp.add_argument("--source", choices=["curated", "yc", "all"], default="all")
     sp.add_argument("--guess", action="store_true", help="also try slug guesses (slower)")

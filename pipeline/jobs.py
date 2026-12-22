@@ -224,6 +224,45 @@ def run(
     return report, jobs
 
 
+FETCH_EVERY = timedelta(minutes=50)  # a scheduled run fetches when the data is older than this
+
+
+def save_last_fetch(path: Path, now: datetime) -> None:
+    """Remember when every due board was last checked (a small file next to the state)."""
+    _write_json(path, {"fetched_at": now.isoformat(timespec="seconds")})
+
+
+def last_fetch(path: Path) -> datetime | None:
+    if not path.exists():
+        return None
+    return datetime.fromisoformat(json.loads(path.read_text(encoding="utf-8"))["fetched_at"])
+
+
+def fetch_due(path: Path, now: datetime) -> bool:
+    """Has it been long enough since the last fetch? GitHub drops many scheduled runs, so the
+    workflow asks several times an hour and this keeps the fetches about an hour apart."""
+    last = last_fetch(path)
+    return last is None or now - last >= FETCH_EVERY
+
+
+def rebuild(
+    companies: list[Company], state_path: Path, feed_path: Path, region: str = "all"
+) -> tuple[datetime, int] | None:
+    """Write the feed again from the saved history, without fetching anything. The feed is
+    dated at the last check in the history, so the site never claims to be newer than it is.
+    None when there is no history yet."""
+    st = state_mod.load(state_path)
+    checked = [b.last_ok_at for b in st.boards.values() if b.last_ok_at]
+    if not checked:
+        return None
+    now = max(checked)
+    by_id = {c.id: c for c in companies}
+    found = feed(st, by_id, now, region)
+    write_feed(feed_path, found, by_id, now, Counter(j.company_id for j in st.open_jobs()))
+    write_index(feed_path.parent / "companies_index.json", companies)
+    return now, len(found)
+
+
 def fresh_lines(jobs: list[Job], companies: dict[str, Company], hours: float, now: datetime):
     """Human-readable lines for `jobs --fresh N`."""
     for j in jobs:

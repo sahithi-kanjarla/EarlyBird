@@ -30,7 +30,8 @@ The app is published at `https://<your-user>.github.io/<repo>/`.
 
 | Workflow | When | What it does | Time |
 |---|---|---|---|
-| **Fetch jobs and deploy** (`pages.yml`) | every hour at :17, and on demand | restores the job history, fetches jobs, sends alerts, saves the history, builds `web/`, deploys | about 8-10 min estimated, at most 18 (first fetch of everything: about 26 min) |
+| **Fetch jobs and deploy** (`pages.yml`), fetch | about once an hour, and on demand | restores the job history, fetches jobs, sends alerts, saves the history, builds `web/`, deploys | 19 min with 7,397 companies |
+| **Fetch jobs and deploy** (`pages.yml`), rebuild | every push to main, and schedule slots less than 50 min after a fetch | builds and deploys from the saved job history, no fetching | about 1-2 min |
 | **Daily startups, opportunities and news** (`daily.yml`) | 01:23 UTC, and on demand | writes `startups.json`, `opportunities.json`, `news.json` to the `data` branch | a few minutes |
 | **Discover companies** (`discover.yml`) | Mondays 02:41 UTC, and on demand | finds new job boards, checks up to 2000, commits new companies to `data/companies.yaml` on main | discover about 2 min, check about 50 min per 2000 leads |
 | **CI** (`ci.yml`) | every push and pull request | ruff, pytest, web lint and build | under 1 min |
@@ -82,9 +83,38 @@ a workflow on any other branch is a dry run, useful to test a change.
 - GitHub turns off scheduled workflows in a public repository after 60 days without any
   activity. The weekly discovery commit usually counts as activity; if the schedule ever
   stops, open the Actions tab and turn the workflow back on.
-- Scheduled runs can start late (often 5 to 30 minutes) when GitHub is busy.
+- Scheduled runs start late or never when GitHub is busy: see "If the schedule is not
+  running often enough" below.
 - New companies from discovery are committed straight to main with a message like
   "Discover: add 12 companies". To undo a week, revert that commit.
+
+### If the schedule is not running often enough
+
+GitHub does not promise scheduled runs: at busy times it delays them or drops them without
+an error. That is what happened here on 2026-12-22. The workflow was active and its runs
+passed, but of the slots due between 00:35 and 15:54 UTC not one was started, while runs
+started by hand began within seconds. Nothing in the repository was blocking them. What the
+workflow does about it, at no cost:
+
+- it asks for a run at four odd minutes of each hour instead of one, and fetches only when
+  the last fetch is at least 50 minutes old, so extra slots never cause extra fetching;
+- every push to main deploys, so merged work never waits for the schedule.
+
+If the "Updated" time on the site is still often hours old, start the workflow from outside
+GitHub. All of these are free and need no credit card, but only the owner can set them up,
+because each needs an account and a token:
+
+1. **cron-job.org** (easiest). Create a fine-grained GitHub token for this repository only,
+   with **Actions: read and write** and nothing else. Add an hourly job that sends
+   `POST https://api.github.com/repos/<you>/<repo>/actions/workflows/pages.yml/dispatches`
+   with body `{"ref":"main"}` and the headers `Authorization: Bearer <token>`,
+   `Accept: application/vnd.github+json`. The token is stored with that service: give it
+   an expiry date and revoke it if you stop using it.
+2. **Cloudflare Workers cron trigger** (free plan): the same request from a small Worker,
+   with the token kept as a Worker secret.
+3. **Your own computer**: `gh workflow run pages.yml` from cron or Task Scheduler. No token
+   leaves your machine, but it only runs while the computer is on.
+4. **By hand**: Actions > Fetch jobs and deploy > Run workflow (works from a phone).
 
 What becomes public: the app, the list of companies and the job listings (all already
 public on careers pages). Your `profile/` folder and `.env` are never uploaded.
