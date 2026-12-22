@@ -190,6 +190,7 @@ def cmd_discover(args: argparse.Namespace) -> int:
     d.save_leads(leads, LEADS_FILE)
     pending = sum(lead.status == "pending" for lead in leads.values())
     print(f"Leads: {len(leads)} total, {pending} waiting for `check`")
+    print("\n".join(d.lead_table(leads)))
     return 0
 
 

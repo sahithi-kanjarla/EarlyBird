@@ -116,6 +116,17 @@ def add_leads(leads: dict[str, Lead], found: list[Lead], now: datetime) -> int:
     return added
 
 
+def lead_table(leads: dict[str, Lead]) -> list[str]:
+    """Leads by system and result, with where they came from: shows a source gone quiet."""
+    by: dict[str, Counter[str]] = {}
+    origin: dict[str, Counter[str]] = {}
+    for lead in leads.values():
+        by.setdefault(lead.ats, Counter())[lead.status] += 1
+        for s in lead.sources:
+            origin.setdefault(lead.ats, Counter())[s.split(":")[0]] += 1
+    return [f"  {a}: {dict(by[a].most_common())} from {dict(origin[a])}" for a in sorted(by)]
+
+
 def import_leads(
     leads: dict[str, Lead], found: dict[str, Lead], listed: set[tuple[str, str]]
 ) -> Counter[str]:

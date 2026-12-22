@@ -474,3 +474,11 @@ def test_check_can_be_limited_to_one_system_and_reports_by_system(tmp_path):
     )
     assert report.results == {"ashby": {"no_website": 1}}
     assert report.examples == {"ashby no_website": ["silentco"]}
+
+
+def test_lead_table_counts_results_and_sources():
+    leads = {x.key: x for x in [lead("a"), lead("b"), lead("c", ats="keka", sources=["cc:2026"])]}
+    assert d.lead_table(leads) == [
+        "  ashby: {'pending': 2} from {'test': 2}",
+        "  keka: {'pending': 1} from {'cc': 1}",
+    ]
