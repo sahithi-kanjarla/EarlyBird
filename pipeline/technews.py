@@ -131,14 +131,43 @@ def clean_summary(text: str, title: str = "") -> str:
 # ---------- readers ----------
 
 
+def plain_title(title: str) -> str:
+    """Ordinary hyphens and spaces: OpenAI writes "GPT‑6.2" with a special hyphen."""
+    return " ".join(re.sub("[\u2010\u2011]", "-", title).split())
+
+
+_ITEM = re.compile(r"<item\b.*?</item>", re.S)
+_FULL_TEXT = re.compile(r"<content:encoded>.*?</content:encoded>", re.S)
+# Customer stories and courses in the labs' own feeds, by the feed's category.
+_NOT_NEWS = re.compile(
+    r"<category>\s*(?:<!\[CDATA\[)?\s*"
+    r"(?:Story|Startup|Webinar|AI Adoption|OpenAI Academy|Guides)\s*(?:\]\]>)?\s*</category>"
+)
+
+
+def tidy_feed(xml: str) -> str:
+    """Leave out customer stories, and the full article where there is also a short
+    description: the description says what happened, an article often opens with a scene."""
+
+    def item(m: re.Match[str]) -> str:
+        text = m.group(0)
+        if _NOT_NEWS.search(text):
+            return ""
+        short = re.search(r"<description>(.*?)</description>", text, re.S)
+        return _FULL_TEXT.sub("", text) if short and len(short.group(1)) > 60 else text
+
+    return _ITEM.sub(item, xml)
+
+
 def from_feed(xml: str, source: str) -> list[NewsItem]:
     out = []
+    xml = tidy_feed(xml)
     for i in parse_feed(xml):
         summary = clean_summary(i.summary, i.title)
         out.append(
             NewsItem(
                 id=item_id(i.link, i.title),
-                title=i.title,
+                title=plain_title(i.title),
                 url=i.link,
                 source=source,
                 published=i.published,
@@ -274,7 +303,7 @@ _FAMILY = (
 )
 _TIER = (
     r"(?:opus|sonnet|haiku|fable|pro|flash|ultra|nano|mini|max|large|medium|small|lite|turbo|"
-    r"image|video|code|oss|coder|vl)"
+    r"image|video|code|oss|coder|vl|live|titanium)"
 )
 MODEL = re.compile(
     rf"\b(?P<family>{_FAMILY})(?P<rest>(?:[ -]{_TIER}\b)*"
@@ -321,7 +350,25 @@ OFF_TOPIC = _rx(
     r"\b(?:movie|trailer|season \d|episode|netflix|disney|hbo|marvel|star wars|box office)\b",
     r"\bhow to watch\b|\bhoroscope\b|\bwordle\b|\bweekly (?:roundup|digest)\b",
     r"\bthis day in\b|\bpodcast\b|& more$|\band more$",
+    r"\b(?:supercar|coupe|sedan|race car|styling|test drive)\b",
     r"\bmy (?:new )?favou?rite\b|\baccessor(?:y|ies)\b|\bhands[- ]on\b|\bwe tested\b",
+)
+# General outlets also cover cars, health, food and politics; keep what is about technology.
+TECH = _rx(
+    r"\b(?:software|tech|app|apps|platform|fintech|insurtech|healthtech|edtech|saas|cloud|cyber\w*|"
+    r"data cent(?:er|re)s?|semiconductors?|chips?|upi|payments?|isro|satellite|robot\w*|drones?|"
+    r"internet|broadband|5g|quantum|digital|online|engineers?|browsers?|web|websites?|computers?|"
+    r"computing|phones?|laptops?|encrypt\w*|hack\w*|malware|vulnerabilit\w+|privacy|passwords?|"
+    r"startups?|coders?|coding|algorithms?|google|apple|microsoft|meta|amazon|aws|intel|amd|arm|"
+    r"tsmc|qualcomm|tesla|spacex|samsung|ibm|oracle|netflix|spotify|tiktok|instagram|whatsapp|"
+    r"youtube|android|ios|iphone|windows|macos|bing|search engines?)\b"
+)
+HN_ANY_TOPIC = 300
+# Lab blogs mix news with customer stories ("How Brex is testing ...", "Qodo reviews ...").
+ANNOUNCES = _rx(
+    r"^(?:introducing|announcing|launching|meet)\b",
+    r"\b(?:releas(?:e|es|ed|ing)|now available|open[- ]sourc(?:e|ing)|next generation|"
+    r"updat(?:e|es|ed|ing))\b",
 )
 KIND_POINTS = {"release": 70, "ai": 35, "dev": 25, "tech": 15, "india": 0}
 
@@ -356,7 +403,9 @@ def score(it: NewsItem) -> float:
     """How much of tech is talking about it. Age is not scored: each day is its own list."""
     group = GROUPS.get(it.source, "press")
     points = KIND_POINTS[it.kind] + min(45, (it.points or 0) / 15) + 14 * len(it.also)
-    if group == "lab":
+    if group == "lab" and it.kind != "release":
+        points += 25 if ANNOUNCES.search(it.title) else -12
+    elif group == "lab":
         points += 12
     if it.kind == "release" and re.search(r"\bhow\b|\bwhy\b|\bwith\b.*\busing\b", it.title, re.I):
         points -= 25  # a story about using the model, not its release
@@ -432,6 +481,10 @@ def rank(items: list[NewsItem], now: datetime) -> list[NewsItem]:
         if OFF_TOPIC.search(it.title):
             continue
         it.kind = kind_of(it)
+        # Hacker News decides for itself what is worth talking about.
+        off_topic = it.kind in ("india", "tech") and not TECH.search(f"{it.title} {it.summary}")
+        if off_topic and (it.points or 0) < HN_ANY_TOPIC:
+            continue
         fresh.append(it)
     days: dict[str, list[NewsItem]] = {}
     for it in merge(fresh):

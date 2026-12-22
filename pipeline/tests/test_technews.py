@@ -82,6 +82,7 @@ def test_a_model_release_beats_popular_talk_and_funding():
     top = t.rank(
         [
             item("Fintech startup raises $40M Series B", "Inc42"),
+            item("How a tiffin brand found its market", "YourStory"),  # not about tech
             item("Some clever hack", "Hacker News", points=900),
             item("Introducing GPT-6", "OpenAI"),
         ],
@@ -161,6 +162,19 @@ def test_summaries_are_whole_sentences():
     )
     assert c("A full sentence sits here. And a cut one [&hellip;]") == "A full sentence sits here."
     assert not any("…" in i.summary for i in all_items())
+
+
+def test_customer_stories_go_and_the_short_description_is_used():
+    def entry(title: str, category: str) -> str:
+        return f"""<item><title>{title}</title><link>https://openai.com/{category}</link>
+        <category><![CDATA[{category}]]></category><pubDate>Tue, 22 Dec 2026 00:00:00 GMT</pubDate>
+        <description>The lab released a new small model that runs on a phone today.</description>
+        <content:encoded>It was a cold morning in Paris when it began.</content:encoded></item>"""
+
+    xml = f"""<rss xmlns:content="http://purl.org/rss/1.0/modules/content/"><channel>
+    {entry("How Brex saves time", "Story")}{entry("A small model", "Product")}</channel></rss>"""
+    (only,) = t.from_feed(xml, "OpenAI")
+    assert only.title == "A small model" and only.summary.startswith("The lab released")
 
 
 def test_page_description():
