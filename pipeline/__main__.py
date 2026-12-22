@@ -90,7 +90,7 @@ def print_report(report) -> None:
     m = report.merge
     dead = f", skipped {report.skipped_dead} dead" if report.skipped_dead else ""
     if report.skipped_quiet:
-        dead += f", {report.skipped_quiet} quiet boards wait for their 12-hour check"
+        dead += f", {report.skipped_quiet} quiet boards wait for their 12-hour slot"
     print(f"Boards: {dict(report.boards)}{dead}")
     print(
         f"Jobs: {report.open_jobs} open, {len(m.new)} new, {len(m.closed)} closed, "

@@ -22,6 +22,9 @@ FEED_DAYS = 7  # jobs.json keeps open jobs new within this many days
 DEAD_AFTER = 5  # skip boards that failed this many runs in a row
 ACTIVE_DAYS = 7  # boards with a new job this recently are checked every run
 QUIET_EVERY = timedelta(hours=12)  # other boards are checked this often
+RUN_EVERY = timedelta(hours=3)  # the scheduled jobs run (.github/workflows/pages.yml)
+SLOTS = int(QUIET_EVERY / RUN_EVERY)  # quiet boards are spread over this many runs
+GRACE = timedelta(minutes=10)
 DETAIL_SHARDS = 64  # descriptions live in data/details/NN.json, loaded when a job is opened
 DETAIL_FIELDS = ("description", "verify_reasons")
 
@@ -53,14 +56,26 @@ def fetch_all(
         return list(pool.map(one, companies))
 
 
-def due(board: state_mod.BoardState | None, now: datetime) -> bool:
+def slot(key: str) -> int:
+    """A quiet board's fixed run slot: 0-3, one per 3-hour block of the day (UTC)."""
+    return zlib.crc32(key.encode()) % SLOTS
+
+
+def due(board: state_mod.BoardState | None, now: datetime, key: str = "") -> bool:
     """Check a board this run? New, failing and recently active boards: always.
-    Quiet boards: every QUIET_EVERY (their new jobs still carry the ATS's posted date)."""
+    Quiet boards: every QUIET_EVERY (their new jobs still carry the ATS's posted date), in
+    their own slot, so a quarter of them is checked each run instead of all of them in
+    every fourth run. A board that missed its slot (late or skipped runs) is checked at
+    the next run."""
     if board is None or board.last_ok_at is None or board.misses:
         return True
     if board.last_new_at and now - board.last_new_at < timedelta(days=ACTIVE_DAYS):
         return True
-    return now - board.last_ok_at >= QUIET_EVERY - timedelta(minutes=10)
+    age = now - board.last_ok_at
+    if age >= QUIET_EVERY + RUN_EVERY - GRACE:
+        return True
+    in_slot = (now.hour // int(RUN_EVERY.total_seconds() // 3600)) % SLOTS == slot(key)
+    return in_slot and age >= RUN_EVERY - GRACE
 
 
 def feed(st: state_mod.State, companies: dict[str, Company], now: datetime) -> list[Job]:
@@ -139,7 +154,7 @@ def run(
         key = state_mod.board_key(c.ats, c.ats_slug or "")
         if board and board.misses >= DEAD_AFTER and not include_dead:
             report.skipped_dead += 1
-        elif check_all or key in (always or set()) or due(board, now):
+        elif check_all or key in (always or set()) or due(board, now, key):
             active.append(c)
         else:
             report.skipped_quiet += 1

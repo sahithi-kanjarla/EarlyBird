@@ -46,12 +46,32 @@ def test_schedule_checks_quiet_boards_every_12_hours(client, fake_ats, tmp_path)
     assert report.boards == {"ok": 1, "not_found": 1}  # the watchlist board always runs
 
     fake_ats.edit[("lever", "palantir")] = lambda js: [{**js[0], "id": "brand-new"}, *js]
-    report, _ = do_run(client, tmp_path, NOW + timedelta(hours=14), check_all=False)
+    # 17 hours on, every quiet board is overdue whatever its slot (ramp ran at +2h)
+    report, _ = do_run(client, tmp_path, NOW + timedelta(hours=17), check_all=False)
     assert report.boards["ok"] == 3 and report.skipped_quiet == 0
     st = load(tmp_path / "s.json.gz")
-    assert st.boards["lever:palantir"].last_new_at == NOW + timedelta(hours=14)
-    report, _ = do_run(client, tmp_path, NOW + timedelta(hours=15), check_all=False)
+    assert st.boards["lever:palantir"].last_new_at == NOW + timedelta(hours=17)
+    report, _ = do_run(client, tmp_path, NOW + timedelta(hours=18), check_all=False)
     assert report.boards["ok"] == 1  # palantir posted something new: checked every run
+
+
+def test_quiet_boards_are_spread_over_four_runs():
+    from collections import Counter
+
+    from pipeline.state import BoardState
+
+    keys = [f"ashby:company-{i}" for i in range(4000)]
+    per_slot = Counter(jobs.slot(k) for k in keys)
+    assert set(per_slot) == {0, 1, 2, 3} and min(per_slot.values()) > 900
+    last = NOW - timedelta(hours=6)
+    quiet = BoardState(first_ok_at=last, last_ok_at=last, last_status="ok")
+    # over one day of 3-hourly runs, each quiet board is checked in its own slot only
+    for key in keys[:50]:
+        runs = [NOW.replace(hour=h) for h in range(0, 24, 3)]
+        hits = [r.hour for r in runs if jobs.due(quiet, r, key) and r - last < timedelta(hours=15)]
+        assert hits and all((h // 3) % 4 == jobs.slot(key) for h in hits)
+    assert not jobs.due(quiet.model_copy(update={"last_ok_at": NOW - timedelta(hours=1)}), NOW, "k")
+    assert jobs.due(quiet.model_copy(update={"last_ok_at": NOW - timedelta(hours=15)}), NOW, "k")
 
 
 def test_first_run_writes_feed_and_rerun_adds_nothing(client, tmp_path):
