@@ -3,6 +3,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { FilterPanel } from '../components/FilterPanel'
 import { JobList } from '../components/JobList'
 import { EmptyState, PageHeader } from '../components/Page'
+import { NotForMeList } from '../components/NotForMe'
 import { Card, Kbd, Segmented } from '../components/ui'
 import { activeFilters, DEFAULT_FILTERS, filterJobs, type Filters, type Window } from '../lib/filter'
 import { keepMatches, sortJobs, type SortMode } from '../lib/rank'
@@ -14,8 +15,9 @@ const WINDOWS: { id: Window; label: string }[] = [
   { id: 24, label: '24h' },
   { id: 48, label: '48h' },
   { id: 168, label: '7 days' },
+  { id: 720, label: '30 days' },
 ]
-const WINDOW_TEXT: Record<Window, string> = { 24: 'the last 24 hours', 48: 'the last 48 hours', 168: 'the last 7 days' }
+const WINDOW_TEXT: Record<Window, string> = { 24: 'the last 24 hours', 48: 'the last 48 hours', 168: 'the last 7 days', 720: 'the last 30 days, or with no date' }
 const SORTS: { id: SortMode; label: string }[] = [
   { id: 'match', label: 'Best match' },
   { id: 'chances', label: 'Best chances' },
@@ -34,6 +36,7 @@ export function Jobs({ feed, now, saved, hidden, openJob, initial, profile, scor
   const [sheet, setSheet] = useState(false)
   const [sort, setSort] = useState<SortMode>(() => initialSort(!!profile))
   const [showAll, setShowAll] = useState(false)
+  const [review, setReview] = useState(false)
   const search = useRef<HTMLInputElement>(null)
 
   const base = useMemo(() => filterJobs(feed.jobs, feed.companies, filters, saved.items, hidden.items, now), [feed, filters, saved, hidden, now])
@@ -116,7 +119,9 @@ export function Jobs({ feed, now, saved, hidden, openJob, initial, profile, scor
             </button>
           </div>
 
-          <Card className="overflow-hidden">
+          {review && <NotForMeList store={hidden.store} now={now} />}
+          {/* not overflow-hidden: the "Not for me" menu may reach past the last row */}
+          <Card>
             <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 border-b border-line px-5 py-3">
               <p className="text-sm text-muted" aria-live="polite">
                 <span className="font-semibold text-ink">{jobs.length}</span> {profile && !showAll ? (jobs.length === 1 ? 'match' : 'matches') : jobs.length === 1 ? 'role' : 'roles'} posted in{' '}
@@ -133,12 +138,9 @@ export function Jobs({ feed, now, saved, hidden, openJob, initial, profile, scor
                 </a>
               )}
               {hidden.items.size > 0 && (
-                <p className="text-[13px] text-muted">
-                  {hidden.items.size} hidden ·{' '}
-                  <button type="button" onClick={hidden.clear} className="font-semibold text-brand hover:underline">
-                    Show again
-                  </button>
-                </p>
+                <button type="button" onClick={() => setReview((v) => !v)} aria-expanded={review} className="text-[13px] font-semibold text-brand hover:underline">
+                  {review ? 'Close the list' : `${hidden.items.size} not for you`}
+                </button>
               )}
             </div>
             {jobs.length ? (
@@ -152,9 +154,9 @@ export function Jobs({ feed, now, saved, hidden, openJob, initial, profile, scor
                       Show all
                     </button>
                   )}
-                  {filters.hours !== 168 && (
-                    <button type="button" onClick={() => set({ hours: 168 })} className="h-9 rounded-lg border border-line px-3 text-[13px] font-semibold text-ink-2 hover:bg-subtle">
-                      Show the last 7 days
+                  {filters.hours !== 720 && (
+                    <button type="button" onClick={() => set({ hours: filters.hours === 168 ? 720 : 168 })} className="h-9 rounded-lg border border-line px-3 text-[13px] font-semibold text-ink-2 hover:bg-subtle">
+                      Show the last {filters.hours === 168 ? '30' : '7'} days
                     </button>
                   )}
                   <button type="button" onClick={() => setFilters({ ...DEFAULT_FILTERS, hours: filters.hours })} className="h-9 rounded-lg bg-brand px-3 text-[13px] font-semibold text-white hover:bg-[#27272a]">

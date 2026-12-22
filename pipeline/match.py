@@ -19,11 +19,12 @@ from pipeline.rules import Rules, has_phrase, load_rules, norm
 
 SENIOR_LEVELS = {"senior", "staff", "director"}
 SENIOR_NUMERAL = re.compile(
-    r"\b(iii|iv|v|vi)\s*$|\b(iii|iv)\b|\bsnr\b|\b(engineer|developer|sdet|sde|sre)\s*-?\s*[3-6]\b",
+    r"\b(iii|iv|v|vi)\s*$|\b(iii|iv)\b|\bsnr\b|\bl[4-7]\b|\b(engineer|developer|sdet|sde|sre)\s*-?\s*[3-6]\b",
     re.I,
 )
 MID_NUMERAL = re.compile(r"\bii\b|\b(engineer|developer|sdet|sde|sre)\s*-?\s*2\b|\b2\s*$", re.I)
 MID_LEVEL = "level II, usually 2+ years"
+SEASONED = "the post asks for an experienced person"
 US_PLACE = re.compile(r"\b(usa|united states|us)\b|,\s*[a-z]{2}\s*,\s*usa", re.I)
 INDIA = re.compile(
     r"\b(india|bengaluru|bangalore|hyderabad|mumbai|pune|gurugram|gurgaon|delhi|noida|"
@@ -172,6 +173,10 @@ def hard_filter(job: dict, company: dict, p: Profile, rules: Rules) -> tuple[str
             gaps.append(MID_LEVEL)
         if exp is not None and exp >= 3:
             return f"asks {exp}+ years", gaps
+        if job.get("seasoned") and exp is None:
+            gaps.append(SEASONED)
+    if job.get("mba") and p.degree and "mba" not in p.degree.lower():
+        return "asks for an MBA", gaps
     tier, _ = role_fit(title, p, rules)
     if tier is None and (p.roles.primary or p.roles.also_fine):
         return "not one of your roles", gaps
@@ -277,6 +282,7 @@ def match(job: dict, company: dict, p: Profile, now: datetime, rules: Rules | No
         gaps.append("role outside your list")
     s, r, g = skill_part(job, p, rules)
     score, reasons, gaps = score + s, reasons + r, gaps + g
+    score += stack_part(job, p, rules, gaps)
     score += level_part(job, p, reasons, gaps)
     score += place_part(job, company, p, reasons)
     score += domain_part(job, company, p, rules, reasons)
@@ -312,6 +318,20 @@ def skill_part(job: dict, p: Profile, rules: Rules) -> tuple[int, list[str], lis
     return round(25 * min(1.0, len(hit) / 3)), reasons, gaps
 
 
+def stack_part(job: dict, p: Profile, rules: Rules, gaps: list[str]) -> int:
+    """A title built around tools you don't list ("PHP Developer", "Kubernetes Engineer") is
+    a poor fit however common the role: -15, unless it names one of yours too."""
+    if not p.skills:
+        return 0
+    mine = {canon_skill(s, rules) for s in p.skills}
+    named = [name for name, pat in rules.skills.items() if pat.search(job.get("title", ""))]
+    named = [n for n in named if n not in rules.broad_skills]
+    if not named or mine & set(named):
+        return 0
+    gaps.append(f"built around {', '.join(named[:2])}")
+    return -15
+
+
 def level_part(job: dict, p: Profile, reasons: list[str], gaps: list[str]) -> int:
     exp = job.get("exp_min")
     if not p.is_fresher:
@@ -320,7 +340,7 @@ def level_part(job: dict, p: Profile, reasons: list[str], gaps: list[str]) -> in
         reasons.append("fresher friendly")
         return 10
     if exp is None:
-        return -8 if MID_LEVEL in gaps else 5
+        return -8 if MID_LEVEL in gaps or SEASONED in gaps else 5
     gaps.append(f"asks {exp}+ years")
     return 7 if exp == 1 else 2
 

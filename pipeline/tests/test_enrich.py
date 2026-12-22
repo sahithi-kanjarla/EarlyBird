@@ -149,21 +149,31 @@ def test_facts_come_from_the_whole_posting_and_are_kept():
 
 def test_recent_jobs_for_india_keep_the_whole_posting():
     assert fetched().description == LONG.strip()
-    assert len(fetched(age_days=30).description) < 1010
+    assert fetched(age_days=20).description == LONG.strip()
+    assert len(fetched(age_days=40).description) < 1010
+    assert len(fetched("Austin, TX").description) < 1010
 
 
 def test_recent_india_jobs_without_facts_are_fetched_again_once():
     from pipeline import jobs
-    from pipeline.state import State
+    from pipeline.state import BoardState, State
 
     def saved(place, **kw):
         j = fetched(place, **kw)
         return j.model_copy(update={"id": f"ashby:acme:{place[:3]}{kw}", "full_text": None})
 
-    todo, us, old = saved("Pune"), saved("Austin, TX"), saved("Pune", age_days=30)
+    todo, us, old = saved("Pune"), saved("Austin, TX"), saved("Pune", age_days=40)
     done = saved("Noida").model_copy(update={"skills": []})
     st = State(jobs={j.id: j for j in (todo, us, old, done)})
     assert jobs.unread(st, NOW) == [todo.id]
+
+    # Asked again, still no text: it has none, so it is not asked for every run.
+    st.boards["ashby:acme"] = BoardState(last_ok_at=NOW - timedelta(hours=1))
+    jobs.settle(st, [todo.id], NOW)
+    assert jobs.unread(st, NOW) == [todo.id]  # its board did not answer this time
+    st.boards["ashby:acme"].last_ok_at = NOW
+    jobs.settle(st, [todo.id], NOW)
+    assert jobs.unread(st, NOW) == []
 
 
 def test_a_company_is_what_its_own_posts_call_it():
@@ -193,3 +203,39 @@ def test_an_agency_is_told_by_posts_for_its_clients():
     assert not is_agency([own] * 10)
     assert not is_agency([client, own])  # one odd post proves nothing
     assert not is_agency([client] * 3 + [own] * 20)
+
+
+def test_years_from_the_posts_own_experience_line():
+    from pipeline.enrich import min_years
+
+    asks = {
+        "Team: Business\nExperience: 3–6 years\nYou led 1+ years of work": 3,
+        "- Experience -2 to 4\nStrong C#": 2,
+        "Years of Experience - 2 to 4": 2,
+        "Experience Required: 1 year": 1,
+        "Freshers or candidates with 1-4 years of experience in sales": 0,
+        "Experience: Fresher to 1 year": 0,
+        "Experience: 12 LPA max": None,
+        "User experience: 3 pillars of design": None,
+    }
+    for text, years in asks.items():
+        assert min_years(text) == years, text
+
+
+def test_hints_for_posts_that_give_no_years():
+    from pipeline.enrich import hints
+
+    assert hints(job(description="We are seeking an experienced UniData engineer.")) == {
+        "seasoned": True
+    }
+    assert hints(job(description="Looking for MBA graduates to join us.")) == {"mba": True}
+    assert hints(job(description="For 2026 B.Tech or MBA graduates.")) == {}
+    assert hints(job(description="Work with experienced engineers.")) == {}
+
+
+def test_a_kept_posting_is_read_again_for_the_years():
+    stale = job(description="Experience: 3-6 years")
+    stale.skills, stale.exp_min = ["Python"], 1
+    assert job_facts(stale).exp_min == 3
+    stale.description = "Experience: 3-6 years ..."  # cut short: what was read then stands
+    assert job_facts(stale).exp_min == 1

@@ -1,6 +1,7 @@
 import type { TrackerStore } from '../lib/tracker'
 import type { NewsState } from '../lib/news'
 import type { OpportunitiesState } from '../lib/opportunities'
+import type { HiddenJobs } from '../lib/notForMe'
 import type { Profile } from '../lib/profile'
 import type { Scored } from '../lib/rank'
 import type { StartupsState } from '../lib/startups'
@@ -12,7 +13,7 @@ export interface PageProps {
   feed: Feed
   now: Date
   saved: StoredSet
-  hidden: StoredSet
+  hidden: HiddenJobs
   openJob: (job: Job) => void
   profile: Profile | null
   scored: Map<string, Scored>

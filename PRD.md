@@ -80,7 +80,7 @@ Local mode (the owner's laptop)
 - Always record our own `first_seen_at` the first time we see a job ID.
 - A job is **fresh** if `first_seen_at` is within 24h AND (`posted_at` is missing OR within 24h).
 - First run: every job looks new, so on the very first run trust only ATS dates.
-- Show "posted Xh ago". Default view: 24h. Toggle: 48h. Older jobs never appear in the default feed.
+- Show "posted Xh ago". Default view: 24h. Toggles: 48h, 7 days, and (since 2026-12-22, the owner wants every good job shown) 30 days. Older jobs never appear in the default feed.
 
 ### 6.2 Closing
 - A job missing from its feed on the next run gets `closed_at` and disappears from the feed.

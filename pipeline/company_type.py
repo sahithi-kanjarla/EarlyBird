@@ -130,6 +130,7 @@ FOR_A_CLIENT = re.compile(
     r"(\w+ ){0,2}clients?\b"
     r"|\bfor one of our (\w+ ){0,2}clients\b"
     r"|\bour client( is\b|, an? )"
+    r"|\babout (the |our )?client\b"
     r"|\bon behalf of (our|a) client\b",
     re.I,
 )

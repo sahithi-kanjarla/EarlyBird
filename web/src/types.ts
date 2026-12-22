@@ -35,6 +35,8 @@ export interface Job {
   skills?: string[] // skills the post mentions (pipeline/enrich.py)
   domains?: string[] // domain keys from data/match_rules.json
   exp_min?: number // fewest years of experience it asks for; 0 = welcomes freshers
+  seasoned?: boolean // asks for an experienced person without a number of years
+  mba?: boolean // asks for an MBA
 }
 
 export interface JobDetails {
@@ -58,6 +60,23 @@ export interface CompanyInfo {
   location?: string
   yc?: string // Y Combinator batch
   famous?: boolean
+  facts?: CompanyFacts
+}
+
+/** One fact and where it came from (pipeline/company_facts.py). `unsure`: one news report. */
+export interface Fact {
+  text: string
+  from?: string
+  url?: string
+  unsure?: boolean
+}
+
+export interface CompanyFacts {
+  about?: Fact
+  funding?: Fact
+  investors?: string[]
+  team?: Fact
+  hires?: { open: number; india: number; places: [string, number][] }
 }
 
 export interface Feed {

@@ -10,7 +10,7 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass, field
 
-from pipeline import company_type
+from pipeline import company_facts, company_type
 from pipeline.models import Company, Job
 from pipeline.rules import Rules, load_rules
 
@@ -46,6 +46,11 @@ def domains_in(text: str, rules: Rules | None = None) -> list[str]:
 def min_years(text: str, rules: Rules | None = None) -> int | None:
     """Smallest "N years" requirement in the text; 0 if it welcomes freshers; None if silent."""
     rules = rules or load_rules()
+    if rules.freshers_ok.search(text):
+        return 0
+    label = rules.experience_label.search(text)
+    if label and int(label.group(1)) <= MAX_YEARS:  # what the post itself calls the experience
+        return int(label.group(1))
     found = [
         int(m.group(1))
         for pat in rules.experience
@@ -68,9 +73,21 @@ def read_facts(job: Job) -> None:
     job.full_text = None
 
 
+def is_whole(description: str | None) -> bool:
+    """Not cut short by `text.snippet`."""
+    return bool(description) and not description.endswith(" ...")
+
+
 def job_facts(job: Job) -> JobFacts:
+    """Read once and kept; the years are read again while the whole posting is at hand, so a
+    better rule helps jobs we already have."""
     if job.skills is not None:
-        return JobFacts(skills=job.skills, domains=job.domains or [], exp_min=job.exp_min)
+        exp = job.exp_min
+        if is_whole(job.description):
+            exp = min_years(f"{job.title}\n{job.department or ''}\n{job.description}")
+            if exp is None and job.type in ("new_grad", "internship"):
+                exp = 0
+        return JobFacts(skills=job.skills, domains=job.domains or [], exp_min=exp)
     rules = load_rules()
     head = f"{job.title}\n{job.department or ''}"
     text = f"{head}\n{job.full_text or job.description or ''}"
@@ -80,9 +97,28 @@ def job_facts(job: Job) -> JobFacts:
     return JobFacts(skills=skills_in(text, rules), domains=domains_in(text, rules), exp_min=exp)
 
 
-def company_row(company: Company, jobs: list[Job], open_roles: int) -> dict:
+def hints(job: Job) -> dict:
+    """What the posting asks for in words: an experienced person (with no number of years),
+    or an MBA."""
+    rules, text = load_rules(), job.description or ""
+    out = {}
+    if rules.seasoned.search(text[:1500]) and job.type not in ("new_grad", "internship"):
+        out["seasoned"] = True
+    if rules.mba.search(text) and not re.search(r"\bB\.?\s?Tech|\bB\.?E\b|engineering", text, re.I):
+        out["mba"] = True
+    return out
+
+
+def company_row(
+    company: Company,
+    jobs: list[Job],
+    open_roles: int,
+    startup: dict | None = None,
+    open_jobs: list[Job] | None = None,
+) -> dict:
     """What the feed says about a company: basics, product/service type with its reason,
-    domains read from its posts, size and stage when known, and the famous flag."""
+    domains read from its posts, size and stage when known, the famous flag, and the sourced
+    facts of pipeline/company_facts.py. `startup`: its entry in data/startups.json."""
     texts = [f"{j.title}\n{j.description or ''}" for j in jobs]
     kind = company_type.classify(company, texts)
     domains: dict[str, int] = {}
@@ -96,15 +132,16 @@ def company_row(company: Company, jobs: list[Job], open_roles: int) -> dict:
         "domains": sorted(domains, key=lambda d: -domains[d])[:4],
         "open_roles": open_roles,
     }
-    if company.stage:
-        row["stage"] = company.stage
-    if company.team_size:
-        row["team_size"] = company.team_size
-    if company.location:
-        row["location"] = company.location
+    known = startup or {}
+    for key in ("stage", "team_size", "location"):
+        if value := getattr(company, key) or known.get(key):
+            row[key] = value
     batch = next((s.split(":", 1)[1] for s in company.sources if s.startswith("yc:")), None)
     if batch:
         row["yc"] = batch
+    row["facts"] = company_facts.facts(
+        company, startup, [j.description for j in jobs if j.description], open_jobs or []
+    )
     if company_type.is_famous(company):
         row["famous"] = True
     return row

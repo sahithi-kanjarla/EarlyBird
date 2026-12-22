@@ -32,6 +32,11 @@ class Rules:
     service_types: frozenset[str]
     experience: list[re.Pattern[str]]
     fresher: re.Pattern[str]
+    experience_label: re.Pattern[str]  # "Experience: 3-6 years" on a line of its own
+    freshers_ok: re.Pattern[str]
+    seasoned: re.Pattern[str]  # "seeking an experienced developer", with no number of years
+    mba: re.Pattern[str]
+    broad_skills: frozenset[str]
     fx_to_inr: dict[str, float]
     remote_regions: re.Pattern[str]
 
@@ -66,6 +71,11 @@ def load_rules(path: Path = RULES_FILE) -> Rules:
         service_types=frozenset(raw["service_types"]),
         experience=[_re(p) for p in raw["experience_patterns"]],
         fresher=_re(raw["fresher_pattern"]),
+        experience_label=re.compile(raw["experience_label"], re.I | re.M),
+        freshers_ok=_re(raw["freshers_ok"]),
+        seasoned=_re(raw["seasoned_pattern"]),
+        mba=_re(raw["mba_pattern"]),
+        broad_skills=frozenset(raw["broad_skills"]),
         fx_to_inr={k: float(v) for k, v in raw["fx_to_inr"].items() if not k.startswith("_")},
         remote_regions=_re(raw["remote_regions"]),
     )

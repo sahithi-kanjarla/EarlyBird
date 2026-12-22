@@ -1,5 +1,5 @@
 import { CompanyLogo } from './CompanyLogo'
-import { ArrowUpRight, BadgeCheck, Bookmark, Check, EyeOff, ShieldAlert, TriangleAlert, Wand2, X } from 'lucide-react'
+import { ArrowUpRight, BadgeCheck, Bookmark, Check, ShieldAlert, TriangleAlert, Wand2, X } from 'lucide-react'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { useJobDetails } from '../lib/details'
 import { shownTime } from '../lib/fresh'
@@ -7,11 +7,14 @@ import { TYPE_LABEL, salaryText, workMode } from '../lib/labels'
 import type { CompanyInfo, Job } from '../types'
 import { LEVEL_LABEL } from '../lib/competition'
 import { canonSkill } from '../lib/match'
+import type { Reason } from '../lib/notForMe'
 import type { Scored } from '../lib/rank'
 import { AgeLabel } from './JobRow'
 import { CompBadge, MatchPill } from './MatchInfo'
 import { TailorPanel } from './TailorPanel'
 import { Badge, FreshBar } from './ui'
+import { CompanyFacts } from './CompanyFacts'
+import { NotForMe } from './NotForMe'
 import { cx } from '../lib/cx'
 
 interface Props {
@@ -20,16 +23,14 @@ interface Props {
   now: Date
   saved: boolean
   onSave: () => void
-  onHide?: () => void
+  onHide?: (reason: Reason | null) => void
   onClose: () => void
   scored?: Scored
   skills?: string[] // from the profile
 }
 
-const TYPE_TEXT = { product: 'Product company', service: 'Service company', unknown: 'Product or service: not known yet' }
-
 /** Why this job ranks where it does, and how crowded it probably is. */
-function Fit({ scored, company }: { scored: Scored; company?: CompanyInfo }) {
+function Fit({ scored }: { scored: Scored }) {
   const m = scored.match
   return (
     <div className="mt-5 space-y-3 rounded-xl border border-line p-4">
@@ -55,12 +56,6 @@ function Fit({ scored, company }: { scored: Scored; company?: CompanyInfo }) {
         <p className="mt-1.5 text-sm text-ink-2">{scored.comp.reasons.join(' · ') || 'Nothing unusual.'}</p>
         <p className="mt-1 text-xs text-muted">An estimate from what we can see. We don't know how many people applied.</p>
       </div>
-      {company?.type && (
-        <p className="text-sm text-ink-2">
-          <span className="font-semibold text-ink">{TYPE_TEXT[company.type]}</span>
-          {company.type !== 'unknown' && company.type_reason && <span className="text-muted"> · {company.type_reason}</span>}
-        </p>
-      )}
     </div>
   )
 }
@@ -160,7 +155,7 @@ export function JobDrawer({ job, company, now, saved, onSave, onHide, onClose, s
             )}
           </div>
 
-          {scored && <Fit scored={scored} company={company} />}
+          {scored && <Fit scored={scored} />}
 
           <dl className="mt-5 grid grid-cols-2 gap-x-6 gap-y-4 rounded-xl border border-line p-4">
             <Fact label="Location">{job.locations.join(' · ') || 'Not stated'}</Fact>
@@ -172,6 +167,8 @@ export function JobDrawer({ job, company, now, saved, onSave, onHide, onClose, s
           </dl>
 
           <Skills job={job} mine={skills} />
+
+          {company && <CompanyFacts name={name} company={company} />}
 
           <h3 className="mt-6 text-sm font-semibold text-ink">About the role</h3>
           {details.status === 'ready' ? (
@@ -236,18 +233,16 @@ export function JobDrawer({ job, company, now, saved, onSave, onHide, onClose, s
             <Bookmark className={cx('size-4', saved && 'fill-ink')} aria-hidden /> {saved ? 'Saved' : 'Save'}
           </button>
           {onHide && (
-            <button
-              type="button"
-              onClick={() => {
-                onHide()
+            <NotForMe
+              job={job}
+              name={name}
+              up
+              onPick={(reason) => {
+                onHide(reason)
                 onClose()
               }}
-              aria-label="Hide job"
-              title="Hide"
               className="grid size-10 place-items-center rounded-lg border border-line text-muted hover:bg-subtle hover:text-ink"
-            >
-              <EyeOff className="size-4" />
-            </button>
+            />
           )}
         </footer>
       </aside>
