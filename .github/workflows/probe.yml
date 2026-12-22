@@ -1,0 +1,13 @@
+name: Probe (throwaway)
+on:
+  push:
+    branches: [probe-zoho-freshteam]
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install -q httpx && python probe/probe.py
