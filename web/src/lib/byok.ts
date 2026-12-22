@@ -1,0 +1,263 @@
+// "Bring your own key" tailoring for the public site. The key, project bank and template
+// stay in this browser (localStorage). One LLM call picks and rewords; every line is then
+// checked against the bank here, and anything that fails falls back to the bank's words.
+import { RULES } from './rules'
+import { escapeTex, invented, noDashes, splitTemplate, type TailorResult } from './tailor'
+
+export interface BankEntry {
+  id: string
+  title?: string
+  tagline?: string
+  note?: string
+  org?: string
+  role?: string
+  dates?: string
+  location?: string
+  include?: 'always' | 'when_relevant' | 'auto'
+  when?: string[]
+  links?: Record<string, string>
+  tech?: string[]
+  fits?: string[]
+  bullets: string[]
+}
+
+export interface Bank {
+  person?: { name?: string; headline?: string }
+  education?: { degree: string; school?: string; dates?: string; detail?: string }[]
+  skills?: Record<string, string[]>
+  summaries?: { fits?: string[]; text: string }[]
+  experience?: BankEntry[]
+  projects?: BankEntry[]
+  achievements?: { text: string; include?: string; tags?: string[] }[]
+}
+
+export interface ByokSettings {
+  baseUrl: string
+  model: string
+  apiKey: string
+}
+
+/** Free tiers that accept calls from a browser (CORS checked 2026-12-22). */
+export const PROVIDERS: { label: string; baseUrl: string; model: string }[] = [
+  { label: 'Groq', baseUrl: 'https://api.groq.com/openai/v1', model: 'llama-3.3-70b-versatile' },
+  { label: 'Google Gemini', baseUrl: 'https://generativelanguage.googleapis.com/v1beta/openai', model: 'gemini-2.5-flash' },
+  { label: 'OpenRouter', baseUrl: 'https://openrouter.ai/api/v1', model: 'meta-llama/llama-3.3-70b-instruct:free' },
+]
+
+const KEYS = { settings: 'jobscoop.byok', bank: 'jobscoop.bank', template: 'jobscoop.template' }
+
+export const loadSettings = (): ByokSettings | null => JSON.parse(localStorage.getItem(KEYS.settings) ?? 'null')
+export const saveSettings = (s: ByokSettings | null) => (s ? localStorage.setItem(KEYS.settings, JSON.stringify(s)) : localStorage.removeItem(KEYS.settings))
+export const loadBank = (): Bank | null => JSON.parse(localStorage.getItem(KEYS.bank) ?? 'null')
+export const loadTemplate = (): string | null => localStorage.getItem(KEYS.template)
+export const saveTemplate = (tex: string | null) => (tex ? localStorage.setItem(KEYS.template, tex) : localStorage.removeItem(KEYS.template))
+
+/** Parse projects.yaml and keep it in this browser. Throws with a plain message. */
+export async function importBank(text: string): Promise<Bank> {
+  const { parse } = await import('yaml')
+  const bank = parse(text) as Bank
+  const entries = [...(bank?.experience ?? []), ...(bank?.projects ?? [])]
+  if (!entries.length || entries.some((e) => !e.id || !Array.isArray(e.bullets))) throw new Error('projects.yaml needs experience or projects, each with an id and bullets.')
+  localStorage.setItem(KEYS.bank, JSON.stringify(bank))
+  return bank
+}
+export const clearBank = () => localStorage.removeItem(KEYS.bank)
+
+export function bankFacts(bank: Bank): string {
+  const e = [...(bank.experience ?? []), ...(bank.projects ?? [])]
+  return [
+    bank.person?.headline ?? '',
+    ...Object.values(bank.skills ?? {}).flat(),
+    ...(bank.summaries ?? []).map((s) => s.text),
+    ...e.flatMap((x) => [x.title, x.tagline, x.org, x.role, x.note, ...(x.tech ?? []), ...(x.fits ?? []), ...x.bullets]),
+    ...(bank.achievements ?? []).map((a) => a.text),
+  ]
+    .filter(Boolean)
+    .join('\n')
+}
+
+const SYSTEM = `You tailor a resume to one job, using ONLY the candidate's bank.
+- Pick 2-3 projects (4 only if clearly relevant) and the relevant experience (always keep entries marked "always").
+- For each, choose 2-4 bullets by index ("from") and optionally reword them in the job's honest wording.
+- Never add a number, skill, tool, employer or result that is not in that bullet or that entry's tech.
+- Skills: only skills from the bank that the job names or clearly implies, job-named first, spelled as the job spells them.
+- Summary: 1-2 lines, 25-40 words, the job's title, one real proof point. No "passionate", "motivated", "seeking".
+- No em dashes or en dashes.
+Answer JSON only: {"summary": str, "skills": [{"group": str, "items": [str]}],
+"experience": [{"id": str, "bullets": [{"from": int, "text": str}]}],
+"projects": [{"id": str, "bullets": [{"from": int, "text": str}]}],
+"achievements": [int], "why": str, "gaps": [str], "cover_letter": str, "email": str, "linkedin": str}
+Cover letter under 200 words, email under 120, LinkedIn note under 300 characters. Use [brackets] for anything unknown, such as the reader's name or a fact about the company.`
+
+interface Answer {
+  summary?: string
+  skills?: { group: string; items: string[] }[]
+  experience?: { id: string; bullets: { from: number; text: string }[] }[]
+  projects?: { id: string; bullets: { from: number; text: string }[] }[]
+  achievements?: number[]
+  why?: string
+  gaps?: string[]
+  cover_letter?: string
+  email?: string
+  linkedin?: string
+}
+
+export function prompt(bank: Bank, job: { title: string; company: string; text: string }): string {
+  const entry = (e: BankEntry) => ({ id: e.id, name: e.title ?? `${e.role} at ${e.org}`, include: e.include ?? 'auto', note: e.note, tech: e.tech, fits: e.fits, bullets: e.bullets.map((text, from) => ({ from, text })) })
+  return JSON.stringify({
+    job: { title: job.title, company: job.company, description: job.text.slice(0, 6000) },
+    candidate: {
+      headline: bank.person?.headline,
+      skills: bank.skills,
+      summaries: bank.summaries?.map((s) => s.text),
+      experience: bank.experience?.map(entry),
+      projects: bank.projects?.map(entry),
+      achievements: bank.achievements?.map((a, i) => ({ i, text: a.text, always: a.include === 'always' })),
+    },
+  })
+}
+
+export async function callLlm(s: ByokSettings, user: string, fetcher: typeof fetch = fetch): Promise<Answer> {
+  const r = await fetcher(`${s.baseUrl.replace(/\/$/, '')}/chat/completions`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${s.apiKey}` },
+    body: JSON.stringify({ model: s.model, temperature: 0.2, response_format: { type: 'json_object' }, messages: [{ role: 'system', content: SYSTEM }, { role: 'user', content: user }] }),
+  })
+  if (!r.ok) throw new Error(`The AI provider answered HTTP ${r.status}. Check the key and model.`)
+  const text: string = (await r.json()).choices?.[0]?.message?.content ?? ''
+  const json = text.replace(/^```(?:json)?\s*|\s*```$/g, '')
+  return JSON.parse(json) as Answer
+}
+
+interface Chosen {
+  entry: BankEntry
+  bullets: string[]
+}
+
+/** Keep only what the bank supports. Returns the content plus notes on what was refused. */
+export function check(bank: Bank, a: Answer, jobText: string, jobName = '') {
+  const refused: string[] = []
+  const pick = (list: BankEntry[], wanted: Answer['experience'], always: boolean): Chosen[] => {
+    const out: Chosen[] = []
+    for (const w of wanted ?? []) {
+      const entry = list.find((e) => e.id === w.id)
+      if (!entry || out.some((c) => c.entry.id === entry.id)) continue
+      const source = (i: number) => `${entry.bullets[i]}\n${(entry.tech ?? []).join(' ')}`
+      const bullets = (w.bullets ?? [])
+        .filter((b) => Number.isInteger(b.from) && entry.bullets[b.from] !== undefined)
+        .slice(0, 4)
+        .map((b) => {
+          const text = noDashes(String(b.text ?? '').trim())
+          const bad = invented(text, source(b.from))
+          const original = entry.bullets[b.from]
+          if (!text || bad.length || text.length > original.length * 1.4 + 40) {
+            if (bad.length) refused.push(`kept original bullet (${bad.join(', ')})`)
+            return original
+          }
+          return text
+        })
+      out.push({ entry, bullets: bullets.length ? bullets : entry.bullets.slice(0, 2) })
+    }
+    if (always) for (const e of list) if (e.include === 'always' && !out.some((c) => c.entry.id === e.id)) out.push({ entry: e, bullets: e.bullets.slice(0, 3) })
+    return out
+  }
+  const experience = pick(bank.experience ?? [], a.experience, true)
+  let projects = pick(bank.projects ?? [], a.projects, false).slice(0, 4)
+  if (projects.length < 2) projects = [...projects, ...(bank.projects ?? []).filter((p) => !projects.some((c) => c.entry.id === p.id)).slice(0, 2 - projects.length).map((entry) => ({ entry, bullets: entry.bullets.slice(0, 3) }))]
+
+  // Skills: each must be a bank skill (the job's spelling is allowed for the same skill).
+  const bankSkills = Object.values(bank.skills ?? {}).flat()
+  const sameSkill = (x: string, y: string) => x.toLowerCase() === y.toLowerCase() || Object.values(RULES.skills).some((re) => re.test(x) && re.test(y))
+  const skills: [string, string[]][] = []
+  for (const g of a.skills ?? []) {
+    const items = (g.items ?? []).filter((s) => {
+      const ok = bankSkills.some((b) => sameSkill(s, b))
+      if (!ok) refused.push(`dropped skill "${s}" (not in your profile)`)
+      return ok
+    })
+    if (items.length) skills.push([g.group, [...new Set(items)].slice(0, 8)])
+  }
+
+  const facts = bankFacts(bank)
+  let summary = noDashes(String(a.summary ?? '').trim())
+  const badSummary = invented(summary, facts)
+  if (!summary || badSummary.length) {
+    if (summary) refused.push(`kept a profile summary (${badSummary.join(', ')})`)
+    summary = bank.summaries?.[0]?.text ?? '[summary]'
+  }
+  const ach = bank.achievements ?? []
+  const achievements = [...new Set([...ach.flatMap((x, i) => (x.include === 'always' ? [i] : [])), ...(a.achievements ?? []).filter((i) => Number.isInteger(i) && ach[i]).slice(0, 3)])].map((i) => ach[i].text)
+
+  // Gaps we can check ourselves: skills the job names that the bank doesn't hold.
+  const ours = Object.entries(RULES.skills)
+    .filter(([, re]) => re.test(jobText) && !re.test(facts))
+    .map(([k]) => k)
+  const years = /(\d+)\+?\s*(?:-\s*\d+\s*)?years?/i.exec(jobText)
+  const gaps = [...new Set([...ours, ...(years && Number(years[1]) > 0 ? [`${years[1]}+ years of experience`] : [])])]
+
+  const letters = (text: string | undefined, fallback: string) => {
+    const t = noDashes(String(text ?? '').trim())
+    const bad = invented(t, `${facts}\n${jobName}`) // the job's words aren't the candidate's facts
+    if (!t || bad.length) {
+      if (t) refused.push(`a draft added ${bad.join(', ')}; showing a placeholder`)
+      return fallback
+    }
+    return t
+  }
+  return { summary, skills, experience, projects, achievements, gaps, refused, letters, why: String(a.why ?? '') }
+}
+
+function entryTex(c: Chosen, kind: 'experience' | 'project'): string {
+  const items = `\\begin{itemize}\n${c.bullets.map((b) => `    \\item ${escapeTex(b)}`).join('\n')}\n\\end{itemize}`
+  const e = c.entry
+  if (kind === 'experience') return `\\entry{${escapeTex(e.org ?? '')}}{${e.dates ?? ''}}{${escapeTex(e.role ?? '')}}{${escapeTex(e.location ?? '')}}\n${items}`
+  const name = escapeTex((e.title ?? '') + (e.tagline ? ` -- ${e.tagline}` : ''))
+  const links = [['live', 'Live Demo'], ['github', 'GitHub']]
+    .filter(([k]) => e.links?.[k])
+    .map(([k, label]) => `\n\\;|\\; \\link{${e.links![k]}}{${label}}`)
+    .join('')
+  return `\\textbf{${name}}${e.note ? ` (${escapeTex(e.note)})` : ''}\n\\hfill \\textit{${(e.tech ?? []).slice(0, 4).map(escapeTex).join(', ')}}${links}\n${items}`
+}
+
+export function renderTex(template: string, bank: Bank, c: ReturnType<typeof check>): string {
+  const [head, tail] = splitTemplate(template)
+  const out = [`\\section*{Summary}\n${escapeTex(c.summary)}\n`]
+  if (bank.education?.length)
+    out.push('\\section*{Education}\n' + bank.education.map((e) => `\\textbf{${escapeTex(e.degree)}} \\hfill \\textbf{${e.dates ?? ''}}\\\\\n${escapeTex(e.school ?? '')} \\hfill ${escapeTex(e.detail ?? '')}`).join('\n\n') + '\n')
+  if (c.skills.length) out.push('\\section*{Technical Skills}\n' + c.skills.map(([g, items]) => `\\textbf{${escapeTex(g)}:} ${items.map(escapeTex).join(', ')}`).join('\\\\\n') + '\n')
+  if (c.experience.length) out.push('\\section*{Experience}\n' + c.experience.map((x) => entryTex(x, 'experience')).join('\n\n') + '\n')
+  if (c.projects.length) out.push('\\section*{Projects}\n' + c.projects.map((x) => entryTex(x, 'project')).join('\n\n') + '\n')
+  if (c.achievements.length) out.push('\\section*{Leadership \\& Achievements}\n\\begin{itemize}\n' + c.achievements.map((t) => `    \\item ${escapeTex(t)}`).join('\n') + '\n\\end{itemize}\n')
+  return `${head}${out.join('\n')}\n${tail}`
+}
+
+export async function tailorByok(
+  job: { title: string; company: string; text: string },
+  bank: Bank,
+  template: string,
+  settings: ByokSettings,
+  fetcher: typeof fetch = fetch,
+): Promise<TailorResult> {
+  const answer = await callLlm(settings, prompt(bank, job), fetcher)
+  const c = check(bank, answer, job.text, `${job.title} ${job.company}`)
+  const tex = renderTex(template, bank, c)
+  const name = bank.person?.name ?? '[your name]'
+  const shown = Object.entries(RULES.skills).filter(([, re]) => re.test(job.text) && re.test(tex)).map(([k]) => k)
+  return {
+    mode: 'byok',
+    tex,
+    notes: [
+      `Projects: ${c.projects.map((p) => p.entry.title).join('; ')}.${c.why ? ` ${c.why.slice(0, 200)}` : ''}`,
+      `Keywords covered: ${shown.join(', ') || 'none of its named skills'}.`,
+      `Must-haves you don't meet: ${c.gaps.join(', ') || 'none found in the description'}.`,
+    ],
+    projects: c.projects.map((p) => p.entry.title ?? p.entry.id),
+    gaps: c.gaps,
+    refused: c.refused,
+    pages: null,
+    cover_letter: c.letters(answer.cover_letter, `[cover letter: the AI's draft didn't pass the fact check]\n\n${name}`),
+    email_subject: `${job.title}: ${name}`,
+    email: c.letters(answer.email, '[email: the AI draft did not pass the fact check]'),
+    linkedin: c.letters(answer.linkedin, '[LinkedIn note]').slice(0, 300),
+  }
+}

@@ -1,0 +1,37 @@
+\documentclass[10pt,a4paper]{article}
+% Example template for a fictional person. Replace with your own resume: the tailor keeps
+% everything above the first \section* exactly as written and rewrites only the sections.
+
+\usepackage[a4paper, top=0.45in, bottom=0.45in, left=0.6in, right=0.6in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{enumitem}
+\usepackage{titlesec}
+\usepackage[hidelinks]{hyperref}
+
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0pt}
+\urlstyle{same}
+
+\titleformat{\section}{\large\bfseries}{}{0em}{}[\titlerule]
+\titlespacing*{\section}{0pt}{6pt}{3pt}
+\setlist[itemize]{leftmargin=1.2em, itemsep=0.5pt, topsep=1.5pt, parsep=0pt, partopsep=0pt}
+
+% \entry{organisation}{dates}{role}{location}
+\newcommand{\entry}[4]{\textbf{#1} \hfill \textbf{#2}\\[-1pt]\textit{#3} \hfill \textit{#4}}
+\newcommand{\link}[2]{\href{#1}{\underline{#2}}}
+
+\begin{document}
+
+\begin{center}
+    {\LARGE\textbf{Alex Example}}\\[2pt]
+    Pune, India \;|\; \link{mailto:alex@example.com}{alex@example.com} \;|\;
+    \link{https://github.com/example}{github.com/example}
+\end{center}
+
+\section*{Summary}
+This section and everything below it are rewritten for each job.
+
+\end{document}

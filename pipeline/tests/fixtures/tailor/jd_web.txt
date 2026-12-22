@@ -1,0 +1,16 @@
+Frontend Developer (fictional example)
+
+We're a small team building a fast online store. You'll own our React front end.
+
+What you'll do
+- Build pages in React, Next.js and TypeScript
+- Keep the site fast and accessible on phones
+- Work with our REST APIs
+
+Requirements
+- Strong React and TypeScript
+- HTML/CSS and Tailwind
+- GraphQL experience
+
+Nice to have
+- Figma

@@ -1,0 +1,17 @@
+AI Engineer, LLM Applications (fictional example)
+
+Build LLM features for our support product: retrieval, evaluation and prompt quality.
+
+Responsibilities
+- Ship RAG pipelines with embeddings and a vector database
+- Write evaluation sets and catch prompt regressions
+- Serve models behind FastAPI
+
+Requirements
+- Python
+- LLMs and RAG in production
+- Kubernetes
+- 2+ years of experience
+
+Bonus
+- PyTorch

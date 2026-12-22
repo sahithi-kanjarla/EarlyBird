@@ -14,7 +14,8 @@ from pipeline.models import ALL_MODELS
 COMPANIES_FILE = DATA_DIR / "companies.yaml"
 STATE_FILE = DATA_DIR / "state" / "jobs_state.json.gz"
 FEED_FILE = DATA_DIR / "jobs.json"
-PROFILE_FILE = ROOT / "profile" / "profile.yaml"
+PROFILE_DIR = ROOT / "profile"
+PROFILE_FILE = PROFILE_DIR / "profile.yaml"
 LEADS_FILE = DATA_DIR / "state" / "leads.json.gz"
 
 STARTUPS_FILE = DATA_DIR / "startups.json"
@@ -299,6 +300,48 @@ def cmd_news(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_tailor(args: argparse.Namespace) -> int:
+    """Resume, note, cover letter and outreach drafts for one job."""
+    from pipeline.http import PoliteClient
+    from pipeline.llm import from_settings
+    from pipeline.tailor import run as trun
+
+    settings = load_settings()
+    with PoliteClient(settings.user_agent, cache_dir=CACHE_DIR / "http") as client:
+        if args.job:
+            job = trun.job_from_feed(args.job, client=client)
+        elif args.url:
+            job = trun.job_from_page(client.get(args.url).text, args.url, args.title, args.company)
+        else:
+            job = trun.Job(args.title, args.company, Path(args.jd).read_text(encoding="utf-8"))
+    inputs = trun.load_inputs(PROFILE_DIR)
+    llm = None if args.no_llm else from_settings(settings, CACHE_DIR / "llm")
+    result = trun.tailor(job, inputs, llm, compile_pdf=not args.no_pdf)
+    out = args.out or PROFILE_DIR / "tailored" / trun.slug(f"{job.company} {job.title}")
+    for path in trun.write_outputs(result, out):
+        print(f"  wrote {path}")
+    pages = f"{result.pages} page(s) with {result.engine}" if result.pages else result.compile_error
+    print(f"Resume: {pages or 'not compiled'}; cut {len(result.tailored.cut)} line(s) to fit")
+    for line in result.notes:
+        print(f"  {line}")
+    for line in result.refused:
+        print(f"  LLM: {line}")
+    return 0 if result.pages in (1, None) else 1
+
+
+def cmd_serve(args: argparse.Namespace) -> int:
+    """Local API for the web app's Tailor button (127.0.0.1 only)."""
+    from pipeline.http import PoliteClient
+    from pipeline.llm import from_settings
+    from pipeline.tailor.server import App, serve
+
+    settings = load_settings()
+    llm = None if args.no_llm else from_settings(settings, CACHE_DIR / "llm")
+    with PoliteClient(settings.user_agent, cache_dir=CACHE_DIR / "http") as client:
+        serve(App(PROFILE_DIR, client, llm), args.port)
+    return 0
+
+
 def cmd_check(args: argparse.Namespace) -> int:
     from pipeline import discover as d
     from pipeline.http import PoliteClient
@@ -367,6 +410,21 @@ def build_parser() -> argparse.ArgumentParser:
     stp.add_argument("--top", type=int, default=15)
     stp.add_argument("--no-llm", action="store_true", help="rules only, even if an LLM is set")
     stp.set_defaults(func=cmd_startups)
+    tp = sub.add_parser("tailor", help="tailored resume + letters for one job")
+    src = tp.add_mutually_exclusive_group(required=True)
+    src.add_argument("--job", help="job id from data/jobs.json")
+    src.add_argument("--url", help="the job's page on the company's careers site")
+    src.add_argument("--jd", help="a text file with the job description")
+    tp.add_argument("--title", default="", help="job title (with --jd or --url)")
+    tp.add_argument("--company", default="", help="company name (with --jd or --url)")
+    tp.add_argument("--out", type=Path, help="folder for the files (default profile/tailored/...)")
+    tp.add_argument("--no-llm", action="store_true", help="rules only, no LLM rewording")
+    tp.add_argument("--no-pdf", action="store_true", help="write .tex only")
+    tp.set_defaults(func=cmd_tailor)
+    sp = sub.add_parser("serve", help="local API for the Tailor button (127.0.0.1)")
+    sp.add_argument("--port", type=int, default=8765)
+    sp.add_argument("--no-llm", action="store_true")
+    sp.set_defaults(func=cmd_serve)
     op = sub.add_parser("opportunities", help="programs and hackathons -> opportunities.json")
     op.add_argument("--out", type=Path, default=OPPORTUNITIES_FILE)
     op.set_defaults(func=cmd_opportunities)

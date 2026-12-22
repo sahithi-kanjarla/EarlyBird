@@ -1,5 +1,5 @@
-import { ArrowUpRight, BadgeCheck, Bookmark, Check, EyeOff, ShieldAlert, TriangleAlert, X } from 'lucide-react'
-import { useEffect, useRef, type ReactNode } from 'react'
+import { ArrowUpRight, BadgeCheck, Bookmark, Check, EyeOff, ShieldAlert, TriangleAlert, Wand2, X } from 'lucide-react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { useJobDetails } from '../lib/details'
 import { shownTime } from '../lib/fresh'
 import { TYPE_LABEL, salaryText, workMode } from '../lib/labels'
@@ -8,6 +8,7 @@ import { LEVEL_LABEL } from '../lib/competition'
 import type { Scored } from '../lib/rank'
 import { AgeLabel } from './JobRow'
 import { CompBadge, MatchPill } from './MatchInfo'
+import { TailorPanel } from './TailorPanel'
 import { Badge, CompanyAvatar, FreshBar } from './ui'
 import { cx } from '../lib/cx'
 
@@ -74,11 +75,12 @@ function Fact({ label, children }: { label: string; children: ReactNode }) {
 export function JobDrawer({ job, company, now, saved, onSave, onHide, onClose, scored }: Props) {
   const details = useJobDetails(job)
   const closeRef = useRef<HTMLButtonElement>(null)
+  const [tailoring, setTailoring] = useState(false)
 
   useEffect(() => {
     if (!job) return
     closeRef.current?.focus()
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose()
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && !document.querySelector('[aria-label="Tailor resume"]') && onClose()
     window.addEventListener('keydown', onKey)
     document.body.style.overflow = 'hidden'
     return () => {
@@ -188,6 +190,13 @@ export function JobDrawer({ job, company, now, saved, onSave, onHide, onClose, s
           </a>
           <button
             type="button"
+            onClick={() => setTailoring(true)}
+            className="inline-flex h-10 items-center gap-1.5 rounded-lg border border-line px-3.5 text-sm font-medium text-ink hover:bg-subtle"
+          >
+            <Wand2 className="size-4" aria-hidden /> Tailor
+          </button>
+          <button
+            type="button"
             onClick={onSave}
             aria-pressed={saved}
             className={cx(
@@ -213,6 +222,9 @@ export function JobDrawer({ job, company, now, saved, onSave, onHide, onClose, s
           )}
         </footer>
       </aside>
+      {tailoring && (
+        <TailorPanel job={job} company={name} description={details.status === 'ready' ? (details.details.description ?? '') : ''} onClose={() => setTailoring(false)} />
+      )}
     </div>
   )
 }
