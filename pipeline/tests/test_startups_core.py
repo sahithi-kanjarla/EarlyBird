@@ -245,6 +245,20 @@ def test_from_title_live_shapes():
     assert t == "Plutas.ai Raises $1.36M in Seed Funding"
 
 
+def test_older_yc_companies_abroad_are_not_hidden_finds():
+    def one(batch, location):
+        m = _m("Yc Two", kind="portfolio", publisher="Y Combinator", batch=batch, date=None)
+        m = m.model_copy(update={"location": location, "team_size": 4, "tags": ["Hiring"]})
+        (s,) = merge.build([m], [])
+        hidden.apply([s], NOW, hidden.HiddenRules())
+        return s.hidden
+
+    this_year = f"YC W{NOW:%y}"
+    assert one(this_year, "San Francisco, CA, USA")
+    assert not one("YC W22", "San Francisco, CA, USA")
+    assert one("YC W22", "Bengaluru, KA, India")
+
+
 def test_headlines_with_lower_case_investors_and_the_verb_to_fund():
     f = extract.from_title("SkillCo raises $5M from upGrad, a16z")
     assert f.name == "SkillCo" and f.investors == ["upGrad", "a16z"]

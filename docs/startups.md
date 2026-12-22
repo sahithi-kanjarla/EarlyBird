@@ -15,7 +15,7 @@ scored for how "hidden" they are (PRD 6.7). It needs no API key and no LLM.
 | Crunchbase News | `https://news.crunchbase.com/feed/` (RSS) | funding headlines | works; mostly analysis, rarely "X raises" |
 | Google News RSS search | `news.google.com/rss/search?q=...` | - | **not used**: its robots.txt disallows `/rss/search` |
 | SEC EDGAR Form D | `https://efts.sec.gov/LATEST/search-index?forms=D&startdt=&enddt=` (JSON), then `https://www.sec.gov/Archives/edgar/data/<cik>/<adsh>/primary_doc.xml` | operating companies' Form D: amount sold, year founded, executive officers | works, but **only with `JOBSCOOP_CONTACT` set**: SEC's fair-access policy asks bots to declare a contact, and www.sec.gov refuses a bare User-Agent |
-| Y Combinator | `https://yc-oss.github.io/api/meta.json` then `/api/batches/<batch>.json` (yc-oss: a daily public mirror of YC's directory) | latest two batches: site, one-liner, team size, location, hiring flag | works |
+| Y Combinator | `https://yc-oss.github.io/api/meta.json` then `/api/companies/all.json` (yc-oss: a daily public mirror of YC's directory) | latest two batches, every company marked as hiring, and every active one in India: site, one-liner, team size, stage, location | works. YC's own site is **not read**: its terms forbid robots and scraping (docs/weaknesses.md); we link to the company's page there |
 | Antler India | `https://www.antler.co/portfolio` (HTML, cards with `data-filter-*` attributes) | India fund or India-based, last two years | works |
 | Entrepreneurs First | `https://www.joinef.com/portfolio/` (`/companies/` redirects here) | name, one-liner, founders with the profile links EF publishes, year | works (first page only) |
 | Google for Startups Accelerator India | `https://startup.google.com/programs/accelerator/india/` (alumni cards) | name, site, one-liner, city | works |
@@ -74,7 +74,8 @@ without one, none is claimed. All robots.txt files allow these pages.
    hiring in the last 60 days (+10); open roles on its own careers page (+15) or a
    hiring flag on its accelerator profile (+10). Pushed down: raised $20M+ (-20) or $50M+
    (-40), more than 50 people (-10), covered by 4+ sites (-15), a YC company with 20+
-   open roles (-20), a famous name (-40). **Hidden** = score 65+ **and** some sign it is
+   open roles (-20), a YC company outside India from an earlier year's batch (-25: YC's
+   hiring list is widely browsed), a famous name (-40). **Hidden** = score 65+ **and** some sign it is
    real (a reported round, a filing, a job board or hiring) **and** not famous **and**
    not in your `skip_as_hidden`.
 

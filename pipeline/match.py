@@ -402,12 +402,12 @@ def company_part(job: dict, company: dict, p: Profile, reasons: list[str]) -> in
 
 
 def add_startup_facts(companies: dict[str, dict], startups: list[dict]) -> None:
-    """Fill in a company's missing stage and team size from the startups list
-    (data/startups.json), so funded companies outside Y Combinator get them too."""
+    """Fill in a company's missing stage, team size and home from the startups list
+    (data/startups.json). What the feed says is never replaced."""
     for s in startups:
-        company = companies.get(s["id"])
+        company = companies.get(s.get("company_id") or s["id"])
         if company:
-            for key in ("stage", "team_size"):
+            for key in ("stage", "team_size", "location"):
                 if s.get(key) and not company.get(key):
                     company[key] = s[key]
 

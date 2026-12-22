@@ -1,5 +1,6 @@
 import type { CompanyInfo, Job, JobType } from '../types'
 import { isFresh, shownTime } from './fresh'
+import { INDIA, namesPlace } from './places'
 
 export type TypeFilter = 'all' | Exclude<JobType, 'unknown' | 'contract'>
 export type Window = 24 | 48 | 168
@@ -7,7 +8,8 @@ export type Window = 24 | 48 | 168
 export interface Filters {
   query: string
   type: TypeFilter
-  location: string
+  places: string[] // any of these; none means anywhere
+  yc: boolean // only Y Combinator companies
   remoteOnly: boolean
   hours: Window
   show: 'all' | 'saved'
@@ -16,25 +18,26 @@ export interface Filters {
 export const DEFAULT_FILTERS: Filters = {
   query: '',
   type: 'all',
-  location: '',
+  places: [],
+  yc: false,
   remoteOnly: false,
   hours: 24,
   show: 'all',
 }
 
-const INDIA = /\b(india|bengaluru|bangalore|hyderabad|mumbai|pune|gurugram|gurgaon|delhi|noida|chennai|kolkata|ahmedabad)\b/i
-
 export function inIndia(job: Job): boolean {
   return job.remote_scope === 'india' || job.locations.some((l) => INDIA.test(l))
 }
 
-/** Location search: matches any location text; "india" also matches Indian cities. */
-export function matchesLocation(job: Job, text: string): boolean {
-  const q = text.trim().toLowerCase()
-  if (!q) return true
-  if (q === 'india' && inIndia(job)) return true
-  if (q === 'remote') return job.remote === 'remote'
-  return job.locations.some((l) => l.toLowerCase().includes(q))
+/** Any of the picked places is enough. "Remote" means remote jobs, "India" also its cities. */
+export function matchesPlaces(job: Job, places: string[]): boolean {
+  if (!places.length) return true
+  return places.some((p) => {
+    const q = p.trim().toLowerCase()
+    if (q === 'remote') return job.remote === 'remote'
+    if (q === 'india' && inIndia(job)) return true
+    return job.locations.some((l) => namesPlace(l, p))
+  })
 }
 
 export function filterJobs(
@@ -52,7 +55,8 @@ export function filterJobs(
       if (f.show !== 'saved' && !isFresh(j, f.hours, now)) return false
       if (f.type !== 'all' && j.type !== f.type) return false
       if (f.remoteOnly && j.remote !== 'remote') return false
-      if (!matchesLocation(j, f.location)) return false
+      if (f.yc && !companies[j.company_id]?.yc) return false
+      if (!matchesPlaces(j, f.places)) return false
       if (words.length) {
         const hay = `${j.title} ${companies[j.company_id]?.name ?? ''} ${j.department ?? ''}`.toLowerCase()
         if (!words.every((w) => hay.includes(w))) return false
@@ -64,5 +68,5 @@ export function filterJobs(
 
 /** Number of panel filters that differ from the defaults (search and time window are shown elsewhere). */
 export function activeFilters(f: Filters): number {
-  return [f.type !== 'all', f.location !== '', f.remoteOnly].filter(Boolean).length
+  return [f.type !== 'all', f.places.length > 0, f.remoteOnly, f.yc].filter(Boolean).length
 }

@@ -20,6 +20,7 @@ from pipeline.startups.model import Founder, Mention, Source
 from pipeline.text import html_to_text
 
 YC_META = "https://yc-oss.github.io/api/meta.json"
+YC_ALL = "https://yc-oss.github.io/api/companies/all.json"
 ANTLER = "https://www.antler.co/portfolio"
 EF = "https://www.joinef.com/portfolio/"
 GOOGLE_INDIA = "https://startup.google.com/programs/accelerator/india/"
@@ -54,16 +55,31 @@ def yc_batches(meta: dict, count: int = 2, min_size: int = 10) -> list[tuple[str
     return out[:count]
 
 
+def yc_wanted(companies: list[dict], latest: set[str]) -> list[dict]:
+    """The YC companies worth listing: the latest batches, any that say they are hiring, and
+    every active one in India."""
+    return [
+        c
+        for c in companies
+        if c.get("batch") in latest or c.get("isHiring") or "India" in (c.get("regions") or [])
+    ]
+
+
 def yc_short(batch: str) -> str:
     season, _, year = batch.partition(" ")
     return f"YC {SEASONS.get(season.lower(), season[:1])}{year[-2:]}" if year else batch
 
 
-def yc_mentions(companies: list[dict], now: datetime) -> list[Mention]:
+def yc_mentions(
+    companies: list[dict], now: datetime, latest: set[str] | None = None
+) -> list[Mention]:
+    """`latest`: names of the newest batches. Companies of older batches get a publisher of
+    their own, so the first read of that long list is not shown as 1,500 new startups."""
     out = []
     for c in companies:
         if c.get("status") not in (None, "Active"):
             continue
+        new = latest is None or c.get("batch") in latest
         out.append(
             Mention(
                 name=c["name"],
@@ -71,9 +87,15 @@ def yc_mentions(companies: list[dict], now: datetime) -> list[Mention]:
                 one_liner=c.get("one_liner") or "",
                 location=c.get("all_locations") or "",
                 team_size=c.get("team_size") or None,
+                stage=c.get("stage") or None,
                 batch=yc_short(c.get("batch") or ""),
                 tags=(["Hiring"] if c.get("isHiring") else []) + (c.get("industries") or [])[:3],
-                source=_source("Y Combinator", c.get("url") or YC_META, now, c.get("batch", "")),
+                source=_source(
+                    "Y Combinator" if new else "Y Combinator, earlier batches",
+                    c.get("url") or YC_META,
+                    now,
+                    c.get("batch", ""),
+                ),
             )
         )
     return out
@@ -262,9 +284,9 @@ def fetch(client: PoliteClient, now: datetime | None = None) -> tuple[list, list
     problems: list[str] = []
     meta = _page(client, YC_META, problems, "YC")
     if meta:
-        for _, api in yc_batches(json.loads(meta)):
-            body = _page(client, api, problems, "YC")
-            out += yc_mentions(json.loads(body), now) if body else []
+        latest = {name for name, _ in yc_batches(json.loads(meta))}
+        body = _page(client, YC_ALL, problems, "YC")
+        out += yc_mentions(yc_wanted(json.loads(body), latest), now, latest) if body else []
     readers: list[tuple[str, str, Callable[[str], list[Mention]]]] = [
         ("Antler", ANTLER, lambda p: antler_mentions(p, now, since)),
         ("Entrepreneurs First", EF, lambda p: ef_mentions(p, now, since)),

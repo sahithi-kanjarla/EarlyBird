@@ -56,7 +56,7 @@ export function TagInput({
           }}
           onBlur={() => text && add(text)}
           placeholder={value.length ? '' : placeholder}
-          className="h-7 min-w-[8rem] flex-1 bg-transparent px-1 text-sm placeholder:text-faint focus:outline-none"
+          className="h-7 w-0 min-w-[8rem] flex-1 bg-transparent px-1 text-sm placeholder:text-faint focus:outline-none"
         />
       </div>
       {left.length > 0 && (

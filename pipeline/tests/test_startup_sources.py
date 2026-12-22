@@ -151,6 +151,23 @@ def _client(routes: dict[str, str]) -> PoliteClient:
     )
 
 
+def test_yc_keeps_new_batches_hiring_companies_and_india():
+    def row(name, batch, hiring=False, regions=()):
+        return {"name": name, "batch": batch, "isHiring": hiring, "regions": list(regions)}
+
+    rows = [
+        row("New", "Fall 2026"),
+        row("Old", "Winter 2012"),
+        row("Hiring", "Winter 2012", hiring=True),
+        row("Indian", "Winter 2015", regions=["India"]),
+    ]
+    kept = portfolios.yc_wanted(rows, {"Fall 2026"})
+    assert [r["name"] for r in kept] == ["New", "Hiring", "Indian"]
+    # A long list read for the first time must not pass for hundreds of new startups.
+    names = {m.name: m.source.publisher for m in portfolios.yc_mentions(kept, NOW, {"Fall 2026"})}
+    assert names["New"] == "Y Combinator" and names["Hiring"] == "Y Combinator, earlier batches"
+
+
 def test_end_to_end_offline(tmp_path):
     """All sources through the real fetch code, merged, linked, scored and written."""
     routes = {
@@ -158,7 +175,7 @@ def test_end_to_end_offline(tmp_path):
         "https://entrackr.com/": "entrackr.xml",
         "https://www.producthunt.com/": "producthunt.xml",
         portfolios.YC_META: "yc_meta.json",
-        "https://yc-oss.github.io/api/batches/": "yc_batch.json",
+        portfolios.YC_ALL: "yc_batch.json",
         portfolios.ANTLER: "antler.html",
         portfolios.EF: "ef.html",
         portfolios.GOOGLE_INDIA: "google_india.html",
@@ -180,6 +197,7 @@ def test_end_to_end_offline(tmp_path):
         and "on your never-hidden list" in by["WealthQ"].hidden_reasons
     )
     assert by["Zoomedo"].hidden and by["Zoomedo"].region == "india"
+    assert any((s.batch or "").startswith("YC ") for s in startups)
     assert by["Sugar.fit"].hidden is False  # a Series B is not hidden
     assert not any(s.sources[0].kind == "producthunt" for s in startups)
     out = tmp_path / "startups.json"

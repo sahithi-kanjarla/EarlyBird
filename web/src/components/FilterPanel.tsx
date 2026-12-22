@@ -1,6 +1,7 @@
-import { MapPin, RotateCcw, X } from 'lucide-react'
+import { RotateCcw } from 'lucide-react'
 import { activeFilters, DEFAULT_FILTERS, type Filters, type TypeFilter } from '../lib/filter'
 import { cx } from '../lib/cx'
+import { PlacePicker } from './PlacePicker'
 
 const TYPES: { id: TypeFilter; label: string }[] = [
   { id: 'all', label: 'All roles' },
@@ -8,17 +9,30 @@ const TYPES: { id: TypeFilter; label: string }[] = [
   { id: 'internship', label: 'Internship' },
   { id: 'new_grad', label: 'New grad' },
 ]
-const PLACES = ['India', 'Bengaluru', 'Hyderabad', 'Pune', 'Remote']
+const PLACES = ['India', 'Bengaluru', 'Hyderabad', 'Pune', 'Mumbai', 'Delhi', 'Gurugram', 'Chennai', 'Remote']
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <fieldset className="border-t border-line px-4 py-4 first:border-t-0">
+    <fieldset className="min-w-0 border-t border-line px-4 py-4 first:border-t-0">
       <legend className="sr-only">{title}</legend>
       <p className="mb-2.5 text-[11px] font-semibold tracking-wider text-faint uppercase" aria-hidden>
         {title}
       </p>
       {children}
     </fieldset>
+  )
+}
+
+function Switch({ label, on, onChange }: { label: string; on: boolean; onChange: (v: boolean) => void }) {
+  return (
+    <label className="flex cursor-pointer items-center justify-between gap-3 px-0.5 text-sm text-ink-2">
+      {label}
+      <span className="relative inline-flex">
+        <input type="checkbox" role="switch" checked={on} onChange={(e) => onChange(e.target.checked)} className="peer sr-only" />
+        <span className="h-5 w-9 rounded-full bg-line-strong transition-colors peer-checked:bg-brand peer-focus-visible:ring-2 peer-focus-visible:ring-brand" />
+        <span className="absolute top-0.5 left-0.5 size-4 rounded-full bg-white shadow transition-transform peer-checked:translate-x-4" />
+      </span>
+    </label>
   )
 }
 
@@ -45,52 +59,15 @@ export function FilterPanel({ value, onChange, typeCounts }: { value: Filters; o
         </div>
       </Section>
 
-      <Section title="Location">
-        <label className="relative block">
-          <span className="sr-only">City or country</span>
-          <MapPin className="absolute top-1/2 left-3 size-4 -translate-y-1/2 text-faint" aria-hidden />
-          <input
-            value={value.location}
-            onChange={(e) => set({ location: e.target.value })}
-            placeholder="City or country"
-            className="h-9 w-full rounded-lg border border-line bg-surface pr-8 pl-9 text-sm placeholder:text-faint focus:border-brand focus:ring-2 focus:ring-brand/15 focus:outline-none"
-          />
-          {value.location && (
-            <button type="button" onClick={() => set({ location: '' })} aria-label="Clear location" className="absolute top-1/2 right-2 -translate-y-1/2 rounded p-0.5 text-faint hover:text-ink">
-              <X className="size-3.5" />
-            </button>
-          )}
-        </label>
-        <div className="mt-2.5 flex flex-wrap gap-1.5">
-          {PLACES.map((p) => {
-            const on = value.location.toLowerCase() === p.toLowerCase()
-            return (
-              <button
-                key={p}
-                type="button"
-                aria-pressed={on}
-                onClick={() => set({ location: on ? '' : p })}
-                className={cx(
-                  'h-7 rounded-md border px-2.5 text-xs font-medium transition-colors',
-                  on ? 'border-brand bg-brand text-white' : 'border-line text-ink-2 hover:border-line-strong hover:bg-subtle',
-                )}
-              >
-                {p}
-              </button>
-            )
-          })}
-        </div>
+      <Section title="Places (pick any)">
+        <PlacePicker value={value.places} onChange={(places) => set({ places })} common={PLACES} />
       </Section>
 
-      <Section title="Work mode">
-        <label className="flex cursor-pointer items-center justify-between gap-3 px-0.5 text-sm text-ink-2">
-          Remote only
-          <span className="relative inline-flex">
-            <input type="checkbox" role="switch" checked={value.remoteOnly} onChange={(e) => set({ remoteOnly: e.target.checked })} className="peer sr-only" />
-            <span className="h-5 w-9 rounded-full bg-line-strong transition-colors peer-checked:bg-brand peer-focus-visible:ring-2 peer-focus-visible:ring-brand" />
-            <span className="absolute top-0.5 left-0.5 size-4 rounded-full bg-white shadow transition-transform peer-checked:translate-x-4" />
-          </span>
-        </label>
+      <Section title="More">
+        <div className="space-y-3">
+          <Switch label="Remote only" on={value.remoteOnly} onChange={(remoteOnly) => set({ remoteOnly })} />
+          <Switch label="Y Combinator companies" on={value.yc} onChange={(yc) => set({ yc })} />
+        </div>
       </Section>
 
       {changed && (

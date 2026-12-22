@@ -108,7 +108,7 @@ def test_check_decides_each_kind_of_lead(tmp_path):
         "silentco": "no_proof",
         "emptyco": "empty",
         "missingco": "gone",
-        "founder.com": "known",  # its board (linkedco) was added in the same batch
+        "founder.com": "no_proof",  # it links LinkedCo's board, not its own
     }
     saved = {c.id: c for c in load_companies(companies_path)}
     assert saved["linkedco.com"].ats_linked
@@ -369,7 +369,7 @@ def test_board_with_no_website_is_kept_unverified_only_with_india_jobs():
     assert other.status == "no_website"
 
 
-def test_yc_india_leads_are_active_indian_companies_with_a_website():
+def test_yc_leads_are_active_companies_that_hire_or_are_in_india():
     fixture = Path(__file__).parent / "fixtures" / "discover" / "yc_all.json"
 
     def serve(req):
@@ -379,15 +379,44 @@ def test_yc_india_leads_are_active_indian_companies_with_a_website():
         return httpx.Response(200, content=fixture.read_bytes())
 
     c = PoliteClient("t", transport=httpx.MockTransport(serve), sleep=lambda s: None)
-    found = d.yc_india_leads(c)
-    # Markupwand is inactive, Rescale and Gusto are in the US, Sculpt has no website
+    found = d.yc_leads(c)
+    # Markupwand is inactive, Sculpt has no website
     assert [(x.slug, x.name) for x in found] == [
         ("razorpay.com", "Razorpay"),
         ("dripcapital.com", "Drip Capital"),
         ("dabba.com", "Wifi Dabba, Inc."),
+        ("rescale.com", "Rescale"),
+        ("gusto.com", "Gusto"),
     ]
-    assert all(x.ats == "site" and x.sources == ["yc-india"] for x in found)
+    assert found[0].sources == ["yc:Winter 2015", "yc-india"]
+    assert found[3].sources == ["yc:Winter 2012", "yc-hiring"]
     assert found[1].website == "https://dripcapital.com"
+
+
+def test_listed_yc_companies_are_marked_with_their_batch(tmp_path):
+    leads_path, companies_path = tmp_path / "leads.json.gz", tmp_path / "companies.yaml"
+    rows = [("acme.com", "Acme"), ("other.com", "Other"), ("vercel.app", "Vercel")]
+    save_companies(
+        [Company(id=i, name=n, ats="ashby", ats_slug=n.lower()) for i, n in rows], companies_path
+    )
+    batch = ["yc:Winter 2025", "yc-hiring"]
+    found = [
+        lead("jobs.acme.com", ats="site", name="Acme", sources=batch),
+        lead("tiny.vercel.app", ats="site", name="Tiny", sources=batch),
+    ]
+    d.save_leads({x.key: x for x in found}, leads_path)
+    report = d.run_check(client(), leads_path, companies_path, NOW, progress=None, source="yc")
+    got = {c.id: c.sources for c in load_companies(companies_path)}
+    assert got == {"acme.com": ["yc:Winter 2025"], "other.com": [], "vercel.app": []}
+    assert report.tagged == 1
+
+
+def test_a_board_linked_from_a_website_must_be_that_companys():
+    site = lead("acme.com", ats="site", name="Acme Labs")
+    assert d.board_is_theirs(site, "acmelabs", "", 3)
+    assert d.board_is_theirs(site, "legacyname", "see acme.com for more", 3)
+    assert d.board_is_theirs(site, "legacyname", "acme labs is hiring. join acme labs", 3)
+    assert not d.board_is_theirs(site, "bigcustomer", "we use acme labs. join bigcustomer", 9)
 
 
 def test_india_leads_are_checked_first():

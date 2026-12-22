@@ -375,18 +375,50 @@ def _hn_post_leads(text: str, tag: str) -> list[Lead]:
 YC_ALL = "https://yc-oss.github.io/api/companies/all.json"
 
 
-def yc_india_leads(client: PoliteClient) -> list[Lead]:
-    """Active Y Combinator companies in India, from yc-oss (a daily public mirror of YC's
-    directory, also read by pipeline/startups). Each becomes a website lead: `check` then
-    looks for a job board or careers page on the site. About 11 MB, cached with an ETag."""
-    return [
-        Lead("site", d, name=c.get("name"), website=f"https://{d}", sources=["yc-india"])
-        for c in client.get(YC_ALL).json()
-        if c.get("status") == "Active"
-        and "India" in (c.get("regions") or [])
-        and (d := domain_of(c.get("website") or ""))
-        and not _ignored(d)
-    ]
+def yc_leads(client: PoliteClient) -> list[Lead]:
+    """Active Y Combinator companies that are hiring, plus every active one in India, from
+    yc-oss (a daily public mirror of YC's directory, also read by pipeline/startups). Each
+    becomes a website lead: `check` then looks for a job board or careers page on the site.
+    The batch is kept as a source ("yc:Winter 2025"). About 11 MB."""
+    out = []
+    for c in client.get(YC_ALL).json():
+        india = "India" in (c.get("regions") or [])
+        domain = domain_of(c.get("website") or "")
+        if c.get("status") != "Active" or not (india or c.get("isHiring")):
+            continue
+        if not domain or _ignored(domain):
+            continue
+        tags = [f"yc:{c.get('batch') or ''}".rstrip(":"), "yc-india" if india else "yc-hiring"]
+        out.append(Lead("site", domain, c.get("name"), f"https://{domain}", sources=tags))
+    return out
+
+
+def _yc_tags(lead: Lead) -> list[str]:
+    return [s for s in lead.sources if s == "yc" or s.startswith("yc:")]
+
+
+def tag_yc(companies: list[Company], leads: list[Lead]) -> int:
+    """Mark listed companies that are YC companies with their batch (a company found through
+    another source does not say so). Returns how many were marked."""
+    by_id = {c.id: c for c in companies}
+    marked = 0
+    for lead in leads:
+        tags = _yc_tags(lead) if lead.ats == "site" else []
+        if not tags:
+            continue
+        # The domain given, or its main domain ("jobs.acme.com" -> "acme.com") when the names
+        # agree too: a host shared by many sites ("acme.vercel.app") must not match.
+        company = by_id.get(lead.slug) or by_id.get(registrable(lead.slug))
+        if company and (company.id == lead.slug or _plain(company.name) == _plain(lead.name or "")):
+            marked += _add_tags(company, tags)
+    return marked
+
+
+def _add_tags(company: Company, tags: list[str]) -> bool:
+    if any(s == "yc" or s.startswith("yc:") for s in company.sources):
+        return False
+    company.sources = [*company.sources, *tags]
+    return True
 
 
 def startup_leads(files: list[Path]) -> list[Lead]:
@@ -727,6 +759,10 @@ def check_lead(
     text = "\n".join(
         f"{j.title}\n{j.full_text or j.description or ''}\n{j.apply_url}" for j in res.jobs
     ).lower()
+    on_own_site = lead.ats != "site" or ats == "careers_page"
+    if not on_own_site and not board_is_theirs(lead, slug, text, len(res.jobs)):
+        lead.status, lead.note = "no_proof", f"links {ats}:{slug}, which looks like another's"
+        return CheckResult(lead)
     website = lead.website or infer_website(text, lead)
     guessed = False
     if not website and guesses is not None:
@@ -794,6 +830,22 @@ def _board_only(
     return CheckResult(lead, company)
 
 
+def board_is_theirs(lead: Lead, slug: str, text: str, jobs: int) -> bool:
+    """A website can link someone else's board: a customer's, a partner's, a demo. A board
+    found on a website counts when its name is like the company's or the website's, or when
+    its posts name the company or its website. `text`: the posts, in lower case."""
+    board, label = _plain(slug), _plain(registrable(lead.slug).split(".")[0])
+    for name in (label, _plain(lead.name or "")):
+        if name and board and (name in board or board in name or name[:4] == board[:4]):
+            return True
+    if registrable(lead.slug) in text:
+        return True
+    name = (lead.name or "").lower()
+    if len(name) < 4:
+        return False
+    return len(re.findall(rf"\b{re.escape(name)}\b", text)) >= max(1, jobs / 2)
+
+
 def _title(slug: str) -> str:
     return " ".join(w.capitalize() for w in re.split(r"[-_.]+", slug) if w)
 
@@ -841,6 +893,7 @@ class CheckReport:
     guessed: int = 0  # verified companies whose website came from a guess
     sites_asked: int = 0  # guessed websites visited this run (the rest came from the cache)
     remaining: int = 0
+    tagged: int = 0  # listed companies newly marked as YC companies
     by_ats: Counter[str] = field(default_factory=Counter)  # companies added, by system
     results: dict[str, Counter[str]] = field(default_factory=dict)  # by system, then result
     examples: dict[str, list[str]] = field(default_factory=dict)  # "keka empty" -> a few slugs
@@ -887,24 +940,30 @@ def run_check(
     guesses_path: Path | None = None,
     guess: bool = True,
     only: str | None = None,
+    source: str | None = None,
 ) -> CheckReport:
     """Check up to `limit` due leads. Work is saved every `save_every` checks, so a run
     that is stopped (for example by a CI time limit) keeps what it already checked.
     `guess`: try website guesses for leads with no website (results cached in
-    `guesses_path`). `only`: leads of this one system."""
+    `guesses_path`). `only`: leads of this one system.
+    `source`: leads whose source starts with this ("yc")."""
     leads = load_leads(leads_path)
     guesses = GuessCache(guesses_path, now) if guess else None
     companies = load_companies(companies_path)
     have_ids = {c.id for c in companies}
     have_boards = {(c.ats, (c.ats_slug or "").lower()) for c in companies}
+    by_board = {(c.ats, (c.ats_slug or "").lower()): c for c in companies}
     # names of companies listed under a website: a board with no website for one of them
     # is that company's, not a new one
     have_names = {
         _plain(c.name) for c in companies if c.id != board_only_id(c.ats, c.ats_slug or "")
     }
+    tagged = tag_yc(companies, list(leads.values()))
     todo = []
     for lead in sorted(leads.values(), key=_priority):
         if not due(lead, now) or (only and lead.ats != only):
+            continue
+        if source and not any(s.startswith(source) for s in lead.sources):
             continue
         if (lead.ats, lead.slug.lower()) in have_boards or (
             lead.ats == "site" and lead.slug in have_ids
@@ -914,7 +973,8 @@ def run_check(
         todo.append(lead)
     batch, report = todo[:limit], CheckReport(remaining=max(0, len(todo) - limit))
     added: list[Company] = []
-    saved_added = -1  # how many of `added` are already in companies.yaml
+    # How many of `added` are already in companies.yaml; -1: known companies changed.
+    saved_added = -1 if tagged else 0
     step = max(1, save_every)
     throttle = Throttle()
 
@@ -950,6 +1010,10 @@ def run_check(
                     )
                 ):
                     r.lead.status, r.company = "known", None
+                    old = by_board.get((c.ats, (c.ats_slug or "").lower()))
+                    tags = _yc_tags(r.lead)
+                    if old and tags and _add_tags(old, tags):
+                        tagged, saved_added = tagged + 1, -1
                 elif c:
                     if c.id != board_only_id(c.ats, c.ats_slug or ""):
                         have_names.add(_plain(c.name))
@@ -975,6 +1039,7 @@ def run_check(
                     f"  checked {report.checked}/{len(batch)}, added {len(added)} so far ({counts})"
                 )
     _save(leads, leads_path, companies, added, companies_path, saved_added)
+    report.tagged = tagged
     if guesses:
         guesses.save()
         report.sites_asked = guesses.asked
@@ -989,9 +1054,9 @@ def _save(
     companies_path: Path,
     saved_added: int,
 ) -> int:
-    """Write companies (only when new ones arrived since the last save) and leads.
+    """Write companies (only when they changed since the last save) and leads.
     Companies go first: a lead marked "added" must never outlive its missing company."""
-    if added and len(added) != saved_added:
+    if len(added) != saved_added:
         save_companies(companies + added, companies_path)
     save_leads(leads, leads_path)
     return len(added)

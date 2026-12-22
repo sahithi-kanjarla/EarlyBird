@@ -31,7 +31,7 @@ export interface Route {
 const TYPES: TypeFilter[] = ['all', 'full_time', 'internship', 'new_grad']
 const WINDOWS: Window[] = [24, 48, 168]
 
-/** Read "#/jobs?hours=48&loc=India&remote=1&type=internship&q=react". "#/jobs?saved" is the old Saved link. */
+/** Read "#/jobs?hours=48&loc=India&loc=Remote&yc=1&type=internship&q=react". "#/jobs?saved" is the old Saved link. */
 export function parseRoute(hash: string): Route {
   const [path, query = ''] = hash.replace(/^#\/?/, '').split('?')
   const params = new URLSearchParams(query)
@@ -44,7 +44,8 @@ export function parseRoute(hash: string): Route {
     filters: {
       ...DEFAULT_FILTERS,
       query: params.get('q') ?? '',
-      location: params.get('loc') ?? '',
+      places: params.getAll('loc').filter(Boolean),
+      yc: params.get('yc') === '1',
       remoteOnly: params.get('remote') === '1',
       hours: WINDOWS.includes(hours) ? hours : DEFAULT_FILTERS.hours,
       type: TYPES.includes(type) ? type : 'all',
@@ -58,7 +59,8 @@ export function jobsHref(f: Partial<Filters> = {}): string {
   const p = new URLSearchParams()
   if (f.hours && f.hours !== DEFAULT_FILTERS.hours) p.set('hours', String(f.hours))
   if (f.type && f.type !== 'all') p.set('type', f.type)
-  if (f.location) p.set('loc', f.location)
+  for (const place of f.places ?? []) p.append('loc', place)
+  if (f.yc) p.set('yc', '1')
   if (f.remoteOnly) p.set('remote', '1')
   if (f.query) p.set('q', f.query)
   const q = p.toString()

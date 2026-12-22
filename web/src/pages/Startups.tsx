@@ -2,6 +2,7 @@ import { ArrowUpRight, Briefcase, Rocket, SearchX, ShieldCheck, Users } from 'lu
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { EmptyState, PageHeader } from '../components/Page'
 import { Badge, Card, Segmented } from '../components/ui'
+import { PlacePicker } from '../components/PlacePicker'
 import { cx } from '../lib/cx'
 import { sinceLabel } from '../lib/fresh'
 import {
@@ -15,11 +16,11 @@ import {
   newSince,
   rankStartups,
   STAGE_LABEL,
+  ycPage,
   useLazyFile,
   VERIFY_TEXT,
   type HiringCompany,
   type HiringFile,
-  type Region,
   type StageFilter,
   type Startup,
   type StartupFilters,
@@ -27,16 +28,10 @@ import {
 } from '../lib/startups'
 import type { PageProps } from './types'
 
-const REGIONS: { id: Region; label: string }[] = [
-  { id: 'all', label: 'All' },
-  { id: 'india', label: 'India' },
-  { id: 'us', label: 'US' },
-  { id: 'europe', label: 'Europe' },
-  { id: 'other', label: 'Other' },
-]
+const PLACES = ['India', 'Bengaluru', 'Hyderabad', 'Mumbai', 'Delhi', 'Pune', 'US', 'Europe', 'Remote']
 const STAGES: { id: StageFilter; label: string }[] = [
   { id: 'all', label: 'Any stage' },
-  { id: 'early', label: 'Pre-seed' },
+  { id: 'early', label: 'Early' },
   { id: 'seed', label: 'Seed' },
   { id: 'series_a_b', label: 'Series A–B' },
 ]
@@ -226,6 +221,11 @@ function StartupCard({ s, feed, now, openJob }: { s: Startup } & Pick<PageProps,
             <Briefcase className="size-3.5" aria-hidden />
             {s.board.matched_by === 'name' ? 'Possible job board (same name, check it)' : `Careers page${s.open_roles ? ` · ${s.open_roles} open` : ''}`}
           </a>
+        ) : isHiring(s) && ycPage(s) ? (
+          <a href={`${ycPage(s)}/jobs`} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 font-semibold text-brand hover:underline">
+            <Briefcase className="size-3.5" aria-hidden />
+            Hiring: see its jobs on Y Combinator
+          </a>
         ) : isHiring(s) ? (
           <span className="text-ink-2">Hiring, per its accelerator profile (no careers page we check yet)</span>
         ) : null}
@@ -327,9 +327,12 @@ export function Startups({ feed, now, openJob, profile, startups }: PageProps) {
           <Toggle on={filters.hiringOnly} onChange={(v) => set({ hiringOnly: v })}>
             Hiring
           </Toggle>
+          <Toggle on={filters.yc} onChange={(v) => set({ yc: v })}>
+            Y Combinator
+          </Toggle>
         </div>
+        <PlacePicker inline value={filters.places} onChange={(places) => set({ places })} common={PLACES} />
         <div className="flex flex-wrap gap-2 overflow-x-auto">
-          <Segmented label="Region" value={filters.region} options={REGIONS} onChange={(region) => set({ region })} />
           <Segmented label="Stage" value={filters.stage} options={STAGES} onChange={(stage) => set({ stage })} />
         </div>
         <p className="text-sm text-muted" aria-live="polite">
@@ -347,7 +350,7 @@ export function Startups({ feed, now, openJob, profile, startups }: PageProps) {
       ) : (
         <Card>
           <EmptyState icon={<SearchX className="size-5" />} title="No startups match">
-            <p>Try another word, region or stage, or turn off “Hidden only”.</p>
+            <p>Try another word, other places or stage, or turn off “Hidden only”.</p>
           </EmptyState>
         </Card>
       )}
