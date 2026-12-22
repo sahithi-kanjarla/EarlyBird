@@ -46,29 +46,6 @@ export function FreshBar({ job, now, className }: { job: Job; now: Date; classNa
   )
 }
 
-// Greys only: the app is black and white. Slight shade changes keep neighbours apart.
-const AVATAR_TINTS = ['bg-[#f4f4f5] text-[#27272a]', 'bg-[#ececee] text-[#18181b]', 'bg-[#f7f7f8] text-[#3f3f46]']
-
-function hash(s: string): number {
-  let h = 0
-  for (const ch of s) h = (h * 31 + ch.charCodeAt(0)) >>> 0
-  return h
-}
-
-export function CompanyAvatar({ id, name, size = 'md' }: { id: string; name: string; size?: 'sm' | 'md' | 'lg' }) {
-  const initials = name
-    .split(/\s+/)
-    .slice(0, 2)
-    .map((w) => w[0]?.toUpperCase() ?? '')
-    .join('')
-  const dims = { sm: 'size-7 text-[11px] rounded-md', md: 'size-10 text-[13px] rounded-lg', lg: 'size-12 text-base rounded-xl' }[size]
-  return (
-    <span className={cx('grid shrink-0 place-items-center font-semibold ring-1 ring-line ring-inset', dims, AVATAR_TINTS[hash(id) % AVATAR_TINTS.length])} aria-hidden>
-      {initials}
-    </span>
-  )
-}
-
 export function Segmented<T extends string | number>({
   value,
   options,

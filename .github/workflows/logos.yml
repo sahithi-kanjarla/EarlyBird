@@ -1,0 +1,48 @@
+name: Company logos
+
+# Every 6 hours: collect small logos from the companies' own websites into data/logos.json
+# on the `data` branch (pipeline/logos.py). Most sites are asked once every 60 days. The
+# Pages build (pages.yml) picks the file up. Also runs from the Actions tab.
+#
+# Only runs on main write anything. A manual run on another branch is a dry run.
+on:
+  schedule:
+    - cron: "44 1,7,13,19 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write # push the file to the `data` branch
+
+concurrency:
+  group: logos-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  STATE: data/state/jobs_state.json.gz
+  LOGOS: data/logos.json
+  PYTHONUNBUFFERED: "1"
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  logos:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: "3.11"
+      - run: uv sync --locked
+      - name: Restore job history, startups, posts and logos
+        run: .github/scripts/data-branch.sh restore "$STATE" data/startups.json data/posts.json "$LOGOS"
+      - name: Collect logos
+        env:
+          JOBSCOOP_CONTACT: ${{ vars.JOBSCOOP_CONTACT || vars.EARLYBIRD_CONTACT }}
+          JOBSCOOP_REGION: ${{ vars.JOBSCOOP_REGION }}
+        run: uv run python -m pipeline logos | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Save
+        if: github.ref == 'refs/heads/main'
+        run: .github/scripts/data-branch.sh save "$LOGOS"

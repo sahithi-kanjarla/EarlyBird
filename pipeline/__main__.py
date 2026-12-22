@@ -26,6 +26,7 @@ NEWS_FILE = DATA_DIR / "news.json"
 LAST_FETCH = DATA_DIR / "state" / "last_fetch.json"
 POSTS_FILE = DATA_DIR / "posts.json"
 POSTS_STATE = DATA_DIR / "state" / "posts_state.json"
+LOGOS_FILE = DATA_DIR / "logos.json"
 ALERTS_STATE = DATA_DIR / "state" / "alerts.json"
 
 
@@ -478,6 +479,44 @@ def cmd_posts(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_logos(args: argparse.Namespace) -> int:
+    """Company logos from the companies' own sites -> data/logos.json."""
+    from pipeline import companies as comp
+    from pipeline import jobs, logos, state
+    from pipeline.http import PoliteClient
+
+    settings = load_settings()
+    now = datetime.now(UTC)
+    listed = comp.load_companies(COMPANIES_FILE)
+    if FEED_FILE.exists():
+        feed = json.loads(FEED_FILE.read_text(encoding="utf-8"))
+    else:  # in GitHub Actions only the job history is kept, so work the feed out from it
+        by_id = {c.id: c for c in listed}
+        rows = jobs.feed(state.load(STATE_FILE), by_id, now, settings.region)
+        used = sorted({j.company_id for j in rows})
+        feed = {
+            "companies": {
+                i: {"name": by_id[i].name, "website": str(by_id[i].website or "")} for i in used
+            }
+        }
+    targets = logos.targets_from(
+        feed,
+        logos.read_json(STARTUPS_FILE, "startups"),
+        logos.read_json(DATA_DIR / "posts.json", "posts"),
+        listed,
+    )
+    have = logos.load(args.out, now)
+    with PoliteClient(settings.user_agent) as client:
+        report = logos.run(client, targets, have, now, args.limit, args.workers)
+    logos.save(args.out, have)
+    print(
+        f"Logos: {len(have.logos)} for {len(targets)} companies | asked {report.asked} sites, "
+        f"found {report.found}, {report.left} left for the next run"
+    )
+    print("No logo: " + ", ".join(f"{n} {why}" for why, n in report.why.most_common()))
+    return 0
+
+
 def cmd_check(args: argparse.Namespace) -> int:
     from pipeline import discover as d
     from pipeline.http import PoliteClient
@@ -612,6 +651,11 @@ def build_parser() -> argparse.ArgumentParser:
     pp = sub.add_parser("posts", help="hiring posts (HN, Reddit, search APIs) -> data/posts.json")
     pp.add_argument("--out", type=Path, default=POSTS_FILE)
     pp.set_defaults(func=cmd_posts)
+    lg = sub.add_parser("logos", help="company logos from their own sites -> data/logos.json")
+    lg.add_argument("--out", type=Path, default=LOGOS_FILE)
+    lg.add_argument("--limit", type=int, default=300, help="sites asked per run")
+    lg.add_argument("--workers", type=int, default=8)
+    lg.set_defaults(func=cmd_logos)
     sub.add_parser("stats", help="companies by system, open/fresh/India/intern jobs").set_defaults(
         func=cmd_stats
     )

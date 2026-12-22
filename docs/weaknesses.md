@@ -141,3 +141,10 @@ have in mind. Tick items off here as they are done.
 - [ ] **Search engines see only some public posts**, often hours or days late, so this is not
   every LinkedIn or X hiring post. The one-click searches on the page cover the rest.
 - [ ] **Company and role are read by rules**, so some rows say "Company named in the post".
+
+## Company logos
+
+- [ ] **Some companies have no usable icon** (blocked by robots.txt, too small, or drawn only
+  with JavaScript). They keep the initials.
+- [ ] **A site icon is not always the full logo**; it is the small mark the company chose for
+  browser tabs and phone screens.

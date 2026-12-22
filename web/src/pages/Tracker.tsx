@@ -1,6 +1,7 @@
 import { ArrowUpRight, Download, ListChecks, Upload } from 'lucide-react'
 import { useState } from 'react'
 import { EmptyState, PageHeader } from '../components/Page'
+import { CompanyLogo } from '../components/CompanyLogo'
 import { Card } from '../components/ui'
 import { cx } from '../lib/cx'
 import { MAIL_LABEL } from '../lib/inbox'
@@ -33,14 +34,19 @@ function Item({ it, now, tracker }: { it: Tracked; now: Date; tracker: TrackerSt
   const [note, setText] = useState(it.note ?? '')
   return (
     <li className="rounded-lg border border-line bg-surface p-3">
-      <a href={it.apply_url} target="_blank" rel="noreferrer" className="group inline-flex items-start gap-1 text-sm font-semibold text-ink hover:underline">
-        <span className="break-words">{it.title}</span>
-        <ArrowUpRight className="mt-0.5 size-3.5 shrink-0 text-muted group-hover:text-ink" aria-hidden />
-      </a>
-      <p className="text-xs text-muted">
-        {it.company}
-        {it.location ? ` · ${it.location}` : ''}
-      </p>
+      <div className="flex items-start gap-2.5">
+        <CompanyLogo name={it.company} size="sm" />
+        <div className="min-w-0">
+          <a href={it.apply_url} target="_blank" rel="noreferrer" className="group inline-flex items-start gap-1 text-sm font-semibold text-ink hover:underline">
+            <span className="break-words">{it.title}</span>
+            <ArrowUpRight className="mt-0.5 size-3.5 shrink-0 text-muted group-hover:text-ink" aria-hidden />
+          </a>
+          <p className="text-xs text-muted">
+            {it.company}
+            {it.location ? ` · ${it.location}` : ''}
+          </p>
+        </div>
+      </div>
       {applied !== null && <p className="mt-1 text-xs text-muted">Applied {applied === 0 ? 'today' : `${applied} day${applied === 1 ? '' : 's'} ago`}</p>}
       {!!it.history?.length && (
         <ul className="mt-1.5 space-y-0.5 border-l-2 border-line pl-2 text-xs text-muted">
