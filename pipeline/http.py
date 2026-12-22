@@ -99,7 +99,8 @@ class PoliteClient:
     ) -> Fetched:
         """GET with robots check, per-host pacing, retries and (optionally) ETag caching.
         Extra `headers` (e.g. Range) turn the cache off."""
-        full = str(httpx.URL(url, params=params))
+        # httpx.URL(url, params=None) drops a query already in `url`, so merge instead.
+        full = str(httpx.URL(url).copy_merge_params(params)) if params else url
         if not self.allowed(full):
             raise RobotsBlocked(full)
         cache = cache and not headers
