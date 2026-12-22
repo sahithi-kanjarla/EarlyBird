@@ -57,7 +57,9 @@ class Lead:
     website: str | None = None
     sources: list[str] = field(default_factory=list)
     found_at: str = ""
-    status: str = "pending"  # pending|added|known|gone|empty|no_board|no_website|no_proof|error
+    status: str = (
+        "pending"  # pending|added|known|gone|empty|no_board|no_website|no_proof|blocked|error
+    )
     checked_at: str | None = None
     tries: int = 0
     note: str | None = None
@@ -75,6 +77,7 @@ RECHECK = {
     "no_website": timedelta(days=60),
     "no_proof": timedelta(days=60),
     "gone": timedelta(days=90),
+    "blocked": timedelta(days=30),
 }
 MAX_TRIES = 3
 
@@ -114,6 +117,15 @@ def add_leads(leads: dict[str, Lead], found: list[Lead], now: datetime) -> int:
             if old.status in ("no_website", "no_proof"):
                 old.status = "pending"
     return added
+
+
+def recheck(leads: dict[str, Lead], which: list[str]) -> int:
+    """Make leads with these results due again: "no_website", or "keka:gone" for one system."""
+    wanted = set(which)
+    hit = [x for x in leads.values() if x.status in wanted or f"{x.ats}:{x.status}" in wanted]
+    for lead in hit:
+        lead.status = "pending"
+    return len(hit)
 
 
 def lead_table(leads: dict[str, Lead]) -> list[str]:
@@ -682,7 +694,9 @@ def check_lead(
     probe = Company(id=PLACEHOLDER_ID, name=lead.name or slug, ats=ats, ats_slug=slug)  # type: ignore[arg-type]
     res = FETCHERS[ats](client, probe, now, set())
     if res.status in ("not_found", "blocked"):
-        lead.status = "gone"
+        # "blocked" (robots.txt) is not "gone": say so, or a rule we read wrongly looks like
+        # hundreds of dead boards (it did for Keka).
+        lead.status = "gone" if res.status == "not_found" else "blocked"
         return CheckResult(lead)
     if res.status == "error":
         lead.status, lead.note = "error", res.error

@@ -23,7 +23,7 @@ on:
         description: "Dry runs whose saved leads to take over first (run ids, space separated)"
         default: ""
       recheck:
-        description: "With import_runs: lead results to check again, e.g. no_website"
+        description: "With import_runs: results to check again, e.g. no_website keka:gone"
         default: ""
       system:
         description: "Check only this hiring system, e.g. keka"

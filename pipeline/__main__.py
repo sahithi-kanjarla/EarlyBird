@@ -211,9 +211,7 @@ def cmd_import_leads(args: argparse.Namespace) -> int:
                 guesses.sites[domain] = seen
         print(f"{folder}: took {sum(took.values())} leads {dict(took)}, {len(theirs)} guesses")
     if args.recheck:
-        for lead in leads.values():
-            if lead.status in args.recheck:
-                lead.status = "pending"
+        print(f"To check again: {d.recheck(leads, args.recheck)}")
     d.save_leads(leads, LEADS_FILE)
     guesses.save()
     pending = sum(d.due(lead, now) for lead in leads.values())
@@ -548,7 +546,7 @@ def build_parser() -> argparse.ArgumentParser:
     ip = sub.add_parser("import-leads", help="merge leads saved by dry runs into ours")
     ip.add_argument("folders", nargs="+", type=Path, help="each holds leads.json.gz")
     ip.add_argument(
-        "--recheck", nargs="*", default=[], metavar="STATUS", help="check these again now"
+        "--recheck", nargs="*", default=[], metavar="RESULT", help="check again: gone, keka:gone"
     )
     ip.set_defaults(func=cmd_import_leads)
     cp = sub.add_parser("check", help="check a batch of leads -> data/companies.yaml")

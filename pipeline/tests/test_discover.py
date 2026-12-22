@@ -482,3 +482,21 @@ def test_lead_table_counts_results_and_sources():
         "  ashby: {'pending': 2} from {'test': 2}",
         "  keka: {'pending': 1} from {'cc': 1}",
     ]
+
+
+def test_a_board_blocked_by_robots_txt_is_not_called_gone(tmp_path):
+    def shut(req):
+        body = "User-agent: *\nDisallow: /\n"
+        return httpx.Response(200, text=body, headers={"content-type": "text/plain"})
+
+    c = PoliteClient("t", transport=httpx.MockTransport(shut), sleep=lambda s: None)
+    assert d.check_lead(c, lead("acme"), NOW).lead.status == "blocked"
+
+
+def test_recheck_by_result_and_system():
+    leads = {x.key: x for x in [lead("a", ats="keka"), lead("b"), lead("c")]}
+    for x in leads.values():
+        x.status = "gone"
+    leads["ashby:c"].status = "no_website"
+    assert d.recheck(leads, ["keka:gone", "no_website"]) == 2
+    assert leads["ashby:b"].status == "gone"
