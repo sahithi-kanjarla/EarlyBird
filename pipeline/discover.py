@@ -22,11 +22,12 @@ import gzip
 import html
 import json
 import re
+import threading
 import zlib
 from collections import Counter
 from collections.abc import Callable
-from concurrent.futures import ThreadPoolExecutor
-from dataclasses import asdict, dataclass, field
+from concurrent.futures import ThreadPoolExecutor, as_completed
+from dataclasses import asdict, dataclass, field, replace
 from datetime import datetime, timedelta
 from pathlib import Path
 from urllib.parse import urljoin
@@ -499,6 +500,7 @@ class GuessCache:
         if path and path.exists():
             self.sites = json.loads(gzip.decompress(path.read_bytes()))
         self.asked = 0  # sites actually visited this run
+        self._lock = threading.Lock()
 
     def boards(self, client: PoliteClient, domain: str) -> list[str]:
         hit = self.sites.get(domain)
@@ -507,18 +509,20 @@ class GuessCache:
         self.asked += 1
         found = boards_on_site(client, f"https://{domain}", max_pages=GUESS_PAGES)
         boards = sorted(f"{a}:{s.lower()}" for a, s in found)
-        self.sites[domain] = {"at": self.now.isoformat(timespec="seconds"), "boards": boards}
+        with self._lock:
+            self.sites[domain] = {"at": self.now.isoformat(timespec="seconds"), "boards": boards}
         return boards
 
     def save(self) -> None:
         if not self.path:
             return
         self.path.parent.mkdir(parents=True, exist_ok=True)
-        fresh = {
-            d: v
-            for d, v in self.sites.items()
-            if self.now - datetime.fromisoformat(v["at"]) < self.TTL
-        }
+        with self._lock:
+            fresh = {
+                d: v
+                for d, v in self.sites.items()
+                if self.now - datetime.fromisoformat(v["at"]) < self.TTL
+            }
         tmp = self.path.with_suffix(".tmp")
         tmp.write_bytes(gzip.compress(json.dumps(fresh, separators=(",", ":")).encode()))
         tmp.replace(self.path)
@@ -547,7 +551,7 @@ def careers_page_with_jobs(client: PoliteClient, website: str, now: datetime) ->
     root = f"https://{domain_of(website)}"
     tries = [f"{root}/careers", f"{root}/jobs"]
     try:
-        page = client.get(root, cache=False)
+        page = client.get(root, cache=False, quick=True)
         if page.status == 200:
             tries += [urljoin(root, h) for h in CAREER_LINK.findall(page.text)[:3]]
     except Exception:
@@ -723,9 +727,16 @@ def run_check(
     saved_added = -1  # how many of `added` are already in companies.yaml
     step = max(1, save_every)
     with ThreadPoolExecutor(max_workers=workers) as pool:
+        # Results are taken as they finish, so one slow website never holds up the others;
+        # every `save_every` finished checks the work so far is saved.
+        # Each check works on a copy; the copy replaces the lead only once its result is
+        # taken here, so a save never holds a lead marked "added" without its company.
+        futures = [pool.submit(check_lead, client, replace(lead), now, guesses) for lead in batch]
+        done = as_completed(futures)
         for start in range(0, len(batch), step):
             chunk = batch[start : start + step]
-            for r in pool.map(lambda lead: check_lead(client, lead, now, guesses), chunk):
+            for r in (next(done).result() for _ in chunk):
+                leads[r.lead.key] = r.lead
                 c = r.company
                 if c and (c.id in have_ids or (c.ats, (c.ats_slug or "").lower()) in have_boards):
                     r.lead.status, r.company = "known", None

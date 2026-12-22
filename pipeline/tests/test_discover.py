@@ -208,18 +208,20 @@ def test_check_saves_progress_so_a_stopped_run_keeps_its_work(tmp_path):
 
     with client() as c, pytest.raises(Stop):
         d.run_check(c, leads_path, companies_path, NOW, 10, 2, 2, stop_after_first_save)
-    assert lines == ["  checked 2/5, added 2 so far"]
+    assert len(lines) == 1 and lines[0].startswith("  checked 2/5, added ")
     status = {k.split(":", 1)[1]: v.status for k, v in d.load_leads(leads_path).items()}
-    assert status["linkedco"] == status["exactco"] == "added"
-    assert {status["mentionco"], status["missingco"], status["otherco"]} == {"pending"}
-    assert {c.id for c in load_companies(companies_path)} == {"linkedco.com", "exactco.com"}
+    decided = {k for k, v in status.items() if v != "pending"}
+    assert len(decided) == 2  # checks finish in any order; two were saved
+    saved = {c.id for c in load_companies(companies_path)}
+    # every lead saved as "added" has its company saved too
+    assert {f"{k}.com" for k in decided if status[k] == "added"} == saved
 
     # The next run only checks what is left, and keeps the companies already found.
     lines.clear()
     with client() as c:
         report = d.run_check(c, leads_path, companies_path, NOW, 10, 2, 2, lines.append)
     assert report.checked == 3
-    assert lines == ["  checked 2/3, added 1 so far", "  checked 3/3, added 1 so far"]
+    assert [x.split(",")[0] for x in lines] == ["  checked 2/3", "  checked 3/3"]
     ids = {c.id for c in load_companies(companies_path)}
     assert ids == {"linkedco.com", "exactco.com", "mentionco.com"}
 

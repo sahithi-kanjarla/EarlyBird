@@ -42,6 +42,23 @@ SHARED_HOSTS = (".keka.com", ".recruitee.com")
 # API" (index.commoncrawl.org). We only read their published index files.
 ROBOTS_DATA_HOSTS = {"data.commoncrawl.org", "index.commoncrawl.org"}
 RETRY_STATUS = {429, 500, 502, 503, 504}
+QUICK_TIMEOUT = 10.0
+
+
+def _hopeless(exc: Exception) -> bool:
+    """Connection errors not worth retrying: unknown host names and refused connections."""
+    text = str(exc).lower()
+    return isinstance(exc, httpx.ConnectError) and any(
+        s in text
+        for s in (
+            "name or service not known",
+            "nodename nor servname",
+            "getaddrinfo",
+            "name resolution",
+            "no address",
+            "refused",
+        )
+    )
 
 
 @dataclass
@@ -108,9 +125,11 @@ class PoliteClient:
         params: dict[str, str] | None = None,
         cache: bool = True,
         headers: dict[str, str] | None = None,
+        quick: bool = False,
     ) -> Fetched:
         """GET with robots check, per-host pacing, retries and (optionally) ETag caching.
-        Extra `headers` (e.g. Range) turn the cache off."""
+        Extra `headers` (e.g. Range) turn the cache off. `quick`: for company websites
+        (often slow, dead or guessed): a short timeout and no retries."""
         full = str(httpx.URL(url, params=params))
         if not self.allowed(full):
             raise RobotsBlocked(full)
@@ -119,7 +138,7 @@ class PoliteClient:
         sent = dict(headers or {})
         if cached and cached.get("etag"):
             sent["If-None-Match"] = cached["etag"]
-        resp = self._request(full, sent)
+        resp = self._request(full, sent, *((0, QUICK_TIMEOUT) if quick else ()))
         if resp.status_code == 304 and cached:
             return Fetched(full, 200, cached["text"], from_cache=True)
         if cache and resp.status_code == 200 and resp.headers.get("etag"):
@@ -149,7 +168,7 @@ class PoliteClient:
         """Fetch and parse robots.txt. Missing or unreadable robots.txt means allowed
         (the common crawler convention; Python's own parser would block on 401/403)."""
         try:
-            resp = self._request(f"{origin}/robots.txt", {}, retries=1)
+            resp = self._request(f"{origin}/robots.txt", {}, 1, QUICK_TIMEOUT)
         except httpx.HTTPError:
             return None
         if resp.status_code != 200 or "html" in resp.headers.get("content-type", ""):
@@ -171,16 +190,25 @@ class PoliteClient:
             self._last_call[host] = time.monotonic()
 
     def _request(
-        self, url: str, headers: dict[str, str], retries: int | None = None
+        self,
+        url: str,
+        headers: dict[str, str],
+        retries: int | None = None,
+        timeout: float | None = None,
     ) -> httpx.Response:
         host = urlparse(url).netloc
         attempts = (self.retries if retries is None else retries) + 1
         for attempt in range(attempts):
             self._pace(host)
             try:
-                resp = self._http.get(url, headers=headers)
-            except (httpx.TimeoutException, httpx.TransportError):
-                if attempt == attempts - 1:
+                if timeout is None:
+                    resp = self._http.get(url, headers=headers)
+                else:
+                    resp = self._http.get(url, headers=headers, timeout=timeout)
+            except (httpx.TimeoutException, httpx.TransportError) as exc:
+                # A name that does not resolve or a refused connection will not change in a
+                # few seconds: give up at once (most guessed websites end here).
+                if attempt == attempts - 1 or _hopeless(exc):
                     raise
                 self.sleep(self.backoff * 2**attempt)
                 continue

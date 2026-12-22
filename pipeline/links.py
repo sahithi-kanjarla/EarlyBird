@@ -88,7 +88,7 @@ def boards_on_site(
             continue
         seen.add(url)
         try:
-            page = client.get(url, cache=False)
+            page = client.get(url, cache=False, quick=True)
         except (RobotsBlocked, Exception):
             continue
         if page.status != 200:
