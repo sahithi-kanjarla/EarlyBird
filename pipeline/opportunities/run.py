@@ -36,7 +36,10 @@ def load_list(path: Path) -> Curated:
     data = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
     rows = data.get("programs", [])
     return Curated(
-        programs=[Opportunity(**{k: v for k, v in r.items() if k not in ("check", "check_url")}) for r in rows],
+        programs=[
+            Opportunity(**{k: v for k, v in r.items() if k not in ("check", "check_url")})
+            for r in rows
+        ],
         checks={r["id"]: r["check"] for r in rows if r.get("check")},
         urls={r["id"]: r["check_url"] for r in rows if r.get("check_url")},
         repos=data.get("good_first_issue_repos", {}),
