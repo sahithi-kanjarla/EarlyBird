@@ -68,9 +68,20 @@ MONEY = _rx(
     r"\brefundable deposit\b",
     r"\bearn (?:₹|rs\.?|\$)\s?\d+[\d,]* (?:per|a) (?:day|hour)\b",
 )
-UNPAID = _rx(r"\bunpaid\b", r"\bequity[- ]only\b", r"\bno (?:pay|salary|stipend)\b")
+CLOSED = _rx(
+    r"\bno longer accepting\b",
+    r"\bapplications? (?:are |is )?(?:now )?closed\b",
+    r"\b(?:role|position)s? (?:has been |have been |is |are |now )*(?:filled|closed)\b",
+)
+UNPAID = _rx(
+    r"\bunpaid\b",
+    r"\bequity[- ]only\b",
+    r"\bno (?:pay|salary|stipend)\b",
+    r"\bcommission[- ]only\b",
+)
 
 REMOTE = _rx(r"\bremote\b", r"\bwork from (?:home|anywhere)\b", r"\bwfh\b")
+OFFICE = re.compile(r"\bon-?site\b|\bhybrid\b|\bin[- ](?:person|office)\b", re.I)
 NOT_REMOTE = _rx(r"\b(?:no|not|non)[- ]remote\b", r"\bremote\s*[:=]?\s*no\b", r"\bon-?site only\b")
 WORLDWIDE = _rx(
     r"\bworld-?wide\b",
@@ -94,7 +105,8 @@ FOREIGN = re.compile(
     rf"\b{_REGION}|\b(?:San Francisco|Bay Area|New York|Seattle|Austin|Boston|London|Berlin|"
     r"Paris|Amsterdam|Toronto|Vancouver|Dublin|Sydney|Melbourne|Dubai|Tel Aviv|Los Angeles|"
     r"Chicago|Denver|Palo Alto|Mountain View|Munich|Zurich|Stockholm|Barcelona|Madrid|Lisbon|"
-    r"Tokyo|Jakarta|Manila|Lagos|Nairobi|Pakistan|Lahore|Karachi|Philippines|UAE|Bangladesh)\b"
+    r"Tokyo|Jakarta|Manila|Lagos|Nairobi|Pakistan|Lahore|Karachi|Philippines|UAE|Bangladesh)\b|"
+    r"\b[A-Z][A-Za-z]+, [A-Z]{2}\b"  # "Austin, TX"
 )
 
 # ---------- roles ----------
@@ -109,8 +121,8 @@ _MOD = (
     r"django|kotlin|swift|site reliability|graduate|trainee|summer|analytics|gen|quant|firmware"
 )
 _NOUN = (
-    r"engineers?|developers?|scientists?|programmers?|architects?|analysts?|"
-    r"(?:engineering |development |developer |engineer |science )?interns?(?:hips?)?"
+    r"(?:engineering |development |developer |engineer |science )?interns?(?:hips?)?|"
+    r"engineers?|developers?|scientists?|programmers?|architects?|analysts?"
 )
 ROLE = re.compile(
     rf"(?<![\w/])((?:(?:{_MOD})[\s/&,-]+){{1,5}}(?:{_NOUN}))(?!\w)|"
@@ -142,6 +154,9 @@ _CASED = _UPPER | {
 }
 
 
+_URL = re.compile(r"https?://\S+")
+
+
 def _tidy_role(text: str) -> str:
     text = re.sub(r"\s+", " ", text.replace("’", "'")).strip(" ,/&-")
     text = re.sub(r"(?i)\bsr\b\.?", "Senior", text)
@@ -152,7 +167,7 @@ def _tidy_role(text: str) -> str:
     text = re.sub(r"(?i)\binterns?(hips?)?\b", "Intern", text)
     out = [_CASED.get(w.lower(), w if w[:1].isupper() else w.capitalize()) for w in text.split()]
     # An all-capitals post ("SOFTWARE ENGINEER") reads better in title case.
-    return " ".join(w.capitalize() if len(w) > 4 and w.isupper() else w for w in out)
+    return " ".join(w.capitalize() if len(w) > 5 and w.isupper() else w for w in out)
 
 
 def _keys(role: str) -> list[str]:
@@ -231,8 +246,11 @@ def india_place(text: str) -> str | None:
 def _hn_header(text: str) -> tuple[str | None, str]:
     """ "Acme (YC S24) | Founding Engineer | Remote (India) | ..." -> (company, header)."""
     head = text.split("\n", 1)[0]
-    if head.count("|") < 1:
-        return None, head[:200]
+    if "|" not in head and len(re.findall(r"\s[–—-]\s", head)) >= 2:
+        head = re.sub(r"\s[–—-]\s", " | ", head)
+    if "|" not in head:
+        return None, ""
+    head = head[:300]  # some posts put everything in one paragraph
     name = re.sub(r"\s*[(\[<].*|\s*https?:.*|\s+-\s.*", "", head.split("|")[0]).strip()
     return (name[:60] or None), head
 
@@ -249,9 +267,12 @@ def fingerprint(company: str | None, role: str, text: str) -> str:
 
 def read(raw: RawPost, now: datetime) -> tuple[Post | None, str]:
     """(post, fingerprint), or (None, why it was dropped)."""
-    text = html_to_text(raw.text) if "<" in raw.text else raw.text.strip()
+    # Hacker News opens paragraphs with <p> and never closes them.
+    text = html_to_text(raw.text.replace("<p>", "\n")) if "<" in raw.text else raw.text.strip()
     thread = raw.via == "hn"
     company, head = _hn_header(text) if thread else (None, "")
+    if thread and not head:
+        return None, "no company line"
     whole = f"{raw.title}\n{text}".strip()
 
     posted = date_in_url(raw.url) or raw.posted_at
@@ -270,24 +291,31 @@ def read(raw: RawPost, now: datetime) -> tuple[Post | None, str]:
         return None, "agency"
     if MONEY.search(whole):
         return None, "asks for money"
+    if CLOSED.search(whole):
+        return None, "closed"
     if UNPAID.search(whole):
         return None, "unpaid"
 
     # A thread post names its roles in its first line; the rest often names other people's.
-    roles = (roles_in(head) if thread else roles_in(raw.title)) or roles_in(whole)
+    roles = (roles_in(_URL.sub(" ", head)) if thread else roles_in(raw.title)) or roles_in(
+        _URL.sub(" ", whole)
+    )
     if not roles:
         return None, "no role we cover"
     open_roles = [r for r in roles if not SENIOR.search(r)]
     if SENIOR.search(roles[0]) and open_roles:
         roles = [*open_roles, *(r for r in roles if r not in open_roles)]
 
-    where = f"{raw.title}\n{head}" if thread and "|" in head else whole
+    where = head if thread else whole
     india = india_place(where)
     remote = bool(REMOTE.search(where)) and not NOT_REMOTE.search(where)
     # "Remote (US or India)" is open to India, so India wins over a region limit.
     wide = bool(WORLDWIDE.search(where))
     if not india and not wide and REGION_ONLY.search(where):
         return None, "another region only"
+    # "London | hybrid, partly remote" and "SF | onsite (remote for the right person)".
+    if remote and not wide and OFFICE.search(where) and FOREIGN.search(where):
+        remote = False
     if not india and not remote and (thread or FOREIGN.search(where)):
         return None, "outside India"
 

@@ -198,7 +198,7 @@ export function LivePostRow({ post, now }: { post: LivePost; now: Date }) {
           <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-[13px] text-muted">
             <span className={post.company ? 'font-medium text-ink-2' : ''}>{post.company ?? 'Company named in the post'}</span>
             {post.place && <span>{post.place}</span>}
-            {post.remote && <Badge>Remote</Badge>}
+            {post.remote && <Badge>{post.remote_open && post.place !== 'India' ? 'Remote, worldwide' : 'Remote'}</Badge>}
             {post.level === 'fresher' && <Badge tone="outline">Freshers</Badge>}
             {post.level === 'senior' && <Badge tone="outline">Senior</Badge>}
             <span>{postedLabel(post.posted_at, now)}</span>
@@ -231,7 +231,7 @@ function LivePosts({ profile, now }: Pick<PageProps, 'profile' | 'now'>) {
           {posts.length ? `${shown.length} live ${shown.length === 1 ? 'opening' : 'openings'}` : 'Hiring posts'}
         </h1>
         <p className="mt-2 max-w-2xl text-sm text-muted">
-          Posts by founders and teams who say they are hiring. They are posts, not verified jobs: check the company before you apply.
+          Posts by founders and teams who say they are hiring. They are posts, not verified jobs: check the company before you apply. A plain "Remote" doesn't say from where, so ask if India is fine.
           {state.data.generated_at && ` Checked ${sinceLabel(state.data.generated_at, now)}.`}
         </p>
       </div>

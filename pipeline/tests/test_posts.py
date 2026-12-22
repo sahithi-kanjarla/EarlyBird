@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import json
 from datetime import UTC, datetime, timedelta
+from pathlib import Path
 
 import httpx
 import pytest
@@ -98,6 +99,30 @@ def test_hacker_news_header():
 )
 def test_dropped(raw, why):
     assert read(raw, NOW) == (None, why)
+
+
+def test_recorded_thread():
+    """Eight posts of the December 2026 thread, recorded live on 2026-12-22."""
+    path = Path(__file__).parent / "fixtures" / "posts" / "hn_who_is_hiring.json"
+    got = {}
+    for c in json.loads(path.read_text(encoding="utf-8"))["children"]:
+        when = datetime.fromtimestamp(c["created_at_i"], tz=UTC)
+        raw = RawPost(site="hn", via="hn", url="u", text=c["text"], posted_at=when)
+        post, why = read(raw, NOW)
+        name = c["text"].split("|")[0].split("(")[0].strip()[:20]
+        got[name] = (post.role, post.level, post.remote_open) if post else why
+    assert got["FUTO"] == ("Mobile Developer", "open", True)
+    assert got["InterviewSparrow"] == ("Staff Software Engineer", "senior", True)
+    assert got["Enveritas"] == ("Backend Software Engineer", "open", True)
+    assert got["Oscilar.com"][2] is True  # "... UK/India"
+    assert got["PostHog"][2] is False  # remote, from where is not said
+    assert got["OpenRent"] == got["Hand"] == "outside India"  # part remote, "potentially"
+    assert got["Clio"] == "another region only"
+
+
+def test_closed_posts_are_dropped():
+    text = "Acme | Software Engineer | Remote (Worldwide)<p>This position has been filled."
+    assert read(hn(text), NOW) == (None, "closed")
 
 
 def test_undated_posts_are_dropped():
