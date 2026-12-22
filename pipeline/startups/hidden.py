@@ -9,6 +9,7 @@ shown as hidden. Thresholds live in `HiddenRules`.
 
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta
 
@@ -27,6 +28,7 @@ class HiddenRules:
     quiet_coverage: int = 1  # at most this many news publishers
     loud_coverage: int = 4
     busy_yc_roles: int = 20
+    yc_new_years: int = 1  # YC batches this old or newer count as new
     recent_days: int = 60
     threshold: int = 65
     skip: frozenset[str] = field(default_factory=frozenset)  # name keys never hidden
@@ -49,6 +51,9 @@ def score(s: Startup, now: datetime, r: HiddenRules) -> tuple[int, list[str]]:
     if s.batch and (s.open_roles or 0) >= r.busy_yc_roles:
         points -= 20
         why.append(f"{s.open_roles} open roles: widely seen")
+    if _old_yc(s, now, r):
+        points -= 25
+        why.append(f"{s.batch}: YC's list has shown it for a while")
     if s.famous:
         points -= 40
         why.append("famous name")
@@ -57,6 +62,13 @@ def score(s: Startup, now: datetime, r: HiddenRules) -> tuple[int, list[str]]:
         why.append("in the news or newly hiring in the last two months")
     points += _hiring_part(s, why)
     return max(0, min(100, points)), why
+
+
+def _old_yc(s: Startup, now: datetime, r: HiddenRules) -> bool:
+    """A YC company outside India from an older batch: thousands of applicants browse YC's
+    hiring list, so being small does not make it a hidden find."""
+    m = re.fullmatch(r"YC \w(\d\d)", s.batch or "")
+    return bool(m) and s.region != "india" and now.year - (2000 + int(m[1])) > r.yc_new_years
 
 
 def _money_part(s: Startup, r: HiddenRules, why: list[str]) -> int:

@@ -138,7 +138,7 @@ def stage_of(rounds: list[Round], batch: str | None, company_stage: str | None) 
     named = [r.round for r in rounds if r.round in ROUND_ORDER]
     if named:
         return max(named, key=ROUND_ORDER.index)
-    if batch:
+    if batch and not company_stage:
         return "pre_seed"
     return company_stage.lower() if company_stage else None
 
@@ -153,7 +153,9 @@ def build_one(key: str, ms: list[Mention], company: Company | None) -> Startup:
     location = next((m.location for m in portfolio + ms if m.location), "") or (
         company.location if company and company.location else ""
     )
-    batch = next((m.batch for m in ms if m.batch), None)
+    # A YC batch says more than another programme's cohort, so it is the one shown.
+    batches = [m.batch for m in ms if m.batch]
+    batch = next((b for b in batches if b.startswith("YC ")), batches[0] if batches else None)
     news_pubs = {s.publisher.lower() for s in sources if s.kind == "news"}
     levels = [r.verification for r in rounds] + (["verified"] if portfolio else [])
     level = next((v for v in ("verified", "likely") if v in levels), "unconfirmed")
@@ -166,7 +168,11 @@ def build_one(key: str, ms: list[Mention], company: Company | None) -> Startup:
         one_liner=next((m.one_liner for m in portfolio + ms if m.one_liner), ""),
         location=location,
         region=region_of(location, sources, [m.amount_text for m in ms]),
-        stage=stage_of(rounds, batch, company.stage if company else None),
+        stage=stage_of(
+            rounds,
+            batch,
+            next((m.stage for m in ms if m.stage), None) or (company.stage if company else None),
+        ),
         total_raised_usd=raised,
         rounds=rounds,
         team_size=next((m.team_size for m in ms if m.team_size), None)

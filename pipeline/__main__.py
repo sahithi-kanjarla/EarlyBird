@@ -178,7 +178,7 @@ def cmd_discover(args: argparse.Namespace) -> int:
         "registry": d.registry_leads,
         "commoncrawl": d.commoncrawl_leads,
         "hn": d.hn_leads,
-        "yc-india": d.yc_india_leads,
+        "yc": d.yc_leads,
     }
     wanted = list(sources) if args.source == "all" else [args.source]
     leads = d.load_leads(LEADS_FILE)
@@ -579,6 +579,7 @@ def cmd_check(args: argparse.Namespace) -> int:
             guesses_path=GUESSES_FILE,
             guess=not args.no_guess,
             only=args.system,
+            source=args.source,
         )
     for ats, counts in sorted(report.results.items()):
         print(f"{ats}: {dict(counts.most_common())}")
@@ -589,7 +590,7 @@ def cmd_check(args: argparse.Namespace) -> int:
         f"Added {report.verified + report.unverified} companies "
         f"({report.verified} verified, {report.unverified} not verified yet; "
         f"{report.guessed} found by a verified website guess). "
-        f"{report.remaining} leads still to check."
+        f"{report.remaining} leads still to check. {report.tagged} listed companies marked as YC."
     )
     print(
         f"Added by system: {dict(report.by_ats)} | guessed websites visited: {report.sites_asked}"
@@ -638,7 +639,7 @@ def build_parser() -> argparse.ArgumentParser:
     sp.set_defaults(func=cmd_seed)
     dp = sub.add_parser("discover", help="collect job boards to check -> data/state/leads")
     dp.add_argument(
-        "--source", choices=["registry", "commoncrawl", "hn", "yc-india", "all"], default="all"
+        "--source", choices=["registry", "commoncrawl", "hn", "yc", "all"], default="all"
     )
     dp.set_defaults(func=cmd_discover)
     ip = sub.add_parser("import-leads", help="merge leads saved by dry runs into ours")
@@ -651,6 +652,7 @@ def build_parser() -> argparse.ArgumentParser:
     cp.add_argument("--limit", type=int, default=300, help="leads to check this run")
     cp.add_argument("--workers", type=int, default=16)
     cp.add_argument("--system", help="only leads of this hiring system, e.g. keka")
+    cp.add_argument("--source", help="only leads from this source, e.g. yc")
     cp.add_argument(
         "--save-every", type=int, default=200, help="save progress after every N checks"
     )

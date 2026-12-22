@@ -39,6 +39,7 @@ class Mention(BaseModel):
     investors: list[str] = Field(default_factory=list)
     founders: list[Founder] = Field(default_factory=list)
     team_size: int | None = None
+    stage: str | None = None  # as the source gives it, e.g. YC's "Early"
     batch: str | None = None  # accelerator batch, e.g. "YC W25"
     tags: list[str] = Field(default_factory=list)
     source: Source
@@ -75,6 +76,7 @@ class Startup(BaseModel):
     verification: Verification = "unconfirmed"
     coverage: int = 0  # distinct news publishers that wrote about it
     famous: bool = False
+    company_id: str | None = None  # its id in data/companies.yaml, when we check its jobs
     board: dict | None = None  # {"ats", "slug", "url"} when we know its job board
     open_roles: int | None = None
     job_ids: list[str] = Field(default_factory=list)  # its jobs in data/jobs.json

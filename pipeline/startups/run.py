@@ -12,6 +12,7 @@ from dataclasses import dataclass, field
 from datetime import datetime, timedelta
 from pathlib import Path
 
+from pipeline.discover import registrable
 from pipeline.http import PoliteClient
 from pipeline.llm import LLM
 from pipeline.models import Company
@@ -61,6 +62,15 @@ def board_of(c: Company) -> dict | None:
     return {"ats": c.ats, "slug": c.ats_slug, "url": url or None}
 
 
+def find(s: Startup, by_id: dict[str, Company]) -> Company | None:
+    """The company we check for a startup's website: the same domain, or its main domain
+    ("app.acme.com" -> "acme.com") when the names agree too."""
+    if s.id in by_id:
+        return by_id[s.id]
+    c = by_id.get(registrable(s.id))
+    return c if c and merge.name_key(c.name) == merge.name_key(s.name) else None
+
+
 def link(
     startups: list[Startup],
     companies: list[Company],
@@ -74,10 +84,11 @@ def link(
     by_name = {merge.name_key(c.name): c for c in companies}
     for s in startups:
         named_only = s.id.startswith("name:")
-        c = by_name.get(merge.name_key(s.name)) if named_only else by_id.get(s.id)
+        c = by_name.get(merge.name_key(s.name)) if named_only else find(s, by_id)
         if not c:
             continue
         s.board = board_of(c)
+        s.company_id = None if named_only else c.id
         if s.board and named_only:
             s.board["matched_by"] = "name"  # same name, maybe not the same company
         s.open_roles = open_roles.get(c.id, 0)

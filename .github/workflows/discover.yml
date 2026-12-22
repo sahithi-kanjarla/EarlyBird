@@ -28,6 +28,9 @@ on:
       system:
         description: "Check only this hiring system, e.g. keka"
         default: ""
+      source:
+        description: "Collect and check only this source, e.g. yc"
+        default: ""
 
 permissions:
   actions: read # download a dry run's saved leads
@@ -86,9 +89,10 @@ jobs:
         timeout-minutes: 45
         env:
           JOBSCOOP_CONTACT: ${{ vars.JOBSCOOP_CONTACT || vars.EARLYBIRD_CONTACT }}
+          SOURCE: ${{ inputs.source }}
         run: |
           start=$(date +%s)
-          uv run python -m pipeline discover
+          uv run python -m pipeline discover ${SOURCE:+--source "$SOURCE"}
           echo "### Discover took $(( ($(date +%s) - start) / 60 )) min" >> "$GITHUB_STEP_SUMMARY"
 
       - name: Check
@@ -98,10 +102,11 @@ jobs:
           JOBSCOOP_CONTACT: ${{ vars.JOBSCOOP_CONTACT || vars.EARLYBIRD_CONTACT }}
           LIMIT: ${{ inputs.limit || '2000' }}
           SYSTEM: ${{ inputs.system }}
+          SOURCE: ${{ inputs.source }}
         run: |
           start=$(date +%s)
           before=$(grep -c '^- id:' data/companies.yaml || true)
-          uv run python -m pipeline check --limit "$LIMIT" --workers 40 ${SYSTEM:+--system "$SYSTEM"} | tee check.log
+          uv run python -m pipeline check --limit "$LIMIT" --workers 40 ${SYSTEM:+--system "$SYSTEM"} ${SOURCE:+--source "$SOURCE"} | tee check.log
           after=$(grep -c '^- id:' data/companies.yaml || true)
           {
             echo "### Check took $(( ($(date +%s) - start) / 60 )) min"
