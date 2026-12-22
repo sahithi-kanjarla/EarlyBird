@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { EmptyState, PageHeader } from '../components/Page'
 import { Card } from '../components/ui'
 import { cx } from '../lib/cx'
+import { MAIL_LABEL } from '../lib/inbox'
 import { download } from '../lib/tailor'
 import {
   byStage,
@@ -41,6 +42,17 @@ function Item({ it, now, tracker }: { it: Tracked; now: Date; tracker: TrackerSt
         {it.location ? ` · ${it.location}` : ''}
       </p>
       {applied !== null && <p className="mt-1 text-xs text-muted">Applied {applied === 0 ? 'today' : `${applied} day${applied === 1 ? '' : 's'} ago`}</p>}
+      {!!it.history?.length && (
+        <ul className="mt-1.5 space-y-0.5 border-l-2 border-line pl-2 text-xs text-muted">
+          {it.history.slice(-3).map((h) => (
+            <li key={h.at + h.stage}>
+              <a href={h.link} target="_blank" rel="noreferrer" className="hover:text-ink hover:underline">
+                {MAIL_LABEL[h.stage as keyof typeof MAIL_LABEL] ?? h.stage} · {new Date(h.at).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}
+              </a>
+            </li>
+          ))}
+        </ul>
+      )}
       <div className="mt-2 flex items-center gap-2">
         <label className="sr-only" htmlFor={`stage-${it.id}`}>
           Stage for {it.title}

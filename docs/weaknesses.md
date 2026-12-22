@@ -107,3 +107,23 @@ have in mind. Tick items off here as they are done.
 - [ ] **A failed Telegram send is not retried** until a job is new again. The step logs
   the error, and the job isn't marked as sent, so the next hour tries again while it is
   still within 2 hours.
+
+## Phase 9: Gmail tracking
+
+- [ ] **The rules are tuned on sample emails, not a real inbox.** Expect some misses on
+  the first run, such as an odd sender name read as the company, or a polite rejection
+  that doesn't use the usual phrases. Uncertain emails go to "From your inbox", not
+  straight to a card.
+- [ ] **English only.** The wording rules are English phrases.
+- [ ] **Company names come from the wording or the sender.** "Priya from Acme" works;
+  an email from a recruiting agency names the agency, not the client.
+- [ ] **Matching uses the company name.** "Acme" matches "Acme Technologies Pvt Ltd",
+  but a brand that differs from the legal name (an email from "Alphabet" for a Google card)
+  doesn't match, and waits in the inbox.
+- [ ] **Not run in a real Google account here** (that needs your login). The script is
+  tested with fake Gmail objects; whether the browser can read it directly (CORS) or uses
+  the JSONP fallback is only known after your first deployment.
+- [ ] **Setup takes about 10 minutes and shows Google's "unverified app" screen**, because
+  the script is your own copy, not a published app.
+- [ ] **The tracker still lives in one browser.** Each browser that has the link applies
+  the same emails, so phone and laptop agree on stages from email, but not on manual moves.

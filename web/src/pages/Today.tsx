@@ -1,5 +1,6 @@
 import { ArrowRight, Briefcase, CalendarClock, Globe2, MailCheck, MapPin, Rocket, Sunrise } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
+import { InboxCard } from '../components/InboxCard'
 import { JobRow } from '../components/JobRow'
 import { PageHeader } from '../components/Page'
 import { Card, CardHeader, CompanyAvatar, Segmented } from '../components/ui'
@@ -373,6 +374,7 @@ export function Today({ feed, now, saved, hidden, openJob, profile, scored, star
               {!companies.length && <li className="px-3 py-2 text-sm text-muted">No new roles yet.</li>}
             </ul>
           </Card>
+          <InboxCard tracker={tracker} />
           <FollowUps tracker={tracker} now={now} name={profile?.name ?? ''} />
           <ClosingSoon opportunities={opportunities} now={now} profile={profile} />
           <HiddenStartups startups={startups} profile={profile} />
