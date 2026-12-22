@@ -19,8 +19,15 @@ on:
       limit:
         description: "Leads to check this run"
         default: "2000"
+      import_runs:
+        description: "Dry runs whose saved leads to take over first (run ids, space separated)"
+        default: ""
+      recheck:
+        description: "With import_runs: lead results to check again, e.g. no_website"
+        default: ""
 
 permissions:
+  actions: read # download a dry run's saved leads
   contents: write # commit data/companies.yaml and push the leads to the `data` branch
 
 concurrency:
@@ -55,6 +62,22 @@ jobs:
       - name: Restore leads
         run: .github/scripts/data-branch.sh restore "$LEADS" "$GUESSES"
 
+      # A dry run keeps its decisions only as a download; this brings them in, so the same
+      # sites are not asked again.
+      - name: Take over results of dry runs
+        if: inputs.import_runs != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUNS: ${{ inputs.import_runs }}
+          RECHECK: ${{ inputs.recheck }}
+        run: |
+          folders=()
+          for run in $RUNS; do
+            gh run download "$run" --name discover-results --dir "$RUNNER_TEMP/import/$run"
+            folders+=("$(dirname "$(find "$RUNNER_TEMP/import/$run" -name leads.json.gz)")")
+          done
+          uv run python -m pipeline import-leads "${folders[@]}" --recheck $RECHECK
+
       - name: Discover
         id: discover
         timeout-minutes: 45
@@ -74,7 +97,7 @@ jobs:
         run: |
           start=$(date +%s)
           before=$(grep -c '^- id:' data/companies.yaml || true)
-          uv run python -m pipeline check --limit "$LIMIT" | tee check.log
+          uv run python -m pipeline check --limit "$LIMIT" --workers 40 | tee check.log
           after=$(grep -c '^- id:' data/companies.yaml || true)
           {
             echo "### Check took $(( ($(date +%s) - start) / 60 )) min"

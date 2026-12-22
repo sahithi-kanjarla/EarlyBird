@@ -103,15 +103,30 @@ US_HINT = re.compile(
 )
 
 
+WORLDWIDE = re.compile(r"\b(worldwide|anywhere|global(ly)?|international)\b", re.I)
+# A place named next to "anywhere" or "global" limits it: "Anywhere in UK", "Global (US only)".
+LIMITED = re.compile(
+    r"\b(us|u\.s\.?|usa|united states|americas?|latam|canada|mexico|brazil|europe|european|eu|emea|"
+    r"uk|united kingdom|ireland|germany|france|spain|poland|africa|middle east|australia|"
+    r"nordics|only)\b|,\s*[A-Z]{2}$",
+    re.I,
+)
+
+
+def is_worldwide(location: str) -> bool:
+    """This one location says "from anywhere" and names no place that limits it."""
+    return bool(WORLDWIDE.search(location)) and not LIMITED.search(location)
+
+
 def remote_scope(kind: Remote, locations: list[str]) -> RemoteScope:
     """Where a remote job can be done from. Unknown unless the location says so."""
     if kind != "remote":
         return "unknown"
     text = " | ".join(locations)
     low = text.lower()
-    if re.search(r"\b(worldwide|anywhere|global|international)\b", low):
+    if any(is_worldwide(loc) for loc in locations):
         return "global"
-    if "india" in low:
+    if re.search(r"\bindia\b", low):
         return "india"
     if US_HINT.search(text):
         return "us_only"

@@ -33,6 +33,14 @@ CASES = [
     (job(7, ["Remote - US"], "remote", "us_only"), False),
     (job(8, ["Berlin, Germany"]), False),
     (job(9, ["Singapore"], "hybrid"), False),  # Asia, but not remote
+    (job(10, ["Anywhere in UK"], "remote"), False),
+    (job(11, ["International - Europe only"], "remote"), False),
+    (job(12, ["Anywhere - remote US"], "remote"), False),
+    (job(13, ["Global (Remote)", "Dubai"], "remote"), True),
+    (job(14, ["Hyderabad, Pakistan"]), False),
+    (job(15, ["Mohali Office"]), True),
+    (job(16, ["IND, Remote"], "remote"), True),
+    (job(17, ["Remote, Indiana"], "remote"), False),
 ]
 
 

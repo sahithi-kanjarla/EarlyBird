@@ -410,3 +410,57 @@ def test_check_adds_india_boards_without_a_website_unless_the_company_is_listed(
     assert got["ashby:listedco-jobs"].status == "known"
     ids = {c.id for c in load_companies(companies_path)}
     assert ids == {"listedco.com", "punecareers.ashby"} and report.unverified == 1
+
+
+def test_leads_from_indian_hiring_systems_and_domains_come_first():
+    leads = [
+        lead("acme", "https://acme.com"),
+        lead("zeta", "https://zeta.co.in"),
+        lead("someco", ats="keka"),
+        lead("x-india"),
+    ]
+    assert [x.slug for x in sorted(leads, key=d._priority)][-1] == "acme"
+
+
+def test_import_takes_newer_results_and_rechecks_companies_a_dry_run_did_not_save():
+    def at(slug, status, day):
+        return d.Lead("ashby", slug, status=status, checked_at=day and f"2026-12-{day}T00:00:00")
+
+    ours = {x.key: x for x in [at("a", "pending", None), at("b", "gone", "20")]}
+    theirs = {
+        x.key: x
+        for x in [
+            at("a", "empty", "10"),
+            at("b", "added", "10"),
+            at("c", "added", "10"),
+            at("d", "added", "10"),
+            at("e", "pending", None),
+        ]
+    }
+    took = d.import_leads(ours, theirs, {("ashby", "c")})
+    assert {k[-1]: v.status for k, v in ours.items()} == {
+        "a": "empty",
+        "b": "gone",  # ours is newer
+        "c": "added",
+        "d": "pending",  # its company was never saved: check again
+        "e": "pending",
+    }
+    assert took["added"] == 2
+
+
+def test_a_throttled_system_is_left_for_the_next_run(tmp_path):
+    asked = []
+
+    def busy(req):
+        if req.url.path == "/robots.txt":
+            return httpx.Response(404)
+        asked.append(req.url.path)
+        return httpx.Response(429)
+
+    leads = {x.key: x for x in [lead(f"co{i}") for i in range(10)]}
+    path = tmp_path / "leads.json.gz"
+    d.save_leads(leads, path)
+    c = PoliteClient("t", transport=httpx.MockTransport(busy), sleep=lambda s: None, retries=0)
+    report = d.run_check(c, path, tmp_path / "c.yaml", NOW, workers=1, progress=None, guess=False)
+    assert len(asked) == 3 and report.statuses["put off (throttled)"] == 7
+    assert sum(x.status == "pending" for x in d.load_leads(path).values()) == 7

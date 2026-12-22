@@ -116,6 +116,24 @@ def add_leads(leads: dict[str, Lead], found: list[Lead], now: datetime) -> int:
     return added
 
 
+def import_leads(
+    leads: dict[str, Lead], found: dict[str, Lead], listed: set[tuple[str, str]]
+) -> Counter[str]:
+    """Take over results from another leads file (a dry run's), so no site is asked twice.
+    The newer check wins. A lead that file calls "added" is checked again unless its company
+    is in `listed`, because a dry run never saved the companies it added."""
+    took: Counter[str] = Counter()
+    for key, theirs in found.items():
+        ours = leads.get(key)
+        if ours and (ours.checked_at or "") >= (theirs.checked_at or ""):
+            continue
+        took[theirs.status] += 1
+        if theirs.status == "added" and (theirs.ats, theirs.slug.lower()) not in listed:
+            theirs = replace(theirs, status="pending")
+        leads[key] = theirs
+    return took
+
+
 _SLUG = re.compile(r"^[a-z0-9][a-z0-9._-]{0,80}$", re.I)
 
 
@@ -745,12 +763,23 @@ def due(lead: Lead, now: datetime) -> bool:
 
 
 INDIA_SOURCES = ("yc-india",)
+INDIA_ATS = ("keka", "zoho_recruit", "freshteam")  # hiring systems used mostly in India
+INDIA_NAME = re.compile(r"india|bharat|\.in$|bengaluru|bangalore|hyderabad|mumbai", re.I)
+
+
+def _india(lead: Lead) -> bool:
+    return (
+        lead.ats in INDIA_ATS
+        or any(s in INDIA_SOURCES or s.startswith("india:") for s in lead.sources)
+        or bool(INDIA_NAME.search(lead.slug))
+        or registrable(domain_of(lead.website or "")).endswith(".in")
+    )
 
 
 def _priority(lead: Lead) -> tuple[int, str]:
-    """India sources first, then leads with a known website, then founder posts, then
-    the rest."""
-    if any(s in INDIA_SOURCES for s in lead.sources):
+    """India first (its sources, hiring systems and names), then leads with a known website,
+    then founder posts, then the rest."""
+    if _india(lead):
         return (0, lead.key)
     hn = any(s.startswith("hn:") for s in lead.sources)
     return (1 if lead.website else 2 if hn else 3, lead.key)
@@ -766,6 +795,28 @@ class CheckReport:
     sites_asked: int = 0  # guessed websites visited this run (the rest came from the cache)
     remaining: int = 0
     by_ats: Counter[str] = field(default_factory=Counter)  # companies added, by system
+
+
+class Throttle:
+    """Stop asking a hiring system that keeps answering 429 (Workable does, for minutes at a
+    time). Its remaining leads stay as they are for the next run, instead of every worker
+    waiting out its cooldown."""
+
+    LIMIT = 3  # this many 429s in a row
+
+    def __init__(self) -> None:
+        self._row: Counter[str] = Counter()
+        self._lock = threading.Lock()
+
+    def stopped(self, ats: str) -> bool:
+        return self._row[ats] >= self.LIMIT
+
+    def saw(self, lead: Lead) -> None:
+        with self._lock:
+            if self.stopped(lead.ats):
+                return
+            limited = lead.status == "error" and "HTTP 429" in (lead.note or "")
+            self._row[lead.ats] = self._row[lead.ats] + 1 if limited else 0
 
 
 SAVE_EVERY = 200
@@ -815,16 +866,28 @@ def run_check(
     added: list[Company] = []
     saved_added = -1  # how many of `added` are already in companies.yaml
     step = max(1, save_every)
+    throttle = Throttle()
+
+    def check(lead: Lead) -> CheckResult | None:
+        if throttle.stopped(lead.ats):
+            return None
+        result = check_lead(client, replace(lead), now, guesses)
+        throttle.saw(result.lead)
+        return result
+
     with ThreadPoolExecutor(max_workers=workers) as pool:
         # Results are taken as they finish, so one slow website never holds up the others;
         # every `save_every` finished checks the work so far is saved.
         # Each check works on a copy; the copy replaces the lead only once its result is
         # taken here, so a save never holds a lead marked "added" without its company.
-        futures = [pool.submit(check_lead, client, replace(lead), now, guesses) for lead in batch]
+        futures = [pool.submit(check, lead) for lead in batch]
         done = as_completed(futures)
         for start in range(0, len(batch), step):
             chunk = batch[start : start + step]
             for r in (next(done).result() for _ in chunk):
+                if r is None:
+                    report.statuses["put off (throttled)"] += 1
+                    continue
                 leads[r.lead.key] = r.lead
                 c = r.company
                 if c and (

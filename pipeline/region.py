@@ -9,20 +9,26 @@ from __future__ import annotations
 
 import re
 
+from pipeline import classify
 from pipeline.models import Job
 
 INDIA = re.compile(
     r"\b(india|bengaluru|bangalore|hyderabad|mumbai|pune|gurugram|gurgaon|delhi|noida|"
     r"chennai|kolkata|ahmedabad|jaipur|kochi|coimbatore|indore|chandigarh|"
-    r"thiruvananthapuram|trivandrum|mysuru|mysore|bhubaneswar|vadodara|surat|lucknow|nagpur)\b",
+    r"thiruvananthapuram|trivandrum|mysuru|mysore|bhubaneswar|vadodara|surat|lucknow|nagpur|"
+    r"mohali|gandhinagar|gift[- ]city|visakhapatnam|vizag|vijayawada|raipur|thane|faridabad|"
+    r"ghaziabad|baroda|nashik|bhopal|patna|dehradun|karnataka|maharashtra|telangana|tamil nadu|"
+    r"kerala|gujarat|haryana|uttar pradesh|west bengal|rajasthan|andhra pradesh|"
+    r"madhya pradesh|odisha)\b|(?-i:\bIND\b)",
     re.I,
 )
+ELSEWHERE = re.compile(r"\bpakistan\b", re.I)  # Hyderabad is also a city in Pakistan
 ASIA_PACIFIC = re.compile(r"\b(apac|asia[- ]pacific|asia)\b", re.I)
 REGIONS = ("india", "all")
 
 
 def in_india(job: Job) -> bool:
-    return job.remote_scope == "india" or any(INDIA.search(loc) for loc in job.locations)
+    return any(INDIA.search(loc) and not ELSEWHERE.search(loc) for loc in job.locations)
 
 
 def open_to_india(job: Job) -> bool:
@@ -31,9 +37,7 @@ def open_to_india(job: Job) -> bool:
         return True
     if job.remote != "remote":
         return False
-    if job.remote_scope == "global":
-        return True
-    return any(ASIA_PACIFIC.search(loc) for loc in job.locations)
+    return any(classify.is_worldwide(loc) or ASIA_PACIFIC.search(loc) for loc in job.locations)
 
 
 def keep(job: Job, region: str) -> bool:

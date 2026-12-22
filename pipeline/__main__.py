@@ -193,6 +193,33 @@ def cmd_discover(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_import_leads(args: argparse.Namespace) -> int:
+    """Merge leads and website guesses that dry runs saved as downloads into ours."""
+    from pipeline import companies as comp
+    from pipeline import discover as d
+
+    now = datetime.now(UTC)
+    leads = d.load_leads(LEADS_FILE)
+    listed = {(c.ats, (c.ats_slug or "").lower()) for c in comp.load_companies(COMPANIES_FILE)}
+    guesses = d.GuessCache(GUESSES_FILE, now)
+    for folder in args.folders:
+        took = d.import_leads(leads, d.load_leads(folder / "leads.json.gz"), listed)
+        theirs = d.GuessCache(folder / "guesses.json.gz", now).sites
+        for domain, seen in theirs.items():
+            if seen["at"] > guesses.sites.get(domain, {}).get("at", ""):
+                guesses.sites[domain] = seen
+        print(f"{folder}: took {sum(took.values())} leads {dict(took)}, {len(theirs)} guesses")
+    if args.recheck:
+        for lead in leads.values():
+            if lead.status in args.recheck:
+                lead.status = "pending"
+    d.save_leads(leads, LEADS_FILE)
+    guesses.save()
+    pending = sum(d.due(lead, now) for lead in leads.values())
+    print(f"Leads: {len(leads)} total, {pending} due for `check`")
+    return 0
+
+
 def cmd_match(args: argparse.Namespace) -> int:
     """Rank data/jobs.json against profile/profile.yaml (local mode, PRD 6.6)."""
     from pipeline.match import rank
@@ -512,6 +539,12 @@ def build_parser() -> argparse.ArgumentParser:
         "--source", choices=["registry", "commoncrawl", "hn", "yc-india", "all"], default="all"
     )
     dp.set_defaults(func=cmd_discover)
+    ip = sub.add_parser("import-leads", help="merge leads saved by dry runs into ours")
+    ip.add_argument("folders", nargs="+", type=Path, help="each holds leads.json.gz")
+    ip.add_argument(
+        "--recheck", nargs="*", default=[], metavar="STATUS", help="check these again now"
+    )
+    ip.set_defaults(func=cmd_import_leads)
     cp = sub.add_parser("check", help="check a batch of leads -> data/companies.yaml")
     cp.add_argument("--limit", type=int, default=300, help="leads to check this run")
     cp.add_argument("--workers", type=int, default=16)
