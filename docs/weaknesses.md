@@ -48,6 +48,14 @@ have in mind. Tick items off here as they are done.
 - [ ] **SEC Form D is off** until `JOBSCOOP_CONTACT` is set (SEC asks bots for a contact).
   Optional, last: set it as a repository variable in GitHub Actions.
 
+- [ ] **YC's own job pages are not read.** Many YC companies hire only there. We checked on
+  2026-12-22: robots.txt allows it, but YC's terms (https://www.ycombinator.com/legal, "Last
+  Updated November 2026") say "you will not engage in or use any data mining, robots, scraping
+  or similar data gathering or extraction methods". So the Startups page links to the
+  company's jobs on YC instead, and the careers-pages-only rule has no exception.
+- [ ] **Most hiring YC companies still have no page we can read**: of 1,160 checked on 2026-12-22,
+  60 passed and 1,093 had no supported job board and no job data on their site.
+
 ## Phase 6: Opportunities and tech news
 
 - [ ] **LFX, MLH Fellowship and Season of KDE have no automatic dates.** LFX is a JS app
