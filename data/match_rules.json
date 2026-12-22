@@ -1,0 +1,230 @@
+{
+  "_about": "Matching rules shared by the pipeline (pipeline/rules.py) and the web app (web/src/lib/rules.ts). Patterns are case-insensitive regular expressions that work in both Python and JavaScript. Edit freely; keep them small and hand-checked.",
+
+  "skills": {
+    "Python": "\\bpython\\b",
+    "Java": "\\bjava\\b(?!\\s*script)",
+    "JavaScript": "\\bjavascript\\b|\\bjs\\b",
+    "TypeScript": "\\btypescript\\b",
+    "Go": "\\bgolang\\b|\\bgo\\s+(?:developer|engineer|programming|language)\\b",
+    "Rust": "\\brust\\b",
+    "C++": "c\\+\\+",
+    "C#": "c#|\\.net\\b",
+    "Kotlin": "\\bkotlin\\b",
+    "Swift": "\\bswift\\b",
+    "Ruby": "\\bruby\\b|\\brails\\b",
+    "PHP": "\\bphp\\b|\\blaravel\\b",
+    "Scala": "\\bscala\\b",
+    "Elixir": "\\belixir\\b",
+    "SQL": "\\bsql\\b",
+    "PostgreSQL": "\\bpostgres(?:ql)?\\b",
+    "MySQL": "\\bmysql\\b",
+    "MongoDB": "\\bmongo(?:db)?\\b",
+    "Redis": "\\bredis\\b",
+    "Kafka": "\\bkafka\\b",
+    "Spark": "\\bspark\\b|\\bpyspark\\b",
+    "Airflow": "\\bairflow\\b",
+    "dbt": "\\bdbt\\b",
+    "Snowflake": "\\bsnowflake\\b",
+    "BigQuery": "\\bbigquery\\b",
+    "Databricks": "\\bdatabricks\\b",
+    "ETL": "\\betl\\b|\\belt\\s+pipelines?\\b",
+    "React": "\\breact(?:\\.js|js)?\\b(?!\\s*native)",
+    "Next.js": "\\bnext\\.?js\\b",
+    "Vue": "\\bvue(?:\\.js|js)?\\b",
+    "Angular": "\\bangular\\b",
+    "Node.js": "\\bnode(?:\\.js|js)?\\b",
+    "Django": "\\bdjango\\b",
+    "Flask": "\\bflask\\b",
+    "FastAPI": "\\bfastapi\\b",
+    "Spring": "\\bspring\\s*boot\\b|\\bspring\\b",
+    "GraphQL": "\\bgraphql\\b",
+    "REST APIs": "\\brest(?:ful)?\\s*apis?\\b",
+    "gRPC": "\\bgrpc\\b",
+    "HTML/CSS": "\\bhtml\\b|\\bcss\\b",
+    "Tailwind": "\\btailwind\\b",
+    "Docker": "\\bdocker\\b|\\bcontainers?\\b",
+    "Kubernetes": "\\bkubernetes\\b|\\bk8s\\b",
+    "Terraform": "\\bterraform\\b",
+    "AWS": "\\baws\\b|amazon web services",
+    "GCP": "\\bgcp\\b|google cloud",
+    "Azure": "\\bazure\\b",
+    "Linux": "\\blinux\\b",
+    "CI/CD": "\\bci\\s*/\\s*cd\\b|github actions",
+    "Git": "\\bgit\\b",
+    "LLMs": "\\bllms?\\b|large language models?|\\bgpt-?\\d?\\b|generative ai|\\bgen\\s?ai\\b",
+    "RAG": "\\brag\\b|retrieval[- ]augmented",
+    "LangChain": "\\blangchain\\b",
+    "LangGraph": "\\blanggraph\\b",
+    "LlamaIndex": "\\bllama\\s*index\\b",
+    "MCP": "\\bmcp\\b|model context protocol",
+    "Prompt engineering": "prompt engineering|\\bprompting\\b",
+    "Fine-tuning": "fine[- ]?tun(?:e|ing)",
+    "Embeddings": "\\bembeddings?\\b",
+    "Vector databases": "vector (?:db|database|store|search)|\\bpinecone\\b|\\bweaviate\\b|\\bqdrant\\b|\\bpgvector\\b|\\bchroma\\b",
+    "PyTorch": "\\bpytorch\\b",
+    "TensorFlow": "\\btensorflow\\b",
+    "scikit-learn": "scikit[- ]learn|\\bsklearn\\b",
+    "Machine learning": "machine learning|\\bml\\b",
+    "Deep learning": "deep learning|neural networks?",
+    "NLP": "\\bnlp\\b|natural language processing",
+    "Computer vision": "computer vision|\\bopencv\\b",
+    "OCR": "\\bocr\\b|optical character recognition",
+    "Pandas": "\\bpandas\\b",
+    "NumPy": "\\bnumpy\\b",
+    "Hugging Face": "hugging\\s*face|\\btransformers library\\b",
+    "Elasticsearch": "elastic\\s*search|\\bopensearch\\b",
+    "Microservices": "micro-?services?",
+    "Distributed systems": "distributed systems?",
+    "System design": "system design",
+    "Data structures": "data structures|algorithms",
+    "Android": "\\bandroid\\b",
+    "iOS": "\\bios\\b",
+    "Flutter": "\\bflutter\\b",
+    "React Native": "react\\s*native",
+    "Selenium/Playwright": "\\bselenium\\b|\\bplaywright\\b|\\bcypress\\b",
+    "Excel": "\\bexcel\\b|spreadsheets?",
+    "Tableau": "\\btableau\\b",
+    "Power BI": "power\\s*bi",
+    "Figma": "\\bfigma\\b"
+  },
+
+  "skill_aliases": {
+    "postgres": "PostgreSQL",
+    "aws basics": "AWS",
+    "amazon web services": "AWS",
+    "llm": "LLMs",
+    "llms": "LLMs",
+    "genai": "LLMs",
+    "generative ai": "LLMs",
+    "reactjs": "React",
+    "react.js": "React",
+    "nodejs": "Node.js",
+    "node": "Node.js",
+    "nextjs": "Next.js",
+    "golang": "Go",
+    "k8s": "Kubernetes",
+    "ml": "Machine learning",
+    "dsa": "Data structures",
+    "rest": "REST APIs",
+    "rest api": "REST APIs",
+    "html": "HTML/CSS",
+    "css": "HTML/CSS",
+    "js": "JavaScript",
+    "ts": "TypeScript",
+    "sklearn": "scikit-learn",
+    "huggingface": "Hugging Face",
+    "playwright": "Selenium/Playwright",
+    "selenium": "Selenium/Playwright"
+  },
+
+  "domains": {
+    "ai": {
+      "label": "AI-native",
+      "triggers": ["ai", "llm", "agent", "rag", "genai", "gen ai", "machine learning"],
+      "pattern": "\\bllms?\\b|large language model|generative ai|\\bgen\\s?ai\\b|\\bai agents?\\b|\\bagentic\\b|\\brag\\b|retrieval[- ]augmented|foundation models?|ai[- ]native|ai[- ]first|ai[- ]powered|\\bcopilots?\\b"
+    },
+    "document_ai": {
+      "label": "Document AI",
+      "triggers": ["document", "ocr", "idp"],
+      "pattern": "document (?:ai|processing|intelligence|understanding|extraction|automation)|\\bocr\\b|\\bidp\\b|intelligent document|invoice (?:processing|extraction)|unstructured documents"
+    },
+    "data_tools": {
+      "label": "Data tools",
+      "triggers": ["data tool", "data infra", "data platform", "analytics", "etl", "data stack"],
+      "pattern": "data (?:platform|infrastructure|pipelines?|warehouse|lakehouse|tooling|observability|quality|integration|stack)|analytics (?:platform|tools?)|\\betl\\b|business intelligence|modern data stack"
+    },
+    "devtools": {
+      "label": "Developer tools",
+      "triggers": ["developer", "devtool", "dev tool", "devops tool"],
+      "pattern": "developer (?:tools?|platform|experience|productivity|infrastructure)|\\bdevtools?\\b|\\bsdks?\\b|for developers|for engineering teams|coding (?:assistant|agent)|code review|api platform|open[- ]source (?:project|tool|framework|library)"
+    },
+    "insurtech": {
+      "label": "Insurtech",
+      "triggers": ["insur"],
+      "pattern": "\\binsur(?:ance|tech|er|ers)\\b|underwriting|\\bclaims (?:processing|automation)"
+    },
+    "fintech": {
+      "label": "Fintech",
+      "triggers": ["fintech", "payment", "finance", "financial", "lending", "banking"],
+      "pattern": "\\bfintech\\b|\\bpayments?\\b|\\blending\\b|\\bneo-?bank|\\bbanking\\b|\\bcredit cards?\\b|financial (?:data|services|infrastructure)|\\bwealth\\b|\\btreasury\\b|accounting (?:software|platform)"
+    },
+    "healthtech": {
+      "label": "Healthtech",
+      "triggers": ["health", "medical", "clinic"],
+      "pattern": "health\\s?(?:care|tech)|\\bclinical\\b|\\bpatients?\\b|\\bmedical\\b"
+    },
+    "edtech": {
+      "label": "Edtech",
+      "triggers": ["edtech", "education", "learning"],
+      "pattern": "\\bedtech\\b|\\beducation(?:al)?\\b|\\bstudents\\b|\\bteachers\\b"
+    },
+    "security": {
+      "label": "Security",
+      "triggers": ["security", "cyber"],
+      "pattern": "cyber\\s?security|security platform|\\bsecops\\b|threat detection"
+    },
+    "robotics": {
+      "label": "Robotics",
+      "triggers": ["robot", "hardware"],
+      "pattern": "\\brobot(?:s|ics)?\\b|\\bhumanoid\\b|autonomous vehicles?"
+    },
+    "crypto": {
+      "label": "Crypto",
+      "triggers": ["crypto", "web3", "blockchain"],
+      "pattern": "\\bcrypto(?:currency)?\\b|\\bweb3\\b|\\bblockchain\\b|\\bdefi\\b"
+    },
+    "ecommerce": {
+      "label": "Commerce",
+      "triggers": ["commerce", "retail", "d2c"],
+      "pattern": "e-?commerce|\\bretail(?:ers)?\\b|\\bd2c\\b|\\bmarketplace\\b"
+    }
+  },
+
+  "roles": [
+    {"key": "founders_office", "exclusive": true, "label": "Founder's Office", "triggers": ["founder", "chief of staff"], "title": "founders?'?s?'? office|chief of staff|office of the (?:ceo|founders?)|founders?'?s? associate"},
+    {"key": "product_analyst", "exclusive": true, "label": "Product analyst", "triggers": ["product analyst", "product analytics"], "title": "product analy(?:st|tics)"},
+    {"key": "product_manager", "exclusive": true, "label": "Product manager", "triggers": ["product manager", "product management", "pm", "apm"], "title": "product manager|\\bpm\\b|\\bapm\\b|product owner|product lead|product management"},
+    {"key": "product_engineer", "label": "Product engineer", "triggers": ["product engineer"], "title": "product engineer"},
+    {"key": "solutions", "exclusive": true, "label": "Solutions engineer", "triggers": ["solution", "implementation", "forward deployed", "sales engineer", "deployment engineer"], "title": "(?:solutions?|implementation|forward[- ]deployed|deployment|integrations?|onboarding|sales|customer) engineer|deployment strategist|forward[- ]deployed|implementation (?:specialist|consultant|manager|analyst)|solutions? (?:architect|consultant)"},
+    {"key": "generalist", "exclusive": true, "label": "Generalist", "triggers": ["generalist"], "title": "\\bgeneralist\\b"},
+    {"key": "gtm", "exclusive": true, "label": "Go-to-market", "triggers": ["gtm", "go to market", "growth", "sales", "marketing", "business development"], "title": "\\bgtm\\b|go[- ]to[- ]market|^growth\\b|growth (?:marketing|manager|lead|associate|analyst|specialist|intern|hacker)|business growth|\\bsales\\b|marketing|business development|\\bbdr\\b|\\bsdr\\b|account (?:executive|manager)|partnerships"},
+    {"key": "data_engineering", "label": "Data engineering", "triggers": ["data engineer"], "title": "data engineer|data platform|analytics engineer|etl developer|big data"},
+    {"key": "data_science", "label": "Data science", "triggers": ["data scien"], "title": "data scien|machine learning scientist"},
+    {"key": "ai", "label": "AI / ML", "triggers": ["ai", "llm", "ml", "machine learning", "genai", "nlp", "deep learning"], "title": "\\bai\\b|\\bllms?\\b|\\bml\\b|machine learning|\\bgen\\s?ai\\b|generative|\\bnlp\\b|deep learning|applied scientist|\\bagents?\\b|\\bagentic\\b|research engineer|\\brl\\b|computer vision|\\bmlops\\b"},
+    {"key": "fullstack", "label": "Full-stack", "triggers": ["full stack", "fullstack"], "title": "full\\s?stack"},
+    {"key": "backend", "label": "Backend", "triggers": ["backend", "back end"], "title": "back\\s?end|server[- ]side|\\bapi\\b|platform engineer|infrastructure engineer|distributed systems"},
+    {"key": "frontend", "label": "Frontend", "triggers": ["frontend", "front end", "ui engineer"], "title": "front\\s?end|\\bui\\b|\\breact\\b|web developer"},
+    {"key": "mobile", "label": "Mobile", "triggers": ["mobile", "android", "ios", "flutter"], "title": "\\bmobile\\b|\\bandroid\\b|\\bios\\b|\\bflutter\\b|react native"},
+    {"key": "devops", "label": "DevOps / SRE", "triggers": ["devops", "sre", "site reliability", "cloud engineer"], "title": "devops|\\bsre\\b|site reliability|cloud engineer|infrastructure"},
+    {"key": "qa", "label": "QA / test", "triggers": ["qa", "sdet", "test engineer", "quality"], "title": "\\bqa\\b|quality (?:assurance|engineer)|\\btest(?:ing)?\\b|\\bsdet\\b"},
+    {"key": "security", "label": "Security", "triggers": ["security"], "title": "security"},
+    {"key": "data_analyst", "exclusive": true, "label": "Data analyst", "triggers": ["data analyst", "business analyst"], "title": "data analyst|business analyst|analytics"},
+    {"key": "software", "label": "Software engineering", "triggers": ["software", "sde", "swe", "developer", "programmer"], "title": "software|\\bsde\\b|\\bswe\\b|developer|programmer|technical staff|\\bmts\\b|founding engineer|full\\s?stack|back\\s?end|front\\s?end"}
+  ],
+
+  "dealbreaker_expansions": [
+    {"triggers": ["customer support", "customer service", "support role"], "title": "customer (?:support|service|care)|support (?:executive|specialist|agent|associate|representative)|help\\s?desk|call cent(?:er|re)|technical support|service desk|voice process"},
+    {"triggers": ["no-growth", "no growth", "dead end", "dead-end"], "title": "data entry|back office|tele-?call|\\bbpo\\b|typist|receptionist|office assistant"},
+    {"triggers": ["automate", "ai will", "automatable"], "title": "data entry|data annotat|data label|content moderat|transcri|manual test|\\btele-?call|chat support|email support|voice process"}
+  ],
+
+  "remote_regions": "\\b(emea|europe|european|dach|uk|united kingdom|latam|latin america|canada|germany|france|spain|netherlands|poland|brazil|mexico|australia|japan|singapore)\\b",
+
+  "service_types": ["service", "services", "it_outsourcing", "outsourcing", "consulting", "consultancy", "agency", "staffing"],
+
+  "experience_patterns": [
+    "(?<![\\d.])(\\d{1,2})\\s*\\+?\\s*(?:-|–|—|to)\\s*\\d{1,2}\\s*\\+?\\s*(?:years?|yrs?)",
+    "(?<![\\d.])(\\d{1,2})\\s*\\+\\s*(?:years?|yrs?)",
+    "(?<![\\d.])(\\d{1,2})\\s*(?:years?|yrs?)\\s+(?:of\\s+)?(?:\\w+\\s+){0,4}experience",
+    "(?:at least|minimum(?: of)?|min\\.?)\\s+(?<![\\d.])(\\d{1,2})\\s*(?:years?|yrs?)",
+    "(?<![\\d.])(\\d{1,2})\\s+or more\\s+(?:years?|yrs?)",
+    "experience\\s*:?\\s*(?<![\\d.])(\\d{1,2})\\s*\\+?\\s*(?:-|–|to)?\\s*\\d{0,2}\\s*(?:years?|yrs?)"
+  ],
+  "fresher_pattern": "\\bfreshers?\\b|\\bnew\\s*grad(?:uate)?s?\\b|recent graduates?|no (?:prior )?experience (?:required|needed)|\\b0\\s*(?:-|–|to)\\s*[12]\\s*(?:years?|yrs?)|entry[- ]level|early[- ]career",
+
+  "fx_to_inr": {
+    "_note": "Rough rates, only used to compare a stated salary with the pay floor. Update now and then.",
+    "INR": 1, "USD": 88, "EUR": 100, "GBP": 115, "CAD": 63, "AUD": 57, "SGD": 67, "AED": 24
+  }
+}

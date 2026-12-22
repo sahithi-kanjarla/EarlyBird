@@ -1,0 +1,179 @@
+{
+  "_about": "Shared matching cases. pipeline/tests/test_match.py and web/src/lib/match.test.ts both run them, so the Python and browser matchers agree. Profile is a made-up fresher.",
+  "now": "2026-12-21T12:00:00+00:00",
+  "profile": {
+    "name": "Case Person",
+    "grad_year": 2026,
+    "home_city": "Hyderabad",
+    "locations": {"preferred": ["Remote", "Hyderabad", "Bengaluru", "Pune"], "open_to_relocate": ["India"], "relocate_if_pay_at_least": "INR 10 LPA"},
+    "remote": {"prefer": ["global", "india"], "accept": ["global", "india"], "reject": ["us_only"]},
+    "roles": {
+      "primary": ["Software Engineer", "AI/LLM Engineer", "Backend Engineer", "Full-Stack Engineer", "Data Engineer"],
+      "also_fine": ["Solutions Engineer", "Founder's Office"],
+      "only_if_fresher_friendly": ["Product Manager"]
+    },
+    "types_wanted": ["full_time", "new_grad", "internship"],
+    "dealbreakers": {
+      "company_type": ["service", "consulting"],
+      "role_keywords": ["customer support", "roles AI will soon automate"],
+      "experience_required_for": ["Product Manager", "GTM"]
+    },
+    "company_preferences": {
+      "product_only": true,
+      "stage_preference": ["seed", "series_a", "series_b"],
+      "push_down": ["big tech"],
+      "best_fit_domains": ["AI-native (LLMs, agents, RAG)", "fintech data"]
+    },
+    "pay_floor": "7 LPA",
+    "pay_great": "10 LPA",
+    "skills": ["Python", "FastAPI", "PostgreSQL", "Docker", "AWS basics", "RAG"],
+    "experience": [],
+    "watchlist": [{"name": "Kitepay", "careers_url": "https://kitepay.example/careers"}]
+  },
+  "cases": [
+    {
+      "name": "remote India backend role at an early AI startup",
+      "job": {"id": "a:x:1", "company_id": "x.ai", "title": "Backend Engineer", "type": "full_time", "locations": ["Remote, India"], "remote": "remote", "remote_scope": "india", "verified": true, "posted_at": "2026-12-21T10:00:00+00:00", "first_seen_at": "2026-12-21T10:30:00+00:00", "baseline": false, "skills": ["Python", "PostgreSQL", "Docker", "Kafka"], "domains": ["ai"], "exp_min": 0},
+      "company": {"name": "X AI", "type": "product", "stage": "Early", "domains": ["ai"]},
+      "ok": true, "min_score": 85, "reasons_include": ["matches Python, PostgreSQL, Docker", "remote, india", "AI-native", "early stage", "fresher friendly"], "gaps_include": ["gap: Kafka"]
+    },
+    {
+      "name": "US-only remote is rejected",
+      "job": {"id": "a:x:2", "company_id": "x.ai", "title": "Software Engineer", "type": "full_time", "locations": ["Remote - US"], "remote": "remote", "remote_scope": "us_only", "skills": []},
+      "company": {"name": "X AI", "type": "product"},
+      "ok": false, "why_not_starts": "remote, us only"
+    },
+    {
+      "name": "worldwide remote is preferred over India remote",
+      "job": {"id": "a:x:3", "company_id": "x.ai", "title": "Full Stack Engineer", "type": "full_time", "locations": ["Anywhere"], "remote": "remote", "remote_scope": "global", "skills": []},
+      "company": {"name": "X AI", "type": "unknown"},
+      "ok": true, "reasons_include": ["remote, worldwide"]
+    },
+    {
+      "name": "service company is dropped",
+      "job": {"id": "a:s:1", "company_id": "svc.com", "title": "Software Engineer", "type": "full_time", "locations": ["Hyderabad, India"], "remote": "onsite", "remote_scope": "unknown", "skills": []},
+      "company": {"name": "Big Services Ltd", "type": "service"},
+      "ok": false, "why_not_starts": "service company"
+    },
+    {
+      "name": "unknown company type is kept",
+      "job": {"id": "a:u:1", "company_id": "u.com", "title": "Software Engineer", "type": "full_time", "locations": ["Pune"], "remote": "onsite", "remote_scope": "unknown", "skills": []},
+      "company": {"name": "Unknown Co", "type": "unknown"},
+      "ok": true, "reasons_include": ["in Pune"]
+    },
+    {
+      "name": "customer support title is a dealbreaker",
+      "job": {"id": "a:c:1", "company_id": "x.ai", "title": "Customer Support Engineer", "type": "full_time", "locations": ["Bengaluru"], "remote": "onsite", "remote_scope": "unknown", "skills": []},
+      "company": {"name": "X AI", "type": "product"},
+      "ok": false, "why_not_starts": "role you skip"
+    },
+    {
+      "name": "roles AI will automate expand to data entry",
+      "job": {"id": "a:c:2", "company_id": "x.ai", "title": "Data Entry Operator", "type": "full_time", "locations": ["Hyderabad"], "remote": "onsite", "remote_scope": "unknown", "skills": []},
+      "company": {"name": "X AI", "type": "product"},
+      "ok": false, "why_not_starts": "role you skip"
+    },
+    {
+      "name": "senior roles are out for a fresher",
+      "job": {"id": "a:x:4", "company_id": "x.ai", "title": "Senior Backend Engineer", "type": "full_time", "level": "senior", "locations": ["Bengaluru"], "remote": "onsite", "remote_scope": "unknown", "skills": []},
+      "company": {"name": "X AI", "type": "product"},
+      "ok": false, "why_not_starts": "senior level"
+    },
+    {
+      "name": "level III in the title is senior",
+      "job": {"id": "a:x:5", "company_id": "x.ai", "title": "Platform Engineer III", "type": "full_time", "locations": ["Bengaluru"], "remote": "onsite", "remote_scope": "unknown", "skills": []},
+      "company": {"name": "X AI", "type": "product"},
+      "ok": false, "why_not_starts": "senior level"
+    },
+    {
+      "name": "asks five years",
+      "job": {"id": "a:x:6", "company_id": "x.ai", "title": "Data Engineer", "type": "full_time", "locations": ["Hyderabad"], "remote": "onsite", "remote_scope": "unknown", "skills": [], "exp_min": 5},
+      "company": {"name": "X AI", "type": "product"},
+      "ok": false, "why_not_starts": "asks 5+ years"
+    },
+    {
+      "name": "product manager only when fresher-friendly",
+      "job": {"id": "a:x:7", "company_id": "x.ai", "title": "Product Manager", "type": "full_time", "locations": ["Bengaluru"], "remote": "onsite", "remote_scope": "unknown", "skills": [], "exp_min": 2},
+      "company": {"name": "X AI", "type": "product"},
+      "ok": false, "why_not_starts": "asks 2+ years for a role"
+    },
+    {
+      "name": "associate product manager for new grads is fine",
+      "job": {"id": "a:x:8", "company_id": "x.ai", "title": "Associate Product Manager", "type": "new_grad", "level": "entry", "locations": ["Bengaluru"], "remote": "onsite", "remote_scope": "unknown", "skills": [], "exp_min": 0},
+      "company": {"name": "X AI", "type": "product"},
+      "ok": true, "reasons_include": ["Product Manager role", "fresher friendly"]
+    },
+    {
+      "name": "AI product manager is a PM role, not an AI engineer role",
+      "job": {"id": "a:x:9", "company_id": "x.ai", "title": "Product Manager, AI", "type": "full_time", "locations": ["Bengaluru"], "remote": "onsite", "remote_scope": "unknown", "skills": []},
+      "company": {"name": "X AI", "type": "product"},
+      "ok": false, "why_not_starts": "only if fresher-friendly"
+    },
+    {
+      "name": "onsite outside India is out",
+      "job": {"id": "a:x:10", "company_id": "x.ai", "title": "Software Engineer", "type": "full_time", "locations": ["San Francisco, CA"], "remote": "onsite", "remote_scope": "unknown", "skills": []},
+      "company": {"name": "X AI", "type": "product"},
+      "ok": false, "why_not_starts": "not in your locations"
+    },
+    {
+      "name": "another Indian city without pay: kept, with a gap",
+      "job": {"id": "a:x:11", "company_id": "x.ai", "title": "Software Engineer", "type": "full_time", "locations": ["Chennai, India"], "remote": "onsite", "remote_scope": "unknown", "skills": []},
+      "company": {"name": "X AI", "type": "product"},
+      "ok": true, "gaps_include": ["outside your cities; you'd move for 10 LPA+, pay not stated"]
+    },
+    {
+      "name": "another Indian city that pays under the relocation bar",
+      "job": {"id": "a:x:12", "company_id": "x.ai", "title": "Software Engineer", "type": "full_time", "locations": ["Chennai, India"], "remote": "onsite", "remote_scope": "unknown", "skills": [], "salary": {"min": 600000, "max": 800000, "currency": "INR", "interval": "year"}},
+      "company": {"name": "X AI", "type": "product"},
+      "ok": false, "why_not_starts": "outside your cities and pays under 10 LPA"
+    },
+    {
+      "name": "stated pay under the floor",
+      "job": {"id": "a:x:13", "company_id": "x.ai", "title": "Software Engineer", "type": "full_time", "locations": ["Hyderabad"], "remote": "onsite", "remote_scope": "unknown", "skills": [], "salary": {"min": 300000, "max": 500000, "currency": "INR", "interval": "year"}},
+      "company": {"name": "X AI", "type": "product"},
+      "ok": false, "why_not_starts": "pay under your floor"
+    },
+    {
+      "name": "great pay in dollars",
+      "job": {"id": "a:x:14", "company_id": "x.ai", "title": "Software Engineer", "type": "full_time", "locations": ["Worldwide"], "remote": "remote", "remote_scope": "global", "skills": [], "salary": {"min": 40000, "max": 60000, "currency": "USD", "interval": "year"}},
+      "company": {"name": "X AI", "type": "product"},
+      "ok": true, "reasons_include": ["pays 10 LPA+"]
+    },
+    {
+      "name": "a role outside the list is out",
+      "job": {"id": "a:x:15", "company_id": "x.ai", "title": "Legal Counsel", "type": "full_time", "locations": ["Bengaluru"], "remote": "onsite", "remote_scope": "unknown", "skills": []},
+      "company": {"name": "X AI", "type": "product"},
+      "ok": false, "why_not_starts": "not one of your roles"
+    },
+    {
+      "name": "remote limited to Europe",
+      "job": {"id": "a:x:16", "company_id": "x.ai", "title": "Solutions Engineer (EMEA)", "type": "full_time", "locations": ["Remote"], "remote": "remote", "remote_scope": "unknown", "skills": []},
+      "company": {"name": "X AI", "type": "product"},
+      "ok": false, "why_not_starts": "remote, emea only"
+    },
+    {
+      "name": "remote at an India-based company with no stated area",
+      "job": {"id": "a:x:17", "company_id": "x.ai", "title": "Founder's Office Associate", "type": "full_time", "locations": ["Remote"], "remote": "remote", "remote_scope": "unknown", "skills": []},
+      "company": {"name": "X AI", "type": "product", "location": "Bengaluru, Karnataka, India"},
+      "ok": true, "reasons_include": ["Founder's Office role"], "gaps_include": ["remote; company is in India, so India likely works"]
+    },
+    {
+      "name": "watchlist company gets a boost",
+      "job": {"id": "a:k:1", "company_id": "kitepay.in", "title": "Software Engineer", "type": "full_time", "locations": ["Hyderabad"], "remote": "onsite", "remote_scope": "unknown", "skills": []},
+      "company": {"name": "Kitepay", "type": "product"},
+      "ok": true, "reasons_include": ["on your watchlist"]
+    },
+    {
+      "name": "famous company is pushed down",
+      "job": {"id": "a:f:1", "company_id": "big.com", "title": "Software Engineer", "type": "full_time", "locations": ["Hyderabad"], "remote": "onsite", "remote_scope": "unknown", "skills": []},
+      "company": {"name": "Bigco", "type": "product", "famous": true},
+      "ok": true, "max_score": 52
+    },
+    {
+      "name": "contract roles are not wanted",
+      "job": {"id": "a:x:18", "company_id": "x.ai", "title": "Software Engineer (Contract)", "type": "contract", "locations": ["Hyderabad"], "remote": "onsite", "remote_scope": "unknown", "skills": []},
+      "company": {"name": "X AI", "type": "product"},
+      "ok": false, "why_not_starts": "not a type you want"
+    }
+  ]
+}

@@ -1,0 +1,169 @@
+# Hand-checked company facts used by pipeline/company_type.py.
+# Match is on the company name (case-insensitive, exact or "<name> <suffix>") or on its domain.
+# Only add a name when you are sure. Anything not listed here is classified from keyword
+# signals in its job posts, and stays "unknown" when the signals are weak.
+
+# IT services, outsourcing, consulting, staffing and agencies.
+service:
+  - Accenture
+  - Capgemini
+  - Cognizant
+  - Infosys
+  - Wipro
+  - TCS
+  - Tata Consultancy Services
+  - HCLTech
+  - HCL Technologies
+  - Tech Mahindra
+  - LTIMindtree
+  - Mindtree
+  - Larsen & Toubro Infotech
+  - L&T Technology Services
+  - Mphasis
+  - Persistent Systems
+  - Hexaware
+  - Zensar
+  - Coforge
+  - Birlasoft
+  - Cyient
+  - Sonata Software
+  - Happiest Minds
+  - Mastek
+  - NIIT Technologies
+  - KPIT
+  - Tata Elxsi
+  - Virtusa
+  - EPAM
+  - EPAM Systems
+  - Globant
+  - Endava
+  - Thoughtworks
+  - Publicis Sapient
+  - Deloitte
+  - PwC
+  - EY
+  - Ernst & Young
+  - KPMG
+  - McKinsey
+  - McKinsey & Company
+  - Boston Consulting Group
+  - BCG
+  - Bain & Company
+  - IBM Consulting
+  - DXC Technology
+  - NTT DATA
+  - Atos
+  - Genpact
+  - WNS
+  - Concentrix
+  - Teleperformance
+  - Turing
+  - Toptal
+  - Andela
+  - Crossover
+  - Quess
+  - Randstad
+  - Adecco
+  - Kforce
+  - Robert Half
+  - Hays
+  - TEKsystems
+  - Slalom
+  - Grid Dynamics
+  - SoftServe
+  - Luxoft
+  - Ness Digital Engineering
+  - Nagarro
+  - Sigmoid
+  - Tiger Analytics
+  - Fractal Analytics
+  - Mu Sigma
+  - LatentView
+  - Quantiphi
+  - GlobalLogic
+  - Movate
+  - Startek
+  - Sutherland
+  - Firstsource
+
+# Big, well-known names: their posts draw many applicants, and they are never "hidden".
+famous:
+  - Google
+  - Microsoft
+  - Amazon
+  - Meta
+  - Apple
+  - Netflix
+  - Nvidia
+  - OpenAI
+  - Anthropic
+  - Stripe
+  - Databricks
+  - Snowflake
+  - Figma
+  - Notion
+  - Airbnb
+  - Uber
+  - Lyft
+  - Coinbase
+  - Robinhood
+  - Ramp
+  - Brex
+  - Plaid
+  - Rippling
+  - Scale AI
+  - Discord
+  - Reddit
+  - Pinterest
+  - Dropbox
+  - Spotify
+  - Palantir
+  - Cloudflare
+  - Datadog
+  - Atlassian
+  - Canva
+  - Duolingo
+  - Perplexity
+  - Mistral AI
+  - Cohere
+  - xAI
+  - Vercel
+  - Supabase
+  - Linear
+  - Replit
+  - Anysphere
+  - Cursor
+  - Glean
+  - Harvey
+  - Mercor
+  - DoorDash
+  - Instacart
+  - Shopify
+  - Twilio
+  - GitLab
+  - HashiCorp
+  - MongoDB
+  - Elastic
+  - Okta
+  - Zscaler
+  - CrowdStrike
+  - Razorpay
+  - CRED
+  - Meesho
+  - Groww
+  - Zomato
+  - Swiggy
+  - Flipkart
+  - PhonePe
+  - Zepto
+  - Paytm
+  - Ola
+  - Freshworks
+  - Zoho
+  - Postman
+  - BrowserStack
+  - Myntra
+  - Nykaa
+  - Dream11
+  - Sarvam AI
+  - Krutrim

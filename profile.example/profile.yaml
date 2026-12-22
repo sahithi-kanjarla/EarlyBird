@@ -1,40 +1,56 @@
 # Example profile for a made-up person. Copy this folder to `profile/` (gitignored)
 # and replace everything with your own details. Nothing here is real.
+# The web app's Profile page can import and export this same file.
+# Lists can also be written as one string; pay can be "7 LPA", "INR 700000" or "$60k".
 
 name: Asha Example
 grad_year: 2026
 degree: B.Tech, Computer Science
+cgpa: 8.4
+home_city: Hyderabad
 
 locations:
-  preferred: [Hyderabad, Bengaluru]
-  open_to_relocate: true
+  preferred: [Remote, Hyderabad, Bengaluru]   # "Remote" means remote jobs count as local
+  open_to_relocate: [India]                   # true, false, or where you would move to
+  relocate_if_pay_at_least: "12 LPA"          # move only for this much (when pay is stated)
 
 remote:
   # "US remote" usually means US-only; prefer worldwide or India-friendly remote.
+  prefer: [global, india]    # ranked first, in this order
   accept: [global, india]
   reject: [us_only]
 
 roles:
-  primary: [Software Engineer, Backend Engineer]
-  also_fine: [Full Stack Engineer, ML Engineer]
+  primary: [Software Engineer, Backend Engineer, ML Engineer]
+  also_fine: [Full Stack Engineer, Solutions Engineer]
+  only_if_fresher_friendly: [Product Analyst]  # shown only when the post welcomes freshers
 
-types_wanted: [full_time, internship, new_grad]
+types_wanted: [full_time, new_grad, internship]
 
 dealbreakers:
-  company_type: [service]  # product companies only
-  keywords: [unpaid, "commission only"]
+  company_type: [service, consulting]          # IT services, outsourcing, agencies
+  role_keywords: [customer support, data entry, "commission only"]
+  experience_required_for: [Product Manager]   # skip these roles when they ask for years
 
-stage_preference: [seed, series_a, series_b]
-company_size: { max: 500 }
-pay_floor: { amount: 800000, currency: INR, interval: year }  # used only when salary is stated
+company_preferences:
+  product_only: true
+  stage_preference: [seed, series_a, series_b]
+  funding_signal: [raised in the last 12 months]
+  push_down: [big tech, viral or hyped startups]
+  best_fit_domains: [developer tools, "AI-native (LLMs, agents)", fintech]
+  skip_as_hidden: [Example Unicorn]           # never shown as a hidden startup
 
-skills:
-  # level: 1 (touched it) to 5 (expert). Be honest; tailoring never adds skills.
-  - { name: Python, level: 4 }
-  - { name: FastAPI, level: 3 }
-  - { name: React, level: 3 }
-  - { name: SQL, level: 3 }
-  - { name: Docker, level: 2 }
+pay_floor: "6 LPA"    # jobs that state lower pay are hidden; unstated pay is kept
+pay_great: "12 LPA"   # jobs at or above this get a boost
+
+skills: [Python, FastAPI, React, SQL, Docker, Git]   # plain names; tailoring never adds skills
+
+experience:
+  - Backend intern, Example Labs, May-Jul 2025
+
+links:
+  github: https://github.com/asha-example
+  linkedin: https://www.linkedin.com/in/asha-example
 
 incubators_to_track: [T-Hub, T-Works, WE Hub]
 

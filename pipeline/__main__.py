@@ -6,6 +6,7 @@ import argparse
 import json
 import sys
 from datetime import UTC, datetime
+from pathlib import Path
 
 from pipeline.config import CACHE_DIR, DATA_DIR, ROOT, VERSION, load_settings
 from pipeline.models import ALL_MODELS
@@ -162,6 +163,43 @@ def cmd_discover(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_match(args: argparse.Namespace) -> int:
+    """Rank data/jobs.json against profile/profile.yaml (local mode, PRD 6.6)."""
+    from pipeline.match import rank
+    from pipeline.profile import load_profile
+
+    profile, notes = load_profile(args.profile)
+    for note in notes:
+        print(f"profile: {note}")
+    if profile is None:
+        print(f"No profile at {args.profile}. Copy profile.example/ to profile/ first.")
+        return 1
+    if not FEED_FILE.exists():
+        print(f"No {FEED_FILE}. Run `python -m pipeline jobs` first.")
+        return 1
+    feed = json.loads(FEED_FILE.read_text(encoding="utf-8"))
+    now = datetime.fromisoformat(feed["generated_at"]) if args.at_feed_time else datetime.now(UTC)
+    ranked = rank(feed, profile, now)
+    kept = [(j, m) for j, m in ranked if m.ok]
+    print(f"{len(kept)} of {len(ranked)} jobs pass your filters. Top {args.top}:\n")
+    names = feed.get("companies", {})
+    for job, m in (ranked if args.all else kept)[: args.top]:
+        name = names.get(job["company_id"], {}).get("name", job["company_id"])
+        flag = "" if m.ok else f"  [out: {m.why_not}]"
+        print(f"{m.score:>3}  {job['title'][:58]:58} | {name[:22]:22}{flag}")
+        print(f"     {' · '.join(m.reasons[:5])}")
+        if m.gaps:
+            print(f"     {' · '.join(m.gaps[:3])}")
+    if args.why_out:
+        from collections import Counter
+
+        counts = Counter((m.why_not or "").split(" (")[0] for _, m in ranked if not m.ok)
+        print("\nFiltered out:")
+        for why, n in counts.most_common():
+            print(f"  {n:>5}  {why}")
+    return 0
+
+
 def cmd_check(args: argparse.Namespace) -> int:
     from pipeline import discover as d
     from pipeline.http import PoliteClient
@@ -220,6 +258,15 @@ def build_parser() -> argparse.ArgumentParser:
         "--save-every", type=int, default=200, help="save progress after every N checks"
     )
     cp.set_defaults(func=cmd_check)
+    mp = sub.add_parser("match", help="rank data/jobs.json against your profile")
+    mp.add_argument("--profile", type=Path, default=PROFILE_FILE)
+    mp.add_argument("--top", type=int, default=20)
+    mp.add_argument("--all", action="store_true", help="also list jobs your filters drop")
+    mp.add_argument("--why-out", action="store_true", help="count why jobs were dropped")
+    mp.add_argument(
+        "--at-feed-time", action="store_true", help="score freshness as of the feed's time"
+    )
+    mp.set_defaults(func=cmd_match)
     for name, phase in PLANNED.items():
         sub.add_parser(name, help=f"not built yet ({phase})").set_defaults(func=cmd_planned)
     return parser
