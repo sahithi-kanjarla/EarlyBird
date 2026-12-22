@@ -182,6 +182,8 @@ def classify(company: Company, texts: list[str]) -> TypeResult:
         service.insert(0, "name sounds like a services firm")
     if any(s.startswith("yc") for s in company.sources):
         product.insert(0, "Y Combinator company")
+    if SERVICE_NAME.search(company.name) and not product:
+        return TypeResult("service", service[0])
     if len(service) >= 2 and len(service) > len(product):
         return TypeResult("service", ", ".join(service[:2]))
     if product and (len(product) >= 2 or product[0] == "Y Combinator company") and not service:

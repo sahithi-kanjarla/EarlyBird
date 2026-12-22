@@ -16,7 +16,7 @@ from pipeline.posts import sources
 from pipeline.posts.budget import Budget
 from pipeline.posts.model import Post, RawPost
 from pipeline.posts.queries import build
-from pipeline.posts.read import DEFAULT_AGE, MAX_AGE, read
+from pipeline.posts.read import DEFAULT_AGE, MAX_AGE, company_in_link, is_service, read
 
 KEEP = 400
 CARRIED = {"tavily", "exa"}  # each run searches a few queries, so earlier finds are kept
@@ -113,6 +113,10 @@ def assemble(
         for p, fp in old
         if p.via in keep and now - p.posted_at <= MAX_AGE.get(p.site, DEFAULT_AGE)
     ]
+    # Rules learned since a post was found apply to it too.
+    for p, _fp in rows:
+        p.company = p.company or company_in_link(p.url)
+    rows = [(p, fp) for p, fp in rows if not (p.company and is_service(p.company))]
     for raw in raws:
         post, note = read(raw, now)
         if post is None:

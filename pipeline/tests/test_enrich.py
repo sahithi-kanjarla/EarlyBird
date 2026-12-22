@@ -64,6 +64,7 @@ def test_classify_hand_list_and_signals():
     prod = classify(company(), ["Our platform is used by 2M users. We are backed by Accel."])
     assert prod.type == "product"
     assert classify(company(sources=["yc:Winter 2024"]), []).type == "product"
+    assert classify(company("GeekSoft Consulting", "geeksoft.com"), []).type == "service"
     assert classify(company(), ["We are hiring."]).type == "unknown"
     # mixed signals stay unknown
     assert classify(company(), ["Our platform serves our clients"]).type == "unknown"

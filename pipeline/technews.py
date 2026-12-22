@@ -541,7 +541,8 @@ def page_description(page: str, title: str) -> str:
         if name in ("og:description", "description") and attrs.get("content"):
             found.setdefault(name, html.unescape(attrs["content"]))
     for name in ("og:description", "description"):
-        if text := clean_summary(found.get(name, ""), title):
+        text = clean_summary(found.get(name, ""), title)
+        if len(text.split()) >= 8:  # shorter ones are usually the site's motto
             return text
     return ""
 
