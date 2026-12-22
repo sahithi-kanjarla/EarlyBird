@@ -68,7 +68,8 @@ your own roles and cities replace the defaults.
 - **Dates.** LinkedIn and X put the time in the post's number, so the date is read from the
   address, exactly, with no request. A post with no date is dropped.
 - **Age.** 14 days; the Hacker News thread counts for its whole month.
-- **Dropped:** job seekers, staffing agencies and "for our client" posts, unpaid work, posts
+- **Dropped:** job seekers, staffing agencies, service companies and "for our client" posts,
+  closed roles, unpaid work, Hacker News comments with no company line, posts
   that ask for a fee, roles we don't cover, and posts tied to a place outside India. A remote
   post stays unless it names another region ("Remote (US)"); "Remote (US or India)" stays.
 - **Duplicates.** The same company and role is one row, wherever it was posted. With no

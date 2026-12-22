@@ -10,7 +10,9 @@ import hashlib
 import re
 from datetime import UTC, datetime, timedelta
 
+from pipeline.company_type import SERVICE_NAME, classify
 from pipeline.enrich import min_years, skills_in
+from pipeline.models import Company
 from pipeline.posts.dates import date_in_url
 from pipeline.posts.model import Post, RawPost
 from pipeline.region import INDIA
@@ -232,12 +234,39 @@ def company_in(text: str) -> str | None:
     return None
 
 
+_SLUG = re.compile(r"linkedin\.com/posts/[^/_]+_([\w-]+?)-(?:activity|share|ugcpost)-", re.I)
+
+
+def company_in_link(url: str) -> str | None:
+    """LinkedIn puts the post's first words in its address: "citi-is-hiring-...",
+    "...-at-quickhyre"."""
+    m = _SLUG.search(url)
+    if not m:
+        return None
+    words = m.group(1).lower()
+    found = re.match(r"((?:[a-z0-9]+-){0,2}[a-z0-9]+)-is-(?:now-|actively-)?hiring\b", words)
+    found = found or re.search(r"-at-([a-z0-9]+)$", words)
+    name = found.group(1).replace("-", " ") if found else ""
+    bad = set(name.split()) & (NOT_NAMES | {"client", "clients", "friend", "team", "scale"})
+    return name.title() if len(name) > 2 and not bad and not ROLE.search(name) else None
+
+
 def india_place(text: str) -> str | None:
     """ "Bengaluru" or "Hyderabad, Pune" or "India": the places in India a text names."""
     found = list(dict.fromkeys(m.group(0).title() for m in INDIA.finditer(text)))
     cities = [c for c in found if c != "India"]
     cities = list(dict.fromkeys("Bengaluru" if c == "Bangalore" else c for c in cities))
     return ", ".join(cities[:2]) or (found[0] if found else None)
+
+
+def is_service(name: str) -> bool:
+    """On the hand-checked list, or named like one ("... IT Solutions", "... Consulting")."""
+    if re.search(r"\bit (?:solutions|services)\b", name, re.I):
+        return True
+    plain = re.sub(r"[^a-z0-9]", "", name.lower()) or "x"
+    return classify(Company(id=f"{plain}.invalid", name=name), []).type == "service" or bool(
+        SERVICE_NAME.search(name)
+    )
 
 
 # ---------- the whole post ----------
@@ -326,7 +355,9 @@ def read(raw: RawPost, now: datetime) -> tuple[Post | None, str]:
         level = "fresher"
     else:
         level = "open"
-    company = company or company_in(whole)
+    company = company or company_in(whole) or company_in_link(raw.url)
+    if company and is_service(company):
+        return None, "service company"
     # Hacker News keeps the post number after "?"; elsewhere that part is only tracking.
     address = raw.url if raw.site == "hn" else raw.url.split("?")[0]
     post = Post(

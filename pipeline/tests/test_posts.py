@@ -120,6 +120,28 @@ def test_recorded_thread():
     assert got["Clio"] == "another region only"
 
 
+@pytest.mark.parametrize(
+    ("slug", "company"),
+    [
+        ("asha_citi-is-hiring-role-software-engineer", "Citi"),
+        ("asha_software-engineer-backend-at-quickhyre", "Quickhyre"),
+        ("asha_we-is-hiring", None),
+        ("asha_founding-engineer", None),
+    ],
+)
+def test_company_from_the_link(slug, company):
+    raw = li("Hiring: Software Engineer, India. Apply below.")
+    raw.url = li_url(NOW - timedelta(hours=1), slug)
+    assert read(raw, NOW)[0].company == company
+
+
+def test_service_firms_are_dropped():
+    for name in ("Sadhana IT Solutions", "Infosys", "Acme Consulting"):
+        assert read(li(f"{name} is hiring a Software Engineer in Pune"), NOW)[1] == (
+            "service company"
+        )
+
+
 def test_closed_posts_are_dropped():
     text = "Acme | Software Engineer | Remote (Worldwide)<p>This position has been filled."
     assert read(hn(text), NOW) == (None, "closed")
