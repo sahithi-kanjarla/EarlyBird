@@ -295,3 +295,9 @@ def test_board_patterns_for_new_systems():
         ("workable", "sakana-ai"),
         ("recruitee", "bunq"),
     }
+
+
+def test_hosted_hiring_systems_are_never_a_company_website():
+    with client() as c:
+        assert d.careers_page_with_jobs(c, "https://axmed.teamtailor.com", NOW) is None
+    assert d._ignored("axmed.teamtailor.com") and d._ignored("lobox.com")

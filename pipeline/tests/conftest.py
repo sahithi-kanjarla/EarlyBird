@@ -14,7 +14,15 @@ from pipeline.http import PoliteClient
 
 FIX = Path(__file__).parent / "fixtures"
 # Recorded careers pages (JSON-LD fallback): host -> {path: fixture file}.
-CAREERS_PAGES: dict[str, dict[str, str]] = {}
+CAREERS_PAGES: dict[str, dict[str, str]] = {
+    "railway.com": {
+        "/careers": "railway.careers.html",
+        "/careers/infra-platform": "railway.infra-platform.html",
+        "/careers/full-stack": "railway.full-stack.html",
+        "/careers/developer-relations": "railway.developer-relations.html",
+    },
+    "lobox.com": {"/jobs/job-details/agent": "lobox.agent.html"},
+}
 
 
 def _read(path: Path) -> str:

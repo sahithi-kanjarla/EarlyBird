@@ -146,3 +146,56 @@ def test_day_time_is_noon_utc_and_never_in_the_future():
     early = datetime(2026, 12, 21, 3, 0, tzinfo=UTC)
     assert day_time("2026-12-21", early) == early
     assert day_time("", NOW) is None and day_time("soon", NOW) is None
+
+
+def test_careers_page_reads_jobposting_from_job_pages(client):
+    c = Company(
+        id="railway.com",
+        name="Railway",
+        ats="careers_page",
+        ats_slug="railway.com/careers",
+        ats_linked=True,
+    )
+    res = FETCHERS["careers_page"](client, c, NOW, set())
+    # 17 job links on the page; three are recorded, the rest answer 404 and are skipped
+    assert res.status == "ok" and len(res.jobs) == 3
+    job = next(j for j in res.jobs if j.apply_url.path == "/careers/infra-platform")
+    assert job.title == "Senior Infra Engineer: Platform"
+    assert job.id.startswith("careers_page:railway.com/careers:")
+    assert job.remote == "remote" and job.type == "full_time"
+    assert job.posted_at == datetime(2022, 5, 26, 9, 48, tzinfo=UTC)
+    from pipeline.verify import verify
+
+    checked = verify(job, c)
+    assert checked.verified and checked.verify_reasons[0] == "From Railway's own careers page"
+
+
+def test_careers_page_skips_other_employers_jobs(client):
+    """Lobox is a jobs platform: its posting names another employer, so it is not Lobox's."""
+    c = Company(
+        id="lobox.com",
+        name="Lobox",
+        ats="careers_page",
+        ats_slug="lobox.com/jobs/job-details/agent",
+    )
+    res = FETCHERS["careers_page"](client, c, NOW, set())
+    assert res.status == "empty" and not res.jobs
+
+
+def test_postings_in_handles_graph_lists_and_broken_blocks():
+    from pipeline.fetchers.jsonld import own_posting, postings_in
+
+    page = (
+        '<script type="application/ld+json">{"@graph": [{"@type": "Organization"},'
+        ' {"@type": "JobPosting", "title": "A"}]}</script>'
+        '<script type="application/ld+json">[{"@type": "ItemList", "itemListElement":'
+        ' [{"item": {"@type": ["JobPosting"], "title": "B"}}]}]</script>'
+        '<script type="application/ld+json">{broken</script>'
+    )
+    assert [p["title"] for p in postings_in(page)] == ["A", "B"]
+    acme = Company(id="acme.com", name="Acme Labs")
+    assert own_posting(
+        {"hiringOrganization": {"name": "Other Co", "url": "https://jobs.acme.com"}}, acme
+    )
+    assert own_posting({"hiringOrganization": "ACME Labs Inc"}, acme)
+    assert not own_posting({"hiringOrganization": {"name": "Pizza Hut"}}, acme)

@@ -11,7 +11,10 @@ discovery and again by `verify`), so this never reads a job board.
    careers path or containing job/position/opening/vacancy), up to MAX_LINKS, each read
    for its own JobPosting. Pages go through the ETag cache, so unchanged ones are cheap.
 
-Postings whose `validThrough` has passed are skipped.
+Postings whose `validThrough` has passed are skipped, and so are postings whose
+`hiringOrganization` is someone else (a page that lists other employers' jobs is a job
+board, not a careers page): the employer must have the company's domain in its `url` /
+`sameAs`, or a name that matches the company.
 """
 
 from __future__ import annotations
@@ -161,6 +164,35 @@ def parse_job(raw: dict, company: Company, slug: str, now: datetime, url: str) -
     )
 
 
+def _plain(text: str) -> str:
+    return re.sub(r"[^a-z0-9]", "", text.lower())
+
+
+def own_posting(raw: dict, company: Company) -> bool:
+    """Is the posting's employer the company itself? A posting that names no employer is
+    taken as the site's own."""
+    org = raw.get("hiringOrganization")
+    if not org:
+        return True
+    if not isinstance(org, dict):
+        org = {"name": str(org)}
+    home = company.id.lower()
+    for key in ("url", "sameAs"):
+        links = org.get(key)
+        for link in links if isinstance(links, list) else [links]:
+            parts = urlparse(str(link or ""))
+            host = parts.netloc.lower().removeprefix("www.")
+            # The employer's homepage on the company's domain. A deeper path there
+            # (lobox.com/<employer>) is a profile on a platform that hosts other employers.
+            own = host == home or host.endswith("." + home)
+            if own and parts.path.strip("/") == "":
+                return True
+    name = _plain(str(org.get("name") or ""))
+    label = _plain(home.split(".")[0])
+    names = {label, _plain(company.name)} - {""}
+    return bool(name) and any(n in name or name in n for n in names)
+
+
 def _live(raw: dict, now: datetime) -> bool:
     until = _when(raw.get("validThrough"), now) if raw.get("validThrough") else None
     return bool(raw.get("title")) and (until is None or until >= now.replace(hour=0, minute=0))
@@ -203,7 +235,7 @@ def read(client: PoliteClient, company: Company, now: datetime, max_links: int =
                     found += [(raw, link) for raw in postings_in(page.text)]
         jobs = {}
         for raw, where in found:
-            if _live(raw, now):
+            if _live(raw, now) and own_posting(raw, company):
                 job = parse_job(raw, company, slug, now, where)
                 jobs.setdefault(job.id, job)
         if not jobs:

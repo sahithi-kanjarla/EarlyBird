@@ -152,6 +152,26 @@ def record_recruitee(client: httpx.Client, slug: str) -> None:
     save(FIXTURES / "recruitee" / f"{slug}.json", {**data, "offers": offers})
 
 
+# JSON-LD careers pages: fixture file -> page. Railway lists jobs on /careers and puts a
+# JobPosting on each job page; Lobox is a jobs platform whose posting names another
+# employer (the fetcher must skip it).
+CAREERS_PAGES = {
+    "railway.careers.html": "https://railway.com/careers",
+    "railway.infra-platform.html": "https://railway.com/careers/infra-platform",
+    "railway.full-stack.html": "https://railway.com/careers/full-stack",
+    "railway.developer-relations.html": "https://railway.com/careers/developer-relations",
+    "lobox.agent.html": "https://lobox.com/jobs/job-details/agent",
+}
+
+
+def record_careers_page(client: httpx.Client) -> None:
+    for name, url in CAREERS_PAGES.items():
+        path = FIXTURES / "careers_page" / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(get(client, url).text, encoding="utf-8", newline="\n")
+        print(f"  wrote careers_page/{name}")
+
+
 def record_edge_cases(client: httpx.Client) -> None:
     """Unknown slugs (404) and an empty board, so fetchers can be tested on them."""
     cases = {
@@ -179,6 +199,12 @@ def main() -> None:
         "recruitee": record_recruitee,
     }
     only = set(sys.argv[1:]) or set(recorders)
+    if "careers_page" in only:
+        only.discard("careers_page")
+        with httpx.Client(headers={"User-Agent": settings.user_agent}, timeout=60) as client:
+            record_careers_page(client)
+        if not only:
+            return
     agent = {"User-Agent": settings.user_agent}
     with httpx.Client(headers=agent, timeout=60, follow_redirects=True) as client:
         for ats, slugs in COMPANIES.items():

@@ -351,10 +351,32 @@ IGNORED_DOMAINS = {
     "lever.co",
     "ashbyhq.com",
     "keka.com",
+    # Hosted hiring systems and job platforms: never a company's own website.
     "workable.com",
     "recruitee.com",
     "smartrecruiters.com",
     "myworkdayjobs.com",
+    "teamtailor.com",
+    "personio.de",
+    "personio.com",
+    "breezy.hr",
+    "bamboohr.com",
+    "jobvite.com",
+    "icims.com",
+    "zohorecruit.com",
+    "zohorecruit.in",
+    "freshteam.com",
+    "applytojob.com",
+    "jazzhr.com",
+    "pinpointhq.com",
+    "homerun.co",
+    "join.com",
+    "rippling.com",
+    "darwinbox.in",
+    "lobox.com",
+    "opentrain.ai",
+    "upwork.com",
+    "fiverr.com",
     "crunchbase.com",
     "techcrunch.com",
     "forbes.com",
@@ -548,6 +570,8 @@ def careers_page_with_jobs(client: PoliteClient, website: str, now: datetime) ->
     with schema.org JobPosting data, as a `careers_page` slug (`acme.com/careers`), or
     None. Only pages on the company's own domain count."""
     home = registrable(domain_of(website))
+    if _ignored(home):
+        return None  # a hiring system or job platform, not the company's own site
     root = f"https://{domain_of(website)}"
     tries = [f"{root}/careers", f"{root}/jobs"]
     try:
@@ -560,7 +584,7 @@ def careers_page_with_jobs(client: PoliteClient, website: str, now: datetime) ->
         if not url.startswith("https://") or registrable(domain_of(url)) != home:
             continue
         slug = url.split("://", 1)[1].split("?")[0].rstrip("/")
-        probe = Company(id=PLACEHOLDER_ID, name=home, ats="careers_page", ats_slug=slug)
+        probe = Company(id=home, name=home, ats="careers_page", ats_slug=slug)
         if jsonld.read(client, probe, now, CAREERS_PAGE_LINKS).status == "ok":
             return slug
     return None
