@@ -38,7 +38,9 @@ RETRY = timedelta(days=14)
 SHARED = 3  # the same picture on this many sites is a website builder's default icon
 HOSTED = re.compile(
     r"(?:keka\.com|recruitee\.com|freshteam\.com|zohorecruit\.(?:com|in|eu)|workable\.com|"
-    r"greenhouse\.io|lever\.co|ashbyhq\.com|notion\.site|github\.io)$"
+    r"greenhouse\.io|lever\.co|ashbyhq\.com|notion\.site|github\.io|"
+    # Ids like "acme.greenhouse": a job board whose company website is not known.
+    r"\.(?:greenhouse|lever|ashby|keka|workable|recruitee|freshteam|zoho_recruit|zoho))$"
 )
 
 
