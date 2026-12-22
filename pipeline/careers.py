@@ -77,6 +77,7 @@ class Visit:
     pages: dict[str, str] = field(default_factory=dict)  # address -> html, in reading order
     boards: Counter[tuple[str, str]] = field(default_factory=Counter)
     problem: str = ""  # why the homepage could not be read
+    shell: bool = False  # /careers answers, but with the same empty page as the homepage
 
     @property
     def careers(self) -> dict[str, str]:
@@ -147,7 +148,9 @@ def visit(client: PoliteClient, website: str, max_pages: int = MAX_PAGES) -> Vis
                 v.problem = f"HTTP {page.status}"
             continue
         if page.text in v.pages.values():
-            continue  # an app that answers every address with the same shell
+            # an app that answers every address with the same shell, drawn by JavaScript
+            v.shell = v.shell or bool(joblist.CAREERS_URL.search(_tail(url)))
+            continue
         v.pages[url] = page.text
         v.boards.update(boards_in(page.text))
         if v.boards:
@@ -186,7 +189,7 @@ def find(
             return Found(ats, slug)
     careers = v.careers
     if not careers:
-        return Found(note=v.problem or "no careers page")
+        return Found(note=v.problem or ("needs JavaScript" if v.shell else "no careers page"))
     home = main_domain(domain_of(website))
     why = ""
     for url, page in careers.items():

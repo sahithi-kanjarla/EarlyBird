@@ -157,7 +157,7 @@ def test_find_prefers_a_hiring_system_then_a_list_and_says_why_not():
         "careers page, says no openings"
     )
     shell = "<div id=root></div>"  # an app that answers every address the same way
-    assert found({"/": shell, "/careers": shell, "/jobs": shell}).note == "no careers page"
+    assert found({"/": shell, "/careers": shell, "/jobs": shell}).note == "needs JavaScript"
 
 
 def test_new_titles_are_flagged_and_a_redesign_closes_nothing():

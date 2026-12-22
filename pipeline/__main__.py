@@ -605,6 +605,7 @@ def cmd_check(args: argparse.Namespace) -> int:
         print("\n".join(f"  {line}" for line in report.lists))
     if report.why_none:
         print("Websites with no board we can read: " + _counts(report.why_none))
+        print("Boards on systems we do not read: " + ", ".join(sorted(report.unread)))
     print(f"Checked {report.checked} leads: {dict(report.statuses)}")
     print(
         f"Added {report.verified + report.unverified} companies "

@@ -866,6 +866,7 @@ class CheckReport:
     tagged: int = 0  # listed companies newly marked as YC companies
     by_ats: Counter[str] = field(default_factory=Counter)  # companies added, by system
     lists: list[str] = field(default_factory=list)  # plain job lists accepted, for a hand check
+    unread: list[str] = field(default_factory=list)  # boards on systems we cannot read
     why_none: Counter[str] = field(default_factory=Counter)  # websites with no board: why
     results: dict[str, Counter[str]] = field(default_factory=dict)  # by system, then result
     examples: dict[str, list[str]] = field(default_factory=dict)  # "keka empty" -> a few slugs
@@ -1010,6 +1011,8 @@ def run_check(
                 report.statuses[r.lead.status] += 1
                 if r.lead.status == "no_board" and r.lead.note:
                     uses = r.lead.note.removeprefix("uses ")
+                    if uses != r.lead.note:
+                        report.unread += uses.split(", ")
                     for why in uses.split(", ") if uses != r.lead.note else [uses]:
                         report.why_none[why.split(":")[0]] += 1
                 report.results.setdefault(r.lead.ats, Counter())[r.lead.status] += 1
