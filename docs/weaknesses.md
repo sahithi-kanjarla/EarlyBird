@@ -11,12 +11,16 @@ have in mind. Tick items off here as they are done.
   `pipeline/fetchers/base.py` from the full text, once the coverage branch has merged.
 - [ ] **Remote scope is often unknown.** Most US "Remote" posts do not say US-only; they
   are kept with a gap. Company location helps only when known.
-- [ ] **Company stage and size are known only for YC companies.** Could borrow funding
-  stage and team size from `data/startups.json` for companies that appear there.
-- [ ] **Product vs service is `unknown` for many companies** (by design), so
-  `product_only` cannot drop service firms we cannot recognise. Grow
-  `data/company_signals.yaml`.
-- [ ] Currency rates in `data/match_rules.json` are rough fixed numbers.
+- [x] **Company stage and size were known only for YC companies.** They are now also taken from
+  `data/startups.json`. Companies in neither list still have none.
+- [ ] **Product vs service is `unknown` for many companies** (by design). Every company in the
+  India feed was read by hand on 2026-12-22 and 28 service firms were added, among them
+  Weekday, a recruiter with 99 jobs "for its clients". New companies still need the same look.
+- [x] **"Indiana" was read as India**, so US jobs showed up as open to India. Fixed.
+- [x] **Test, Salesforce/SAP, hardware, sales-engineer and video-editor roles counted as
+  software or AI roles.** They are now roles of their own (`data/match_rules.json`).
+- [ ] Currency rates in `data/match_rules.json` are rough fixed numbers. Low priority: they
+  matter only for a job whose stated foreign pay is close to your floor.
 - [ ] LinkedIn/X search links follow today's URL format; if LinkedIn changes it, the
   link still opens a search but loses the "latest / 24h" filter.
 
@@ -59,24 +63,29 @@ have in mind. Tick items off here as they are done.
   or add other organisers with open pages.
 - [ ] **Good first issues come from a fixed list of 10 projects.** Fix: build the list from
   the user's skills, or from GSoC's accepted organisations once they are announced (Feb).
-- [ ] **News ranking is simple** (freshness + HN points + topic). It doesn't read the
-  user's profile beyond topics, and Indian startup news can crowd out world tech news.
-- [ ] **Feed summaries can be cut mid-thought**: some feeds (YourStory) end their own text
-  with "...". An LLM fixes this when set.
+- [x] **News ranking was simple and Indian startup news crowded out the rest.** Rebuilt: AI
+  releases first, more sources, stories merged, 7 days grouped by day.
+- [x] **Feed summaries could be cut mid-thought.** Only whole sentences are shown now.
+- [ ] **News kinds are read by rules**, so a story can land under the wrong label. Without an AI
+  key, headlines are the publisher's own, and some stories have no summary.
+- [ ] **Anthropic has no feed.** Its news page is read instead; if the layout changes, the run
+  says "Anthropic: read but no items found".
 - [ ] **The MLH season URL is worked out from the date** (the season starting in July is
   next year's). If MLH renames its pages, the run reports "MLH: HTTP 404".
 
 ## Phase 7: Resume tailoring
 
+- [x] **Tailor on the site needed an AI key.** It now works without one.
 - [ ] **Rules-only mode doesn't reword.** It picks, orders and trims your own bullets, so
   the job's exact phrases appear only when your bullets already use them. An AI key
   fixes this, under the fact check.
 - [ ] **The summary is chosen from your `summaries:` list**, not written fresh, unless an
   AI is set. Write 3-5 pitches for the role types you apply to.
-- [ ] **Bring-your-own-key works from the saved snippet** unless you paste the full job
+- [ ] **Tailoring on the site works from the saved snippet** unless you paste the full job
   description (the browser can't fetch hiring systems because of CORS).
-- [ ] **No PDF or one-page check in the browser.** Overleaf shows it; the AI is asked to
-  keep it short (at most 4 projects, 4 bullets each).
+- [ ] **No PDF in the browser.** Without AI, the page length is estimated and weaker lines are
+  left out. The estimate matched pdflatex on 18 test resumes, but other fonts or margins
+  differ, so check in Overleaf. The AI mode has no estimate.
 - [ ] **Must-have detection depends on headings** like "Requirements" or "What you'll
   need". Jobs without headings use the most-named skills as must-haves.
 - [ ] **Non-English job descriptions** (one Korean job in the feed) match only the
@@ -104,9 +113,9 @@ have in mind. Tick items off here as they are done.
 - [ ] **Browser notifications only work with the site open**; there's no push service.
 - [ ] **Not tested with a real Telegram bot here** (no token in this cloud). Sending and
   `--setup` are tested against Telegram's documented responses.
-- [ ] **A failed Telegram send is not retried** until a job is new again. The step logs
-  the error, and the job isn't marked as sent, so the next hour tries again while it is
-  still within 2 hours.
+- [x] **A failed Telegram send was not retried** once the job was over 2 hours old. It is now
+  retried every run for a day.
+- [x] **Alerts called every job "remote".** Fixed.
 
 ## Phase 9: Gmail tracking
 
@@ -127,3 +136,21 @@ have in mind. Tick items off here as they are done.
   the script is your own copy, not a published app.
 - [ ] **The tracker still lives in one browser.** Each browser that has the link applies
   the same emails, so phone and laptop agree on stages from email, but not on manual moves.
+
+## Hiring posts
+
+- [x] **Tavily works with a real key** (first run 2026-12-22: 22 LinkedIn posts read, 15 kept).
+- [ ] **Exa and Reddit are untested with real keys.** They follow each API's documented shape.
+- [ ] **Exa is off, although its key is set**: its public terms do not allow showing results without its
+  written OK.
+- [ ] **Reddit may refuse a key.** New API apps need Reddit's approval.
+- [ ] **Search engines see only some public posts**, often hours or days late, so this is not
+  every LinkedIn or X hiring post. The one-click searches on the page cover the rest.
+- [ ] **Company and role are read by rules**, so some rows say "Company named in the post".
+
+## Company logos
+
+- [ ] **Some companies have no usable icon** (blocked by robots.txt, too small, or drawn only
+  with JavaScript). They keep the initials.
+- [ ] **A site icon is not always the full logo**; it is the small mark the company chose for
+  browser tabs and phone screens.

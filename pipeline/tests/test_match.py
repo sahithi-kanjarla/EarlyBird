@@ -45,3 +45,19 @@ def test_rank_puts_kept_jobs_first():
     assert oks == sorted(oks, reverse=True)
     kept = [m.score for _, m in ranked if m.ok]
     assert kept == sorted(kept, reverse=True)
+
+
+def test_startup_facts_fill_only_what_is_missing():
+    from pipeline.match import add_startup_facts
+
+    companies = {"a.com": {"name": "A"}, "b.com": {"name": "B", "stage": "Growth"}}
+    startups = [
+        {"id": "a.com", "stage": "seed", "team_size": 9},
+        {"id": "b.com", "stage": "seed"},
+        {"id": "c.com", "stage": "seed"},
+    ]
+    add_startup_facts(companies, startups)
+    assert companies == {
+        "a.com": {"name": "A", "stage": "seed", "team_size": 9},
+        "b.com": {"name": "B", "stage": "Growth"},
+    }

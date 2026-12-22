@@ -1,12 +1,14 @@
-import { ArrowRight, Briefcase, CalendarClock, Globe2, MailCheck, MapPin, Rocket, Sunrise } from 'lucide-react'
+import { CompanyLogo } from '../components/CompanyLogo'
+import { ArrowRight, Briefcase, CalendarClock, Globe2, MailCheck, MapPin, Sunrise } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 import { InboxCard } from '../components/InboxCard'
 import { JobRow } from '../components/JobRow'
 import { PageHeader } from '../components/Page'
-import { Card, CardHeader, CompanyAvatar, Segmented } from '../components/ui'
+import { Card, CardHeader, Segmented } from '../components/ui'
 import { cx } from '../lib/cx'
 import { DEFAULT_FILTERS, filterJobs } from '../lib/filter'
 import { isFresh, sinceLabel } from '../lib/fresh'
+import { topNews } from '../lib/news'
 import { closingSoon, CLOSING_DAYS, daysLeft, farAway, nextDate, rankOpportunities, shortDate, statusAt } from '../lib/opportunities'
 import { keepMatches, sortJobs } from '../lib/rank'
 import { applyProfile, isHiring, money, rankStartups, STAGE_LABEL } from '../lib/startups'
@@ -199,7 +201,7 @@ function TechToday({ news, now }: Pick<PageProps, 'news' | 'now'>) {
     <Card>
       <CardHeader
         title="Tech today"
-        sub={news.sample ? 'Sample data' : 'Top headlines, one line each'}
+        sub={news.sample ? 'Sample data' : 'The biggest stories, AI first'}
         action={
           <a href="#/news" className="text-[13px] font-semibold text-brand hover:underline">
             See all
@@ -207,7 +209,7 @@ function TechToday({ news, now }: Pick<PageProps, 'news' | 'now'>) {
         }
       />
       <ol className="pb-2">
-        {news.data.items.slice(0, 8).map((it) => (
+        {topNews(news.data.items, now, 8).map((it) => (
           <NewsRow key={it.id} it={it} now={now} compact />
         ))}
       </ol>
@@ -243,9 +245,7 @@ function HiddenStartups({ startups, profile }: Pick<PageProps, 'startups' | 'pro
         {top.map((s) => (
           <li key={s.id}>
             <a href="#/startups" className="flex items-start gap-3 rounded-lg px-3 py-2 hover:bg-subtle">
-              <span className="grid size-7 shrink-0 place-items-center rounded-lg bg-fresh-soft text-fresh-ink">
-                <Rocket className="size-4" aria-hidden />
-              </span>
+              <CompanyLogo id={s.id.includes('.') ? s.id : undefined} name={s.name} size="sm" />
               <span className="min-w-0 flex-1">
                 <span className="block truncate text-sm font-medium text-ink-2">{s.name}</span>
                 <span className="block truncate text-xs text-muted">
@@ -365,7 +365,7 @@ export function Today({ feed, now, saved, hidden, openJob, profile, scored, star
               {companies.map((c) => (
                 <li key={c.id}>
                   <a href={jobsHref({ hours: 48, query: c.name })} className="flex items-center gap-3 rounded-lg px-3 py-2 hover:bg-subtle">
-                    <CompanyAvatar id={c.id} name={c.name} size="sm" />
+                    <CompanyLogo id={c.id} name={c.name} size="sm" />
                     <span className="flex-1 truncate text-sm font-medium text-ink-2">{c.name}</span>
                     <span className="text-sm font-semibold text-ink tabular-nums">{c.count}</span>
                   </a>

@@ -26,6 +26,8 @@ export interface Tracked {
   applied_at?: string
   followed_up_at?: string
   note?: string
+  /** Next steps ticked off, as "stage:step number". */
+  done?: string[]
   /** Hiring emails about this application (Phase 9), oldest first. */
   history?: { stage: string; at: string; link: string; subject: string }[]
 }
@@ -62,6 +64,16 @@ export interface JobSnapshot {
   company: string
   apply_url: string
   location?: string
+}
+
+/** What to do next at each stage. Short on purpose. */
+export const NEXT_STEPS: Record<Stage, string[]> = {
+  saved: ['Tailor your resume', 'Look for someone on the team to write to'],
+  applied: ['Send a short note to the founder or hiring manager', 'Follow up if you hear nothing'],
+  screening: ['Read what the company does and its latest news', 'Prepare a one-minute introduction', 'Have your pay range ready'],
+  interview: ['Practise explaining two projects', 'Go over the skills the job names', 'Prepare three questions for them', 'Send a thank-you note after'],
+  offer: ['Ask for the offer in writing', 'Check pay, notice period and any bond', 'Reply by the date they gave'],
+  rejected: ['Ask politely for feedback', 'Note what to do better next time'],
 }
 
 const KEY = 'jobscoop:tracker'
@@ -123,6 +135,25 @@ export function move(t: TrackerData, id: string, stage: Stage, now: Date, snapsh
 export function setNote(t: TrackerData, id: string, note: string): TrackerData {
   const it = t.items[id]
   return it ? { ...t, items: { ...t.items, [id]: { ...it, note } } } : t
+}
+
+export function toggleStep(t: TrackerData, id: string, step: number): TrackerData {
+  const it = t.items[id]
+  if (!it) return t
+  const key = `${it.stage}:${step}`
+  const done = it.done?.includes(key) ? it.done.filter((x) => x !== key) : [...(it.done ?? []), key]
+  return { ...t, items: { ...t.items, [id]: { ...it, done } } }
+}
+
+/** Applications sent, how many in the last 7 days, and how many got past "applied".
+ *  A rejection counts as an answer. */
+export function progress(t: TrackerData, now: Date): { sent: number; week: number; answered: number } {
+  const sent = Object.values(t.items).filter((it) => it.applied_at)
+  return {
+    sent: sent.length,
+    week: sent.filter((it) => now.getTime() - new Date(it.applied_at!).getTime() < 7 * DAY).length,
+    answered: sent.filter((it) => it.stage !== 'applied' && it.stage !== 'saved').length,
+  }
 }
 
 export function markFollowedUp(t: TrackerData, id: string, now: Date): TrackerData {

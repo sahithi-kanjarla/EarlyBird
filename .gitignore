@@ -36,3 +36,5 @@ data/state/
 data/startups.json
 data/opportunities.json
 data/news.json
+data/posts.json
+data/logos.json

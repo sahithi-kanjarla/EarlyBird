@@ -10,7 +10,7 @@ from dataclasses import dataclass, field
 
 from pipeline.rules import Rules, load_rules
 from pipeline.tailor.bank import Achievement, Bank, Entry
-from pipeline.tailor.jd import JD, skill_pattern
+from pipeline.tailor.jd import JD, skill_pattern, term_pattern
 
 STOP = {  # fmt: skip
     "about",
@@ -121,7 +121,7 @@ def entry_score(e: Entry, jd: JD, rules: Rules) -> tuple[float, list[str]]:
     score = sum(jd.skills[k] for k in matched)
     for fit in e.fits:
         if jd.mentions(fit):
-            score += 4 if re.search(re.escape(fit), jd.title, re.I) else 2
+            score += 4 if term_pattern(fit).search(jd.title) else 2
     return round(score, 2), matched
 
 
@@ -171,9 +171,7 @@ def pick_skills(
 
 def pick_summary(bank: Bank, jd: JD) -> str:
     def fit(p) -> float:
-        return sum(
-            2 if re.search(re.escape(f), jd.title, re.I) else 1 for f in p.fits if jd.mentions(f)
-        )
+        return sum(2 if term_pattern(f).search(jd.title) else 1 for f in p.fits if jd.mentions(f))
 
     best = max(bank.summaries, key=fit, default=None)
     return (

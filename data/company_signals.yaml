@@ -78,6 +78,36 @@ service:
   - Tiger Analytics
   - Fractal Analytics
   - Mu Sigma
+  # Added 2026-12-22 after reading every company in the India feed. Weekday recruits for its
+  # clients; the rest sell services, consulting or agency work.
+  - Weekday
+  - Beyondsoft
+  - Brillio
+  - Cprime
+  - Codal
+  - Lingaro
+  - NeuraFlash
+  - Orion Innovation
+  - Playpower Labs
+  - Roboyo
+  - Rojo Integrations
+  - TELUS Digital
+  - Welo Global
+  - Westernacher Consulting
+  - WPP Media
+  - Burson
+  - Landor
+  - Monks
+  - Brandtech+
+  - Massive Rocket
+  - Smart Working Solutions
+  - Phizenix
+  - Growetalents
+  - Cleartelligence
+  - Riveron
+  - ClearView Healthcare Partners
+  - ArchLynk
+  - Delta Capita
   - LatentView
   - Quantiphi
   - GlobalLogic

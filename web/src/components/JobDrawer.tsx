@@ -1,3 +1,4 @@
+import { CompanyLogo } from './CompanyLogo'
 import { ArrowUpRight, BadgeCheck, Bookmark, Check, EyeOff, ShieldAlert, TriangleAlert, Wand2, X } from 'lucide-react'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { useJobDetails } from '../lib/details'
@@ -5,11 +6,12 @@ import { shownTime } from '../lib/fresh'
 import { TYPE_LABEL, salaryText, workMode } from '../lib/labels'
 import type { CompanyInfo, Job } from '../types'
 import { LEVEL_LABEL } from '../lib/competition'
+import { canonSkill } from '../lib/match'
 import type { Scored } from '../lib/rank'
 import { AgeLabel } from './JobRow'
 import { CompBadge, MatchPill } from './MatchInfo'
 import { TailorPanel } from './TailorPanel'
-import { Badge, CompanyAvatar, FreshBar } from './ui'
+import { Badge, FreshBar } from './ui'
 import { cx } from '../lib/cx'
 
 interface Props {
@@ -21,6 +23,7 @@ interface Props {
   onHide?: () => void
   onClose: () => void
   scored?: Scored
+  skills?: string[] // from the profile
 }
 
 const TYPE_TEXT = { product: 'Product company', service: 'Service company', unknown: 'Product or service: not known yet' }
@@ -62,6 +65,30 @@ function Fit({ scored, company }: { scored: Scored; company?: CompanyInfo }) {
   )
 }
 
+/** Every skill the job names, split into yours and the ones to learn or address. */
+function Skills({ job, mine }: { job: Job; mine?: string[] }) {
+  const named = [...new Set(job.skills ?? [])]
+  if (!named.length) return null
+  const have = new Set((mine ?? []).map((s) => canonSkill(s)))
+  return (
+    <section className="mt-6">
+      <h3 className="text-sm font-semibold text-ink">
+        Skills it names {!!mine?.length && <span className="font-normal text-muted">· you have {named.filter((s) => have.has(s)).length} of {named.length}</span>}
+      </h3>
+      <ul className="mt-2 flex flex-wrap gap-1.5">
+        {named.map((s) => (
+          <li key={s}>
+            <Badge tone={have.has(s) ? 'plain' : 'outline'}>
+              {have.has(s) && <Check className="size-3.5" aria-label="You have" />}
+              {s}
+            </Badge>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )
+}
+
 function Fact({ label, children }: { label: string; children: ReactNode }) {
   return (
     <div>
@@ -72,7 +99,7 @@ function Fact({ label, children }: { label: string; children: ReactNode }) {
 }
 
 /** Full details of one job in a panel that slides in from the right. */
-export function JobDrawer({ job, company, now, saved, onSave, onHide, onClose, scored }: Props) {
+export function JobDrawer({ job, company, now, saved, onSave, onHide, onClose, scored, skills }: Props) {
   const details = useJobDetails(job)
   const closeRef = useRef<HTMLButtonElement>(null)
   const [tailoring, setTailoring] = useState(false)
@@ -104,7 +131,7 @@ export function JobDrawer({ job, company, now, saved, onSave, onHide, onClose, s
         className="animate-drawer-right absolute inset-y-0 right-0 flex w-full max-w-[520px] flex-col bg-surface shadow-pop"
       >
         <header className="flex items-start gap-4 border-b border-line px-6 py-5">
-          <CompanyAvatar id={job.company_id} name={name} size="lg" />
+          <CompanyLogo id={job.company_id} name={name} size="lg" />
           <div className="min-w-0 flex-1">
             <p className="text-sm font-medium text-ink-2">{name}</p>
             <h2 className="mt-0.5 text-xl leading-snug font-semibold tracking-[-0.01em] text-ink">{job.title}</h2>
@@ -143,6 +170,8 @@ export function JobDrawer({ job, company, now, saved, onSave, onHide, onClose, s
             <Fact label="Team">{job.department ?? 'Not stated'}</Fact>
             <Fact label="Pay">{salary ?? 'Not stated'}</Fact>
           </dl>
+
+          <Skills job={job} mine={skills} />
 
           <h3 className="mt-6 text-sm font-semibold text-ink">About the role</h3>
           {details.status === 'ready' ? (

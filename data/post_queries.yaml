@@ -1,0 +1,38 @@
+# Searches for hiring posts (pipeline/posts, docs/hiring-posts.md).
+# When profile/profile.yaml exists, its roles and cities replace `roles` and `cities`.
+
+# How people word it. One phrase per search, taken in turn.
+phrases: ["we're hiring", "hiring", "join our team", "looking for"]
+
+roles:
+  - founding engineer
+  - software engineer
+  - AI engineer
+  - full-stack developer
+  - backend engineer
+  - frontend engineer
+  - machine learning engineer
+  - LLM or GenAI engineer
+  - data engineer
+  - product engineer
+  - founder's office
+  - software engineer intern
+  - fresher or new grad engineer, 2026 batch
+
+cities: [India, remote, Hyderabad, Bengaluru, Pune]
+
+# Subreddits whose new posts are read (needs Reddit API keys). Titles carry a [Hiring] tag
+# or flair in most of them; job seekers' posts are dropped.
+subreddits:
+  - forhire
+  - indiandevs
+  - IndiaJobs
+  - MachineLearningJobs
+  - remotejs
+  - startups_india
+
+# Free limits, enforced in code (pipeline/posts/budget.py). Both are kept below the free
+# allowance: Tavily gives 1,000 credits a month (1 per basic search), Exa $10 a month.
+budget:
+  tavily: {month: 900, day: 32, run: 2}
+  exa: {month: 600, day: 24, run: 1}

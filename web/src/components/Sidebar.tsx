@@ -16,9 +16,8 @@ export interface NavInfo {
 function NavLink({ id, info, collapsed, onNavigate }: { id: Page; info: NavInfo; collapsed?: boolean; onNavigate?: () => void }) {
   const p = PAGES.find((x) => x.id === id)!
   const active = info.page === id
-  const soon = p.group === 'soon'
   const count = info.counts[id]
-  const showCount = !soon && count !== undefined && count > 0
+  const showCount = count !== undefined && count > 0
   return (
     <a
       href={`#/${id}`}
@@ -28,13 +27,12 @@ function NavLink({ id, info, collapsed, onNavigate }: { id: Page; info: NavInfo;
       className={cx(
         'group/nav relative flex h-9 items-center rounded-lg text-sm transition-colors',
         collapsed ? 'justify-center' : 'gap-3 px-3',
-        active ? 'bg-subtle font-semibold text-ink' : soon ? 'text-faint hover:bg-subtle/70 hover:text-muted' : 'font-medium text-ink-2 hover:bg-subtle/70 hover:text-ink',
+        active ? 'bg-subtle font-semibold text-ink' : 'font-medium text-ink-2 hover:bg-subtle/70 hover:text-ink',
       )}
     >
       {active && !collapsed && <span className="absolute top-2 bottom-2 -left-3 w-[3px] rounded-r-full bg-ink" aria-hidden />}
-      <p.icon className={cx('size-[18px] shrink-0', active ? 'text-ink' : soon ? 'text-faint' : 'text-muted group-hover/nav:text-ink-2')} aria-hidden />
+      <p.icon className={cx('size-[18px] shrink-0', active ? 'text-ink' : 'text-muted group-hover/nav:text-ink-2')} aria-hidden />
       {!collapsed && <span className="flex-1 truncate">{p.label}</span>}
-      {!collapsed && soon && <span className="text-[11px] font-medium text-faint">Soon</span>}
       {!collapsed && showCount && (
         <span className={cx('min-w-6 rounded-md px-1.5 text-center text-xs font-semibold tabular-nums', id === 'jobs' ? 'bg-ink text-white' : 'bg-subtle text-muted group-aria-[current=page]/nav:bg-surface')}>
           {count}
@@ -44,7 +42,7 @@ function NavLink({ id, info, collapsed, onNavigate }: { id: Page; info: NavInfo;
       {collapsed && (
         <span className="pointer-events-none absolute left-full z-50 ml-3 rounded-md bg-ink px-2 py-1 text-xs font-medium whitespace-nowrap text-white opacity-0 shadow-pop transition-opacity group-hover/nav:opacity-100 group-focus-visible/nav:opacity-100">
           {p.label}
-          {showCount ? ` · ${count}` : soon ? ' · soon' : ''}
+          {showCount ? ` · ${count}` : ''}
         </span>
       )}
     </a>
@@ -83,22 +81,14 @@ function FeedStatus({ info }: { info: NavInfo }) {
 }
 
 function SidebarBody({ info, collapsed, onNavigate }: { info: NavInfo; collapsed?: boolean; onNavigate?: () => void }) {
-  const group = (g: 'main' | 'soon') =>
-    PAGES.filter((p) => p.group === g).map((p) => <NavLink key={p.id} id={p.id} info={info} collapsed={collapsed} onNavigate={onNavigate} />)
   return (
     <>
       <nav aria-label="Sections" className={cx('flex flex-1 flex-col gap-6 pt-3', collapsed ? 'px-3' : 'overflow-y-auto px-3')}>
-        <div className="space-y-0.5">{group('main')}</div>
-        {PAGES.some((p) => p.group === 'soon') && (
-          <div>
-            {collapsed ? (
-              <div className="mx-2 mb-2 border-t border-line" aria-hidden />
-            ) : (
-              <p className="px-3 pb-1.5 text-[11px] font-semibold tracking-wider text-faint uppercase">Coming next</p>
-            )}
-            <div className="space-y-0.5">{group('soon')}</div>
-          </div>
-        )}
+        <div className="space-y-0.5">
+          {PAGES.filter((p) => p.group === 'main').map((p) => (
+            <NavLink key={p.id} id={p.id} info={info} collapsed={collapsed} onNavigate={onNavigate} />
+          ))}
+        </div>
       </nav>
       <div className="space-y-2 p-3">
         {!collapsed && <FeedStatus info={info} />}

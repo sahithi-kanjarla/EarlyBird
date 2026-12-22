@@ -9,13 +9,13 @@ import { useProfile } from './lib/profile'
 import { useNews } from './lib/news'
 import { useOpportunities } from './lib/opportunities'
 import { useStartups } from './lib/startups'
+import { addStartupFacts } from './lib/match'
 import { scoreAll } from './lib/rank'
 import { useStoredSet, type StoredSet } from './lib/store'
 import { Jobs } from './pages/Jobs'
 import { Posts } from './pages/Posts'
 import { Profile } from './pages/Profile'
 import { Saved } from './pages/Saved'
-import { Soon } from './pages/Soon'
 import { News } from './pages/News'
 import { Programs } from './pages/Programs'
 import { Startups } from './pages/Startups'
@@ -115,10 +115,12 @@ export default function App() {
   const saved = useMemo(() => learning(savedSet, readyFeed, learned.record, 1), [savedSet, readyFeed, learned.record])
   const hidden = useMemo(() => learning(hiddenSet, readyFeed, learned.record, -1), [hiddenSet, readyFeed, learned.record])
   // Scores change with the profile, what was learned and the hour, not every minute.
+  const startupList = startups.status === 'ready' && !startups.sample ? startups.data.startups : null
+  const companies = useMemo(() => addStartupFacts(readyFeed?.companies ?? {}, startupList ?? []), [readyFeed, startupList])
   const hourKey = Math.floor(now.getTime() / 3_600_000)
   const scored = useMemo(
-    () => scoreAll(readyFeed?.jobs ?? [], readyFeed?.companies ?? {}, profileStore.profile, learned.weights, new Date(hourKey * 3_600_000)),
-    [readyFeed, profileStore.profile, learned.weights, hourKey],
+    () => scoreAll(readyFeed?.jobs ?? [], companies, profileStore.profile, learned.weights, new Date(hourKey * 3_600_000)),
+    [readyFeed, companies, profileStore.profile, learned.weights, hourKey],
   )
   // Tracker: saved jobs appear in its Saved column; it keeps a copy of each job.
   const snapshots = useMemo(() => {
@@ -246,8 +248,7 @@ export default function App() {
     else if (route.page === 'startups') body = <Startups {...props} />
     else if (route.page === 'programs') body = <Programs {...props} />
     else if (route.page === 'news') body = <News {...props} />
-    else if (route.page === 'tracker') body = <Tracker tracker={tracker} now={now} />
-    else body = <Soon page={page} />
+    else body = <Tracker tracker={tracker} now={now} />
   }
 
   const open = ready && openId ? (ready.feed.jobs.find((j) => j.id === openId) ?? null) : null
@@ -268,6 +269,7 @@ export default function App() {
         onHide={route.page === 'saved' || !open ? undefined : () => hidden.toggle(open.id)}
         onClose={closeJob}
         scored={open ? scored.get(open.id) : undefined}
+        skills={profileStore.profile?.skills}
       />
       {askApplied && (
         <ApplyPrompt

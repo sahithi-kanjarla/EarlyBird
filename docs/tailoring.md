@@ -18,7 +18,12 @@ uv run python -m pipeline tailor --jd jd.txt --title "AI Engineer" --company "Ac
 uv run python -m pipeline serve                                        # Tailor button, local
 ```
 
-**On the public site (bring your own key).** On the Profile page, add `projects.yaml`, `resume-template.tex` and an API key. They are kept in that browser's storage. The browser calls the provider directly with your key, checks every line, and writes the `.tex`. There is no PDF in this mode: use "Open in Overleaf".
+**On the public site.** On the Profile page, press **Import files** once and choose `profile.yaml`, `projects.yaml` and `resume-template.tex` together. They stay in that browser. Then **Tailor** works on any job:
+
+- **Without an AI key** (`web/src/lib/tailorRules.ts`): the same choices as below, using your own bullets word for word. Page length is estimated and the weakest lines are left out to fit one page.
+- **With an AI key** (optional, `web/src/lib/byok.ts`): the browser calls the provider directly with your key, which rewords bullets in the job's terms and writes a fresh summary and letters. Every line is checked against your files.
+
+There is no PDF in the browser: use "Open in Overleaf".
 
 ## How it decides
 

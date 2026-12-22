@@ -24,6 +24,9 @@ OPPORTUNITIES_LIST = DATA_DIR / "opportunities.yaml"
 OPPORTUNITIES_FILE = DATA_DIR / "opportunities.json"
 NEWS_FILE = DATA_DIR / "news.json"
 LAST_FETCH = DATA_DIR / "state" / "last_fetch.json"
+POSTS_FILE = DATA_DIR / "posts.json"
+POSTS_STATE = DATA_DIR / "state" / "posts_state.json"
+LOGOS_FILE = DATA_DIR / "logos.json"
 ALERTS_STATE = DATA_DIR / "state" / "alerts.json"
 
 
@@ -219,6 +222,15 @@ def cmd_import_leads(args: argparse.Namespace) -> int:
     return 0
 
 
+def _with_startups(feed: dict) -> None:
+    """Company stage and size from data/startups.json, when that file is there."""
+    from pipeline.match import add_startup_facts
+
+    if STARTUPS_FILE.exists():
+        startups = json.loads(STARTUPS_FILE.read_text(encoding="utf-8")).get("startups", [])
+        add_startup_facts(feed.get("companies", {}), startups)
+
+
 def cmd_match(args: argparse.Namespace) -> int:
     """Rank data/jobs.json against profile/profile.yaml (local mode, PRD 6.6)."""
     from pipeline.match import rank
@@ -235,6 +247,7 @@ def cmd_match(args: argparse.Namespace) -> int:
         return 1
     feed = json.loads(FEED_FILE.read_text(encoding="utf-8"))
     now = datetime.fromisoformat(feed["generated_at"]) if args.at_feed_time else datetime.now(UTC)
+    _with_startups(feed)
     ranked = rank(feed, profile, now)
     kept = [(j, m) for j, m in ranked if m.ok]
     print(f"{len(kept)} of {len(ranked)} jobs pass your filters. Top {args.top}:\n")
@@ -336,7 +349,7 @@ def cmd_opportunities(args: argparse.Namespace) -> int:
 
 
 def cmd_news(args: argparse.Namespace) -> int:
-    """Tech news: 8-10 headlines with one-line summaries -> data/news.json."""
+    """Tech news of the last week, grouped into stories -> data/news.json."""
     from pipeline import technews
     from pipeline.http import PoliteClient
     from pipeline.llm import from_settings
@@ -346,14 +359,19 @@ def cmd_news(args: argparse.Namespace) -> int:
     llm = None if args.no_llm else from_settings(settings, CACHE_DIR / "llm")
     with PoliteClient(settings.user_agent, cache_dir=CACHE_DIR / "http", timeout=30) as client:
         items, report = technews.collect(client)
-    top = technews.rank(items, now)
+        if not items:
+            print(f"No source answered ({report.problems}). Kept the previous file.")
+            return 1
+        top = technews.rank(technews.refresh(items, technews.load(args.out)), now)
+        technews.describe(client, top)
     technews.summarize(top, llm)
     technews.write(args.out, top, report, now)
     print(f"Fetched: {report.fetched}; kept {len(top)}")
     for p in report.problems:
         print(f"  problem: {p}")
     for it in top:
-        print(f"  {it.score:5.1f}  {it.source[:11]:11}  {it.title[:70]}")
+        head = f"{technews.day_of(it)} {it.score:5.1f} {it.kind:7} {it.source[:11]:11}"
+        print(f"  {head} {it.title[:70]}")
     return 0
 
 
@@ -436,6 +454,7 @@ def cmd_alerts(args: argparse.Namespace) -> int:
         now = (
             datetime.fromisoformat(feed["generated_at"]) if args.at_feed_time else datetime.now(UTC)
         )
+        _with_startups(feed)
         min_score = args.min_score or int(os.getenv("ALERT_MIN_SCORE") or 70)
         sent = alerts.load_sent(ALERTS_STATE, now)
         found = alerts.pick(feed, profile, now, sent, min_score)
@@ -453,11 +472,86 @@ def cmd_alerts(args: argparse.Namespace) -> int:
             alerts.send(client, token, chat_id, text, silent=alerts.quiet(now))
         except (RuntimeError, httpx.HTTPError) as e:
             print(f"Not sent: {e}. These jobs will be tried again next run.")
+            alerts.mark(sent, found, now, ok=False)
+            alerts.save_sent(ALERTS_STATE, sent)
             return 1
-    stamp = now.isoformat(timespec="seconds")
-    sent.update({a.job["id"]: stamp for a in found})
+    alerts.mark(sent, found, now, ok=True)
     alerts.save_sent(ALERTS_STATE, sent)
     print(f"Sent to Telegram{' (silently, night time)' if alerts.quiet(now) else ''}.")
+    return 0
+
+
+def cmd_posts(args: argparse.Namespace) -> int:
+    """Hiring posts from Hacker News, Reddit and search APIs -> data/posts.json."""
+    import httpx
+
+    from pipeline.http import PoliteClient
+    from pipeline.posts import run
+    from pipeline.posts.budget import Budget
+    from pipeline.posts.queries import load_config, with_profile
+    from pipeline.profile import load_profile
+
+    settings = load_settings()
+    now = datetime.now(UTC)
+    profile, _ = load_profile(PROFILE_FILE)
+    config = with_profile(load_config(), profile)
+    budget = Budget.load(POSTS_STATE, config["budget"])
+    with (
+        PoliteClient(settings.user_agent, cache_dir=CACHE_DIR / "http") as client,
+        httpx.Client(headers={"User-Agent": settings.user_agent}, timeout=30) as http,
+    ):
+        try:
+            raws, report = run.collect(client, http, run.Keys.from_env(), config, budget, now)
+        finally:
+            budget.save(POSTS_STATE)  # even after a crash: those searches were used
+    rows = run.assemble(raws, run.load(args.out), now, report)
+    if not rows and "ok" not in report.status.values():
+        print(f"No source answered: {report.status}. Kept the previous file.")
+        return 1
+    run.write(args.out, rows, report, now)
+    print(f"Hiring posts: {len(rows)} in {args.out.name}")
+    for name, status in report.status.items():
+        left = f", {budget.left(name, now)} searches left this month" if name in budget.used else ""
+        print(f"- {run.LABELS[name]}: {status} ({report.found[name]} read{left})")
+    print("Dropped: " + ", ".join(f"{n} {why}" for why, n in report.dropped.most_common()))
+    return 0
+
+
+def cmd_logos(args: argparse.Namespace) -> int:
+    """Company logos from the companies' own sites -> data/logos.json."""
+    from pipeline import companies as comp
+    from pipeline import jobs, logos, state
+    from pipeline.http import PoliteClient
+
+    settings = load_settings()
+    now = datetime.now(UTC)
+    listed = comp.load_companies(COMPANIES_FILE)
+    if FEED_FILE.exists():
+        feed = json.loads(FEED_FILE.read_text(encoding="utf-8"))
+    else:  # in GitHub Actions only the job history is kept, so work the feed out from it
+        by_id = {c.id: c for c in listed}
+        rows = jobs.feed(state.load(STATE_FILE), by_id, now, settings.region)
+        used = sorted({j.company_id for j in rows})
+        feed = {
+            "companies": {
+                i: {"name": by_id[i].name, "website": str(by_id[i].website or "")} for i in used
+            }
+        }
+    targets = logos.targets_from(
+        feed,
+        logos.read_json(STARTUPS_FILE, "startups"),
+        logos.read_json(DATA_DIR / "posts.json", "posts"),
+        listed,
+    )
+    have = logos.load(args.out, now)
+    with PoliteClient(settings.user_agent) as client:
+        report = logos.run(client, targets, have, now, args.limit, args.workers)
+    logos.save(args.out, have)
+    print(
+        f"Logos: {len(have.logos)} for {len(targets)} companies | asked {report.asked} sites, "
+        f"found {report.found}, {report.left} left for the next run"
+    )
+    print("No logo: " + ", ".join(f"{n} {why}" for why, n in report.why.most_common()))
     return 0
 
 
@@ -600,10 +694,18 @@ def build_parser() -> argparse.ArgumentParser:
     op = sub.add_parser("opportunities", help="programs and hackathons -> opportunities.json")
     op.add_argument("--out", type=Path, default=OPPORTUNITIES_FILE)
     op.set_defaults(func=cmd_opportunities)
-    np_ = sub.add_parser("news", help="8-10 tech headlines -> data/news.json")
+    np_ = sub.add_parser("news", help="tech news of the last week -> data/news.json")
     np_.add_argument("--out", type=Path, default=NEWS_FILE)
-    np_.add_argument("--no-llm", action="store_true", help="feed summaries only")
+    np_.add_argument("--no-llm", action="store_true", help="publishers' summaries only")
     np_.set_defaults(func=cmd_news)
+    pp = sub.add_parser("posts", help="hiring posts (HN, Reddit, search APIs) -> data/posts.json")
+    pp.add_argument("--out", type=Path, default=POSTS_FILE)
+    pp.set_defaults(func=cmd_posts)
+    lg = sub.add_parser("logos", help="company logos from their own sites -> data/logos.json")
+    lg.add_argument("--out", type=Path, default=LOGOS_FILE)
+    lg.add_argument("--limit", type=int, default=300, help="sites asked per run")
+    lg.add_argument("--workers", type=int, default=8)
+    lg.set_defaults(func=cmd_logos)
     sub.add_parser("stats", help="companies by system, open/fresh/India/intern jobs").set_defaults(
         func=cmd_stats
     )
