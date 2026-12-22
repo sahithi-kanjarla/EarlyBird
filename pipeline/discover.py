@@ -32,6 +32,7 @@ from datetime import datetime, timedelta
 from pathlib import Path
 from urllib.parse import urljoin
 
+from pipeline import region
 from pipeline.companies import SUPPORTED, load_companies, save_companies
 from pipeline.fetchers import FETCHERS, jsonld
 from pipeline.http import PoliteClient
@@ -645,8 +646,7 @@ def check_lead(
             website, linked, guessed = f"https://{domain}", True, True
             lead.name = lead.name or name
     if not website:
-        lead.status = "no_website"
-        return CheckResult(lead)
+        return _board_only(client, lead, ats, slug, res, now)
     domain = registrable(domain_of(website))
     if not related(lead, domain) and not linked:
         lead.status, lead.note = "no_proof", f"{domain} does not match the board name"
@@ -670,6 +670,35 @@ def check_lead(
         ats_linked=linked,
         careers_url=f"https://{slug}" if ats == "careers_page" else None,  # type: ignore[arg-type]
         sources=[*lead.sources, "discovered"],
+        first_seen_at=now,
+    )
+    return CheckResult(lead, company)
+
+
+def board_only_id(ats: str, slug: str) -> str:
+    """Company id for a board with no known website, e.g. "acme.greenhouse" (not a domain:
+    no real top-level domain is named after a hiring system)."""
+    return f"{re.sub(r'[^a-z0-9.-]+', '-', slug.lower()).strip('.-')}.{ats}"
+
+
+def _board_only(
+    client: PoliteClient, lead: Lead, ats: str, slug: str, res, now: datetime
+) -> CheckResult:
+    """A board on a hiring system with no website found for it. It is the company's own
+    board, so it is kept, as "not verified yet", but only when it has a job in India:
+    boards nobody here would see are not worth a request every 12 hours."""
+    india = sum(region.in_india(j) for j in res.jobs)
+    if not india:
+        lead.status = "no_website"
+        return CheckResult(lead)
+    lead.status = "added"
+    lead.note = f"no website (not verified yet, {len(res.jobs)} jobs, {india} in India)"
+    company = Company(
+        id=board_only_id(ats, slug),
+        name=lead.name or res.company_name or board_name(client, ats, slug) or _title(slug),
+        ats=ats,  # type: ignore[arg-type]
+        ats_slug=slug,
+        sources=[*lead.sources, "discovered", "no-website"],
         first_seen_at=now,
     )
     return CheckResult(lead, company)
@@ -778,7 +807,10 @@ def run_check(
             if guesses:
                 guesses.save()
             if progress:
-                progress(f"  checked {report.checked}/{len(batch)}, added {len(added)} so far")
+                counts = ", ".join(f"{k} {v}" for k, v in report.statuses.most_common())
+                progress(
+                    f"  checked {report.checked}/{len(batch)}, added {len(added)} so far ({counts})"
+                )
     _save(leads, leads_path, companies, added, companies_path, saved_added)
     if guesses:
         guesses.save()

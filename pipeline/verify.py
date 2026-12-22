@@ -69,6 +69,8 @@ def verify(job: Job, company: Company) -> Job:
         reasons.append(f"Careers page is on {company.id}")
     elif company.ats_linked:
         reasons.append(f"Board linked from {company.id}")
+    elif company.website is None:
+        reasons.append("No company website found yet, so the board is not confirmed")
     else:
         reasons.append(f"Board not yet confirmed from {company.id}")
     host_ok = apply_host_ok(job, company)

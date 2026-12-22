@@ -301,3 +301,38 @@ def test_hosted_hiring_systems_are_never_a_company_website():
     with client() as c:
         assert d.careers_page_with_jobs(c, "https://axmed.teamtailor.com", NOW) is None
     assert d._ignored("axmed.teamtailor.com") and d._ignored("lobox.com")
+
+
+def test_board_with_no_website_is_kept_unverified_only_with_india_jobs():
+    from pipeline.fetchers.base import BoardResult
+    from pipeline.models import Job
+
+    def job(i, place):
+        return Job(
+            id=f"lever:acme-careers:{i}",
+            company_id=d.PLACEHOLDER_ID,
+            title=f"Engineer {i}",
+            locations=[place],
+            apply_url="https://jobs.lever.co/acme-careers/x",
+            first_seen_at=NOW,
+            last_seen_at=NOW,
+            source="lever",
+        )
+
+    india = BoardResult("lever", "Acme-Careers", "ok", [job(1, "Pune"), job(2, "Berlin")])
+    abroad = BoardResult("lever", "Acme-Careers", "ok", [job(3, "Berlin")])
+    found = lead("Acme-Careers", ats="lever", name="Acme")
+    res = d._board_only(client(), found, "lever", "Acme-Careers", india, NOW)
+    c = res.company
+    assert (
+        found.status == "added" and "not verified yet" in found.note and "1 in India" in found.note
+    )
+    assert c.id == "acme-careers.lever" and d.board_only_id("lever", "Acme-Careers") == c.id
+    assert c.website is None and not c.ats_linked and "no-website" in c.sources
+    from pipeline.verify import verify
+
+    checked = verify(india.jobs[0], c)
+    assert not checked.verified and "No company website found yet" in checked.verify_reasons[1]
+    other = lead("Acme-Careers", ats="lever", name="Acme")
+    assert d._board_only(client(), other, "lever", "Acme-Careers", abroad, NOW).company is None
+    assert other.status == "no_website"
