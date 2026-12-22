@@ -1,13 +1,14 @@
 name: Fetch jobs and deploy
 
-# Every 3 hours: fetch jobs from the careers pages, build the web app, deploy to GitHub Pages.
+# Every hour: fetch jobs from the careers pages, send a Telegram alert for strong new
+# matches (if set up), build the web app and deploy it to GitHub Pages.
 # Also runs from the Actions tab (Run workflow).
 #
 # Only runs on main write anything (the `data` branch and Pages). A manual run on any other
 # branch is a dry run: it fetches and builds, then stops, so a branch can be tested safely.
 on:
   schedule:
-    - cron: "17 */3 * * *" # minute 17, not 0: on-the-hour schedules are often delayed
+    - cron: "17 * * * *" # hourly at minute 17 (on-the-hour schedules are often delayed)
   workflow_dispatch:
 
 permissions:
@@ -21,6 +22,7 @@ concurrency:
 
 env:
   STATE: data/state/jobs_state.json.gz
+  ALERTS: data/state/alerts.json
   PYTHONUNBUFFERED: "1"
 
 defaults:
@@ -41,7 +43,7 @@ jobs:
       # Job history lives on the `data` branch (see .github/scripts/data-branch.sh). Without
       # it every job would look new, so it must survive between runs.
       - name: Restore job history
-        run: .github/scripts/data-branch.sh restore "$STATE"
+        run: .github/scripts/data-branch.sh restore "$STATE" "$ALERTS"
 
       # Written daily by daily.yml; the build copies them into the site.
       - name: Restore startups, opportunities and news
@@ -55,9 +57,34 @@ jobs:
           uv run python -m pipeline jobs
           echo "### Fetch jobs took $(( ($(date +%s) - start) / 60 )) min $(( ($(date +%s) - start) % 60 )) s" >> "$GITHUB_STEP_SUMMARY"
 
+      # Optional. Needs repository secrets TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID and
+      # JOBSCOOP_PROFILE (the text of your profile.yaml); skips quietly without them.
+      # A failure here never stops the deploy. See docs/alerts.md.
+      - name: Alerts
+        if: github.ref == 'refs/heads/main'
+        continue-on-error: true
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          JOBSCOOP_PROFILE: ${{ secrets.JOBSCOOP_PROFILE }}
+          ALERT_MIN_SCORE: ${{ vars.ALERT_MIN_SCORE }}
+          JOBSCOOP_SITE: ${{ vars.JOBSCOOP_SITE }}
+        run: |
+          if [ -z "$TELEGRAM_BOT_TOKEN" ] || [ -z "$JOBSCOOP_PROFILE" ]; then
+            echo "Alerts not set up (no TELEGRAM_BOT_TOKEN or JOBSCOOP_PROFILE secret): skipped."
+            exit 0
+          fi
+          mkdir -p profile
+          printf '%s\n' "$JOBSCOOP_PROFILE" > profile/profile.yaml
+          uv run python -m pipeline alerts
+          rm -f profile/profile.yaml
+
       - name: Save job history
         if: github.ref == 'refs/heads/main'
-        run: .github/scripts/data-branch.sh save "$STATE"
+        run: |
+          files=("$STATE")
+          [ -f "$ALERTS" ] && files+=("$ALERTS")
+          .github/scripts/data-branch.sh save "${files[@]}"
 
       - uses: actions/setup-node@v4
         with:
