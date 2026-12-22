@@ -7,8 +7,11 @@ name: Fetch jobs and deploy
 #
 # A push to main rebuilds, so every merge reaches the site. The schedule fetches about once
 # an hour: GitHub drops many scheduled runs, so it is asked four times an hour, and a run
-# that comes less than 50 minutes after the last fetch only rebuilds. A run started by hand
-# fetches unless `rebuild_only` is ticked.
+# that comes less than 50 minutes after the last fetch only rebuilds. Two more things keep
+# the data fresh when GitHub skips the schedule: this workflow also runs after the other
+# data workflows finish (which puts their results on the site at once), and a push that finds
+# old data deploys first, then starts a fetch. A run started by hand fetches unless
+# `rebuild_only` is ticked.
 #
 # Only runs on main write anything (the `data` branch and Pages). A manual run on any other
 # branch is a dry run: it fetches and builds, then stops, so a branch can be tested safely.
@@ -18,6 +21,15 @@ on:
   push:
     branches: [main]
     paths-ignore: ["docs/**", "*.md", "gmail/**", "profile.example/**"]
+  workflow_run:
+    workflows:
+      - Daily startups, opportunities and news
+      - Tech news
+      - Hiring posts
+      - Company logos
+      - Discover companies
+    types: [completed]
+    branches: [main]
   workflow_dispatch:
     inputs:
       rebuild_only:
@@ -30,6 +42,7 @@ on:
         default: false
 
 permissions:
+  actions: write # start a fetch after a push that found old data
   contents: write # push the job history to the `data` branch
   pages: write
   id-token: write
@@ -54,6 +67,8 @@ defaults:
 jobs:
   build:
     runs-on: ubuntu-latest
+    outputs:
+      due: ${{ steps.mode.outputs.due }}
     timeout-minutes: 120 # a first fetch of 7,316 boards takes about 47 min; hourly runs much less
     steps:
       - uses: actions/checkout@v4
@@ -80,11 +95,14 @@ jobs:
           REBUILD_ONLY: ${{ inputs.rebuild_only }}
         run: |
           fetch=true
+          due=$(uv run python -m pipeline fetch-due)
           if [ "$EVENT" = push ] || [ "$REBUILD_ONLY" = true ]; then fetch=false
-          elif [ "$EVENT" = schedule ]; then fetch=$(uv run python -m pipeline fetch-due); fi
+          elif [ "$EVENT" != workflow_dispatch ]; then fetch=$due; fi
           # Without any job history there is nothing to rebuild from.
           [ -f "$STATE" ] || fetch=true
+          [ "$fetch" = true ] && due=false
           echo "fetch=$fetch" >> "$GITHUB_OUTPUT"
+          echo "due=$due" >> "$GITHUB_OUTPUT"
           echo "### $EVENT run: fetch=$fetch" | tee -a "$GITHUB_STEP_SUMMARY"
 
       - name: Rebuild the job list from the history
@@ -165,3 +183,16 @@ jobs:
     steps:
       - id: deployment
         uses: actions/deploy-pages@v4
+
+  # The push is live; the data under it is more than 50 minutes old, so fetch now rather than
+  # wait for a schedule that may not come. The fetch run is a workflow_dispatch, which never
+  # starts another one, so this cannot loop.
+  catch-up:
+    needs: [build, deploy]
+    if: github.event_name == 'push' && needs.build.outputs.due == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - run: gh workflow run pages.yml --repo "$GITHUB_REPOSITORY" --ref main
+        env:
+          GH_TOKEN: ${{ github.token }}
