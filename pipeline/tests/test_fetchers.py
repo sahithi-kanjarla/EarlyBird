@@ -233,13 +233,17 @@ def test_freshteam_reads_job_pages_linked_from_the_list(client, fake_ats):
     assert sum("freshteam.com/jobs" in c for c in fake_ats.calls) == 4
 
 
-def test_freshteam_empty_unknown_and_other_themes(client):
+def test_freshteam_empty_unknown_and_other_themes(client, fake_ats):
     from pipeline.fetchers import freshteam
 
     empty = FETCHERS["freshteam"](client, company("freshteam", "amberstudent"), NOW, set())
     assert empty.status == "empty"
     gone = FETCHERS["freshteam"](client, company("freshteam", "nosuchco"), NOW, set())
     assert gone.status == "not_found"
+    # a job page that fails: the board is an error, not a shorter list (that would close jobs)
+    fake_ats.edit[("freshteam", "ninjacart")] = lambda path: "1d8yS9" not in path
+    broken = FETCHERS["freshteam"](client, company("freshteam", "ninjacart"), NOW, set())
+    assert broken.status == "error" and "2 of 3" in broken.error
     page = (Path(__file__).parent / "fixtures" / "freshteam" / "kwtsteel.html").read_text(
         encoding="utf-8"
     )

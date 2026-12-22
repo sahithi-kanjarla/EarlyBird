@@ -167,8 +167,9 @@ because the dev container cannot reach these hosts.
   `hiringOrganization.name` (the legal name, e.g. "63 Ideas Infolabs Private Limited
   (Ninjacart)"), `jobLocation.address` with the city in `addressRegion` and the state
   in `addressLocality` (swapped).
-- One request per job: a 23-job board took 12 s at our 0.5 s pacing. We read at most 60
-  job pages per board per run.
+- One request per job: a 23-job board took 12 s at our 0.5 s pacing. A board is read in
+  full (up to 300 jobs) or counted as an error, never cut short, because a job missing
+  from a run is marked closed.
 - Unknown slug: 200 with a small page "We couldn't find ... claim it now". No jobs:
   200 with "No jobs found" and no job links. No ETag.
 

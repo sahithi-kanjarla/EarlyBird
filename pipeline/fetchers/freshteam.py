@@ -23,7 +23,9 @@ LIST = "https://{slug}.freshteam.com/jobs"
 JOB_LINK = re.compile(
     r"""href=["'](?:https://[\w-]+\.freshteam\.com)?(/jobs/([\w-]{6,})/[^"'#?]+)"""
 )
-MAX_JOBS = 60  # job pages read per board per run (one request each)
+# One request per job page. A board is read in full or not at all: a partial list would
+# mark the unread jobs closed.
+MAX_JOBS = 300
 
 
 def parse_date(value: object) -> datetime | None:
@@ -82,8 +84,12 @@ def fetch(client: PoliteClient, company: Company, now: datetime, known: set[str]
         links = job_links(resp.text)
         if not links:
             return BoardResult("freshteam", slug, "empty", from_cache=resp.from_cache)
+        if len(links) > MAX_JOBS:
+            return BoardResult(
+                "freshteam", slug, "error", error=f"{len(links)} jobs, over {MAX_JOBS}"
+            )
         jobs, name = [], None
-        for job_id, path in list(links.items())[:MAX_JOBS]:
+        for job_id, path in links.items():
             page = client.get(base + path)
             if page.status != 200:
                 continue
@@ -92,8 +98,9 @@ def fetch(client: PoliteClient, company: Company, now: datetime, known: set[str]
                 jobs.append(parse_job(raw, company, slug, now, job_id, base + path))
                 org = raw.get("hiringOrganization")
                 name = name or (org.get("name") if isinstance(org, dict) else None)
-        if not jobs:
-            return BoardResult("freshteam", slug, "empty")
+        if len(jobs) < 0.9 * len(links):
+            error = f"read {len(jobs)} of {len(links)} job pages"
+            return BoardResult("freshteam", slug, "error", error=error)
         return BoardResult("freshteam", slug, "ok", jobs, company_name=name)
     except RobotsBlocked as exc:
         return BoardResult("freshteam", slug, "blocked", error=str(exc))

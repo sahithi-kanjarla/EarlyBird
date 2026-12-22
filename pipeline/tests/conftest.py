@@ -106,6 +106,9 @@ class FakeAts:
             m = re.fullmatch(r"/jobs(?:/([\w-]+)/[^/]+)?", path)
             name = f"{slug}.{m.group(1)}.html" if m and m.group(1) else f"{slug}.html"
             page = FIX / "freshteam" / name
+            keep = self.edit.get(("freshteam", slug), lambda _: True)
+            if m and m.group(1) and not keep(path):
+                return httpx.Response(404, text="Not Found")
             if not m or not page.exists():
                 return httpx.Response(200, text=_read(FIX / "freshteam" / "_not_found.html"))
             return httpx.Response(200, text=_read(page))
