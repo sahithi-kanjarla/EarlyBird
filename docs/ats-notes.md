@@ -1,4 +1,4 @@
-# ATS notes: Greenhouse, Lever, Ashby, Keka, Workable, Recruitee
+# ATS notes: Greenhouse, Lever, Ashby, Keka, Workable, Recruitee, Freshteam, Zoho Recruit
 
 Checked live on 2026-12-21 against 18 company slugs (16 live boards, about 2,800 jobs).
 Trimmed real responses live in `pipeline/tests/fixtures/` and are checked by
@@ -147,6 +147,53 @@ Checked live 2026-12-22 (bunq, channable, lenskartcareers; livestorm is a 404).
 - Unknown slug: 404 `{"error":"Not Found"}`.
 - No ETag and responses are big (Lenskart: 90 offers, 1.3 MB) because each offer carries
   its application form. The 12-hour schedule for quiet boards matters here.
+
+## Freshteam
+
+Checked live 2026-12-22 (ninjacart: 23 jobs, kwtsteel: 20, amberstudent: none;
+joinditto, travclan and tazapay no longer exist). All requests go through GitHub Actions
+because the dev container cannot reach these hosts.
+
+- One host per company: `https://<slug>.freshteam.com`. robots.txt is
+  `Allow: /jobs`, `Allow: /.well-known/assetlinks.json`, `Disallow: /`, so the JSON API
+  (which needs a key anyway) is out. We read only `/jobs` and the job pages under it.
+- The list page `/jobs` links every job as `/jobs/<id>/<title-slug>` (id: 12 characters
+  such as `1d8yS9-LquXv`). Its layout depends on the company's theme (ninjacart and
+  kwtsteel look nothing alike), so only the links are read from it.
+- Each job page carries a schema.org `JobPosting`: `title`, `url`, `description` (HTML,
+  entity-escaped **inside** the JSON string, so the block must be parsed before it is
+  unescaped), `datePosted` (`"2025-08-30 06:16:29 UTC"`), `employmentType`
+  (`FULL_TIME`, `INTERN`, `CONTRACTOR`...), `remote` (`"true"`/`"false"` as a string),
+  `hiringOrganization.name` (the legal name, e.g. "63 Ideas Infolabs Private Limited
+  (Ninjacart)"), `jobLocation.address` with the city in `addressRegion` and the state
+  in `addressLocality` (swapped).
+- One request per job: a 23-job board took 12 s at our 0.5 s pacing. We read at most 60
+  job pages per board per run.
+- Unknown slug: 200 with a small page "We couldn't find ... claim it now". No jobs:
+  200 with "No jobs found" and no job links. No ETag.
+
+## Zoho Recruit
+
+Checked live 2026-12-22 (cheq.zohorecruit.in: 7 jobs, drinkprime.zohorecruit.in: 19,
+3coresystems.zohorecruit.com: 54, etmoney.zohorecruit.in: none).
+
+- A company's careers site is `https://<name>.zohorecruit.com` (also `.in` and `.eu`;
+  the same name can exist on more than one), so our slug is the **whole host**.
+- robots.txt allows `/jobs`, `/jobs/*`, `/careers`, `/forms/*` and a few portal paths,
+  then (after a blank line) `Disallow: /`. Python's `urllib.robotparser` ends the group
+  at the blank line and so allowed everything; RFC 9309 does not, which is why
+  `pipeline/robots.py` exists. Under the RFC the JSON API the page itself calls,
+  `/recruit/v2/public/Job_Openings`, is **disallowed**, so we don't use it.
+  `/recruit/downloadrssfeed` and `/recruit/sitemapfeed` answer with a login page.
+- `GET /jobs/Careers` (about 1.7 MB, mostly script, no ETag) carries every published
+  job as JSON in `<input type="hidden" value="[...]" id="jobs">` (entity-escaped).
+  Fields: `id`, `Posting_Title`, `Job_Opening_Name`, `City`, `State`, `Country`,
+  `Job_Type` ("Full time", "Internship", "Contract"), `Remote_Job` (bool),
+  `Date_Opened` (`"2026-06-19"`; missing on some sites, e.g. cheq), `Job_Description`
+  (HTML), `Work_Experience`, `Industry`, `Currency`, `Publish`.
+- `<input ... id="meta">` has `org_info.company_name` and `org_info.website`.
+- Job page: `https://<host>/jobs/Careers/<id>/<Title-With-Dashes>?source=CareerSite`.
+- Unknown name: 200 with a small error page that has no `jobs` input.
 
 ## SmartRecruiters (skipped: robots.txt)
 
