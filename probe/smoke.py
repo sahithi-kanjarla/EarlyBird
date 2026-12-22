@@ -25,7 +25,13 @@ print("added by system:", dict(report.by_ats), "verified", report.verified, "unv
 for lead in d.load_leads(tmp / "leads.json.gz").values():
     if lead.status == "added":
         print("ADDED", lead.ats, lead.slug, "|", lead.note)
-after = companies.read_text()
+for lead in d.load_leads(tmp / "leads.json.gz").values():
+    if lead.status == "error":
+        print("ERROR", lead.ats, lead.slug, "|", lead.note)
+import yaml
+rows = yaml.safe_load(companies.read_text())
+rows = rows.get("companies", rows) if isinstance(rows, dict) else rows
+new = [r for r in rows if r.get("ats") in ("freshteam", "zoho_recruit")]
 print("@@YAML-START")
-print(after[len(before):] if after.startswith(before) else "(file reordered; diff below)")
+print(yaml.safe_dump(new, sort_keys=False, allow_unicode=True))
 print("@@YAML-END")
