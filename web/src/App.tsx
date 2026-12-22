@@ -23,8 +23,10 @@ import { Today } from './pages/Today'
 import { PAGES, parseRoute } from './routes'
 import { ApplyPrompt } from './components/ApplyPrompt'
 import { applyEvents, fetchEvents, readLink, saveLink, type Change } from './lib/inbox'
+import { saveMailJobs, useMailJobs } from './lib/mailJobs'
 import { notifyMail, notifyNew } from './lib/notify'
 import { move, rememberApplyClick, syncSaved, takePendingApply, useTracker, type JobSnapshot } from './lib/tracker'
+import { MailAlerts } from './pages/MailAlerts'
 import { Tracker } from './pages/Tracker'
 import type { Feed, Job } from './types'
 import { useFeed } from './useFeed'
@@ -69,6 +71,7 @@ export default function App() {
   const opportunities = useOpportunities()
   const news = useNews()
   const tracker = useTracker()
+  const mail = useMailJobs()
   const updateTracker = tracker.update
   const [askApplied, setAskApplied] = useState<JobSnapshot | null>(null)
   const [now, setNow] = useState(() => new Date())
@@ -175,7 +178,8 @@ export default function App() {
       last = Date.now()
       try {
         const data = await fetchEvents(link.url)
-        saveLink({ ...link, checked_at: new Date().toISOString(), scanned_at: data.scanned_at, error: undefined })
+        saveLink({ ...link, checked_at: new Date().toISOString(), scanned_at: data.scanned_at, version: data.version, error: undefined })
+        saveMailJobs(data.alerts)
         let changes: Change[] = []
         updateTracker((t) => {
           const r = applyEvents(t, data.events)
@@ -209,6 +213,7 @@ export default function App() {
     counts: {
       jobs: ready ? ready.feed.jobs.filter((j) => isFresh(j, 24, now) && !hidden.items.has(j.id) && scored.get(j.id)?.match?.ok !== false).length : undefined,
       saved: saved.items.size,
+      alerts: mail.jobs.filter((j) => !mail.dismissed.has(j.id)).length || undefined,
       tracker: Object.values(tracker.data.items).filter((t) => t.stage !== 'saved' && t.stage !== 'rejected').length || undefined,
     },
     feed: ready ? { generatedAt: ready.feed.generated_at, companies: Object.keys(ready.feed.companies).length, sample: ready.sample } : undefined,
@@ -245,6 +250,7 @@ export default function App() {
     if (route.page === 'today') body = <Today {...props} />
     else if (route.page === 'posts') body = <Posts {...props} />
     else if (route.page === 'profile') body = <Profile store={profileStore} learned={learned} />
+    else if (route.page === 'alerts') body = <MailAlerts {...props} mail={mail} profileStore={profileStore} />
     else if (route.page === 'jobs') body = <Jobs key={hash} {...props} initial={route.filters} />
     else if (route.page === 'saved') body = <Saved {...props} />
     else if (route.page === 'startups') body = <Startups {...props} />

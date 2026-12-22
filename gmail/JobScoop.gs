@@ -7,6 +7,11 @@
  * text is kept or sent anywhere. Your JobScoop page reads the list through this script's
  * web-app link, which only answers with your secret token.
  *
+ * It also reads job alert emails you turned on at LinkedIn, Naukri, Wellfound and similar
+ * sites, and keeps title, company, place, link, site and date of each job in a separate
+ * list, never mixed with your applications. It only reads your emails: it never opens the
+ * links or visits those sites. Set READ_ALERTS to false to turn this off.
+ *
  * Setup (docs/gmail.md): paste this file into a new project at script.google.com, run
  * `setup` once and allow access, then Deploy > New deployment > Web app, execute as Me,
  * access Anyone. Run `showLink` and paste the link on JobScoop's Profile page.
@@ -15,11 +20,15 @@
  * 20,000/day, 9 KB per stored value, 500 KB per store. A run takes seconds.
  */
 
-var VERSION = 1
+var VERSION = 2 // 2: also reads job alert emails
 var SCAN_HOURS = 2
 var FIRST_SCAN_DAYS = 30
 var KEEP_DAYS = 120
 var MAX_THREADS = 100
+var READ_ALERTS = true
+var FIRST_ALERT_DAYS = 7
+var KEEP_ALERT_DAYS = 14
+var MAX_ALERT_JOBS = 500
 var CHUNK = 8000 // characters per stored value (limit 9 KB)
 
 // Hiring systems that send candidate emails. A match makes an email "high" confidence.
@@ -154,6 +163,7 @@ function classify(msg) {
   var subject = String(msg.subject || '')
   var body = String(msg.body || '').slice(0, 4000)
   var head = msg.from + '\n' + subject
+  if (alertSite(msg)) return null // a job alert is never about an application of yours
   if (NOT_MINE.some(function (r) { return r.test(head) })) return null
   var text = subject + '\n' + body
   var stage = null
@@ -175,6 +185,212 @@ function classify(msg) {
     subject: subject.slice(0, 140),
     confidence: company && (ats || companyDomain) ? 'high' : 'low',
   }
+}
+
+// ---------------- job alert emails ----------------
+
+// Sites whose alerts are read: their domains, and what the path of one of their job pages
+// looks like. Only links on these domains are ever kept.
+var ALERT_SITES = [
+  { site: 'LinkedIn', domains: ['linkedin.com'], job: /\/jobs\/view\/(?:[\w%-]*-)?(\d{6,})/i },
+  { site: 'Naukri', domains: ['naukri.com'], job: /\/job-listings-[\w%-]*?-?(\d{6,})/i },
+  { site: 'Wellfound', domains: ['wellfound.com', 'angel.co'], job: /\/jobs\/(\d{4,})/i },
+  { site: 'Indeed', domains: ['indeed.com', 'indeed.co.in'], job: null }, // the job is in the query, see jobLink
+  { site: 'Instahyre', domains: ['instahyre.com'], job: /\/job-(\d{3,})/i },
+  { site: 'Hirist', domains: ['hirist.tech', 'hirist.com'], job: /\/j\/[\w%-]*?-?(\d{4,})/i },
+  { site: 'iimjobs', domains: ['iimjobs.com'], job: /\/j\/[\w%-]*?-?(\d{4,})/i },
+  { site: 'Cutshort', domains: ['cutshort.io'], job: /\/job\/[\w%-]*?-?([A-Za-z0-9]{6,})\/?$/i },
+  { site: 'Internshala', domains: ['internshala.com'], job: /\/(?:internship|job)\/detail\/[\w%-]*?(\d{6,})/i },
+  { site: 'foundit', domains: ['foundit.in'], job: /\/job\/[\w%-]*?-?(\d{5,})/i },
+  { site: 'Glassdoor', domains: ['glassdoor.com', 'glassdoor.co.in'], job: null },
+  { site: 'Work at a Startup', domains: ['workatastartup.com', 'ycombinator.com'], job: /\/jobs\/([A-Za-z0-9]{3,})/i },
+]
+var ALERT_WORDS = /\b(job alerts?|new jobs?|jobs? (for|matching|in|near|you)|matching (jobs|roles)|recommended|recommendations|opportunit(y|ies) for you|roles? for you|(is|are) hiring|hiring now|daily digest|weekly digest)\b/i
+var ALERT_SENDER = /(job-?alerts?|alerts?|jobs?-?(noreply|listings)|recommendations?)[\w.+-]*@/i
+// About you, not a list of jobs.
+var NOT_ALERT = /\b(your application|you applied|application (was |has been )?(sent|received|viewed|submitted|update)|interview|assessment|offer letter|invitation|message|messaged|viewed your|connection|endorsed|verify|verification|password|otp|invoice|receipt)\b/i
+var TITLE_WORD = /\b(engineer(ing)?|developer|programmer|intern(ship)?|trainee|analyst|scientist|architect|manager|associate|designer|consultant|specialist|lead|head|sde|sdet|sre|devops|qa|tester|administrator|executive|officer|founder'?s office|fresher|graduate|researcher|writer|product owner|full[- ]?stack|back[- ]?end|front[- ]?end)\b/i
+var NOISE_LINE = /^(easy apply|apply( now)?|view( all)?( jobs?)?|see (all|more)( jobs)?|save( job)?|new|promoted|actively (hiring|recruiting)|be an early applicant|early applicant|hot|urgent(ly hiring)?|quick apply|fast apply|share|details|not interested|unsubscribe|manage (job )?alerts?|company|location|experience|salary|skills?:?|via|at|in|remote ok|verified|this company is|[\W_]*)$/i
+var DETAIL_LINE = /(\b\d+\+?\s*(-|–|to)?\s*\d*\+?\s*(yrs?|years?)\b|\bago\b|\bposted\b|just now|₹|\$|€|\blpa\b|\blacs?\b|\blakhs?\b|not disclosed|per (year|month|annum)|\breviews?\b|\balum(ni)?\b|connections?\b|applicants?\b|school|stipend|^\d+(\.\d+)?( ★)?$)/i
+var PLACE_WORD = /\b(remote|hybrid|on-?site|work from home|wfh|anywhere|worldwide|india|bengaluru|bangalore|hyderabad|secunderabad|mumbai|pune|gurugram|gurgaon|delhi|ncr|noida|chennai|kolkata|ahmedabad|jaipur|kochi|coimbatore|indore|chandigarh|mohali|thiruvananthapuram|trivandrum|karnataka|telangana|maharashtra|tamil nadu|haryana|united states|usa|united kingdom|london|singapore|dubai|germany|berlin|canada|australia|san francisco|new york|europe|asia)\b/i
+
+function siteOf(domain) {
+  var root = rootDomain(domain)
+  for (var i = 0; i < ALERT_SITES.length; i++) if (ALERT_SITES[i].domains.indexOf(root) >= 0) return ALERT_SITES[i]
+  return null
+}
+
+var ENTITIES = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ', middot: '·', bull: '•', ndash: '–', mdash: '—', rsquo: '’', lsquo: '‘', zwnj: '', zwj: '', shy: '' }
+function decode(s) {
+  return String(s).replace(/&(#x?[0-9a-f]+|\w+);/gi, function (all, e) {
+    if (e.charAt(0) !== '#') return ENTITIES.hasOwnProperty(e.toLowerCase()) ? ENTITIES[e.toLowerCase()] : all
+    var code = /^#x/i.test(e) ? parseInt(e.slice(2), 16) : parseInt(e.slice(1), 10)
+    return code > 31 && code < 0x10ffff ? String.fromCodePoint(code) : ' '
+  })
+}
+
+/** An email's HTML as visible lines: [{text, href}], href set for text inside a link. */
+function htmlLines(html) {
+  var src = String(html || '').slice(0, 400000).replace(/<!--[\s\S]*?-->/g, '').replace(/<(style|script|head|title)\b[\s\S]*?<\/\1>/gi, '')
+  var lines = []
+  var text = ''
+  var href = ''
+  function flush() {
+    var t = decode(text).replace(/[\s\u00a0\u200b-\u200f\ufeff\u034f]+/g, ' ').trim()
+    if (t) lines.push({ text: t, href: href })
+    text = ''
+  }
+  src.split(/(<[^>]*>)/).forEach(function (part) {
+    if (part.charAt(0) !== '<') { text += part; return }
+    var tag = (part.match(/^<\/?\s*([a-z0-9]+)/i) || [])[1]
+    tag = String(tag || '').toLowerCase()
+    if (tag === 'a') {
+      flush()
+      var m = part.charAt(1) === '/' ? null : part.match(/\bhref\s*=\s*(?:"([^"]*)"|'([^']*)')/i)
+      href = m ? decode(m[1] || m[2] || '').trim() : ''
+    } else if (/^(p|div|br|tr|td|th|table|li|ul|ol|h[1-6]|hr|section|article|center)$/.test(tag)) flush()
+  })
+  flush()
+  return lines
+}
+
+/** A plain-text email as the same kind of lines: a "View job: <address>" line gives its link. */
+function textLines(body) {
+  return String(body || '').slice(0, 200000).split(/\r?\n/).map(function (l) {
+    var m = l.match(/https:\/\/[^\s<>()"]+/)
+    var t = l.replace(/https?:\/\/\S+/g, ' ').replace(/[<>()]/g, ' ').replace(/\s+/g, ' ').trim()
+    return { text: t, href: m ? m[0] : '', only: !!m }
+  })
+}
+
+/**
+ * A job page address that is safe to keep: https, on the site's own domain, and without its
+ * query, because alert links carry tokens that sign you in. {url, id} or null.
+ */
+function jobLink(href, site) {
+  var m = String(href || '').match(/^https:\/\/([a-z0-9.-]+)(\/[^?#\s]*)?(\?[^#\s]*)?/i)
+  if (!m || site.domains.indexOf(rootDomain(m[1])) < 0) return null
+  var path = m[2] || '/'
+  if (site.site === 'Indeed') {
+    var key = (m[3] || '').match(/[?&](?:jk|vjk)=([0-9a-f]{8,20})(?:&|$)/i)
+    return key ? { url: 'https://' + m[1].toLowerCase() + '/viewjob?jk=' + key[1], id: key[1] } : null
+  }
+  var id = site.job && path.match(site.job)
+  if (!id) return null
+  if (site.site === 'LinkedIn') return { url: 'https://www.linkedin.com/jobs/view/' + id[1] + '/', id: id[1] }
+  return { url: 'https://' + m[1].toLowerCase() + path, id: id[1] }
+}
+
+function onSite(href, site) {
+  var m = String(href || '').match(/^https:\/\/([a-z0-9.-]+)/i)
+  return !!m && site.domains.indexOf(rootDomain(m[1])) >= 0
+}
+
+function titleLike(t) {
+  return t.length >= 3 && t.length <= 110 && !NOISE_LINE.test(t) && !/^(your|new|top|more|see|view|get|based|because|hi|hello|dear|we|you|jobs?)\b/i.test(t) && !/[!?]$/.test(t) && !/\b(jobs|alerts?)\b/i.test(t)
+}
+
+/** Company and place from the lines under a title. "Acme · Pune, India (Hybrid)" is both. */
+function companyAndPlace(lines) {
+  var company = ''
+  var place = ''
+  lines.forEach(function (line) {
+    line.split(/\s+[·•|]\s+|\s{2,}/).forEach(function (raw) {
+      var t = raw.replace(/^(?:(?:company|location)\s*:|at\s)\s*/i, '').replace(/^[\s·•|-]+|[\s·•|-]+$/g, '').trim()
+      if (!t || t.length > 90 || NOISE_LINE.test(t)) return
+      t = t.replace(/\s+\d(\.\d)?\s*★?\s*(\([\d,.k+ ]+(reviews?|ratings?)?\))?$/i, '') // "Acme 4.1 (120 Reviews)"
+      var onlyPlace = !t.replace(new RegExp(PLACE_WORD.source, 'gi'), '').replace(/[^a-z]/gi, '')
+      var isPlace = PLACE_WORD.test(t) && !/\b(pvt|private|ltd|limited|inc|llp|technologies|labs|solutions)\b/i.test(t)
+      if (!company && !onlyPlace && !DETAIL_LINE.test(t) && !(isPlace && /^location/i.test(raw))) company = t
+      else if (company && !place && isPlace && !/\byrs?\b|\byears?\b/i.test(t)) place = t
+    })
+  })
+  return { company: company.slice(0, 80), place: place.slice(0, 80) }
+}
+
+/** The site a job alert email is from, or null when the email is not a job alert. */
+function alertSite(msg) {
+  var sender = senderOf(msg.from)
+  var site = siteOf(sender.domain)
+  var subject = String(msg.subject || '')
+  if (!site || NOT_ALERT.test(subject)) return null
+  return ALERT_WORDS.test(subject) || ALERT_SENDER.test(sender.email) ? site : null
+}
+
+/**
+ * The jobs in one alert email: [{id, title, company, place, link, site, at}]. [] when the
+ * email is not a job alert from a known site. msg: {id, from, subject, html, body, date, link}.
+ */
+function alertJobs(msg) {
+  var site = alertSite(msg)
+  if (!site) return []
+  var jobs = readJobs(htmlLines(msg.html), site)
+  if (!jobs.length) jobs = readTextJobs(textLines(msg.body), site)
+  return jobs.map(function (j) {
+    return {
+      id: site.site.toLowerCase().replace(/\W/g, '') + ':' + (j.key || slugOf([j.title, j.company, j.place].join(' '))),
+      title: j.title.slice(0, 110), company: j.company, place: j.place,
+      link: j.url || msg.link || '', direct: !!j.url, // not direct: the link opens the email
+      site: site.site, at: msg.date,
+    }
+  })
+}
+
+function slugOf(s) {
+  return s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 80)
+}
+
+function readJobs(lines, site) {
+  // A job starts at a linked title: a link to a job page, or a link to the site whose text
+  // names a role (alert links often go through a counter that hides the job page).
+  var starts = []
+  lines.forEach(function (l, i) {
+    if (!l.href || !titleLike(l.text)) return
+    var link = jobLink(l.href, site)
+    var last = starts[starts.length - 1]
+    if (link ? last && last.link && last.link.id === link.id : last && last.href === l.href) return // more text of the same card
+    if (link || (onSite(l.href, site) && TITLE_WORD.test(l.text))) starts.push({ i: i, href: l.href, link: link })
+  })
+  return starts.map(function (s, n) {
+    var end = Math.min(n + 1 < starts.length ? starts[n + 1].i : lines.length, s.i + 9)
+    var rest = lines.slice(s.i + 1, end).map(function (l) { return l.text })
+    var first = lines[s.i].text.split(/\s+[·•|]\s+/) // "Backend Engineer · Acme · Pune" on one line
+    var got = companyAndPlace(first.slice(1).concat(rest))
+    return { title: first[0].trim(), company: got.company, place: got.place, url: s.link && s.link.url, key: s.link && s.link.id }
+  }).filter(function (j) { return j.company })
+}
+
+/** Plain text: title, company and place are the lines above each job's address. */
+function readTextJobs(lines, site) {
+  var out = []
+  var block = []
+  lines.forEach(function (l) {
+    var link = l.href && jobLink(l.href, site)
+    if (link) {
+      if (l.text && !/^(view|see|apply|open)\b/i.test(l.text)) block.push(l.text)
+      var i = block.length - 1
+      while (i >= 0 && !(titleLike(block[i]) && TITLE_WORD.test(block[i]))) i--
+      while (i > 0 && titleLike(block[i - 1]) && TITLE_WORD.test(block[i - 1])) i--
+      if (i >= 0) {
+        var got = companyAndPlace(block.slice(i + 1))
+        if (got.company) out.push({ title: block[i], company: got.company, place: got.place, url: link.url, key: link.id })
+      }
+      block = []
+    } else if (/^[-=_*]{5,}$/.test(l.text)) block = []
+    else if (l.text && !l.only) block.push(l.text)
+  })
+  return out
+}
+
+/** One list by job id, first sighting kept, old ones dropped, newest first. */
+function mergeAlerts(old, fresh, now) {
+  var cutoff = now.getTime() - KEEP_ALERT_DAYS * 86400000
+  var byId = {}
+  old.concat(fresh).forEach(function (j) {
+    if (new Date(j.at).getTime() < cutoff) return
+    if (!byId[j.id] || j.at < byId[j.id].at) byId[j.id] = j
+  })
+  return Object.keys(byId).map(function (k) { return byId[k] }).sort(function (a, b) { return a.at < b.at ? 1 : -1 }).slice(0, MAX_ALERT_JOBS)
 }
 
 // ---------------- storage (chunked: 9 KB per value) ----------------
@@ -208,6 +424,29 @@ function mergeEvents(old, fresh, now) {
 
 var QUERY = '-from:me -in:chats -in:spam (application OR applying OR applied OR interview OR assessment OR offer OR unfortunately OR candidacy OR "next steps")'
 
+var ALERT_QUERY = '-in:chats -in:spam from:(' + ALERT_SITES.map(function (s) { return s.domains.join(' OR ') }).join(' OR ') + ')'
+
+/** Job alert emails of the last day (or `days`): only the jobs' facts are kept. */
+function scanAlerts(days) {
+  var props = PropertiesService.getScriptProperties()
+  var now = new Date()
+  var after = now.getTime() - (days ? days * 24 : 24) * 3600000
+  var fresh = []
+  GmailApp.search('newer_than:' + (days || 1) + 'd ' + ALERT_QUERY, 0, MAX_THREADS).forEach(function (t) {
+    t.getMessages().forEach(function (m) {
+      if (m.getDate().getTime() < after || !siteOf(senderOf(m.getFrom()).domain)) return
+      fresh = fresh.concat(alertJobs({
+        from: m.getFrom(), subject: m.getSubject(), html: m.getBody(), body: m.getPlainBody(),
+        date: m.getDate().toISOString(), link: 'https://mail.google.com/mail/u/0/#all/' + m.getId(),
+      }))
+    })
+  })
+  var jobs = mergeAlerts(loadJson(props, 'alerts', []), fresh, now)
+  saveJson(props, 'alerts', jobs)
+  console.log('JobScoop: ' + fresh.length + ' jobs in alert emails, ' + jobs.length + ' kept.')
+  return fresh.length
+}
+
 function scan(days) {
   var props = PropertiesService.getScriptProperties()
   var now = new Date()
@@ -233,8 +472,11 @@ function scan(days) {
   return fresh.length
 }
 
-/** Timer entry point (every 2 hours). */
-function scanRecent() { scan(0) }
+/** Timer entry point (every 2 hours). Alerts come last: a problem there never stops tracking. */
+function scanRecent() {
+  scan(0)
+  if (READ_ALERTS) scanAlerts(0)
+}
 
 /** Run once: makes your secret, sets the 2-hour timer, scans the last 30 days. */
 function setup() {
@@ -243,6 +485,7 @@ function setup() {
   ScriptApp.getProjectTriggers().forEach(function (t) { if (t.getHandlerFunction() === 'scanRecent') ScriptApp.deleteTrigger(t) })
   ScriptApp.newTrigger('scanRecent').timeBased().everyHours(SCAN_HOURS).create()
   scan(FIRST_SCAN_DAYS)
+  if (READ_ALERTS) scanAlerts(FIRST_ALERT_DAYS)
   console.log('Done. Now Deploy > New deployment > Web app (execute as Me, access Anyone), then run showLink.')
 }
 
@@ -257,7 +500,7 @@ function showLink() {
 function respond(params, props) {
   var ok = params.token && params.token === props.getProperty('token')
   var body = ok
-    ? { version: VERSION, scanned_at: props.getProperty('scanned_at'), events: loadJson(props, 'events', []) }
+    ? { version: VERSION, scanned_at: props.getProperty('scanned_at'), events: loadJson(props, 'events', []), alerts: READ_ALERTS ? loadJson(props, 'alerts', []) : [] }
     : { error: 'wrong or missing token' }
   var cb = /^[A-Za-z_$][\w$.]{0,60}$/.test(params.callback || '') ? params.callback : ''
   return { text: cb ? cb + '(' + JSON.stringify(body) + ')' : JSON.stringify(body), jsonp: !!cb }
@@ -269,4 +512,4 @@ function doGet(e) {
 }
 
 // For tests (ignored by Apps Script).
-if (typeof module !== 'undefined') module.exports = { classify, companyOf, roleOf, senderOf, isAts, rootDomain, saveJson, loadJson, mergeEvents, respond, scan }
+if (typeof module !== 'undefined') module.exports = { classify, companyOf, roleOf, senderOf, isAts, rootDomain, saveJson, loadJson, mergeEvents, respond, scan, alertJobs, mergeAlerts, jobLink, htmlLines, scanAlerts }

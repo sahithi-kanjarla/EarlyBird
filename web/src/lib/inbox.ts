@@ -26,6 +26,7 @@ export interface GmailLink {
   url: string
   checked_at?: string
   scanned_at?: string
+  version?: number // of the script
   error?: string
 }
 
@@ -147,7 +148,10 @@ export function ignorePending(t: TrackerData, eventId: string): TrackerData {
 // ---------------- reading the web app ----------------
 
 interface Answer {
+  version?: number
   events?: MailEvent[]
+  /** Jobs from job alert emails (script version 2 and later), see mailJobs.ts. */
+  alerts?: unknown
   scanned_at?: string
   error?: string
 }
