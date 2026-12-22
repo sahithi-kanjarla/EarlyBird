@@ -6,7 +6,7 @@ import json
 import os
 from collections import Counter
 from dataclasses import dataclass, field
-from datetime import datetime
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 import httpx
@@ -19,6 +19,7 @@ from pipeline.posts.queries import build
 from pipeline.posts.read import DEFAULT_AGE, MAX_AGE, company_in_link, is_service, read
 
 KEEP = 400
+IST = timezone(timedelta(hours=5, minutes=30))
 CARRIED = {"tavily", "exa"}  # each run searches a few queries, so earlier finds are kept
 LABELS = {"hn": "Hacker News", "reddit": "Reddit", "tavily": "Tavily", "exa": "Exa"}
 
@@ -48,6 +49,12 @@ class Report:
     status: dict[str, str] = field(default_factory=dict)  # source -> what happened
     found: Counter[str] = field(default_factory=Counter)
     dropped: Counter[str] = field(default_factory=Counter)
+
+
+def search_time(config: dict, now: datetime) -> bool:
+    """Is it within the hours (India time) when the limited searches are spent?"""
+    hours = config.get("search_hours")
+    return not hours or hours["from"] <= now.astimezone(IST).hour < hours["until"]
 
 
 def collect(
@@ -87,6 +94,10 @@ def collect(
             continue
         if name == "exa" and not keys.exa_display_ok:
             report.status[name] = "off: Exa's terms need its written OK to show results"
+            continue
+        if not search_time(config, now):
+            hours = config["search_hours"]
+            report.status[name] = f"resting: searches {hours['from']}:00-{hours['until']}:00 IST"
             continue
         report.status[name] = "budget used up for now"
         while budget.spend(name, now):
