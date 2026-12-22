@@ -58,6 +58,7 @@ jobs:
       - name: Fetch jobs
         env:
           JOBSCOOP_CONTACT: ${{ vars.JOBSCOOP_CONTACT || vars.EARLYBIRD_CONTACT }}
+          JOBSCOOP_REGION: ${{ vars.JOBSCOOP_REGION }} # empty means "india"
         run: |
           start=$(date +%s)
           uv run python -m pipeline jobs

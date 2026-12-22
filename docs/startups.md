@@ -22,7 +22,7 @@ scored for how "hidden" they are (PRD 6.7). It needs no API key and no LLM.
 | Accel Atoms | `https://atoms.accel.com/portfolio-old` (the only portfolio list the site links) | name, site, cohort, founders with links | works |
 | Peak XV Surge | `https://surge.peakxv.com/companies` | names only (the page shows nothing more without JavaScript) | works; names only |
 | 100X.VC | `https://www.100x.vc/` | - | **not read**: the portfolio is drawn by JavaScript (`/portfolio` is 404) |
-| T-Hub | `https://www.t-hub.co/startups` | - | **not read**: the page lists sectors, not startups |
+| T-Hub | `https://www.t-hub.co/startups`, `/startups-directory` | - | **not read**: re-checked 2026-12-22. robots.txt allows everything, but the directory's "Soonicorns" and "Minicorns" lists are empty in the page, the 38 `/patent-startups/*` pages in the sitemap are blank, and there is no JSON or feed behind them |
 | Product Hunt | `https://www.producthunt.com/feed` (Atom) | today's launches | works; used only to tag startups other sources found |
 | Our discovery | `data/companies.yaml` `first_seen_at` | "new job board this week" | local; a tag only (discovery finds companies of every size) |
 
