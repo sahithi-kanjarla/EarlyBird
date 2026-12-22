@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import newsSample from '../../sample-data/news.json'
 import sample from '../../sample-data/opportunities.json'
 import { newsMeta, hostOf, type NewsFile } from './news'
-import { closingSoon, daysLeft, farAway, fitReasons, nextDate, rankOpportunities, statusAt, type OpportunitiesFile, type Opportunity } from './opportunities'
+import { canEnter, isNew, closingSoon, daysLeft, farAway, fitReasons, nextDate, rankOpportunities, statusAt, type OpportunitiesFile, type Opportunity } from './opportunities'
 import { EMPTY_PROFILE, type Profile } from './profile'
 
 const file = sample as OpportunitiesFile
@@ -53,6 +53,31 @@ describe('opportunity fit', () => {
     const ranked = rankOpportunities(file.items, india, now)
     expect(ranked[0].id).toBe('sample-mentorship')
     expect(statusAt(ranked.at(-1) as Opportunity, now)).toBe('closed')
+  })
+})
+
+describe('who can enter, and what is new', () => {
+  const o = (p: Partial<Opportunity>): Opportunity => ({ id: 'x', name: 'X', url: 'https://x', kind: 'research', tags: [], status: 'open', ...p })
+  it('hides what a 2026 graduate in India cannot enter, and keeps what is not stated', () => {
+    expect(canEnter(o({}), india)).toBe(true)
+    expect(canEnter(o({ grad_ok: false }), india)).toBe(false)
+    expect(canEnter(o({ india_ok: false }), null)).toBe(false)
+  })
+  it('shows beginner issues for my skills, and projects built in India', () => {
+    const issue = (tag: string) => o({ kind: 'issue', tags: ['open_source', tag] })
+    expect(canEnter(issue('python'), india)).toBe(true)
+    expect(canEnter(issue('docker'), india)).toBe(false)
+    expect(canEnter(issue('india'), india)).toBe(true)
+  })
+  it('puts new items before older open ones, and lists to browse last', () => {
+    const now = new Date('2026-12-22T10:00:00Z')
+    const fresh = o({ id: 'new', first_seen_at: '2026-12-21T10:00:00Z' })
+    expect(isNew(fresh, now)).toBe(true)
+    expect(isNew(o({ first_seen_at: '2026-12-01T10:00:00Z' }), now)).toBe(false)
+    expect(rankOpportunities([o({ id: 'list', tags: ['browse'] }), o({ id: 'old' }), fresh], india, now).map((x) => x.id)).toEqual(['new', 'old', 'list'])
+  })
+  it('names the city when it is one of mine', () => {
+    expect(fitReasons(o({ location: 'Hyderabad, India' }), india)).toContain('In Hyderabad')
   })
 })
 

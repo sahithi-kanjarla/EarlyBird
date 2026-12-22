@@ -22,6 +22,7 @@ GUESSES_FILE = DATA_DIR / "state" / "guesses.json.gz"
 STARTUPS_FILE = DATA_DIR / "startups.json"
 OPPORTUNITIES_LIST = DATA_DIR / "opportunities.yaml"
 OPPORTUNITIES_FILE = DATA_DIR / "opportunities.json"
+OPPORTUNITIES_SEEN = DATA_DIR / "state" / "opportunities_seen.json"
 NEWS_FILE = DATA_DIR / "news.json"
 LAST_FETCH = DATA_DIR / "state" / "last_fetch.json"
 POSTS_FILE = DATA_DIR / "posts.json"
@@ -306,6 +307,7 @@ def cmd_opportunities(args: argparse.Namespace) -> int:
     token = os.getenv("GITHUB_TOKEN", "").strip()
     with PoliteClient(settings.user_agent, cache_dir=CACHE_DIR / "http", timeout=30) as client:
         items, report = orun.collect(client, OPPORTUNITIES_LIST, now, token)
+    orun.mark_new(items, args.seen, now)
     orun.write(args.out, items, report, now)
     kinds: dict[str, int] = {}
     for o in items:
@@ -655,6 +657,7 @@ def build_parser() -> argparse.ArgumentParser:
     sp.set_defaults(func=cmd_serve)
     op = sub.add_parser("opportunities", help="programs and hackathons -> opportunities.json")
     op.add_argument("--out", type=Path, default=OPPORTUNITIES_FILE)
+    op.add_argument("--seen", type=Path, default=OPPORTUNITIES_SEEN)
     op.set_defaults(func=cmd_opportunities)
     np_ = sub.add_parser("news", help="tech news of the last week -> data/news.json")
     np_.add_argument("--out", type=Path, default=NEWS_FILE)

@@ -1,0 +1,60 @@
+{
+ "data": [
+  {
+   "name": "Optimize a Trading Agent on Live Market Data",
+   "url": "https://www.builderr.ai/trading-v0?ref=mlcontests",
+   "tags": [
+    "agents",
+    "finance",
+    "timeseries",
+    "forecasting",
+    "measurable",
+    "simulation"
+   ],
+   "launched": null,
+   "registration-deadline": "15 Oct 2026",
+   "deadline": "15 Oct 2026",
+   "added": "13 Oct 2026",
+   "prize": "$1,000",
+   "platform": "Independent",
+   "sponsor": "Builderr",
+   "conference": null,
+   "conference-year": null,
+   "additional-urls": [],
+   "note": "Build a Python trading agent for a $100,000 simulated account; it is evaluated on live market data. The top three share $1,000 if they beat the previous round\u2019s winning agent. Submissions close 15 Oct 2026; the round ends 31 Oct. No real-money trading or brokerage connection is required."
+  },
+  {
+   "name": "NFL Big Data Bowl 2027",
+   "url": "https://www.kaggle.com/competitions/nfl-big-data-bowl-2027?ref=mlcontests",
+   "tags": [
+    "sports",
+    "analysis",
+    "subjective"
+   ],
+   "launched": "6 Oct 2026",
+   "registration-deadline": "6 Jan 2027",
+   "deadline": "6 Jan 2027",
+   "prize": "$100,000",
+   "platform": "Kaggle",
+   "sponsor": "The National Football League",
+   "conference": null,
+   "conference-year": null
+  },
+  {
+   "name": "Build a Fundraising System for Pet Shelters",
+   "url": "https://www.kaggle.com/competitions/petfinder-ai-fur-good?ref=mlcontests",
+   "tags": [
+    "hackathon",
+    "subjective"
+   ],
+   "launched": "15 Dec 2026",
+   "registration-deadline": null,
+   "deadline": "28 Feb 2027",
+   "prize": "$50,000",
+   "platform": "Kaggle",
+   "sponsor": "PetFinder.my",
+   "conference": null,
+   "conference-year": null
+  }
+ ]
+}

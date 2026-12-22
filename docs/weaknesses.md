@@ -61,8 +61,12 @@ have in mind. Tick items off here as they are done.
 - [ ] **Hackathons are MLH only.** Devfolio (India's biggest) can't be read under its
   robots.txt, so Indian hackathons are under-counted. Fix: ask Devfolio for API access,
   or add other organisers with open pages.
-- [ ] **Good first issues come from a fixed list of 10 projects.** Fix: build the list from
-  the user's skills, or from GSoC's accepted organisations once they are announced (Feb).
+- [x] **Good first issues came from 10 fixed projects.** Now 8 groups by skill, about 35
+  projects, shown by the skills in the profile.
+- [ ] **India's biggest hackathon sites are links only** (Unstop, Devfolio, HackerEarth). Ask
+  them for API access to list their events here.
+- [ ] **Many programs state no deadline we can read.** They show "Not stated"; open the page.
+- [ ] **Research posts at IITs and IISc** are links to their pages, not single openings.
 - [x] **News ranking was simple and Indian startup news crowded out the rest.** Rebuilt: AI
   releases first, more sources, stories merged, 7 days grouped by day.
 - [x] **Feed summaries could be cut mid-thought.** Only whole sentences are shown now.

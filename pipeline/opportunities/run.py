@@ -3,14 +3,16 @@
 from __future__ import annotations
 
 import json
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta
+from functools import partial
 from pathlib import Path
 
 import yaml
 
-from pipeline.http import PoliteClient
-from pipeline.opportunities import readers
+from pipeline.http import PoliteClient, RobotsBlocked
+from pipeline.opportunities import deadlines, feeds, readers
 from pipeline.opportunities.model import Opportunity
 
 CLOSING_DAYS = 14
@@ -71,15 +73,102 @@ def collect(
             text = _get(client, url, report, "MLH")
             out.append(p.model_copy(update={"url": url}))
             out += readers.mlh(p, text, now) if text else []
-        else:
-            out.append(p)
+    rest = [p for p in curated.programs if curated.checks.get(p.id) in (None, "page")]
+    with ThreadPoolExecutor(6) as pool:
+        for got in pool.map(lambda p: check_page(client, p, curated, report, now), rest):
+            out += [got] if got else []
+    out += open_lists(client, report, now)
     headers = {"Authorization": f"Bearer {github_token}"} if github_token else None
-    for language, repos in curated.repos.items():
+    for skill, repos in curated.repos.items():
         params = {"q": readers.github_query(repos), "sort": "created", "per_page": "10"}
-        text = _get(client, readers.GITHUB_SEARCH, report, f"GitHub {language}",
+        text = _get(client, readers.GITHUB_SEARCH, report, f"GitHub {skill}",
                     params=params, headers=headers)  # fmt: skip
-        out += readers.github_issues(text, language, now) if text else []
-    return out, report
+        out += readers.github_issues(text, skill, now) if text else []
+    unique: dict[str, Opportunity] = {}
+    for o in out:
+        unique.setdefault(o.id, o)
+    return list(unique.values()), report
+
+
+def check_page(
+    client: PoliteClient, p: Opportunity, curated: Curated, report: Report, now: datetime
+) -> Opportunity | None:
+    """Open a program's page: a page that is gone drops the program, and `check: page` reads
+    its deadline. A site that refuses us or is slow today changes nothing. Lists tagged
+    `browse` are for the reader's own browser and are never opened here."""
+    if "browse" in p.tags:
+        return p
+    try:
+        r = client.get(p.url, quick=True, cache=False)
+    except RobotsBlocked:
+        return p
+    except Exception as e:  # noqa: BLE001
+        report.problems.append(f"{p.name}: {type(e).__name__}")
+        return p
+    if r.status in (404, 410):
+        report.problems.append(f"{p.name}: page gone (HTTP {r.status}), left out")
+        return None
+    if r.status != 200 or curated.checks.get(p.id) != "page":
+        return p
+    report.checked.append(p.name)
+    deadline, quote, shut = deadlines.read_page(r.text, now)
+    update: dict = {"checked_at": now, "source": p.url}
+    if deadline:
+        update |= {"deadline": deadline, "deadline_text": quote, "status": "open"}
+        update["deadline_label"] = "Apply by"
+    elif shut:
+        update["status"] = "closed"
+    return p.model_copy(update=update)
+
+
+def open_lists(client: PoliteClient, report: Report, now: datetime) -> list[Opportunity]:
+    """Every dated list in feeds.py. A list that fails is reported and skipped."""
+    jobs = [
+        ("ML Contests", feeds.ML_CONTESTS, feeds.ml_contests),
+        ("Codeforces", feeds.CODEFORCES, feeds.codeforces),
+        ("FOSS United", feeds.FOSS_UNITED, feeds.foss_united),
+    ]
+    for topic in feeds.CONF_TOPICS:
+        for year in sorted({now.year, (now + timedelta(days=120)).year}):
+            url = feeds.CONFS.format(year=year, topic=topic)
+            jobs.append((f"confs.tech {topic} {year}", url, partial(_conferences, topic=topic)))
+    for file, area in feeds.PAPER_FILES.items():
+        url = feeds.PAPERS.format(file=file)
+        jobs.append((f"papers {file}", url, partial(_papers, area=area)))
+    out: list[Opportunity] = []
+    for name, url, read in jobs:
+        text = _get(client, url, report, name)
+        if text is None:
+            continue
+        try:
+            out += read(text, now=now)
+        except (KeyError, ValueError, TypeError, AttributeError, yaml.YAMLError) as e:
+            report.problems.append(f"{name}: changed shape ({type(e).__name__})")
+    return out
+
+
+def _conferences(text: str, now: datetime, topic: str) -> list[Opportunity]:
+    return feeds.conferences(text, topic, now)
+
+
+def _papers(text: str, now: datetime, area: str) -> list[Opportunity]:
+    return feeds.papers(text, area, now)
+
+
+def mark_new(items: list[Opportunity], seen_path: Path, now: datetime) -> None:
+    """Remember when each item was first seen (data/state/opportunities_seen.json), so the
+    site can put new ones first. On the first run nothing counts as new."""
+    first_run = not seen_path.exists()
+    seen: dict[str, str] = {} if first_run else json.loads(seen_path.read_text(encoding="utf-8"))
+    stamp = now.isoformat(timespec="seconds")
+    for o in items:
+        when = seen.setdefault(o.id, "" if first_run else stamp)
+        o.first_seen_at = datetime.fromisoformat(when) if when else None
+    current = {o.id for o in items}
+    cutoff = (now - timedelta(days=180)).isoformat()
+    kept = {k: v for k, v in seen.items() if k in current or v > cutoff}
+    seen_path.parent.mkdir(parents=True, exist_ok=True)
+    seen_path.write_text(json.dumps(kept, indent=0, sort_keys=True), encoding="utf-8")
 
 
 def closing_soon(o: Opportunity, now: datetime, days: int = CLOSING_DAYS) -> bool:

@@ -7,7 +7,24 @@ from typing import Literal
 
 from pydantic import BaseModel, Field
 
-Kind = Literal["open_source", "fellowship", "hackathon", "issue", "program"]
+Kind = Literal[
+    "hackathon",
+    "competition",
+    "research",
+    "paper",
+    "fellowship",
+    "grant",
+    "scholarship",
+    "startup",
+    "open_source",
+    "issue",
+    "course",
+    "event",
+    "talk",
+    "earn",  # paid writing, bounties
+    "community",
+    "program",
+]
 Status = Literal["open", "upcoming", "closed", "unknown"]
 
 
@@ -33,6 +50,14 @@ class Opportunity(BaseModel):
     ends_at: datetime | None = None
     location: str = ""
     milestones: list[Milestone] = Field(default_factory=list)
+    who: str = ""  # who can enter, as the organiser says. Empty: not stated
+    cost: str = ""  # what it costs you. Empty: not stated
+    pay: str = ""  # stipend, prize or grant. Empty: not stated
+    # Can a 2026 graduate in India enter? None: the source does not say.
+    grad_ok: bool | None = None
+    india_ok: bool | None = None
+    first_seen_at: datetime | None = None
+    deadline_text: str = ""  # the official page's own sentence a deadline was read from
     note: str = ""  # e.g. "dates are approximate, as the site words them"
     source: str = ""  # where the dates came from
     checked_at: datetime | None = None

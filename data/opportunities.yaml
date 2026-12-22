@@ -1,24 +1,41 @@
-# Programs JobScoop tracks. Edits welcome: add a program with its official page.
+# Opportunities JobScoop tracks. Edits welcome: add one with its official page.
 #
-# `check` names a reader in pipeline/opportunities/ that fills in real dates from the
-# official site; entries without one show only what is written here. Never put a date
-# here unless the official page states it (no guessed deadlines).
+# Dated lists (AI competitions, contests, conferences, paper deadlines, FOSS events, MLH) are
+# read by pipeline/opportunities/. This file holds programs that have no such list.
+#
+# - Never put a date here. `check: page` reads the deadline off the official page every day
+#   and shows the page's own sentence; other `check` names are readers of their own.
+# - `who`, `cost`, `pay`: only what the organiser says. Leave out what you are not sure of;
+#   the site then says "not stated".
+# - The tag `browse` marks a list to look through yourself. JobScoop never opens those pages
+#   (Devpost's terms forbid automated reading, Unstop refuses it, and so on).
+# - `grad_ok` / `india_ok`: can someone who graduated in 2026 and lives in India enter?
+#   false hides it by default. Leave out when unsure.
 programs:
+  # ---- open source ----
   - id: gsoc
     name: Google Summer of Code
     org: Google
     url: https://summerofcode.withgoogle.com/
     kind: open_source
-    what: Paid summer open-source projects with a mentor, for students and beginners.
-    tags: [open_source, paid, remote, beginner_friendly, india_ok]
+    what: Paid summer open-source projects with a mentor.
+    who: 18 or older; students and people new to open source
+    cost: Free
+    pay: Stipend, by country and project size
+    tags: [paid, remote]
+    grad_ok: true
+    india_ok: true
     check: gsoc
   - id: outreachy
     name: Outreachy
     org: Software Freedom Conservancy
     url: https://www.outreachy.org/apply/project-selection/
     kind: open_source
-    what: Paid remote open-source internships, twice a year, for people underrepresented in tech.
-    tags: [open_source, paid, remote, india_ok]
+    what: Paid remote open-source internships, twice a year.
+    who: People underrepresented in tech, or facing discrimination in the tech industry of their country
+    cost: Free
+    tags: [paid, remote]
+    india_ok: true
     check: outreachy
   - id: lfx
     name: LFX Mentorship
@@ -26,45 +43,504 @@ programs:
     url: https://mentorship.lfx.linuxfoundation.org/
     kind: open_source
     what: Paid mentorships on Linux Foundation and CNCF projects, several terms a year.
-    tags: [open_source, paid, remote, india_ok]
+    cost: Free
+    tags: [paid, remote]
+    india_ok: true
   - id: mlh-fellowship
     name: MLH Fellowship
     org: Major League Hacking
     url: https://fellowship.mlh.io/
-    kind: fellowship
-    what: Remote fellowship working on open-source or production projects in a small pod.
-    tags: [open_source, remote, india_ok]
+    kind: open_source
+    what: Remote fellowship working on open-source or production projects in a small group.
+    tags: [remote]
+    india_ok: true
+  - id: c4gt
+    name: Code for GovTech (C4GT)
+    org: C4GT
+    url: https://www.codeforgovtech.in/
+    kind: open_source
+    what: Mentored open-source work on India's digital public goods.
+    who: Students and working professionals
+    tags: [remote, india]
+    grad_ok: true
+    india_ok: true
+    check: page
   - id: season-of-kde
     name: Season of KDE
     org: KDE
     url: https://season.kde.org/
     kind: open_source
     what: Mentored contributions to KDE projects for newcomers.
-    tags: [open_source, remote, beginner_friendly, india_ok]
+    cost: Free
+    tags: [remote]
+    india_ok: true
+    check: page
+  - id: summer-of-bitcoin
+    name: Summer of Bitcoin
+    org: Summer of Bitcoin
+    url: https://www.summerofbitcoin.org/
+    kind: open_source
+    what: Summer internship on Bitcoin open-source projects.
+    who: Students 18 or older enrolled in a university program
+    tags: [paid, remote]
+    grad_ok: false
+    india_ok: true
+    check: page
+
+  # ---- hackathons and competitions ----
   - id: mlh-hackathons
     name: MLH hackathons
     org: Major League Hacking
     url: https://www.mlh.com/seasons/2027/events
     kind: hackathon
     what: Student hackathons around the world, many online.
-    tags: [hackathon]
+    tags: [browse]
     check: mlh
-  - id: devfolio
-    name: Devfolio hackathons
-    org: Devfolio
-    url: https://devfolio.co/hackathons
-    kind: hackathon
-    what: India's main hackathon platform. Open it to browse (JobScoop does not read it).
-    tags: [hackathon, india]
   - id: unstop
     name: Unstop hackathons and challenges
     org: Unstop
     url: https://unstop.com/hackathons
     kind: hackathon
-    what: Hackathons and coding challenges from Indian companies and colleges. Open it to browse.
-    tags: [hackathon, india]
+    what: Hackathons, coding challenges and case contests from Indian companies and colleges.
+    tags: [browse, india]
+    india_ok: true
+  - id: devfolio
+    name: Devfolio hackathons
+    org: Devfolio
+    url: https://devfolio.co/hackathons
+    kind: hackathon
+    what: India's main hackathon platform.
+    tags: [browse, india]
+    india_ok: true
+  - id: devpost
+    name: Devpost online hackathons
+    org: Devpost
+    url: https://devpost.com/hackathons?challenge_type[]=online&status[]=open
+    kind: hackathon
+    what: Online hackathons from companies worldwide, many with cash prizes.
+    tags: [browse, online]
+  - id: hackerearth
+    name: HackerEarth challenges
+    org: HackerEarth
+    url: https://www.hackerearth.com/challenges/
+    kind: hackathon
+    what: Hackathons, coding contests and company hiring challenges.
+    tags: [browse, india]
+    india_ok: true
+  - id: kaggle
+    name: Kaggle competitions
+    org: Kaggle
+    url: https://www.kaggle.com/competitions
+    kind: competition
+    what: Data science and AI competitions. "Getting Started" ones never close.
+    cost: Free
+    tags: [browse, ai, online]
+  - id: leetcode
+    name: LeetCode weekly and biweekly contests
+    org: LeetCode
+    url: https://leetcode.com/contest/
+    kind: competition
+    what: Short coding contests in interview style.
+    cost: Free
+    tags: [browse, coding, online]
+    grad_ok: true
+    india_ok: true
+  - id: codechef
+    name: CodeChef contests
+    org: CodeChef
+    url: https://www.codechef.com/contests
+    kind: competition
+    what: Weekly rated programming contests from an Indian platform.
+    cost: Free
+    tags: [browse, coding, online, india]
+    grad_ok: true
+    india_ok: true
 
-# Projects whose "good first issue" labels are worth a look (GitHub search, newest first).
+  # ---- research ----
+  - id: msr-india-fellow
+    name: Research Fellow, Microsoft Research India
+    org: Microsoft Research
+    url: https://www.microsoft.com/en-us/research/academic-program/research-fellows-program-at-microsoft-research-india/
+    kind: research
+    what: Work with researchers in Bengaluru for one to two years before a PhD or a research job.
+    tags: [paid, india]
+    india_ok: true
+    check: page
+  - id: spar
+    name: SPAR
+    org: Kairos
+    url: https://sparai.org/
+    kind: research
+    what: Part-time, remote AI safety research with a mentor, for about three months.
+    tags: [remote, ai]
+    india_ok: true
+    check: page
+  - id: mats
+    name: MATS
+    org: MATS Research
+    url: https://www.matsprogram.org/apply
+    kind: research
+    what: Full-time AI safety and alignment research with a mentor, in Berkeley or London.
+    tags: [ai]
+    check: page
+  - id: ai-safety-camp
+    name: AI Safety Camp
+    org: AI Safety Camp
+    url: https://www.aisafety.camp/
+    kind: research
+    what: Online, part-time AI safety research in small project teams.
+    tags: [remote, ai]
+    check: page
+  - id: cohere-labs-community
+    name: Cohere Labs Open Science Community
+    org: Cohere Labs
+    url: https://cohere.com/research/open-science
+    kind: research
+    what: Open community where researchers and beginners learn and work on projects together.
+    tags: [remote, ai]
+  - id: eleutherai
+    name: EleutherAI community projects
+    org: EleutherAI
+    url: https://www.eleuther.ai/community
+    kind: research
+    what: Open research on language models, run in public on Discord.
+    tags: [remote, ai]
+  - id: iisc-openings
+    name: Project positions at IISc
+    org: Indian Institute of Science, Bengaluru
+    url: https://iisc.ac.in/positions-open/
+    kind: research
+    what: Project associate, project assistant and other research staff posts.
+    tags: [paid, india, browse]
+    india_ok: true
+  - id: iiith-research
+    name: Research at IIIT Hyderabad
+    org: IIIT Hyderabad
+    url: https://www.iiit.ac.in/careers/
+    kind: research
+    what: Research and engineering posts in the institute's labs.
+    tags: [india, browse]
+    india_ok: true
+  - id: ias-summer
+    name: Summer Research Fellowship
+    org: Indian Academy of Sciences
+    url: https://webjapps.ias.ac.in/fellowship/
+    kind: research
+    what: Two months of research with a scientist in India.
+    who: Students still enrolled, and teachers
+    tags: [paid, india]
+    grad_ok: false
+    india_ok: true
+    check: page
+  - id: mitacs-globalink
+    name: Mitacs Globalink Research Internship
+    org: Mitacs
+    url: https://www.mitacs.ca/our-programs/globalink-research-internship-students/
+    kind: research
+    what: Summer research at a Canadian university.
+    who: Undergraduates who have not finished their degree
+    tags: [paid]
+    grad_ok: false
+    india_ok: true
+    check: page
+
+  # ---- fellowships, grants, scholarships ----
+  - id: emergent-ventures
+    name: Emergent Ventures
+    org: Mercatus Center
+    url: https://www.mercatus.org/emergent-ventures
+    kind: grant
+    what: Fast grants for people with a bold idea; there is an India track.
+    who: Age 13 or older, any country
+    cost: Free
+    tags: [india]
+    grad_ok: true
+    india_ok: true
+  - id: foss-united-grants
+    name: FOSS United grants
+    org: FOSS United
+    url: https://fossunited.org/grants
+    kind: grant
+    what: Money to build or maintain a free and open source project.
+    who: People and organisations working on a FOSS project in India
+    cost: Free
+    tags: [india, open_source]
+    grad_ok: true
+    india_ok: true
+  - id: anthropic-researcher-access
+    name: Anthropic external researcher access
+    org: Anthropic
+    url: https://support.claude.com/en/articles/9125743-what-is-the-external-researcher-access-program
+    kind: grant
+    what: Free API credits for AI safety and alignment research.
+    tags: [ai]
+  - id: z-fellows
+    name: Z Fellows
+    org: Z Fellows
+    url: https://www.zfellows.com/
+    kind: fellowship
+    what: One week with other technical builders to work on a side project or startup idea.
+    tags: [startup]
+  - id: sbi-youth-for-india
+    name: SBI Youth for India Fellowship
+    org: SBI Foundation
+    url: https://youthforindia.org/
+    kind: fellowship
+    what: 13 months on rural development projects with partner NGOs across India.
+    tags: [paid, india]
+    india_ok: true
+    check: page
+  - id: ghci
+    name: Grace Hopper Celebration India
+    org: AnitaB.org India
+    url: https://ghci.anitabindia.org/
+    kind: event
+    what: Large conference for women in technology, in Bengaluru, with a career fair and scholarships.
+    tags: [india]
+    india_ok: true
+  - id: nsp
+    name: National Scholarship Portal
+    org: Government of India
+    url: https://scholarships.gov.in/
+    kind: scholarship
+    what: Central and state scholarships for school, college and postgraduate study.
+    who: Students enrolled in a course
+    tags: [india, browse]
+    grad_ok: false
+    india_ok: true
+  - id: commonwealth
+    name: Commonwealth Master's Scholarships
+    org: Commonwealth Scholarship Commission in the UK
+    url: https://cscuk.fcdo.gov.uk/scholarships/commonwealth-masters-scholarships/
+    kind: scholarship
+    what: Funded master's degree in the UK.
+    tags: [masters]
+    check: page
+  - id: erasmus-mundus
+    name: Erasmus Mundus joint master's
+    org: European Union
+    url: https://erasmus-plus.ec.europa.eu/opportunities/opportunities-for-individuals/students/erasmus-mundus-joint-masters
+    kind: scholarship
+    what: Master's degrees taught in two or more European countries, with full scholarships for some.
+    who: Anyone with a bachelor's degree, or in the last year of one, from any country
+    tags: [masters]
+    grad_ok: true
+    india_ok: true
+
+  # ---- startup programs ----
+  - id: nidhi-eir
+    name: NIDHI Entrepreneur-in-Residence
+    org: Department of Science and Technology
+    url: https://nidhi.dst.gov.in/nidhieir/
+    kind: startup
+    what: Monthly support for up to a year to work on your own technology startup idea.
+    who: Indian citizens who have finished a degree in science or engineering
+    pay: INR 10,000 to 30,000 a month
+    tags: [paid, india]
+    grad_ok: true
+    india_ok: true
+  - id: t-hub
+    name: T-Hub programs
+    org: T-Hub, Hyderabad
+    url: https://t-hub.co/
+    kind: startup
+    what: Startup programs and events at Hyderabad's incubator.
+    tags: [india, hyderabad]
+    india_ok: true
+  - id: we-hub
+    name: WE Hub programs
+    org: WE Hub, Hyderabad
+    url: https://wehub.telangana.gov.in/
+    kind: startup
+    what: Incubation and pre-incubation programs from the Government of Telangana.
+    who: Women entrepreneurs
+    tags: [india, hyderabad]
+    india_ok: true
+  - id: yc-apply
+    name: Y Combinator
+    org: Y Combinator
+    url: https://www.ycombinator.com/apply
+    kind: startup
+    what: Three-month startup program with an investment, four batches a year.
+    tags: [startup]
+    check: page
+  - id: startup-school
+    name: Startup School
+    org: Y Combinator
+    url: https://www.startupschool.org/
+    kind: startup
+    what: Free online course on starting a company, with co-founder matching.
+    who: Anyone
+    cost: Free
+    tags: [online]
+    grad_ok: true
+    india_ok: true
+
+  # ---- free courses and certificates ----
+  - id: hf-learn
+    name: Hugging Face courses
+    org: Hugging Face
+    url: https://huggingface.co/learn
+    kind: course
+    what: Agents, LLMs, MCP, reinforcement learning and more. The agents course gives a free certificate.
+    who: Anyone
+    cost: Free
+    tags: [ai, online]
+    grad_ok: true
+    india_ok: true
+  - id: kaggle-learn
+    name: Kaggle Learn
+    org: Kaggle
+    url: https://www.kaggle.com/learn
+    kind: course
+    what: Short hands-on courses in Python, SQL and machine learning, each with a certificate.
+    who: Anyone
+    cost: Free
+    tags: [ai, python, sql, online]
+    grad_ok: true
+    india_ok: true
+  - id: anthropic-academy
+    name: Anthropic Academy
+    org: Anthropic
+    url: https://www.anthropic.com/learn
+    kind: course
+    what: Courses on building with Claude, the API, MCP and AI fluency.
+    tags: [ai, online]
+    grad_ok: true
+    india_ok: true
+  - id: deeplearning-ai
+    name: DeepLearning.AI short courses
+    org: DeepLearning.AI
+    url: https://www.deeplearning.ai/courses/
+    kind: course
+    what: One to two hour courses on LLMs, agents, RAG and evaluation, often made with the tool's own team.
+    tags: [ai, online]
+    grad_ok: true
+    india_ok: true
+  - id: google-skills
+    name: Google Cloud Skills Boost
+    org: Google Cloud
+    url: https://www.cloudskillsboost.google/
+    kind: course
+    what: Cloud and generative AI learning paths with skill badges.
+    cost: Free courses, some labs are paid
+    tags: [cloud, ai, online]
+    grad_ok: true
+    india_ok: true
+  - id: aws-skill-builder
+    name: AWS Skill Builder
+    org: Amazon Web Services
+    url: https://skillbuilder.aws/
+    kind: course
+    what: Digital AWS courses from beginner to expert.
+    cost: Free courses; labs and certification exams are paid
+    tags: [cloud, aws, online]
+    grad_ok: true
+    india_ok: true
+  - id: ms-learn
+    name: Microsoft Learn and Applied Skills
+    org: Microsoft
+    url: https://learn.microsoft.com/en-us/credentials/browse/?credential_types=applied%20skills
+    kind: course
+    what: Learning paths, plus credentials you earn by finishing a task in a lab.
+    tags: [cloud, ai, online]
+    grad_ok: true
+    india_ok: true
+  - id: nptel
+    name: NPTEL and SWAYAM courses
+    org: IITs and IISc
+    url: https://nptel.ac.in/courses
+    kind: course
+    what: University courses from the IITs, with an optional exam for a certificate.
+    who: Anyone
+    cost: Free to learn; the certificate exam has a fee
+    tags: [online, india]
+    grad_ok: true
+    india_ok: true
+  - id: freecodecamp
+    name: freeCodeCamp certifications
+    org: freeCodeCamp
+    url: https://www.freecodecamp.org/learn/
+    kind: course
+    what: Project-based web, Python and data courses with certificates.
+    who: Anyone
+    cost: Free
+    tags: [python, javascript, sql, online]
+    grad_ok: true
+    india_ok: true
+
+  # ---- events and communities ----
+  - id: gdg
+    name: Google Developer Groups events
+    org: Google
+    url: https://gdg.community.dev/events/
+    kind: event
+    what: Local meetups and DevFests; chapters in Hyderabad, Bengaluru and Pune.
+    tags: [browse, india, hyderabad, bengaluru, pune]
+    india_ok: true
+  - id: hasgeek
+    name: Hasgeek events
+    org: Hasgeek
+    url: https://hasgeek.com/
+    kind: event
+    what: Technical meetups and conferences by India's developer community, mostly in Bengaluru.
+    tags: [browse, india, bengaluru]
+    india_ok: true
+  - id: foss-united-cities
+    name: FOSS United city communities
+    org: FOSS United
+    url: https://fossunited.org/city-communities
+    kind: community
+    what: Volunteer-run open source groups that meet in cities across India.
+    tags: [india]
+    india_ok: true
+  - id: pyconf-hyderabad
+    name: Hyderabad Python User Group
+    org: HydPy
+    url: https://www.meetup.com/hydpygroup/
+    kind: community
+    what: Python meetups in Hyderabad, open to first-time speakers.
+    tags: [browse, india, hyderabad, python]
+    india_ok: true
+
+  # ---- earn and get noticed ----
+  - id: algora
+    name: Algora open source bounties
+    org: Algora
+    url: https://algora.io/bounties
+    kind: earn
+    what: Paid issues in open source projects; the first accepted fix gets the money.
+    tags: [paid, remote, open_source, browse]
+  - id: google-bughunters
+    name: Google Bug Hunters
+    org: Google
+    url: https://bughunters.google.com/
+    kind: earn
+    what: Rewards for security bugs in Google products and open source projects, with free lessons.
+    tags: [paid, remote, security]
+  - id: hackerone
+    name: HackerOne bug bounties
+    org: HackerOne
+    url: https://hackerone.com/directory/programs
+    kind: earn
+    what: Companies that pay for security bugs found in their products.
+    tags: [paid, remote, security, browse]
+  - id: digitalocean-write
+    name: Write for DOnations
+    org: DigitalOcean
+    url: https://www.digitalocean.com/community/pages/write-for-digitalocean
+    kind: earn
+    what: Technical tutorials written with DigitalOcean's editors.
+    tags: [writing, remote]
+
+# Beginner-friendly issues (GitHub search, newest first), by the skill they need. The site
+# shows the groups that match the skills in the profile.
 good_first_issue_repos:
-  python: [fastapi/fastapi, pydantic/pydantic, apache/airflow, langchain-ai/langgraph, astral-sh/ruff, encode/httpx]
-  typescript: [vitejs/vite, facebook/react, microsoft/vscode, modelcontextprotocol/typescript-sdk]
+  python: [pydantic/pydantic, astral-sh/ruff, encode/httpx, pandas-dev/pandas, scikit-learn/scikit-learn]
+  fastapi: [fastapi/fastapi, fastapi/sqlmodel, fastapi/typer, Kludex/starlette]
+  llms: [langchain-ai/langgraph, langchain-ai/langchain, run-llama/llama_index, huggingface/transformers, vllm-project/vllm, modelcontextprotocol/python-sdk]
+  typescript: [vitejs/vite, microsoft/vscode, modelcontextprotocol/typescript-sdk, excalidraw/excalidraw]
+  react: [facebook/react, mui/material-ui, shadcn-ui/ui, tanstack/query]
+  sql: [apache/airflow, duckdb/duckdb, sqlfluff/sqlfluff, dbt-labs/dbt-core]
+  docker: [docker/compose, testcontainers/testcontainers-python, traefik/traefik]
+  india: [frappe/frappe, hoppscotch/hoppscotch, appsmithorg/appsmith, SigNoz/signoz, chatwoot/chatwoot, makeplane/plane]

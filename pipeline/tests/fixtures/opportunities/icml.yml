@@ -1,0 +1,19 @@
+- title: ICML
+  description: International Conference on Machine Learning
+  sub: AI
+  rank:
+    ccf: A
+    core: A*
+    thcpl: A
+  dblp: icml
+  confs:
+    - year: 2027
+      id: icml27
+      link: https://icml.cc/Conferences/2027
+      timeline:
+        - abstract_deadline: '2027-01-14 23:59:59'
+          deadline: '2027-01-22 23:59:59'
+          decision_deadline: '2027-05-03 23:59:59'
+      timezone: AoE
+      date: August 2-4, 2027
+      place: Riocentro, Rio de Janeiro, Brazil

@@ -1,7 +1,7 @@
 # Opportunities and tech news (Phase 6)
 
 Two commands, both saved to the `data` branch (like `startups.json`). `opportunities` runs
-daily (`daily.yml`); `news` runs every 3 hours (`news.yml`):
+twice a day (`opportunities.yml`); `news` runs every 3 hours (`news.yml`):
 
 ```bash
 uv run python -m pipeline opportunities   # -> data/opportunities.json
@@ -28,6 +28,27 @@ uv run python -m pipeline news            # -> data/news.json (add --no-llm to s
 - **Devfolio**'s robots.txt says "AI training crawlers and bulk data collectors are not allowed". We link to it and never read it.
 - **Unstop** is a job board, so it is a link only.
 - **The raw "good first issue" search** across all of GitHub is mostly tiny new repos. We search only the projects listed in `data/opportunities.yaml`.
+
+## Opportunities: where they come from (checked 2026-12-22)
+
+| Source | What | May we read it? |
+| --- | --- | --- |
+| ML Contests (`competitions.json` on GitHub) | open AI and data competitions with prizes and deadlines | public data file |
+| Codeforces | programming contests | official public API |
+| confs.tech (`conference-data` on GitHub) | developer conferences in India or online, and calls for talks | public data files |
+| ccf-deadlines (GitHub, MIT) | paper deadlines of 16 AI, data, web and software conferences | public data files |
+| FOSS United timeline | open source events across India | robots.txt allows the page |
+| MLH, GSoC, Outreachy, GitHub | as above | as above |
+| About 40 official program pages | is the page still there, and the deadline if it states one with a year | robots.txt is checked for each |
+| Devpost | link only | its terms forbid automated reading |
+| Unstop | link only | robots.txt allows its public API, but the server refuses our client |
+| HackerEarth, Devfolio, Kaggle, LeetCode, CodeChef, Algora, HackerOne, Meetup | link only | need JavaScript or a login, or don't allow it |
+
+- **Programs without a list** are in `data/opportunities.yaml`, with no dates. `check: page` reads the deadline off the official page and keeps the sentence it came from, which the card shows.
+- **Not stated.** `who`, `cost` and `pay` hold only what the organiser says. An empty one shows "Not stated".
+- **Hidden by default:** programs for enrolled students only (`grad_ok: false`), closed to India, hackathons in person abroad, and beginner issues for skills not in the profile. A checkbox shows them.
+- **Order:** closing within 14 days, then new in the last 7 days, then open, upcoming and undated. Lists to browse come last.
+- **New** comes from `data/state/opportunities_seen.json` on the `data` branch. Nothing counts as new on the first run.
 
 ## Rules
 

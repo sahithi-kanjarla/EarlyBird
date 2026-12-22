@@ -9,7 +9,7 @@ import { cx } from '../lib/cx'
 import { DEFAULT_FILTERS, filterJobs } from '../lib/filter'
 import { isFresh, sinceLabel } from '../lib/fresh'
 import { topNews } from '../lib/news'
-import { closingSoon, CLOSING_DAYS, daysLeft, farAway, nextDate, rankOpportunities, shortDate, statusAt } from '../lib/opportunities'
+import { closingSoon, CLOSING_DAYS, daysLeft, nextDate, rankOpportunities, shortDate, statusAt, canEnter, isList } from '../lib/opportunities'
 import { keepMatches, sortJobs } from '../lib/rank'
 import { applyProfile, isHiring, money, rankStartups, STAGE_LABEL } from '../lib/startups'
 import { countBy, perDay, summary, topCompanies } from '../lib/stats'
@@ -155,7 +155,7 @@ function FollowUps({ tracker, now, name }: { tracker: TrackerStore; now: Date; n
 /** Deadlines in the next two weeks, or failing that the next few dates coming up. */
 function ClosingSoon({ opportunities, now, profile }: Pick<PageProps, 'opportunities' | 'now' | 'profile'>) {
   if (opportunities.status !== 'ready') return null
-  const items = opportunities.data.items.filter((o) => o.kind !== 'issue' && !farAway(o, profile) && statusAt(o, now) !== 'closed')
+  const items = opportunities.data.items.filter((o) => o.kind !== 'issue' && canEnter(o, profile) && !isList(o) && statusAt(o, now) !== 'closed')
   const soon = items.filter((o) => closingSoon(o, now))
   const shown = (soon.length ? soon : rankOpportunities(items.filter((o) => nextDate(o, now)), profile, now)).slice(0, 4)
   if (!shown.length) return null

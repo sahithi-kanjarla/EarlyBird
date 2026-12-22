@@ -143,6 +143,8 @@ def mlh(base: Opportunity, text: str, now: datetime, days: int = 60) -> list[Opp
                 starts_at=start,
                 ends_at=end,
                 location="Online" if online else city,
+                what="Student hackathon." if not online else "Online student hackathon.",
+                india_ok=True if online or country == "IN" else None,
                 source=base.url,
                 checked_at=now,
             )
@@ -158,7 +160,7 @@ def github_query(repos: list[str]) -> str:
     return f'{scope} is:issue is:open label:"good first issue" no:assignee'
 
 
-def github_issues(text: str, language: str, now: datetime) -> list[Opportunity]:
+def github_issues(text: str, skill: str, now: datetime) -> list[Opportunity]:
     out = []
     for it in json.loads(text).get("items", []):
         repo = it.get("repository_url", "").removeprefix("https://api.github.com/repos/")
@@ -169,8 +171,13 @@ def github_issues(text: str, language: str, now: datetime) -> list[Opportunity]:
                 org=repo,
                 url=it.get("html_url", ""),
                 kind="issue",
-                what=f"{it.get('comments', 0)} comments",
-                tags=["open_source", "good_first_issue", language],
+                what=f"Beginner-friendly issue, {it.get('comments', 0)} comments so far.",
+                who="Anyone; comment on the issue before you start",
+                cost="Free",
+                grad_ok=True,
+                india_ok=True,
+                location="Online",
+                tags=["open_source", "good_first_issue", skill],
                 status="open",
                 opens_at=_dt(it.get("created_at")),
                 source="GitHub search",
