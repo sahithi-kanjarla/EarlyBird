@@ -78,6 +78,7 @@ jobs:
           {
             echo "### Check took $(( ($(date +%s) - start) / 60 )) min"
             echo "Companies: $before -> $after"
+            uv run python -m pipeline stats
             echo '```'
             tail -n 3 check.log
             echo '```'

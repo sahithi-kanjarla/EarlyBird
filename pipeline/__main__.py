@@ -198,6 +198,17 @@ def cmd_check(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_stats(_: argparse.Namespace) -> int:
+    """Companies by hiring system and the jobs held in the job history (markdown)."""
+    from pipeline import companies as comp
+    from pipeline import state, stats
+
+    listed = comp.load_companies(COMPANIES_FILE)
+    st = state.load(STATE_FILE)
+    print("\n".join(stats.lines(stats.compute(listed, st, datetime.now(UTC)))))
+    return 0
+
+
 def cmd_planned(args: argparse.Namespace) -> int:
     print(f"'{args.command}' is not built yet ({PLANNED[args.command]}).")
     return 0
@@ -236,6 +247,9 @@ def build_parser() -> argparse.ArgumentParser:
         "--no-guess", action="store_true", help="do not guess websites for leads without one"
     )
     cp.set_defaults(func=cmd_check)
+    sub.add_parser("stats", help="companies by system, open/fresh/India/intern jobs").set_defaults(
+        func=cmd_stats
+    )
     for name, phase in PLANNED.items():
         sub.add_parser(name, help=f"not built yet ({phase})").set_defaults(func=cmd_planned)
     return parser

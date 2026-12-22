@@ -50,6 +50,7 @@ jobs:
           start=$(date +%s)
           uv run python -m pipeline jobs
           echo "### Fetch jobs took $(( ($(date +%s) - start) / 60 )) min $(( ($(date +%s) - start) % 60 )) s" >> "$GITHUB_STEP_SUMMARY"
+          uv run python -m pipeline stats | tee -a "$GITHUB_STEP_SUMMARY"
 
       - name: Save job history
         if: github.ref == 'refs/heads/main'
