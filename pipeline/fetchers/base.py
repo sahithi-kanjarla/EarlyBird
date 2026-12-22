@@ -3,15 +3,19 @@
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from datetime import UTC, date, datetime, time
+from datetime import UTC, date, datetime, time, timedelta
 from typing import Literal
 
-from pipeline import classify
+from pipeline import classify, region
 from pipeline.models import Company, Job, Salary, make_job_id
 from pipeline.text import snippet
 
 BoardStatus = Literal["ok", "empty", "not_found", "error", "blocked"]
 DESCRIPTION_CHARS = 1000
+# Recent jobs the India feed shows keep (nearly) the whole posting: there are only hundreds
+# of them, and the job page and resume tailoring need the requirements at its end.
+FULL_CHARS = 8000
+RECENT = timedelta(days=7)  # as state.KEEP_DESCRIPTION
 
 
 @dataclass
@@ -55,7 +59,7 @@ def build_job(
     locations = list(dict.fromkeys(locations))
     kind = classify.job_type(title, type_hint, description or "")
     where = classify.remote(workplace, *locations, title)
-    return Job(
+    job = Job(
         id=make_job_id(ats, slug, raw_id),
         company_id=company.id,
         title=title,
@@ -65,7 +69,6 @@ def build_job(
         remote=where,
         remote_scope=classify.remote_scope(where, locations),
         department=department or None,
-        description=snippet(description, DESCRIPTION_CHARS) if description else None,
         apply_url=apply_url,
         posted_at=posted_at,
         first_seen_at=now,
@@ -73,6 +76,12 @@ def build_job(
         salary=salary,
         source=ats,
     )
+    if description:
+        recent = posted_at is None or now - posted_at <= RECENT
+        full = recent and region.open_to_india(job)
+        job.description = snippet(description, FULL_CHARS if full else DESCRIPTION_CHARS)
+        job.full_text = description if recent else None  # state.merge reads the facts off it
+    return job
 
 
 def day_time(day: date | str | None, now: datetime) -> datetime | None:

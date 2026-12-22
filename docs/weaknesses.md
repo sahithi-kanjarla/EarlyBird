@@ -5,20 +5,17 @@ have in mind. Tick items off here as they are done.
 
 ## Matching (Phase 3)
 
-- [ ] **Skills and years come from a 1,000-character description snippet.** The
-  fetchers cut descriptions there, and that text is mostly the company blurb, so many
-  posts show no skills or years. Fix: compute `skills`/`exp_min` in
-  `pipeline/fetchers/base.py` from the full text, once the coverage branch has merged.
+- [x] **Skills and years come from a 1,000-character description snippet.** Done: both are
+  read from the whole posting when a job is first seen and kept with the job. Jobs the India
+  feed shows also keep (nearly) the whole posting, up to 8,000 characters.
 - [ ] **Remote scope is often unknown.** Most US "Remote" posts do not say US-only; they
   are kept with a gap. Company location helps only when known.
 - [x] **Company stage and size were known only for YC companies.** They are now also taken from
   `data/startups.json`. Companies in neither list still have none.
-- [ ] **Product vs service is `unknown` for many companies** (by design). Every company in the
-  India feed was read by hand on 2026-12-22 and 28 service firms were added, among them
-  Weekday, a recruiter with 99 jobs "for its clients". New companies still need the same look.
-- [x] **"Indiana" was read as India**, so US jobs showed up as open to India. Fixed.
-- [x] **Test, Salesforce/SAP, hardware, sales-engineer and video-editor roles counted as
-  software or AI roles.** They are now roles of their own (`data/match_rules.json`).
+- [ ] **Product vs service is still `unknown` for about 4 in 10 companies** (309 of the
+  813 with jobs for India, was 593). A company is now judged first by what its own posts
+  call it ("Acme is a global consulting firm"), and that sentence is the shown reason. The
+  rest never say what they are; they stay unknown rather than guessed.
 - [ ] Currency rates in `data/match_rules.json` are rough fixed numbers. Low priority: they
   matter only for a job whose stated foreign pay is close to your floor.
 - [ ] LinkedIn/X search links follow today's URL format; if LinkedIn changes it, the

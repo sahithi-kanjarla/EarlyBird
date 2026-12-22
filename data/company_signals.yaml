@@ -115,6 +115,85 @@ service:
   - Startek
   - Sutherland
   - Firstsource
+  - Brillio
+  - TTEC Digital
+  - Orion Innovation
+  - Lingaro
+  - Welocalize
+  - Riveron
+  - Beghou
+  - Cprime
+  - Mactores
+  - 66degrees
+  - phData
+  - NeuraFlash
+  - Roboyo
+  - Burson
+  - Landor
+  - Highstreet IT
+  - Tech Holding
+  - Smart Working Solutions
+  - TELUS Digital
+  - Beyondsoft
+  - ePlus
+  - Growetalents
+  - Remote People
+
+# Companies whose main business is their own product. Only ones whose posts do not say so
+# in words the rules read; the rest are recognised from their own posts.
+product:
+  - Razorpay
+  - CRED
+  - Groww
+  - FamPay
+  - Plane
+  - Atlys
+  - CloudSEK
+  - MindTickle
+  - Netradyne
+  - Tekion
+  - Tide
+  - Nium
+  - AiDash
+  - Aftershoot
+  - Contentstack
+  - SonicWall
+  - NETGEAR
+  - Netskope
+  - SentinelOne
+  - Fivetran
+  - Couchbase
+  - Commvault
+  - Wiz
+  - Anaplan
+  - AlphaSense
+  - Arcesium
+  - Entrata
+  - ChargePoint
+  - TraceLink
+  - Astera Labs
+  - SiTime
+  - Verint
+  - Black Duck
+  - Harvey
+  - Railway
+  - Anyscale
+  - Cerebras
+  - Komodo Health
+  - Trust Wallet
+  - CoinMarketCap
+  - Vultr
+  - MinIO
+  - Perforce
+  - Boomi
+  - Semgrep
+  - Zynga
+  - Crunchyroll
+  - Jamf
+  - HackerOne
+  - Smallest.ai
+  - Altimate AI
+  - KlearNow
 
 # Big, well-known names: their posts draw many applicants, and they are never "hidden".
 famous:

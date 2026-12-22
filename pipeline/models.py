@@ -114,6 +114,12 @@ class Job(Model):
     verify_reasons: list[str] = Field(default_factory=list)
     salary: Salary | None = None
     source: str  # where it came from, e.g. "greenhouse"
+    # Read once from the full posting (pipeline/enrich.py); None: not read yet.
+    skills: list[str] | None = None
+    domains: list[str] | None = None
+    exp_min: int | None = None  # years asked; 0 = freshers welcome; None = not stated
+    # The whole posting, only between fetching a recent job and reading its facts. Never saved.
+    full_text: str | None = Field(default=None, exclude=True, repr=False)
 
     @field_validator("id")
     @classmethod

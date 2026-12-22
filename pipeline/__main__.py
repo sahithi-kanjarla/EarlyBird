@@ -603,6 +603,8 @@ def cmd_stats(_: argparse.Namespace) -> int:
     listed = comp.load_companies(COMPANIES_FILE)
     st = state.load(STATE_FILE)
     print("\n".join(stats.lines(stats.compute(listed, st, datetime.now(UTC)))))
+    if FEED_FILE.exists():
+        print("\n".join(stats.feed_lines(json.loads(FEED_FILE.read_text(encoding="utf-8")))))
     return 0
 
 

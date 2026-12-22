@@ -93,3 +93,18 @@ def lines(s: Stats) -> list[str]:
         f"{per_run:,} of {total:,} (those, plus a twelfth of the quiet ones)"
     )
     return out
+
+
+def feed_lines(feed: dict) -> list[str]:
+    """How much we know about the jobs on the site (`feed`: data/jobs.json)."""
+    rows, companies = feed.get("jobs", []), feed.get("companies", {}).values()
+    if not rows:
+        return []
+    kinds = Counter(c.get("type", "unknown") for c in companies)
+    return [
+        f"- On the site: {len(rows):,} jobs from {len(companies):,} companies; "
+        f"{sum(bool(r.get('skills')) for r in rows):,} name skills, "
+        f"{sum('exp_min' in r for r in rows):,} give years of experience",
+        f"- Company type: {kinds['product']:,} product, {kinds['service']:,} service, "
+        f"{kinds['unknown']:,} unknown",
+    ]
