@@ -32,8 +32,16 @@ LED_BY = re.compile(
 )
 FUNDING_WORD = re.compile(r"\b(funding|investment|round|capital)\b", re.I)
 PREFIX = re.compile(
-    r"^\s*(?:exclusive|\[?funding alert\]?|breaking|update|scoop)\s*[:\]|-]\s*", re.I
+    r"^\s*[\[{(]?\s*(?:exclusive|funding alert|breaking|update|scoop)\s*[\]})]?\s*[:|-]?\s*",
+    re.I,
 )
+# A VC raising a fund, or a company buying a stake, is not a startup raising money.
+NOT_A_RAISE = re.compile(
+    r"\b(?:fund|funds|stake|acquires|acquisition|ipo|for (?:\w+[- ])?stage startups)\b"
+    r"|\b(?:ventures|capital|partners|vc)\s+(?:raises|closes|announces)\b",
+    re.I,
+)
+PLACE_POSSESSIVE = re.compile(r"^([A-Z][a-z]+)['’]s\s+(?=\S)")
 PLACE_BASED = re.compile(r"\b([A-Z][a-z]+(?:[- ][A-Z][a-z]+)?)-based\b")
 DESCRIPTORS = {
     "startup", "startups", "platform", "company", "brand", "maker", "firm", "provider",
@@ -61,6 +69,8 @@ class Funding:
 
 
 def looks_like_funding(title: str) -> bool:
+    if NOT_A_RAISE.search(title):
+        return False
     money = AMOUNT.search(title) or ROUND.search(title) or FUNDING_WORD.search(title)
     return bool(VERB.search(f" {title}")) and bool(money)
 
@@ -104,11 +114,21 @@ def _name_from_prefix(prefix: str) -> tuple[str, str, str]:
     return " ".join(name_words).strip(" ,'’"), what, location
 
 
+def strip_publisher(title: str, publisher: str) -> str:
+    """Google News titles end with " - Publisher"."""
+    if publisher and title.endswith(f" - {publisher}"):
+        return title[: -len(publisher) - 3].strip()
+    return title
+
+
 def from_title(title: str, summary: str = "") -> Funding | None:
     """Funding facts from a headline (and its summary for investors). None if not a raise."""
     if not looks_like_funding(title):
         return None
     clean = PREFIX.sub("", title)
+    place = PLACE_POSSESSIVE.match(clean)
+    if place:
+        clean = clean[place.end() :]
     verb = VERB.search(f" {clean}")
     if not verb:
         return None
@@ -125,11 +145,11 @@ def from_title(title: str, summary: str = "") -> Funding | None:
         investors = [x for x in names if x and x.lower() not in NOT_INVESTORS]
     return Funding(
         name=name,
+        location=location or (place.group(1) if place else ""),
         round=norm_round(rnd.group(1)) if rnd else None,
         amount_usd=usd,
         amount_text=text,
         investors=investors[:6],
-        location=location,
         what=what,
     )
 

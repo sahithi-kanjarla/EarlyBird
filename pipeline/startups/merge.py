@@ -32,6 +32,12 @@ EUROPE = re.compile(r"\b(london|uk|berlin|paris|germany|france|amsterdam|stockho
 INR_TEXT = re.compile(r"₹|\brs\b|inr|\bcr\b", re.I)
 INDIAN_PUBLISHERS = {"inc42", "entrackr", "yourstory", "t-hub", "100x.vc", "antler india"}
 VERIFYING = {"sec", "portfolio"}
+# Kinds that only add to a startup another source found (a launch says nothing on its own).
+# Discovery finds companies of every size, so a new board marks a startup, it doesn't make one.
+ENRICH_ONLY = {"producthunt", "discovery"}
+# Words left out when matching names across sources ("House Of Brands Kharesiya" and
+# "Kharesiya Brands" are one company).
+GENERIC = {"the", "of", "house", "brands", "brand", "labs", "lab", "ai", "app", "hq", "io"}
 ROUND_ORDER = ["angel", "pre_seed", "seed", "pre_series_a", "series_a", "pre_series_b"]
 ROUND_ORDER += ["series_b", "series_c", "series_d", "series_e"]
 
@@ -42,18 +48,27 @@ def name_key(name: str) -> str:
     return " ".join(re.sub(r"[^a-z0-9]+", " ", base).split())
 
 
+def match_key(name: str) -> str:
+    words = [w for w in name_key(name).split() if w not in GENERIC]
+    return " ".join(sorted(words)) or name_key(name)
+
+
 def slug(name: str) -> str:
     return name_key(name).replace(" ", "-") or "unknown"
 
 
 def resolve_keys(mentions: list[Mention], companies: list[Company]) -> list[str]:
-    """A company id per mention: its domain, else a domain known for the same name (from
-    our company list or another mention), else "name:<slug>"."""
-    by_name = {name_key(c.name): c.id for c in companies}
+    """A company id per mention: its domain, else the domain another mention gives for the
+    same name, else "name:<slug>". Our company list is not used here: a shared name there
+    is too weak to claim a website (run.link flags such matches instead)."""
+    del companies
+    by_name: dict[str, str] = {}
     for m in mentions:
         if m.domain:
-            by_name.setdefault(name_key(m.name), m.domain)
-    return [m.domain or by_name.get(name_key(m.name)) or f"name:{slug(m.name)}" for m in mentions]
+            by_name.setdefault(match_key(m.name), m.domain)
+    for m in mentions:  # the first spelling seen names the group
+        by_name.setdefault(match_key(m.name), f"name:{slug(m.name)}")
+    return [m.domain or by_name[match_key(m.name)] for m in mentions]
 
 
 def region_of(location: str, sources: list[Source], amount_texts: list[str]) -> str:
@@ -173,4 +188,8 @@ def build(mentions: list[Mention], companies: list[Company]) -> list[Startup]:
     for key, m in zip(keys, mentions, strict=True):
         groups[key].append(m)
     by_id = {c.id: c for c in companies}
-    return [build_one(k, ms, by_id.get(k)) for k, ms in groups.items()]
+    return [
+        build_one(k, ms, by_id.get(k))
+        for k, ms in groups.items()
+        if any(m.source.kind not in ENRICH_ONLY for m in ms)
+    ]

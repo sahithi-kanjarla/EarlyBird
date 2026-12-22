@@ -189,9 +189,9 @@ def test_build_merges_by_domain_and_counts_publishers():
     assert out["name:other"].verification == "unconfirmed"
 
 
-def test_build_uses_known_company_domain():
+def test_build_uses_known_company_by_domain():
     c = Company(id="foo.ai", name="Foo AI Inc", team_size=8, location="Pune")
-    (s,) = merge.build([_m("Foo AI", publisher="TechCrunch")], [c])
+    (s,) = merge.build([_m("Foo AI", publisher="TechCrunch", domain="foo.ai")], [c])
     assert s.id == "foo.ai" and s.team_size == 8 and s.region == "india"
 
 
@@ -230,3 +230,16 @@ def test_busy_yc_company_is_not_hidden():
     s.coverage = 3
     hidden.apply([s], NOW - timedelta(days=200), hidden.HiddenRules())
     assert not s.hidden and "30 open roles: widely seen" in s.hidden_reasons
+
+
+def test_from_title_live_shapes():
+    assert extract.from_title("Blume Ventures closes fifth fund at $260 Mn") is None
+    assert extract.from_title("T. Rowe Price raises $880M for late-stage startups") is None
+    stake = "PhysicsWallah Picks Up 30% Stake In College Vidya For ₹60 Cr"
+    assert extract.from_title(stake) is None
+    f = extract.from_title("{Funding Alert} EV Startup Plush Miles Secures Seed Funding")
+    assert f.name == "Plush Miles" and f.round == "seed"
+    f = extract.from_title("India's Unmannd raises $5.17M seed at 6X valuation jump")
+    assert f.name == "Unmannd" and f.location == "India" and f.amount_usd == 5.17e6
+    t = extract.strip_publisher("Plutas.ai Raises $1.36M in Seed Funding - FinSMEs", "FinSMEs")
+    assert t == "Plutas.ai Raises $1.36M in Seed Funding"

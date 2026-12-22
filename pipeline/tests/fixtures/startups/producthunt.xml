@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<feed xml:lang="en-US" xmlns="http://www.w3.org/2005/Atom">
+  <id>tag:www.producthunt.com,2005:/feed?category=advertising-tools</id>
+  <link rel="alternate" type="text/html" href="https://www.producthunt.com"/>
+  <link rel="self" type="application/atom+xml" href="https://www.producthunt.com/feed?category=advertising-tools"/>
+  <title>Product Hunt — The best new products, every day</title>
+  <updated>2026-12-21T00:01:00-08:00</updated>
+  <entry>
+    <id>tag:www.producthunt.com,2005:Post/1373877</id>
+    <published>2026-12-20T19:57:32-08:00</published>
+    <updated>2026-12-21T19:50:59-08:00</updated>
+    <link rel="alternate" type="text/html" href="https://www.producthunt.com/products/suno"/>
+    <title>Suno Spin</title>
+    <content type="html">          &lt;p&gt;
+            Slide on any ingredient of your song to reshape it live
+          &lt;/p&gt;
+          &lt;p&gt;
+            &lt;a href="https://www.producthunt.com/products/suno?utm_campaign=producthunt-atom-posts-feed&amp;amp;utm_medium=rss-feed&amp;amp;utm_source=producthunt-atom-posts-feed"&gt;Discussion&lt;/a&gt;
+            |
+            &lt;a href="https://www.producthunt.com/r/p/1373877?app_id=339"&gt;Link&lt;/a&gt;
+          &lt;/p&gt;
+</content>
+    <author>
+      <name>Zac Zuo</name>
+    </author>
+  </entry>
+<entry>
+    <id>tag:www.producthunt.com,2005:Post/1373419</id>
+    <published>2026-12-20T12:03:32-08:00</published>
+    <updated>2026-12-21T20:14:22-08:00</updated>
+    <link rel="alternate" type="text/html" href="https://www.producthunt.com/products/whatsup"/>
+    <title>WhatsUp</title>
+    <content type="html">          &lt;p&gt;
+            Find the AI agent making your Mac run hot
+          &lt;/p&gt;
+          &lt;p&gt;
+            &lt;a href="https://www.producthunt.com/products/whatsup?utm_campaign=producthunt-atom-posts-feed&amp;amp;utm_medium=rss-feed&amp;amp;utm_source=producthunt-atom-posts-feed"&gt;Discussion&lt;/a&gt;
+            |
+            &lt;a href="https://www.producthunt.com/r/p/1373419?app_id=339"&gt;Link&lt;/a&gt;
+          &lt;/p&gt;
+</content>
+    <author>
+      <name>Satyam Mishra</name>
+    </author>
+  </entry>
+<entry>
+    <id>tag:www.producthunt.com,2005:Post/1372935</id>
+    <published>2026-12-20T06:19:48-08:00</published>
+    <updated>2026-12-21T18:08:16-08:00</updated>
+    <link rel="alternate" type="text/html" href="https://www.producthunt.com/products/screpy"/>
+    <title>SEO MCP by Screpy</title>
+    <content type="html">          &lt;p&gt;
+            Talk to your SEO data in ChatGPT, Claude, Cursor, and Codex
+          &lt;/p&gt;
+          &lt;p&gt;
+            &lt;a href="https://www.producthunt.com/products/screpy?utm_campaign=producthunt-atom-posts-feed&amp;amp;utm_medium=rss-feed&amp;amp;utm_source=producthunt-atom-posts-feed"&gt;Discussion&lt;/a&gt;
+            |
+            &lt;a href="https://www.producthunt.com/r/p/1372935?app_id=339"&gt;Link&lt;/a&gt;
+          &lt;/p&gt;
+</content>
+    <author>
+      <name>Mustafa Aydemir 🌕</name>
+    </author>
+  </entry></feed>
