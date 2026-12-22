@@ -1,0 +1,70 @@
+# Programs JobScoop tracks. Edits welcome: add a program with its official page.
+#
+# `check` names a reader in pipeline/opportunities/ that fills in real dates from the
+# official site; entries without one show only what is written here. Never put a date
+# here unless the official page states it (no guessed deadlines).
+programs:
+  - id: gsoc
+    name: Google Summer of Code
+    org: Google
+    url: https://summerofcode.withgoogle.com/
+    kind: open_source
+    what: Paid summer open-source projects with a mentor, for students and beginners.
+    tags: [open_source, paid, remote, beginner_friendly, india_ok]
+    check: gsoc
+  - id: outreachy
+    name: Outreachy
+    org: Software Freedom Conservancy
+    url: https://www.outreachy.org/apply/project-selection/
+    kind: open_source
+    what: Paid remote open-source internships, twice a year, for people underrepresented in tech.
+    tags: [open_source, paid, remote, india_ok]
+    check: outreachy
+  - id: lfx
+    name: LFX Mentorship
+    org: Linux Foundation
+    url: https://mentorship.lfx.linuxfoundation.org/
+    kind: open_source
+    what: Paid mentorships on Linux Foundation and CNCF projects, several terms a year.
+    tags: [open_source, paid, remote, india_ok]
+  - id: mlh-fellowship
+    name: MLH Fellowship
+    org: Major League Hacking
+    url: https://fellowship.mlh.io/
+    kind: fellowship
+    what: Remote fellowship working on open-source or production projects in a small pod.
+    tags: [open_source, remote, india_ok]
+  - id: season-of-kde
+    name: Season of KDE
+    org: KDE
+    url: https://season.kde.org/
+    kind: open_source
+    what: Mentored contributions to KDE projects for newcomers.
+    tags: [open_source, remote, beginner_friendly, india_ok]
+  - id: mlh-hackathons
+    name: MLH hackathons
+    org: Major League Hacking
+    url: https://www.mlh.com/seasons/2027/events
+    kind: hackathon
+    what: Student hackathons around the world, many online.
+    tags: [hackathon]
+    check: mlh
+  - id: devfolio
+    name: Devfolio hackathons
+    org: Devfolio
+    url: https://devfolio.co/hackathons
+    kind: hackathon
+    what: India's main hackathon platform. Open it to browse (JobScoop does not read it).
+    tags: [hackathon, india]
+  - id: unstop
+    name: Unstop hackathons and challenges
+    org: Unstop
+    url: https://unstop.com/hackathons
+    kind: hackathon
+    what: Hackathons and coding challenges from Indian companies and colleges. Open it to browse.
+    tags: [hackathon, india]
+
+# Projects whose "good first issue" labels are worth a look (GitHub search, newest first).
+good_first_issue_repos:
+  python: [fastapi/fastapi, pydantic/pydantic, apache/airflow, langchain-ai/langgraph, astral-sh/ruff, encode/httpx]
+  typescript: [vitejs/vite, facebook/react, microsoft/vscode, modelcontextprotocol/typescript-sdk]

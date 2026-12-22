@@ -55,23 +55,23 @@ def test_schedule_checks_quiet_boards_every_12_hours(client, fake_ats, tmp_path)
     assert report.boards["ok"] == 1  # palantir posted something new: checked every run
 
 
-def test_quiet_boards_are_spread_over_four_runs():
+def test_quiet_boards_are_spread_over_twelve_hourly_runs():
     from collections import Counter
 
     from pipeline.state import BoardState
 
-    keys = [f"ashby:company-{i}" for i in range(4000)]
+    keys = [f"ashby:company-{i}" for i in range(4800)]
     per_slot = Counter(jobs.slot(k) for k in keys)
-    assert set(per_slot) == {0, 1, 2, 3} and min(per_slot.values()) > 900
+    assert set(per_slot) == set(range(jobs.SLOTS)) and min(per_slot.values()) > 300
     last = NOW - timedelta(hours=6)
     quiet = BoardState(first_ok_at=last, last_ok_at=last, last_status="ok")
-    # over one day of 3-hourly runs, each quiet board is checked in its own slot only
+    # over one day of hourly runs, each quiet board is checked in its own slot only
     for key in keys[:50]:
-        runs = [NOW.replace(hour=h) for h in range(0, 24, 3)]
-        hits = [r.hour for r in runs if jobs.due(quiet, r, key) and r - last < timedelta(hours=15)]
-        assert hits and all((h // 3) % 4 == jobs.slot(key) for h in hits)
-    assert not jobs.due(quiet.model_copy(update={"last_ok_at": NOW - timedelta(hours=1)}), NOW, "k")
-    assert jobs.due(quiet.model_copy(update={"last_ok_at": NOW - timedelta(hours=15)}), NOW, "k")
+        runs = [NOW.replace(hour=h) for h in range(24)]
+        hits = [r.hour for r in runs if jobs.due(quiet, r, key) and r - last < timedelta(hours=13)]
+        assert hits and all(h % jobs.SLOTS == jobs.slot(key) for h in hits)
+    assert not jobs.due(quiet.model_copy(update={"last_ok_at": NOW - timedelta(minutes=30)}), NOW)
+    assert jobs.due(quiet.model_copy(update={"last_ok_at": NOW - timedelta(hours=13)}), NOW, "k")
 
 
 def test_first_run_writes_feed_and_rerun_adds_nothing(client, tmp_path):

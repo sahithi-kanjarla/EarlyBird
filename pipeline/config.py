@@ -23,11 +23,14 @@ class Settings:
     llm_base_url: str = ""  # any OpenAI-compatible endpoint
     llm_model: str = ""
     llm_api_key: str = ""
+    llm_fallback_base_url: str = ""  # optional second provider, tried when the first fails
+    llm_fallback_model: str = ""
+    llm_fallback_api_key: str = ""
 
     @property
     def user_agent(self) -> str:
-        """`Earlybird/<version>`, plus `(+contact)` when EARLYBIRD_CONTACT is set."""
-        base = f"Earlybird/{VERSION}"
+        """`JobScoop/<version>`, plus `(+contact)` when JOBSCOOP_CONTACT is set."""
+        base = f"JobScoop/{VERSION}"
         return f"{base} (+{self.contact})" if self.contact else base
 
     @property
@@ -38,8 +41,12 @@ class Settings:
 def load_settings(env_file: Path | None = None) -> Settings:
     load_dotenv(env_file or ROOT / ".env", override=False)
     return Settings(
-        contact=os.getenv("EARLYBIRD_CONTACT", "").strip(),
+        # EARLYBIRD_CONTACT is the name used before the rename; still read so old setups work.
+        contact=(os.getenv("JOBSCOOP_CONTACT") or os.getenv("EARLYBIRD_CONTACT", "")).strip(),
         llm_base_url=os.getenv("LLM_BASE_URL", "").strip(),
         llm_model=os.getenv("LLM_MODEL", "").strip(),
         llm_api_key=os.getenv("LLM_API_KEY", "").strip(),
+        llm_fallback_base_url=os.getenv("LLM_FALLBACK_BASE_URL", "").strip(),
+        llm_fallback_model=os.getenv("LLM_FALLBACK_MODEL", "").strip(),
+        llm_fallback_api_key=os.getenv("LLM_FALLBACK_API_KEY", "").strip(),
     )

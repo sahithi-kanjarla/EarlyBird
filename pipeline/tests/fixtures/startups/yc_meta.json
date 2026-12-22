@@ -1,0 +1,25 @@
+{
+ "last_updated": "2026-12-22T04:54:58.338Z",
+ "batches": {
+  "summer-2027": {
+   "name": "Summer 2027",
+   "count": 1,
+   "api": "https://yc-oss.github.io/api/batches/summer-2027.json"
+  },
+  "spring-2027": {
+   "name": "Spring 2027",
+   "count": 1,
+   "api": "https://yc-oss.github.io/api/batches/spring-2027.json"
+  },
+  "winter-2027": {
+   "name": "Winter 2027",
+   "count": 34,
+   "api": "https://yc-oss.github.io/api/batches/winter-2027.json"
+  },
+  "fall-2026": {
+   "name": "Fall 2026",
+   "count": 239,
+   "api": "https://yc-oss.github.io/api/batches/fall-2026.json"
+  }
+ }
+}

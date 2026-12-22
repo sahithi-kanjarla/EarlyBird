@@ -1,0 +1,100 @@
+# Project bank (example, fictional). Copy to profile/projects.yaml and fill in your own.
+# The tailor only ever uses facts written here: every number, skill and tool comes from
+# this file. Bullets may use **bold**. `fits` says which kinds of role a project suits.
+
+person:
+  name: Alex Example
+  headline: Computer Science graduate (2026)
+
+education:
+  - degree: B.Tech in Computer Science
+    school: Example Institute of Technology, Pune
+    dates: 2022 -- 2026
+    detail: "CGPA: **8.4/10**"
+
+skills:  # grouped the way your resume shows them
+  Languages: [Python, TypeScript, JavaScript, SQL]
+  AI: [LLMs, RAG, Embeddings, Vector databases, Prompt engineering]
+  Web & Backend: [React, Next.js, Node.js, FastAPI, REST APIs, HTML/CSS, Tailwind]
+  Tools: [Git, Docker, PostgreSQL, pytest]
+
+summaries:  # short pitches built only from facts below; the best fit is used
+  - fits: [AI engineer, LLM, RAG, machine learning]
+    text: CS graduate who builds retrieval and LLM features that are measured, not guessed. Built a RAG search that answers 82% of test questions correctly.
+  - fits: [frontend, full stack, web, React]
+    text: CS graduate who ships fast, accessible web apps. Built a React storefront that loads in under 1.5 seconds on a phone.
+
+experience:
+  - id: acme
+    org: Acme Fictional Pvt. Ltd.
+    role: Software Intern
+    dates: May 2025 -- Jul 2025
+    include: always
+    tech: [React, TypeScript, REST APIs, Node.js]
+    bullets:
+      - Built **4 dashboard pages** in React and TypeScript for an internal order tool used by 30 staff.
+      - Added REST API pagination that cut a slow report from 9 seconds to 2 seconds.
+  - id: library
+    org: College Library (fictional)
+    role: Student Developer
+    dates: Jan 2024 -- Apr 2024
+    include: when_relevant
+    when: [PHP, MySQL]
+    tech: [PHP, MySQL]
+    bullets:
+      - Built a book-reservation page in PHP and MySQL.
+
+projects:
+  - id: askdocs
+    title: AskDocs
+    tagline: RAG Search over Course Notes
+    links: {github: "https://github.com/example/askdocs"}
+    tech: [Python, FastAPI, RAG, Embeddings, Vector databases, LLMs, pytest]
+    fits: [AI engineer, LLM, RAG, search, NLP]
+    bullets:
+      - Built a **RAG search** over 1,200 pages of course notes with embeddings, a vector database and an LLM that cites its sources.
+      - Wrote an evaluation set of 50 questions; the system answers **82%** correctly against 61% for keyword search.
+      - Served it with FastAPI and covered retrieval with pytest tests.
+  - id: evalkit
+    title: EvalKit
+    tagline: Prompt Regression Tests
+    links: {github: "https://github.com/example/evalkit"}
+    tech: [Python, LLMs, Prompt engineering, pytest, Docker]
+    fits: [LLM evaluation, AI engineer, developer tools]
+    bullets:
+      - Built a small tool that runs **40 prompt test cases** against an LLM on every change and reports which answers got worse.
+      - Packaged it with Docker so a team can run it in CI.
+  - id: shopfront
+    title: ShopFront
+    tagline: Fast Storefront
+    links: {live: "https://shopfront.example.com", github: "https://github.com/example/shopfront"}
+    tech: [React, Next.js, TypeScript, Tailwind, HTML/CSS]
+    fits: [frontend, web, full stack, e-commerce]
+    bullets:
+      - Built a React and Next.js storefront that loads in **under 1.5 seconds** on a phone.
+      - Made every page keyboard and screen-reader friendly, scoring 100 on Lighthouse accessibility.
+  - id: taskboard
+    title: TaskBoard
+    tagline: Team Task Tracker
+    links: {github: "https://github.com/example/taskboard"}
+    tech: [Node.js, PostgreSQL, React, REST APIs, Docker]
+    fits: [full stack, backend, web]
+    bullets:
+      - Built a full-stack task tracker with a Node.js REST API, PostgreSQL and a React front end.
+      - Added real-time updates for 3 boards at once and deployed it with Docker.
+  - id: plantcam
+    title: PlantCam
+    tagline: Leaf Disease Detector
+    note: group project
+    tech: [Python, Computer vision]
+    fits: [computer vision]
+    bullets:
+      - Trained a leaf disease classifier with 91% accuracy on a public dataset of 5 crops.
+
+achievements:
+  - include: always
+    text: "**Lead**, campus coding club (2024 -- 2025): ran 8 workshops for 150+ students."
+  - tags: [hackathon, AI, LLM]
+    text: "**Winner**, college AI hackathon 2025."
+  - tags: [frontend, web, design]
+    text: "**Finalist**, inter-college web design contest 2024."

@@ -1,6 +1,6 @@
 """A polite HTTP client shared by every fetcher.
 
-- One honest User-Agent (`Earlybird/<version>`).
+- One honest User-Agent (`JobScoop/<version>`).
 - robots.txt is checked once per host and respected.
 - At most one request per `min_interval` seconds per host (Lever asks for 1 s).
 - Retries on timeouts, 429 and 5xx, with exponential backoff and `Retry-After`.
@@ -130,7 +130,8 @@ class PoliteClient:
         """GET with robots check, per-host pacing, retries and (optionally) ETag caching.
         Extra `headers` (e.g. Range) turn the cache off. `quick`: for company websites
         (often slow, dead or guessed): a short timeout and no retries."""
-        full = str(httpx.URL(url, params=params))
+        # httpx.URL(url, params=None) drops a query already in `url`, so merge instead.
+        full = str(httpx.URL(url).copy_merge_params(params)) if params else url
         if not self.allowed(full):
             raise RobotsBlocked(full)
         cache = cache and not headers

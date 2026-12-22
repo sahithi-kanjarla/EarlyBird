@@ -6,6 +6,7 @@ import argparse
 import json
 import sys
 from datetime import UTC, datetime
+from pathlib import Path
 
 from pipeline.config import CACHE_DIR, DATA_DIR, ROOT, VERSION, load_settings
 from pipeline.models import ALL_MODELS
@@ -13,21 +14,21 @@ from pipeline.models import ALL_MODELS
 COMPANIES_FILE = DATA_DIR / "companies.yaml"
 STATE_FILE = DATA_DIR / "state" / "jobs_state.json.gz"
 FEED_FILE = DATA_DIR / "jobs.json"
-PROFILE_FILE = ROOT / "profile" / "profile.yaml"
+PROFILE_DIR = ROOT / "profile"
+PROFILE_FILE = PROFILE_DIR / "profile.yaml"
 LEADS_FILE = DATA_DIR / "state" / "leads.json.gz"
 GUESSES_FILE = DATA_DIR / "state" / "guesses.json.gz"
 
-# Commands that exist in the PRD but are built in later phases.
-PLANNED = {
-    "startups": "Phase 5",
-    "opportunities": "Phase 6",
-    "news": "Phase 6",
-}
+STARTUPS_FILE = DATA_DIR / "startups.json"
+OPPORTUNITIES_LIST = DATA_DIR / "opportunities.yaml"
+OPPORTUNITIES_FILE = DATA_DIR / "opportunities.json"
+NEWS_FILE = DATA_DIR / "news.json"
+ALERTS_STATE = DATA_DIR / "state" / "alerts.json"
 
 
 def cmd_info(_: argparse.Namespace) -> int:
     s = load_settings()
-    print(f"Earlybird {VERSION}")
+    print(f"JobScoop {VERSION}")
     print(f"User-Agent: {s.user_agent}")
     print(f"Data dir:   {DATA_DIR}")
     print(f"LLM:        {'configured' if s.llm_enabled else 'not configured (optional)'}")
@@ -165,6 +166,248 @@ def cmd_discover(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_match(args: argparse.Namespace) -> int:
+    """Rank data/jobs.json against profile/profile.yaml (local mode, PRD 6.6)."""
+    from pipeline.match import rank
+    from pipeline.profile import load_profile
+
+    profile, notes = load_profile(args.profile)
+    for note in notes:
+        print(f"profile: {note}")
+    if profile is None:
+        print(f"No profile at {args.profile}. Copy profile.example/ to profile/ first.")
+        return 1
+    if not FEED_FILE.exists():
+        print(f"No {FEED_FILE}. Run `python -m pipeline jobs` first.")
+        return 1
+    feed = json.loads(FEED_FILE.read_text(encoding="utf-8"))
+    now = datetime.fromisoformat(feed["generated_at"]) if args.at_feed_time else datetime.now(UTC)
+    ranked = rank(feed, profile, now)
+    kept = [(j, m) for j, m in ranked if m.ok]
+    print(f"{len(kept)} of {len(ranked)} jobs pass your filters. Top {args.top}:\n")
+    names = feed.get("companies", {})
+    for job, m in (ranked if args.all else kept)[: args.top]:
+        name = names.get(job["company_id"], {}).get("name", job["company_id"])
+        flag = "" if m.ok else f"  [out: {m.why_not}]"
+        print(f"{m.score:>3}  {job['title'][:58]:58} | {name[:22]:22}{flag}")
+        print(f"     {' · '.join(m.reasons[:5])}")
+        if m.gaps:
+            print(f"     {' · '.join(m.gaps[:3])}")
+    if args.why_out:
+        from collections import Counter
+
+        counts = Counter((m.why_not or "").split(" (")[0] for _, m in ranked if not m.ok)
+        print("\nFiltered out:")
+        for why, n in counts.most_common():
+            print(f"  {n:>5}  {why}")
+    return 0
+
+
+def cmd_startups(args: argparse.Namespace) -> int:
+    """Hidden startups (PRD 6.7) -> data/startups.json."""
+    from collections import Counter
+
+    from pipeline import companies as comp
+    from pipeline import state as state_mod
+    from pipeline.http import PoliteClient
+    from pipeline.llm import from_settings
+    from pipeline.profile import load_profile
+    from pipeline.startups import hidden
+    from pipeline.startups import run as srun
+
+    settings = load_settings()
+    now = datetime.now(UTC)
+    companies = comp.load_companies(COMPANIES_FILE)
+    profile, _ = load_profile(args.profile)
+    skip = profile.company_preferences.skip_as_hidden if profile else []
+    rules = hidden.HiddenRules(skip=frozenset(srun.merge.name_key(n) for n in skip))
+    open_roles: Counter = Counter()
+    if STATE_FILE.exists():
+        open_roles.update(j.company_id for j in state_mod.load(STATE_FILE).open_jobs())
+    feed_jobs: dict[str, list[str]] = {}
+    if FEED_FILE.exists():
+        for j in json.loads(FEED_FILE.read_text(encoding="utf-8")).get("jobs", []):
+            feed_jobs.setdefault(j["company_id"], []).append(j["id"])
+    llm = None if args.no_llm else from_settings(settings, CACHE_DIR / "llm")
+    report = srun.Report()
+    with PoliteClient(settings.user_agent, cache_dir=CACHE_DIR / "http", timeout=30) as client:
+        mentions, report.problems = srun.collect(client, companies, now, settings.contact, llm)
+    report.mentions.update(m.source.publisher for m in mentions)
+    report.llm_calls = llm.calls if llm else 0
+    startups = srun.build(mentions, companies, now, rules, open_roles, feed_jobs)
+    srun.carry_first_seen(startups, args.out, now)
+    srun.write(args.out, startups, report, now)
+    hidden_n = sum(s.hidden for s in startups)
+    boards = sum(bool(s.board) for s in startups)
+    print(f"Mentions: {sum(report.mentions.values())} from {len(report.mentions)} sources")
+    for pub, n in report.mentions.most_common():
+        print(f"  {n:>5}  {pub}")
+    print(f"Startups: {len(startups)} ({hidden_n} hidden, {boards} with a job board we check)")
+    print(f"LLM: {'off' if not llm or not llm.enabled else f'{report.llm_calls} calls'}")
+    for p in report.problems:
+        print(f"  problem: {p}")
+    for s in [s for s in startups if s.hidden][: args.top]:
+        print(
+            f"{s.hidden_score:>3}  {s.name[:30]:30} {s.region:8} {s.stage or '-':12} "
+            f"{'; '.join(s.hidden_reasons[:3])}"
+        )
+    return 0
+
+
+def cmd_opportunities(args: argparse.Namespace) -> int:
+    """Programs, hackathons and good first issues -> data/opportunities.json."""
+    import os
+
+    from pipeline.http import PoliteClient
+    from pipeline.opportunities import run as orun
+
+    settings = load_settings()
+    now = datetime.now(UTC)
+    token = os.getenv("GITHUB_TOKEN", "").strip()
+    with PoliteClient(settings.user_agent, cache_dir=CACHE_DIR / "http", timeout=30) as client:
+        items, report = orun.collect(client, OPPORTUNITIES_LIST, now, token)
+    orun.write(args.out, items, report, now)
+    kinds: dict[str, int] = {}
+    for o in items:
+        kinds[o.kind] = kinds.get(o.kind, 0) + 1
+    print(f"Opportunities: {len(items)} ({', '.join(f'{n} {k}' for k, n in kinds.items())})")
+    print(f"Checked: {', '.join(report.checked) or 'nothing'}")
+    for p in report.problems:
+        print(f"  problem: {p}")
+    for o in items:
+        if o.kind != "issue":
+            when = o.deadline or o.starts_at or o.opens_at
+            day = when.date().isoformat() if when else "-"
+            print(f"  {o.status:9} {day:10}  {o.name[:50]:50} {o.location}")
+    return 0
+
+
+def cmd_news(args: argparse.Namespace) -> int:
+    """Tech news: 8-10 headlines with one-line summaries -> data/news.json."""
+    from pipeline import technews
+    from pipeline.http import PoliteClient
+    from pipeline.llm import from_settings
+
+    settings = load_settings()
+    now = datetime.now(UTC)
+    llm = None if args.no_llm else from_settings(settings, CACHE_DIR / "llm")
+    with PoliteClient(settings.user_agent, cache_dir=CACHE_DIR / "http", timeout=30) as client:
+        items, report = technews.collect(client)
+    top = technews.rank(items, now)
+    technews.summarize(top, llm)
+    technews.write(args.out, top, report, now)
+    print(f"Fetched: {report.fetched}; kept {len(top)}")
+    for p in report.problems:
+        print(f"  problem: {p}")
+    for it in top:
+        print(f"  {it.score:5.1f}  {it.source[:11]:11}  {it.title[:70]}")
+    return 0
+
+
+def cmd_tailor(args: argparse.Namespace) -> int:
+    """Resume, note, cover letter and outreach drafts for one job."""
+    from pipeline.http import PoliteClient
+    from pipeline.llm import from_settings
+    from pipeline.tailor import run as trun
+
+    settings = load_settings()
+    with PoliteClient(settings.user_agent, cache_dir=CACHE_DIR / "http") as client:
+        if args.job:
+            job = trun.job_from_feed(args.job, client=client)
+        elif args.url:
+            job = trun.job_from_page(client.get(args.url).text, args.url, args.title, args.company)
+        else:
+            job = trun.Job(args.title, args.company, Path(args.jd).read_text(encoding="utf-8"))
+    inputs = trun.load_inputs(PROFILE_DIR)
+    llm = None if args.no_llm else from_settings(settings, CACHE_DIR / "llm")
+    result = trun.tailor(job, inputs, llm, compile_pdf=not args.no_pdf)
+    out = args.out or PROFILE_DIR / "tailored" / trun.slug(f"{job.company} {job.title}")
+    for path in trun.write_outputs(result, out):
+        print(f"  wrote {path}")
+    pages = f"{result.pages} page(s) with {result.engine}" if result.pages else result.compile_error
+    print(f"Resume: {pages or 'not compiled'}; cut {len(result.tailored.cut)} line(s) to fit")
+    for line in result.notes:
+        print(f"  {line}")
+    for line in result.refused:
+        print(f"  LLM: {line}")
+    return 0 if result.pages in (1, None) else 1
+
+
+def cmd_serve(args: argparse.Namespace) -> int:
+    """Local API for the web app's Tailor button (127.0.0.1 only)."""
+    from pipeline.http import PoliteClient
+    from pipeline.llm import from_settings
+    from pipeline.tailor.server import App, serve
+
+    settings = load_settings()
+    llm = None if args.no_llm else from_settings(settings, CACHE_DIR / "llm")
+    with PoliteClient(settings.user_agent, cache_dir=CACHE_DIR / "http") as client:
+        serve(App(PROFILE_DIR, client, llm), args.port)
+    return 0
+
+
+def cmd_alerts(args: argparse.Namespace) -> int:
+    """Telegram message for strong fresh matches; --setup finds your chat id."""
+    import os
+
+    import httpx
+
+    from pipeline import alerts
+    from pipeline.profile import load_profile
+
+    load_settings()  # reads .env
+    token = os.getenv("TELEGRAM_BOT_TOKEN", "").strip()
+    chat_id = os.getenv("TELEGRAM_CHAT_ID", "").strip()
+    with httpx.Client(timeout=20) as client:
+        if args.setup:
+            if not token:
+                print("Set TELEGRAM_BOT_TOKEN first (from @BotFather), then message your bot.")
+                return 1
+            try:
+                found = alerts.chats(client, token)
+            except RuntimeError as e:
+                print(f"{e}. Check the token from @BotFather.")
+                return 1
+            if not found:
+                print(
+                    "No messages yet. Send your bot any message in Telegram, then run this again."
+                )
+            for cid, name in found:
+                print(f"TELEGRAM_CHAT_ID={cid}   ({name})")
+            return 0
+        profile, notes = load_profile(args.profile)
+        if profile is None:
+            print(f"No profile at {args.profile}: no alerts. ({'; '.join(notes)})")
+            return 0
+        feed = json.loads(FEED_FILE.read_text(encoding="utf-8"))
+        now = (
+            datetime.fromisoformat(feed["generated_at"]) if args.at_feed_time else datetime.now(UTC)
+        )
+        min_score = args.min_score or int(os.getenv("ALERT_MIN_SCORE") or 70)
+        sent = alerts.load_sent(ALERTS_STATE, now)
+        found = alerts.pick(feed, profile, now, sent, min_score)
+        print(f"Strong fresh matches (score >= {min_score}): {len(found)}")
+        for a in found:
+            print(f"  {a.match.score:>3}  {a.job['title'][:60]} | {a.company}")
+        if not found:
+            return 0
+        text = alerts.message(found, os.getenv("JOBSCOOP_SITE", "").strip())
+        if args.dry_run or not (token and chat_id):
+            print("" if args.dry_run else "No TELEGRAM_BOT_TOKEN / TELEGRAM_CHAT_ID: not sent.")
+            print(text)
+            return 0
+        try:
+            alerts.send(client, token, chat_id, text, silent=alerts.quiet(now))
+        except (RuntimeError, httpx.HTTPError) as e:
+            print(f"Not sent: {e}. These jobs will be tried again next run.")
+            return 1
+    stamp = now.isoformat(timespec="seconds")
+    sent.update({a.job["id"]: stamp for a in found})
+    alerts.save_sent(ALERTS_STATE, sent)
+    print(f"Sent to Telegram{' (silently, night time)' if alerts.quiet(now) else ''}.")
+    return 0
+
+
 def cmd_check(args: argparse.Namespace) -> int:
     from pipeline import discover as d
     from pipeline.http import PoliteClient
@@ -211,14 +454,9 @@ def cmd_stats(_: argparse.Namespace) -> int:
     return 0
 
 
-def cmd_planned(args: argparse.Namespace) -> int:
-    print(f"'{args.command}' is not built yet ({PLANNED[args.command]}).")
-    return 0
-
-
 def build_parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(prog="python -m pipeline", description="Earlybird pipeline")
-    parser.add_argument("--version", action="version", version=f"Earlybird {VERSION}")
+    parser = argparse.ArgumentParser(prog="python -m pipeline", description="JobScoop pipeline")
+    parser.add_argument("--version", action="version", version=f"JobScoop {VERSION}")
     sub = parser.add_subparsers(dest="command", required=True)
     sub.add_parser("info", help="show settings").set_defaults(func=cmd_info)
     sub.add_parser("schema", help="print data model JSON Schema").set_defaults(func=cmd_schema)
@@ -249,11 +487,53 @@ def build_parser() -> argparse.ArgumentParser:
         "--no-guess", action="store_true", help="do not guess websites for leads without one"
     )
     cp.set_defaults(func=cmd_check)
+    mp = sub.add_parser("match", help="rank data/jobs.json against your profile")
+    mp.add_argument("--profile", type=Path, default=PROFILE_FILE)
+    mp.add_argument("--top", type=int, default=20)
+    mp.add_argument("--all", action="store_true", help="also list jobs your filters drop")
+    mp.add_argument("--why-out", action="store_true", help="count why jobs were dropped")
+    mp.add_argument(
+        "--at-feed-time", action="store_true", help="score freshness as of the feed's time"
+    )
+    mp.set_defaults(func=cmd_match)
+    stp = sub.add_parser("startups", help="find hidden startups -> data/startups.json")
+    stp.add_argument("--profile", type=Path, default=PROFILE_FILE)
+    stp.add_argument("--out", type=Path, default=STARTUPS_FILE)
+    stp.add_argument("--top", type=int, default=15)
+    stp.add_argument("--no-llm", action="store_true", help="rules only, even if an LLM is set")
+    stp.set_defaults(func=cmd_startups)
+    tp = sub.add_parser("tailor", help="tailored resume + letters for one job")
+    src = tp.add_mutually_exclusive_group(required=True)
+    src.add_argument("--job", help="job id from data/jobs.json")
+    src.add_argument("--url", help="the job's page on the company's careers site")
+    src.add_argument("--jd", help="a text file with the job description")
+    tp.add_argument("--title", default="", help="job title (with --jd or --url)")
+    tp.add_argument("--company", default="", help="company name (with --jd or --url)")
+    tp.add_argument("--out", type=Path, help="folder for the files (default profile/tailored/...)")
+    tp.add_argument("--no-llm", action="store_true", help="rules only, no LLM rewording")
+    tp.add_argument("--no-pdf", action="store_true", help="write .tex only")
+    tp.set_defaults(func=cmd_tailor)
+    ap = sub.add_parser("alerts", help="Telegram alert for strong fresh matches")
+    ap.add_argument("--profile", type=Path, default=PROFILE_FILE)
+    ap.add_argument("--min-score", type=int, default=0, help="default ALERT_MIN_SCORE or 70")
+    ap.add_argument("--dry-run", action="store_true", help="print the message, don't send")
+    ap.add_argument("--setup", action="store_true", help="find your TELEGRAM_CHAT_ID")
+    ap.add_argument("--at-feed-time", action="store_true", help="judge freshness as of the feed")
+    ap.set_defaults(func=cmd_alerts)
+    sp = sub.add_parser("serve", help="local API for the Tailor button (127.0.0.1)")
+    sp.add_argument("--port", type=int, default=8765)
+    sp.add_argument("--no-llm", action="store_true")
+    sp.set_defaults(func=cmd_serve)
+    op = sub.add_parser("opportunities", help="programs and hackathons -> opportunities.json")
+    op.add_argument("--out", type=Path, default=OPPORTUNITIES_FILE)
+    op.set_defaults(func=cmd_opportunities)
+    np_ = sub.add_parser("news", help="8-10 tech headlines -> data/news.json")
+    np_.add_argument("--out", type=Path, default=NEWS_FILE)
+    np_.add_argument("--no-llm", action="store_true", help="feed summaries only")
+    np_.set_defaults(func=cmd_news)
     sub.add_parser("stats", help="companies by system, open/fresh/India/intern jobs").set_defaults(
         func=cmd_stats
     )
-    for name, phase in PLANNED.items():
-        sub.add_parser(name, help=f"not built yet ({phase})").set_defaults(func=cmd_planned)
     return parser
 
 

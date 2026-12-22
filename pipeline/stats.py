@@ -37,7 +37,7 @@ class Stats:
 
 
 ACTIVE_DAYS = 7  # as in jobs.ACTIVE_DAYS
-SLOTS = 4  # as in jobs.SLOTS
+SLOTS = 12  # as in jobs.SLOTS: hourly runs, quiet boards every 12 hours
 
 
 def compute(companies: list[Company], state: State, now: datetime) -> Stats:
@@ -91,6 +91,6 @@ def lines(s: Stats) -> list[str]:
     per_run = s.active_boards + (total - s.active_boards) // SLOTS
     out.append(
         f"- Boards with a job new in 7 days: {s.active_boards:,}; a scheduled run checks about "
-        f"{per_run:,} of {total:,} (those, plus a quarter of the quiet ones)"
+        f"{per_run:,} of {total:,} (those, plus a twelfth of the quiet ones)"
     )
     return out

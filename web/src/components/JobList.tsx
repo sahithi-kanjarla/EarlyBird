@@ -1,18 +1,20 @@
 import { useState } from 'react'
 import type { Feed, Job } from '../types'
+import type { Scored } from '../lib/rank'
 import type { StoredSet } from '../lib/store'
 import { JobRow } from './JobRow'
 
 const PAGE = 30
 
 /** A list of job rows with "Show more" paging. */
-export function JobList({ jobs, feed, now, saved, hidden, openJob, canHide = true }: {
+export function JobList({ jobs, feed, now, saved, hidden, openJob, scored, canHide = true }: {
   jobs: Job[]
   feed: Feed
   now: Date
   saved: StoredSet
   hidden: StoredSet
   openJob: (j: Job) => void
+  scored?: Map<string, Scored>
   canHide?: boolean
 }) {
   const [limit, setLimit] = useState(PAGE)
@@ -29,6 +31,7 @@ export function JobList({ jobs, feed, now, saved, hidden, openJob, canHide = tru
             onSave={() => saved.toggle(j.id)}
             onHide={canHide ? () => hidden.toggle(j.id) : undefined}
             onOpen={() => openJob(j)}
+            scored={scored?.get(j.id)}
           />
         ))}
       </ul>

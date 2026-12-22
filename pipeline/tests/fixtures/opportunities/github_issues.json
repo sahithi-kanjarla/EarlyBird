@@ -1,0 +1,73 @@
+{
+ "total_count": 7942,
+ "incomplete_results": false,
+ "items": [
+  {
+   "repository_url": "https://api.github.com/repos/example-dev/sheet-happens",
+   "html_url": "https://github.com/example-dev/sheet-happens/issues/5",
+   "number": 5,
+   "title": "Support SARIF output format for GitHub Code Scanning uploads",
+   "labels": [
+    {
+     "name": "enhancement"
+    },
+    {
+     "name": "good first issue"
+    },
+    {
+     "name": "ci"
+    }
+   ],
+   "state": "open",
+   "comments": 0,
+   "created_at": "2026-12-22T06:26:18Z",
+   "updated_at": "2026-12-22T06:26:18Z",
+   "assignee": null,
+   "body": "### Goal\nAdd `--format sarif` so CI workflows can annotate spreadsheet findings directly inside GitHub pull requests.\n\n### Scope\n- Map `CORRUPTION` -> `error`, `WARNING` -> `warning`, `INFO` -> `note`.\n- Include rule IDs matching `CellFinding.code` and file URI paths.\n\n### Completion criteria\n- Outp"
+  },
+  {
+   "repository_url": "https://api.github.com/repos/example-dev/sheet-happens",
+   "html_url": "https://github.com/example-dev/sheet-happens/issues/4",
+   "number": 4,
+   "title": "Add CLI --diff flag to compare two workbook versions cell by cell",
+   "labels": [
+    {
+     "name": "enhancement"
+    },
+    {
+     "name": "good first issue"
+    },
+    {
+     "name": "cli"
+    }
+   ],
+   "state": "open",
+   "comments": 0,
+   "created_at": "2026-12-22T06:26:17Z",
+   "updated_at": "2026-12-22T06:26:17Z",
+   "assignee": null,
+   "body": "### Goal\nAdd a `sheetfix --diff old.xlsx new.xlsx` mode that reports added/removed rows, changed formula caches, and newly introduced gene-date coercions.\n\n### Scope\n- Compare flattened sheets keyed by row index or optional `--key-col`.\n- Output text, JSON, and Markdown diff summaries.\n\n### Completi"
+  },
+  {
+   "repository_url": "https://api.github.com/repos/example-dev/double-jeopardy",
+   "html_url": "https://github.com/example-dev/double-jeopardy/issues/5",
+   "number": 5,
+   "title": "Expand blocking calls catalog with pandas, PIL, and boto3 sync APIs",
+   "labels": [
+    {
+     "name": "enhancement"
+    },
+    {
+     "name": "good first issue"
+    }
+   ],
+   "state": "open",
+   "comments": 0,
+   "created_at": "2026-12-22T06:25:46Z",
+   "updated_at": "2026-12-22T06:25:46Z",
+   "assignee": null,
+   "body": "## Scope\nAdd common data-science and cloud SDK blocking calls (`boto3.client`, `pd.read_csv`, `PIL.Image.open`, `csv.reader`, `yaml.safe_load`) to `double-jeopardy/assets/blocking_calls_catalog.json` and mirror the catalog into `skills/double-jeopardy/` and `skills/racecheck/`.\n\n## Completion criter"
+  }
+ ],
+ "search_type": "lexical"
+}

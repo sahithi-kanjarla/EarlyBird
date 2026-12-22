@@ -2,12 +2,15 @@ import { Bookmark } from 'lucide-react'
 import { useMemo } from 'react'
 import { JobList } from '../components/JobList'
 import { EmptyState, PageHeader } from '../components/Page'
-import { Card } from '../components/ui'
+import { Card, CardHeader } from '../components/ui'
 import { DEFAULT_FILTERS, filterJobs } from '../lib/filter'
+import { usePosts } from '../lib/posts'
+import { PostList } from './Posts'
 import type { PageProps } from './types'
 
 export function Saved(props: PageProps) {
   const { feed, now, saved, hidden } = props
+  const { posts, remove } = usePosts()
   const jobs = useMemo(
     () => filterJobs(feed.jobs, feed.companies, { ...DEFAULT_FILTERS, show: 'saved' }, saved.items, hidden.items, now),
     [feed, saved, hidden, now],
@@ -34,6 +37,14 @@ export function Saved(props: PageProps) {
           </EmptyState>
         )}
       </Card>
+      {posts.length > 0 && (
+        <Card className="overflow-hidden">
+          <CardHeader title="From hiring posts" sub="Posts you pasted on the Hiring posts page." />
+          <div className="border-t border-line">
+            <PostList posts={posts} onRemove={remove} />
+          </div>
+        </Card>
+      )}
     </div>
   )
 }

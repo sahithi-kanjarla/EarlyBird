@@ -6,7 +6,7 @@ from pipeline.http import PoliteClient, RobotsBlocked
 
 def make_client(handler, tmp_path=None, **kw):
     return PoliteClient(
-        "Earlybird/test",
+        "JobScoop/test",
         cache_dir=tmp_path,
         transport=httpx.MockTransport(handler),
         sleep=lambda s: None,
@@ -25,7 +25,7 @@ def test_sends_user_agent_and_returns_body():
 
     with make_client(handler) as c:
         assert c.get("https://x.test/a").json() == {"ok": 1}
-    assert seen["ua"] == "Earlybird/test"
+    assert seen["ua"] == "JobScoop/test"
 
 
 def test_retries_on_429_then_succeeds():
@@ -130,3 +130,18 @@ def test_unknown_host_names_are_not_retried():
         c.get("https://no-such-company.dev/", quick=True)
     assert calls == ["/robots.txt", "/"]  # one try each, no backoff
     assert not [s for s in slept if s >= 0.5]
+
+
+def test_query_in_url_is_kept_and_merged_with_params():
+    seen = []
+
+    def handler(req):
+        if req.url.path == "/robots.txt":
+            return httpx.Response(404)
+        seen.append(str(req.url))
+        return httpx.Response(200, text="{}")
+
+    with make_client(handler) as c:
+        c.get("https://x.test/s?tags=front_page&n=50")
+        c.get("https://x.test/s?tags=a", params={"page": "2"})
+    assert seen == ["https://x.test/s?tags=front_page&n=50", "https://x.test/s?tags=a&page=2"]

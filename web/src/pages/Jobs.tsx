@@ -5,6 +5,7 @@ import { JobList } from '../components/JobList'
 import { EmptyState, PageHeader } from '../components/Page'
 import { Card, Kbd, Segmented } from '../components/ui'
 import { activeFilters, DEFAULT_FILTERS, filterJobs, type Filters, type Window } from '../lib/filter'
+import { keepMatches, sortJobs, type SortMode } from '../lib/rank'
 import { countBy } from '../lib/stats'
 import { jobsHref } from '../routes'
 import type { PageProps } from './types'
@@ -15,13 +16,30 @@ const WINDOWS: { id: Window; label: string }[] = [
   { id: 168, label: '7 days' },
 ]
 const WINDOW_TEXT: Record<Window, string> = { 24: 'the last 24 hours', 48: 'the last 48 hours', 168: 'the last 7 days' }
+const SORTS: { id: SortMode; label: string }[] = [
+  { id: 'match', label: 'Best match' },
+  { id: 'chances', label: 'Best chances' },
+  { id: 'newest', label: 'Newest' },
+]
+const SORT_TEXT: Record<SortMode, string> = { match: 'best match first', chances: 'best chances first: good match, low competition', newest: 'newest first' }
 
-export function Jobs({ feed, now, saved, hidden, openJob, initial }: PageProps & { initial: Filters }) {
+function initialSort(hasProfile: boolean): SortMode {
+  const s = localStorage.getItem('jobscoop:sort') as SortMode | null
+  if (s && SORTS.some((x) => x.id === s) && (hasProfile || s !== 'match')) return s
+  return hasProfile ? 'match' : 'newest'
+}
+
+export function Jobs({ feed, now, saved, hidden, openJob, initial, profile, scored }: PageProps & { initial: Filters }) {
   const [filters, setFilters] = useState<Filters>(initial)
   const [sheet, setSheet] = useState(false)
+  const [sort, setSort] = useState<SortMode>(() => initialSort(!!profile))
+  const [showAll, setShowAll] = useState(false)
   const search = useRef<HTMLInputElement>(null)
 
-  const jobs = useMemo(() => filterJobs(feed.jobs, feed.companies, filters, saved.items, hidden.items, now), [feed, filters, saved, hidden, now])
+  const base = useMemo(() => filterJobs(feed.jobs, feed.companies, filters, saved.items, hidden.items, now), [feed, filters, saved, hidden, now])
+  const jobs = useMemo(() => sortJobs(keepMatches(base, scored, showAll || !profile), scored, sort), [base, scored, showAll, profile, sort])
+  const filteredOut = base.length - keepMatches(base, scored, false).length
+  useEffect(() => localStorage.setItem('jobscoop:sort', sort), [sort])
   const typeCounts = useMemo(
     () => countBy(filterJobs(feed.jobs, feed.companies, { ...filters, type: 'all' }, saved.items, hidden.items, now), (j) => j.type),
     [feed, filters, saved, hidden, now],
@@ -53,7 +71,12 @@ export function Jobs({ feed, now, saved, hidden, openJob, initial }: PageProps &
       <PageHeader
         title="Jobs"
         sub="Full-time roles, internships and new grad jobs, straight from each company's own careers page."
-        actions={<Segmented label="Posted within" value={filters.hours} options={WINDOWS} onChange={(hours) => set({ hours })} />}
+        actions={
+          <div className="flex flex-wrap items-center gap-2">
+            <Segmented label="Sort" value={sort} options={profile ? SORTS : SORTS.filter((x) => x.id !== 'match')} onChange={setSort} />
+            <Segmented label="Posted within" value={filters.hours} options={WINDOWS} onChange={(hours) => set({ hours })} />
+          </div>
+        }
       />
 
       <div className="grid gap-6 lg:grid-cols-[248px_minmax(0,1fr)]">
@@ -96,8 +119,19 @@ export function Jobs({ feed, now, saved, hidden, openJob, initial }: PageProps &
           <Card className="overflow-hidden">
             <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 border-b border-line px-5 py-3">
               <p className="text-sm text-muted" aria-live="polite">
-                <span className="font-semibold text-ink">{jobs.length}</span> {jobs.length === 1 ? 'role' : 'roles'} posted in {WINDOW_TEXT[filters.hours]}, newest first
+                <span className="font-semibold text-ink">{jobs.length}</span> {profile && !showAll ? (jobs.length === 1 ? 'match' : 'matches') : jobs.length === 1 ? 'role' : 'roles'} posted in{' '}
+                {WINDOW_TEXT[filters.hours]}, {SORT_TEXT[sort]}
               </p>
+              {profile && filteredOut > 0 && (
+                <button type="button" onClick={() => setShowAll((v) => !v)} aria-pressed={showAll} className="text-[13px] font-semibold text-brand hover:underline">
+                  {showAll ? 'Only my matches' : `Show all (${filteredOut} filtered out)`}
+                </button>
+              )}
+              {!profile && (
+                <a href="#/profile" className="text-[13px] font-semibold text-brand hover:underline">
+                  Set up your profile to rank these
+                </a>
+              )}
               {hidden.items.size > 0 && (
                 <p className="text-[13px] text-muted">
                   {hidden.items.size} hidden ·{' '}
@@ -108,11 +142,16 @@ export function Jobs({ feed, now, saved, hidden, openJob, initial }: PageProps &
               )}
             </div>
             {jobs.length ? (
-              <JobList key={JSON.stringify(filters)} jobs={jobs} feed={feed} now={now} saved={saved} hidden={hidden} openJob={openJob} />
+              <JobList key={JSON.stringify([filters, sort, showAll])} jobs={jobs} feed={feed} now={now} saved={saved} hidden={hidden} openJob={openJob} scored={scored} />
             ) : (
               <EmptyState icon={<SearchX className="size-5" />} title="No roles match these filters">
-                <p>Widen the time window or clear a filter.</p>
-                <div className="mt-4 flex justify-center gap-2">
+                <p>{profile && !showAll && filteredOut > 0 ? `Your profile filtered out ${filteredOut}. Show them, widen the time window or clear a filter.` : 'Widen the time window or clear a filter.'}</p>
+                <div className="mt-4 flex flex-wrap justify-center gap-2">
+                  {profile && !showAll && filteredOut > 0 && (
+                    <button type="button" onClick={() => setShowAll(true)} className="h-9 rounded-lg border border-line px-3 text-[13px] font-semibold text-ink-2 hover:bg-subtle">
+                      Show all
+                    </button>
+                  )}
                   {filters.hours !== 168 && (
                     <button type="button" onClick={() => set({ hours: 168 })} className="h-9 rounded-lg border border-line px-3 text-[13px] font-semibold text-ink-2 hover:bg-subtle">
                       Show the last 7 days

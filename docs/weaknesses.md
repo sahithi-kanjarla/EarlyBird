@@ -1,0 +1,129 @@
+# Known weak spots (to work through at the end)
+
+Collected from each phase's summary. Each item says what is weak, why, and the fix we
+have in mind. Tick items off here as they are done.
+
+## Matching (Phase 3)
+
+- [ ] **Skills and years come from a 1,000-character description snippet.** The
+  fetchers cut descriptions there, and that text is mostly the company blurb, so many
+  posts show no skills or years. Fix: compute `skills`/`exp_min` in
+  `pipeline/fetchers/base.py` from the full text, once the coverage branch has merged.
+- [ ] **Remote scope is often unknown.** Most US "Remote" posts do not say US-only; they
+  are kept with a gap. Company location helps only when known.
+- [ ] **Company stage and size are known only for YC companies.** Could borrow funding
+  stage and team size from `data/startups.json` for companies that appear there.
+- [ ] **Product vs service is `unknown` for many companies** (by design), so
+  `product_only` cannot drop service firms we cannot recognise. Grow
+  `data/company_signals.yaml`.
+- [ ] Currency rates in `data/match_rules.json` are rough fixed numbers.
+- [ ] LinkedIn/X search links follow today's URL format; if LinkedIn changes it, the
+  link still opens a search but loses the "latest / 24h" filter.
+
+## Startups (Phase 5)
+
+- [ ] **Few India startups.** India coverage is two news feeds and three portfolio
+  pages; most YC companies are in the US. Fix: add Indian funding news feeds
+  (VCCircle, Economic Times Startups, Moneycontrol, ... verify each) and more Indian
+  VC/incubator portfolio pages.
+- [ ] **Google News search is not used**: its robots.txt disallows `/rss/search`.
+  Option: one-click Google News search links that open in the user's own browser.
+- [ ] **100X.VC not read**: the portfolio only appears with JavaScript. Check whether the
+  page loads a public data file; a headless browser is the last resort.
+- [ ] **T-Hub not read**: `/startups` lists sectors, not companies. Find a cohort page or
+  replace with other Indian incubators that publish lists.
+- [ ] **Peak XV Surge gives names only**, so job-board matches are by name and flagged
+  "check it". Fix: read each company's own Surge page (~100, politely) for its website.
+- [ ] **"Real customers" and "no posts on big job boards" are not scored.** Real
+  customers could come from the startup's homepage (customer logos, case studies,
+  pricing); big boards cannot be checked without scraping, which we do not do.
+- [ ] **Few startups link to a job board we check** (5 of 486). Finding boards for new
+  startups belongs with the coverage/discovery work.
+- [ ] **Portfolio page readers break when a site changes layout.** The run reports
+  "page read but no companies found". Add a warning in the daily workflow summary, and
+  the LLM (if set) as a backup reader.
+- [ ] **Headline rules miss some shapes**: lower-case investors ("from upGrad") and
+  "raises $3M to fund growth" (the word "fund"). An LLM, if set, catches some.
+- [ ] **SEC Form D is off** until `JOBSCOOP_CONTACT` is set (SEC asks bots for a contact).
+  Optional, last: set it as a repository variable in GitHub Actions.
+
+## Phase 6: Opportunities and tech news
+
+- [ ] **LFX, MLH Fellowship and Season of KDE have no automatic dates.** LFX is a JS app
+  on a host the cloud blocks; the others have no stable dated page. Fix: find a JSON
+  endpoint for LFX terms, or read each program's announcement post.
+- [ ] **Outreachy dates are loose words** ("early February"). Exact dates appear only on
+  the page during a round; the reader should pick them up then (check in late January).
+- [ ] **Hackathons are MLH only.** Devfolio (India's biggest) can't be read under its
+  robots.txt, so Indian hackathons are under-counted. Fix: ask Devfolio for API access,
+  or add other organisers with open pages.
+- [ ] **Good first issues come from a fixed list of 10 projects.** Fix: build the list from
+  the user's skills, or from GSoC's accepted organisations once they are announced (Feb).
+- [ ] **News ranking is simple** (freshness + HN points + topic). It doesn't read the
+  user's profile beyond topics, and Indian startup news can crowd out world tech news.
+- [ ] **Feed summaries can be cut mid-thought**: some feeds (YourStory) end their own text
+  with "...". An LLM fixes this when set.
+- [ ] **The MLH season URL is worked out from the date** (the season starting in July is
+  next year's). If MLH renames its pages, the run reports "MLH: HTTP 404".
+
+## Phase 7: Resume tailoring
+
+- [ ] **Rules-only mode doesn't reword.** It picks, orders and trims your own bullets, so
+  the job's exact phrases appear only when your bullets already use them. An AI key
+  fixes this, under the fact check.
+- [ ] **The summary is chosen from your `summaries:` list**, not written fresh, unless an
+  AI is set. Write 3-5 pitches for the role types you apply to.
+- [ ] **Bring-your-own-key works from the saved snippet** unless you paste the full job
+  description (the browser can't fetch hiring systems because of CORS).
+- [ ] **No PDF or one-page check in the browser.** Overleaf shows it; the AI is asked to
+  keep it short (at most 4 projects, 4 bullets each).
+- [ ] **Must-have detection depends on headings** like "Requirements" or "What you'll
+  need". Jobs without headings use the most-named skills as must-haves.
+- [ ] **Non-English job descriptions** (one Korean job in the feed) match only the
+  English tech words in them.
+- [ ] **The company hook exists only for companies in our startups or news data.** Others
+  get a `[hook]` gap to fill in by hand.
+- [ ] **Tectonic isn't tested here** (its downloads are blocked in this cloud); pdflatex is.
+- [ ] **The API key is stored in localStorage**, readable by anyone using that browser.
+  The page says to use a free-tier key.
+
+## Phase 8: Tracker and alerts
+
+- [ ] **The tracker lives in one browser.** Export and import move it, but there is no sync
+  between phone and laptop. Phase 9 (Gmail) can update stages from hiring-system emails.
+- [ ] **"Did you apply?" depends on the click.** An apply started from somewhere else (an
+  email, the company site) has to be added by hand from Saved.
+- [ ] **Alerts see a job at the next hourly run.** GitHub can delay scheduled runs at busy
+  times, so "about an hour" isn't a guarantee. A missed hour is covered because "new"
+  means first seen in the last 2 hours.
+- [ ] **Alerts use the pipeline's matcher; the site uses the web matcher.** They agree on
+  the jobs tried (57% for the same job), but they are two copies of the same rules.
+  Skills learned on the site (saves and hides) don't reach the alerts.
+- [ ] **The profile must be pasted into a GitHub secret** and updated there whenever it
+  changes on the site.
+- [ ] **Browser notifications only work with the site open**; there's no push service.
+- [ ] **Not tested with a real Telegram bot here** (no token in this cloud). Sending and
+  `--setup` are tested against Telegram's documented responses.
+- [ ] **A failed Telegram send is not retried** until a job is new again. The step logs
+  the error, and the job isn't marked as sent, so the next hour tries again while it is
+  still within 2 hours.
+
+## Phase 9: Gmail tracking
+
+- [ ] **The rules are tuned on sample emails, not a real inbox.** Expect some misses on
+  the first run, such as an odd sender name read as the company, or a polite rejection
+  that doesn't use the usual phrases. Uncertain emails go to "From your inbox", not
+  straight to a card.
+- [ ] **English only.** The wording rules are English phrases.
+- [ ] **Company names come from the wording or the sender.** "Priya from Acme" works;
+  an email from a recruiting agency names the agency, not the client.
+- [ ] **Matching uses the company name.** "Acme" matches "Acme Technologies Pvt Ltd",
+  but a brand that differs from the legal name (an email from "Alphabet" for a Google card)
+  doesn't match, and waits in the inbox.
+- [ ] **Not run in a real Google account here** (that needs your login). The script is
+  tested with fake Gmail objects; whether the browser can read it directly (CORS) or uses
+  the JSONP fallback is only known after your first deployment.
+- [ ] **Setup takes about 10 minutes and shows Google's "unverified app" screen**, because
+  the script is your own copy, not a published app.
+- [ ] **The tracker still lives in one browser.** Each browser that has the link applies
+  the same emails, so phone and laptop agree on stages from email, but not on manual moves.
