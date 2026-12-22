@@ -33,6 +33,9 @@ BOARDS = {
     "otherco": [ashby_job(4, "Read about us at https://bigpizza.com")],
     "silentco": [ashby_job(5, "Nothing.")],
     "emptyco": [],
+    # no website anywhere, jobs in India: kept as "not verified yet" unless already listed
+    "punecareers": [{**ashby_job(9, "Nothing."), "location": "Pune, India"}],
+    "listedco-jobs": [{**ashby_job(10, "Nothing."), "location": "Bengaluru"}],
 }
 SITES = {
     # Guesses: pizzaco.com is a different company that links some other board; pizzaco.io
@@ -367,3 +370,17 @@ def test_india_leads_are_checked_first():
         lead("b.in", ats="site", sources=["yc-india"]),
     ]
     assert [x.slug for x in sorted(leads, key=d._priority)] == ["b.in", "zeta", "acme"]
+
+
+def test_check_adds_india_boards_without_a_website_unless_the_company_is_listed(tmp_path):
+    leads_path, companies_path = tmp_path / "leads.json.gz", tmp_path / "companies.yaml"
+    listed = Company(id="listedco.com", name="ListedCo", ats="lever", ats_slug="listedco")
+    save_companies([listed], companies_path)
+    found = [lead("punecareers", name="Pune Labs"), lead("listedco-jobs", name="ListedCo")]
+    d.save_leads({x.key: x for x in found}, leads_path)
+    report = d.run_check(client(), leads_path, companies_path, NOW, progress=None, guess=False)
+    got = d.load_leads(leads_path)
+    assert got["ashby:punecareers"].status == "added"
+    assert got["ashby:listedco-jobs"].status == "known"
+    ids = {c.id for c in load_companies(companies_path)}
+    assert ids == {"listedco.com", "punecareers.ashby"} and report.unverified == 1

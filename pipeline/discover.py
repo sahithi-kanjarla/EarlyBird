@@ -788,6 +788,11 @@ def run_check(
     companies = load_companies(companies_path)
     have_ids = {c.id for c in companies}
     have_boards = {(c.ats, (c.ats_slug or "").lower()) for c in companies}
+    # names of companies listed under a website: a board with no website for one of them
+    # is that company's, not a new one
+    have_names = {
+        _plain(c.name) for c in companies if c.id != board_only_id(c.ats, c.ats_slug or "")
+    }
     todo = []
     for lead in sorted(leads.values(), key=_priority):
         if not due(lead, now):
@@ -814,9 +819,19 @@ def run_check(
             for r in (next(done).result() for _ in chunk):
                 leads[r.lead.key] = r.lead
                 c = r.company
-                if c and (c.id in have_ids or (c.ats, (c.ats_slug or "").lower()) in have_boards):
+                if c and (
+                    c.id in have_ids
+                    or (c.ats, (c.ats_slug or "").lower()) in have_boards
+                    # a board with no website, for a company we already list under its site
+                    or (
+                        c.id == board_only_id(c.ats, c.ats_slug or "")
+                        and _plain(c.name) in have_names
+                    )
+                ):
                     r.lead.status, r.company = "known", None
                 elif c:
+                    if c.id != board_only_id(c.ats, c.ats_slug or ""):
+                        have_names.add(_plain(c.name))
                     have_ids.add(c.id)
                     have_boards.add((c.ats, (c.ats_slug or "").lower()))
                     added.append(c)
