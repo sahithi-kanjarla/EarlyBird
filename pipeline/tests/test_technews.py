@@ -189,6 +189,8 @@ def test_page_description():
     page = """<meta name="description" content="Short words about the page here.">
     <meta property="og:description" content="It&#x27;s a new model. It runs on a phone.">"""
     assert t.page_description(page, "x") == "It's a new model. It runs on a phone."
+    motto = '<meta name="description" content="Writing, software, photography, and resume.">'
+    assert t.page_description(motto, "x") == ""
 
 
 def _llm(answer: str) -> LLM:

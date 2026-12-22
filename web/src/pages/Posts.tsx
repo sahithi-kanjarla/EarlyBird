@@ -191,7 +191,13 @@ export function LivePostRow({ post, now }: { post: LivePost; now: Date }) {
   return (
     <li className="border-t border-line first:border-t-0">
       <a href={post.url} target="_blank" rel="noreferrer" className="group flex items-center gap-4 px-5 py-4 transition-colors hover:bg-subtle/60 focus-visible:-outline-offset-2">
-        <CompanyLogo name={post.company ?? '?'} size="md" />
+        {post.company ? (
+          <CompanyLogo name={post.company} size="md" />
+        ) : (
+          <span className="grid size-10 shrink-0 place-items-center rounded-lg bg-subtle text-muted ring-1 ring-line ring-inset" aria-hidden>
+            <Megaphone className="size-4" />
+          </span>
+        )}
         <div className="min-w-0 flex-1">
           <p className="text-[15px] leading-snug font-semibold text-ink">
             {post.role}
