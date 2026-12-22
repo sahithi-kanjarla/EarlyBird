@@ -123,6 +123,28 @@ def _listed(company: Company, names: frozenset[str]) -> bool:
     return any(name.startswith(n + " ") for n in names if len(n) > 3)
 
 
+# "Our client is a deep-tech startup ...", "This role is for one of our clients": the post is
+# for another company. Not "on behalf of our clients", which describes many products.
+FOR_A_CLIENT = re.compile(
+    r"\b(this|the) (role|position|job|opening) is (for|with) (one of )?(our|[\w.&]+['’]s) "
+    r"(\w+ ){0,2}clients?\b"
+    r"|\bfor one of our (\w+ ){0,2}clients\b"
+    r"|\bour client( is\b|, an? )"
+    r"|\bon behalf of (our|a) client\b",
+    re.I,
+)
+AGENCY_SHARE = 0.4  # of a company's posts
+AGENCY_POSTS = 3  # at least this many such posts: one odd post proves nothing
+
+
+def is_agency(texts: list[str]) -> bool:
+    """A staffing or recruiting agency, judged by its posts: many are for its clients. Those
+    are not jobs at the company, so the site does not show them (CLAUDE.md: a company's own
+    jobs only)."""
+    hits = sum(bool(FOR_A_CLIENT.search(plain_letters(t))) for t in texts)
+    return hits >= AGENCY_POSTS and hits >= AGENCY_SHARE * len(texts)
+
+
 def is_famous(company: Company) -> bool:
     return _listed(company, _lists()[1])
 

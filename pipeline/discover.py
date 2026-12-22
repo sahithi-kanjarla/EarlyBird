@@ -35,6 +35,7 @@ from urllib.parse import urljoin
 
 from pipeline import region
 from pipeline.companies import SUPPORTED, load_companies, save_companies
+from pipeline.company_type import is_agency
 from pipeline.fetchers import FETCHERS, jsonld
 from pipeline.http import PoliteClient
 from pipeline.links import (
@@ -58,9 +59,8 @@ class Lead:
     website: str | None = None
     sources: list[str] = field(default_factory=list)
     found_at: str = ""
-    status: str = (
-        "pending"  # pending|added|known|gone|empty|no_board|no_website|no_proof|blocked|error
-    )
+    # pending|added|known|gone|empty|no_board|no_website|no_proof|agency|blocked|error
+    status: str = "pending"
     checked_at: str | None = None
     tries: int = 0
     note: str | None = None
@@ -720,6 +720,9 @@ def check_lead(
         return CheckResult(lead)
     if res.status == "empty":
         lead.status = "empty"
+        return CheckResult(lead)
+    if is_agency([j.full_text or j.description or "" for j in res.jobs]):
+        lead.status, lead.note = "agency", "most posts are for its clients"
         return CheckResult(lead)
     text = "\n".join(
         f"{j.title}\n{j.full_text or j.description or ''}\n{j.apply_url}" for j in res.jobs

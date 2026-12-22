@@ -288,3 +288,29 @@ def test_a_quick_run_checks_only_boards_with_recent_jobs_for_the_region(client, 
     report = quick(20)
     assert report.boards == {"ok": 1} and report.merge.new == ["ashby:ramp:brand-new"]
     assert report.merge.closed == []  # boards not asked keep their jobs
+
+
+def test_staffing_agencies_are_not_shown():
+    from pipeline.state import State
+
+    def job(i, company, text):
+        return jobs.Job(
+            id=f"ashby:{company}:{i}",
+            company_id=f"{company}.com",
+            title=f"Engineer {i}",
+            description=text,
+            apply_url="https://x.test/1",
+            posted_at=NOW,
+            first_seen_at=NOW,
+            last_seen_at=NOW,
+            source="ashby",
+        )
+
+    text = "Our client is a fast-growing startup."
+    found = [job(i, "staffing", text) for i in range(3)] + [job(9, "acme", "Build things.")]
+    listed = {
+        f"{c}.com": Company(id=f"{c}.com", name=c, ats="ashby", ats_slug=c)
+        for c in ("staffing", "acme")
+    }
+    shown = jobs.feed(State(jobs={j.id: j for j in found}), listed, NOW)
+    assert [j.company_id for j in shown] == ["acme.com"]

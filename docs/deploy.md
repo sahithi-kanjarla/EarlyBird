@@ -31,7 +31,8 @@ The app is published at `https://<your-user>.github.io/<repo>/`.
 | Workflow | When | What it does | Time |
 |---|---|---|---|
 | **Fetch jobs and deploy** (`pages.yml`), fetch | about once an hour, and on demand | restores the job history, fetches jobs, sends alerts, saves the history, builds `web/`, deploys | 19 min with 7,397 companies |
-| **Fetch jobs and deploy** (`pages.yml`), rebuild | every push to main, and schedule slots less than 50 min after a fetch | builds and deploys from the saved job history, no fetching | about 1-2 min |
+| **Fetch jobs and deploy** (`pages.yml`), quick | a schedule slot less than 50 min after a full fetch, and after the other data workflows | checks only the boards that posted a job for India in the last 14 days, then saves, builds and deploys | about 2-3 min |
+| **Fetch jobs and deploy** (`pages.yml`), rebuild | every push to main | builds and deploys from the saved job history, no fetching | about 1-2 min |
 | **Daily startups, opportunities and news** (`daily.yml`) | 01:23 UTC, and on demand | writes `startups.json`, `opportunities.json`, `news.json` to the `data` branch | a few minutes |
 | **Discover companies** (`discover.yml`) | 02:41 UTC every day, and on demand | finds new job boards, takes the startups found that day as leads, checks up to 1500, commits new companies to `data/companies.yaml` on main | about 2 min to discover, 15-25 min to check |
 | **CI** (`ci.yml`) | every push and pull request | ruff, pytest, web lint and build | under 1 min |
