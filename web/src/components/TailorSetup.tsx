@@ -1,84 +1,58 @@
-import { Check, Trash2, Upload } from 'lucide-react'
-import { useState } from 'react'
-import { clearBank, importBank, loadBank, loadSettings, loadTemplate, PROVIDERS, saveSettings, saveTemplate, type ByokSettings } from '../lib/byok'
-import { splitTemplate } from '../lib/tailor'
+import { Circle, CircleCheck, Trash2 } from 'lucide-react'
+import { useEffect, useState } from 'react'
+import { clearBank, loadBank, loadSettings, loadTemplate, PROVIDERS, saveSettings, saveTemplate, type ByokSettings } from '../lib/byok'
 import { Card, CardHeader } from './ui'
 
-function FileButton({ label, accept, onFile }: { label: string; accept: string; onFile: (text: string) => void }) {
+function Added({ ok, label, onRemove }: { ok: boolean; label: string; onRemove: () => void }) {
   return (
-    <label className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-lg border border-line px-3 text-[13px] font-medium text-ink hover:bg-subtle">
-      <Upload className="size-4" aria-hidden /> {label}
-      <input type="file" accept={accept} aria-label={label} className="sr-only" onChange={(e) => e.target.files?.[0]?.text().then(onFile)} />
-    </label>
+    <li className="flex items-center gap-2 text-ink-2">
+      {ok ? <CircleCheck className="size-4 text-ink" aria-hidden /> : <Circle className="size-4 text-faint" aria-hidden />}
+      <span>{label}</span>
+      {ok && (
+        <button type="button" aria-label={`Remove ${label.split(':')[0]}`} onClick={onRemove} className="grid size-7 place-items-center rounded text-muted hover:bg-subtle hover:text-ink">
+          <Trash2 className="size-3.5" aria-hidden />
+        </button>
+      )}
+    </li>
   )
 }
 
-/** Project bank, resume template and an AI key for tailoring on the public site.
- *  All three stay in this browser's storage. */
+/** What the Tailor button uses on the public site, and the optional AI key. Files are
+ *  imported at the top of the Profile page. Everything stays in this browser's storage. */
 export function TailorSetup() {
   const [bank, setBank] = useState(loadBank)
   const [template, setTemplate] = useState(loadTemplate)
   const [settings, setSettings] = useState<ByokSettings>(loadSettings() ?? { ...PROVIDERS[0], apiKey: '' })
   const [msg, setMsg] = useState('')
   const entries = (bank?.projects?.length ?? 0) + (bank?.experience?.length ?? 0)
+  useEffect(() => {
+    const reload = () => {
+      setBank(loadBank())
+      setTemplate(loadTemplate())
+    }
+    window.addEventListener('jobscoop:tailor-files', reload)
+    return () => window.removeEventListener('jobscoop:tailor-files', reload)
+  }, [])
 
   return (
     <Card>
-      <CardHeader title="Resume tailoring" sub="For the Tailor button on any job. Your files and key stay in this browser." />
+      <CardHeader title="Resume tailoring" sub="The Tailor button on any job uses these. Import the files at the top of this page." />
       <div className="space-y-4 px-5 pb-5 text-sm">
-        <p className="text-muted">
-          On your own computer you don't need any of this: run <code className="rounded bg-subtle px-1">uv run python -m pipeline serve</code> and Tailor uses your profile/ folder. On the public site, add the three things below.
-        </p>
-        <div className="flex flex-wrap items-center gap-2">
-          <FileButton
-            label="projects.yaml"
-            accept=".yaml,.yml"
-            onFile={(text) =>
-              importBank(text)
-                .then((b) => {
-                  setBank(b)
-                  setMsg('')
-                })
-                .catch((e: Error) => setMsg(e.message))
-            }
-          />
-          {bank ? (
-            <span className="inline-flex items-center gap-1 text-leaf">
-              <Check className="size-4" aria-hidden /> {entries} entries
-              <button type="button" aria-label="Remove projects.yaml" onClick={() => (clearBank(), setBank(null))} className="ml-1 text-muted hover:text-ink">
-                <Trash2 className="size-3.5" aria-hidden />
-              </button>
-            </span>
-          ) : (
-            <span className="text-muted">your project bank (see profile.example/projects.yaml)</span>
-          )}
+        <ul className="space-y-1.5">
+          <Added ok={!!bank} label={bank ? `projects.yaml: ${entries} entries` : 'projects.yaml: not added yet'} onRemove={() => (clearBank(), setBank(null))} />
+          <Added ok={!!template} label={template ? 'resume-template.tex: saved' : 'resume-template.tex: not added yet'} onRemove={() => (saveTemplate(null), setTemplate(null))} />
+        </ul>
+        <div className="grid gap-3 sm:grid-cols-2">
+          <div className="rounded-lg border border-line p-3">
+            <p className="font-semibold text-ink">Without an AI key</p>
+            <p className="mt-1 text-[13px] text-muted">Tailor picks your best projects and bullets for the job, puts the skills it names first, fits one page, lists what you're missing and drafts a cover letter, email and note. Your wording stays as it is.</p>
+          </div>
+          <div className="rounded-lg border border-line p-3">
+            <p className="font-semibold text-ink">What an AI key adds</p>
+            <p className="mt-1 text-[13px] text-muted">It rewords your bullets in the job's own terms, writes a fresh summary and smoother letters. Every line is checked against your files, and any new number or skill is refused.</p>
+          </div>
         </div>
-        <div className="flex flex-wrap items-center gap-2">
-          <FileButton
-            label="resume-template.tex"
-            accept=".tex"
-            onFile={(text) => {
-              try {
-                splitTemplate(text)
-                saveTemplate(text)
-                setTemplate(text)
-                setMsg('')
-              } catch (e) {
-                setMsg((e as Error).message)
-              }
-            }}
-          />
-          {template ? (
-            <span className="inline-flex items-center gap-1 text-leaf">
-              <Check className="size-4" aria-hidden /> template saved
-              <button type="button" aria-label="Remove template" onClick={() => (saveTemplate(null), setTemplate(null))} className="ml-1 text-muted hover:text-ink">
-                <Trash2 className="size-3.5" aria-hidden />
-              </button>
-            </span>
-          ) : (
-            <span className="text-muted">your LaTeX resume; only its sections are rewritten</span>
-          )}
-        </div>
+        <p className="font-semibold text-ink">AI key (optional, free tiers work)</p>
         <div className="grid gap-2 sm:grid-cols-[160px_1fr]">
           <label htmlFor="byok-provider" className="pt-2 font-medium text-ink-2">
             AI provider

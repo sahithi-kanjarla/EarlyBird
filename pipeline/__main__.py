@@ -196,6 +196,15 @@ def cmd_discover(args: argparse.Namespace) -> int:
     return 0
 
 
+def _with_startups(feed: dict) -> None:
+    """Company stage and size from data/startups.json, when that file is there."""
+    from pipeline.match import add_startup_facts
+
+    if STARTUPS_FILE.exists():
+        startups = json.loads(STARTUPS_FILE.read_text(encoding="utf-8")).get("startups", [])
+        add_startup_facts(feed.get("companies", {}), startups)
+
+
 def cmd_match(args: argparse.Namespace) -> int:
     """Rank data/jobs.json against profile/profile.yaml (local mode, PRD 6.6)."""
     from pipeline.match import rank
@@ -212,6 +221,7 @@ def cmd_match(args: argparse.Namespace) -> int:
         return 1
     feed = json.loads(FEED_FILE.read_text(encoding="utf-8"))
     now = datetime.fromisoformat(feed["generated_at"]) if args.at_feed_time else datetime.now(UTC)
+    _with_startups(feed)
     ranked = rank(feed, profile, now)
     kept = [(j, m) for j, m in ranked if m.ok]
     print(f"{len(kept)} of {len(ranked)} jobs pass your filters. Top {args.top}:\n")
@@ -418,6 +428,7 @@ def cmd_alerts(args: argparse.Namespace) -> int:
         now = (
             datetime.fromisoformat(feed["generated_at"]) if args.at_feed_time else datetime.now(UTC)
         )
+        _with_startups(feed)
         min_score = args.min_score or int(os.getenv("ALERT_MIN_SCORE") or 70)
         sent = alerts.load_sent(ALERTS_STATE, now)
         found = alerts.pick(feed, profile, now, sent, min_score)
@@ -435,9 +446,10 @@ def cmd_alerts(args: argparse.Namespace) -> int:
             alerts.send(client, token, chat_id, text, silent=alerts.quiet(now))
         except (RuntimeError, httpx.HTTPError) as e:
             print(f"Not sent: {e}. These jobs will be tried again next run.")
+            alerts.mark(sent, found, now, ok=False)
+            alerts.save_sent(ALERTS_STATE, sent)
             return 1
-    stamp = now.isoformat(timespec="seconds")
-    sent.update({a.job["id"]: stamp for a in found})
+    alerts.mark(sent, found, now, ok=True)
     alerts.save_sent(ALERTS_STATE, sent)
     print(f"Sent to Telegram{' (silently, night time)' if alerts.quiet(now) else ''}.")
     return 0

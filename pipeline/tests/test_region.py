@@ -58,3 +58,9 @@ def test_region_setting(monkeypatch, tmp_path):
     assert load_settings(tmp_path / "none.env").region == "india"
     monkeypatch.setenv("JOBSCOOP_REGION", "All")
     assert load_settings(tmp_path / "none.env").region == "all"
+
+
+def test_indiana_is_not_india():
+    assert not region.in_india(job(1, ["Indianapolis"], "remote", "india"))
+    assert not region.in_india(job(2, ["Utah", "Indiana"], "remote", "india"))
+    assert region.in_india(job(3, ["Indiana", "India"], "remote", "india"))

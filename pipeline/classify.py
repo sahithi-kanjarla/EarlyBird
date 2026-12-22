@@ -23,7 +23,7 @@ NEW_GRAD_TEXT = re.compile(
 )
 CONTRACT = re.compile(r"\bcontract(or)?\b|\bfreelance|\bfixed[\s-]term\b|\btemporary\b", re.I)
 SENIOR = re.compile(
-    r"\b(senior|sr\.?|staff|principal|lead|manager|director|head|vp|chief|architect)\b", re.I
+    r"\b(senior|snr\.?|sr\.?|staff|principal|lead|manager|director|head|vp|chief|architect)\b", re.I
 )
 
 # ATS employment-type values seen live (docs/ats-notes.md), lowercased.
@@ -75,7 +75,7 @@ def level(title: str, kind: JobType) -> str | None:
         return "director"
     if re.search(r"\b(staff|principal|architect)\b", t):
         return "staff"
-    if re.search(r"\b(senior|sr\.?|lead)\b", t):
+    if re.search(r"\b(senior|snr\.?|sr\.?|lead)\b", t):
         return "senior"
     if re.search(r"\b(junior|jr\.?|associate)\b|\b(i|1)$", t):
         return "entry"
@@ -111,7 +111,7 @@ def remote_scope(kind: Remote, locations: list[str]) -> RemoteScope:
     low = text.lower()
     if re.search(r"\b(worldwide|anywhere|global|international)\b", low):
         return "global"
-    if "india" in low:
+    if re.search(r"\bindia\b", low):  # not "Indiana" or "Indianapolis"
         return "india"
     if US_HINT.search(text):
         return "us_only"

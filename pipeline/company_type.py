@@ -15,6 +15,7 @@ import yaml
 
 from pipeline.config import DATA_DIR
 from pipeline.models import Company, CompanyType
+from pipeline.text import plain_letters
 
 SIGNALS_FILE = DATA_DIR / "company_signals.yaml"
 
@@ -41,7 +42,7 @@ SERVICE_TEXT = {
         r"staff augmentation",
         r"\bcontract[- ]to[- ]hire\b",
         r"\bon behalf of (our|a) client",
-        r"for one of our clients",
+        r"for one of (our|the|\w+['’]s|the \w+['’]s) clients",
     ),
     "calls itself a services firm": _rx(
         r"\b(it|software|technology|digital) (services|consulting|consultancy) "
@@ -101,7 +102,7 @@ def classify(company: Company, texts: list[str]) -> TypeResult:
     service_names, _famous = _lists()
     if _listed(company, service_names):
         return TypeResult("service", "on the hand-checked list of service firms")
-    joined = "\n".join(texts)
+    joined = plain_letters("\n".join(texts))
     service = [why for why, pat in SERVICE_TEXT.items() if pat.search(joined)]
     product = [why for why, pat in PRODUCT_TEXT.items() if pat.search(joined)]
     if SERVICE_NAME.search(company.name):

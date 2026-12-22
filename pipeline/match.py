@@ -18,8 +18,12 @@ from pipeline.profile import Profile, parse_pay
 from pipeline.rules import Rules, has_phrase, load_rules, norm
 
 SENIOR_LEVELS = {"senior", "staff", "director"}
-SENIOR_NUMERAL = re.compile(r"\b(iii|iv|v|vi)\s*$|\b(iii|iv)\b", re.I)
-MID_NUMERAL = re.compile(r"\b(ii|2)\s*$", re.I)
+SENIOR_NUMERAL = re.compile(
+    r"\b(iii|iv|v|vi)\s*$|\b(iii|iv)\b|\bsnr\b|\b(engineer|developer|sdet|sde|sre)\s*-?\s*[3-6]\b",
+    re.I,
+)
+MID_NUMERAL = re.compile(r"\bii\b|\b(engineer|developer|sdet|sde|sre)\s*-?\s*2\b|\b2\s*$", re.I)
+MID_LEVEL = "level II, usually 2+ years"
 US_PLACE = re.compile(r"\b(usa|united states|us)\b|,\s*[a-z]{2}\s*,\s*usa", re.I)
 INDIA = re.compile(
     r"\b(india|bengaluru|bangalore|hyderabad|mumbai|pune|gurugram|gurgaon|delhi|noida|"
@@ -165,7 +169,7 @@ def hard_filter(job: dict, company: dict, p: Profile, rules: Rules) -> tuple[str
         if SENIOR_NUMERAL.search(title):
             return "senior level (III or above)", gaps
         if MID_NUMERAL.search(title):
-            gaps.append("level II, usually 2+ years")
+            gaps.append(MID_LEVEL)
         if exp is not None and exp >= 3:
             return f"asks {exp}+ years", gaps
     tier, _ = role_fit(title, p, rules)
@@ -316,7 +320,7 @@ def level_part(job: dict, p: Profile, reasons: list[str], gaps: list[str]) -> in
         reasons.append("fresher friendly")
         return 10
     if exp is None:
-        return 5
+        return -8 if MID_LEVEL in gaps else 5
     gaps.append(f"asks {exp}+ years")
     return 7 if exp == 1 else 2
 
@@ -395,6 +399,17 @@ def company_part(job: dict, company: dict, p: Profile, reasons: list[str]) -> in
         points += 5
         reasons.append("on your watchlist")
     return points
+
+
+def add_startup_facts(companies: dict[str, dict], startups: list[dict]) -> None:
+    """Fill in a company's missing stage and team size from the startups list
+    (data/startups.json), so funded companies outside Y Combinator get them too."""
+    for s in startups:
+        company = companies.get(s["id"])
+        if company:
+            for key in ("stage", "team_size"):
+                if s.get(key) and not company.get(key):
+                    company[key] = s[key]
 
 
 def rank(feed: dict[str, Any], p: Profile, now: datetime) -> list[tuple[dict, Match]]:

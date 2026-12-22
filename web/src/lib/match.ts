@@ -1,6 +1,6 @@
 // Match jobs to the profile in the browser (PRD 6.6). Same rules as pipeline/match.py;
 // pipeline/tests/fixtures/match_cases.json keeps the two in step. Adds learning (learn.ts).
-import type { CompanyInfo, Job } from '../types'
+import type { CompanyInfo, Feed, Job } from '../types'
 import { shownTime } from './fresh'
 import { isFresher, lakh, parsePay, type Profile } from './profile'
 import { hasPhrase, norm, RULES, type Rules } from './rules'
@@ -14,8 +14,9 @@ export interface Match {
 }
 
 const SENIOR_LEVELS = new Set(['senior', 'staff', 'director'])
-const SENIOR_NUMERAL = /\b(iii|iv|v|vi)\s*$|\b(iii|iv)\b/i
-const MID_NUMERAL = /\b(ii|2)\s*$/i
+const SENIOR_NUMERAL = /\b(iii|iv|v|vi)\s*$|\b(iii|iv)\b|\bsnr\b|\b(engineer|developer|sdet|sde|sre)\s*-?\s*[3-6]\b/i
+const MID_NUMERAL = /\bii\b|\b(engineer|developer|sdet|sde|sre)\s*-?\s*2\b|\b2\s*$/i
+const MID_LEVEL = 'level II, usually 2+ years'
 const US_PLACE = /\b(usa|united states|us)\b|,\s*[a-z]{2}\s*,\s*usa/i
 const INDIA =
   /\b(india|bengaluru|bangalore|hyderabad|mumbai|pune|gurugram|gurgaon|delhi|noida|chennai|kolkata|ahmedabad|jaipur|kochi|coimbatore|indore|chandigarh)\b/i
@@ -170,7 +171,7 @@ export function hardFilter(job: Job, company: CompanyInfo | undefined, p: Profil
   if (isFresher(p)) {
     if (job.level && SENIOR_LEVELS.has(job.level)) return [`${job.level} level`, gaps]
     if (SENIOR_NUMERAL.test(title)) return ['senior level (III or above)', gaps]
-    if (MID_NUMERAL.test(title)) gaps.push('level II, usually 2+ years')
+    if (MID_NUMERAL.test(title)) gaps.push(MID_LEVEL)
     if (exp !== undefined && exp >= 3) return [`asks ${exp}+ years`, gaps]
   }
   const [tier] = roleFit(title, p)
@@ -217,7 +218,7 @@ function levelPart(job: Job, p: Profile, reasons: string[], gaps: string[]): num
     reasons.push('fresher friendly')
     return 10
   }
-  if (job.exp_min === undefined) return 5
+  if (job.exp_min === undefined) return gaps.includes(MID_LEVEL) ? -8 : 5
   gaps.push(`asks ${job.exp_min}+ years`)
   return job.exp_min === 1 ? 7 : 2
 }
@@ -297,6 +298,16 @@ function companyPart(job: Job, company: CompanyInfo | undefined, p: Profile, rea
     reasons.push('on your watchlist')
   }
   return points
+}
+
+/** Fill in a company's missing stage and team size from the startups list. */
+export function addStartupFacts(companies: Feed['companies'], startups: { id: string; stage?: string; team_size?: number }[]): Feed['companies'] {
+  const out = { ...companies }
+  for (const s of startups) {
+    const c = out[s.id]
+    if (c && ((s.stage && !c.stage) || (s.team_size && !c.team_size))) out[s.id] = { ...c, stage: c.stage ?? s.stage, team_size: c.team_size ?? s.team_size }
+  }
+  return out
 }
 
 /** Hard filters, score 0-100, reasons and gaps. `learned` is a -8..8 nudge from save/hide. */

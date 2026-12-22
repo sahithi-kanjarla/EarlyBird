@@ -1,8 +1,9 @@
-import { Copy, Download, ExternalLink, FileText, Laptop, KeyRound, Loader2, X } from 'lucide-react'
+import { Copy, Download, ExternalLink, FileText, Laptop, KeyRound, Loader2, Wand2, X } from 'lucide-react'
 import { useState } from 'react'
 import { loadBank, loadSettings, loadTemplate, tailorByok } from '../lib/byok'
 import { cx } from '../lib/cx'
 import { download, openInOverleaf, pdfBlob, tailorLocal, useLocalApi, type TailorResult } from '../lib/tailor'
+import { tailorRules } from '../lib/tailorRules'
 import type { Job } from '../types'
 
 type Tab = 'resume' | 'cover' | 'email' | 'linkedin'
@@ -59,8 +60,8 @@ function Result({ r, slug }: { r: TailorResult; slug: string }) {
               ? `One page, compiled with ${r.engine}.${r.cut?.length ? ` Cut ${r.cut.length} weaker line(s) to fit.` : ''}`
               : r.pages
                 ? `${r.pages} pages: cut a line in Overleaf.`
-                : r.mode === 'byok'
-                  ? 'Not compiled in the browser: open it in Overleaf to see the PDF and check it fits one page.'
+                : r.mode !== 'local'
+                  ? `Written to fit one page.${r.cut?.length ? ` Left out ${r.cut.length} weaker line(s).` : ''} Open it in Overleaf to see the PDF and check.`
                   : `Not compiled: ${r.compile_error || 'no LaTeX engine'}. Open it in Overleaf.`}
           </p>
           <div className="flex flex-wrap gap-2">
@@ -115,18 +116,20 @@ export function TailorPanel({ job, company, description, onClose }: { job: Job; 
   const settings = loadSettings()
   const bank = loadBank()
   const template = loadTemplate()
-  const byokReady = !!(settings && bank && template)
+  const filesReady = !!(bank && template)
   const [text, setText] = useState(description)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const [result, setResult] = useState<TailorResult | null>(null)
   const slug = `${company}-${job.title}`.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 60)
 
-  const run = async (how: 'local' | 'byok') => {
+  const run = async (how: 'local' | 'byok' | 'rules') => {
     setBusy(true)
     setError('')
     try {
-      setResult(how === 'local' ? await tailorLocal(job.id) : await tailorByok({ title: job.title, company, text }, bank!, template!, settings!))
+      const input = { title: job.title, company, text }
+      if (how === 'local') setResult(await tailorLocal(job.id))
+      else setResult(how === 'rules' ? tailorRules(input, bank!, template!) : await tailorByok(input, bank!, template!, settings!))
     } catch (e) {
       setError((e as Error).message)
     } finally {
@@ -163,30 +166,39 @@ export function TailorPanel({ job, company, description, onClose }: { job: Job; 
                 </span>
               </button>
             )}
-            {byokReady ? (
+            {filesReady ? (
               <div className="space-y-2 rounded-lg border border-line p-3">
                 <label className="block text-sm font-semibold text-ink" htmlFor="jd-text">
                   Job description
                 </label>
                 <p className="text-xs text-muted">The saved text may be a snippet. Paste the full description from the posting for a better match.</p>
                 <textarea id="jd-text" value={text} onChange={(e) => setText(e.target.value)} rows={6} className="w-full rounded-lg border border-line bg-surface p-2 text-sm text-ink-2" />
-                <button type="button" disabled={busy || !text.trim()} onClick={() => run('byok')} className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-brand px-3.5 text-sm font-semibold text-white hover:bg-[#27272a] disabled:opacity-60">
-                  <KeyRound className="size-4" aria-hidden /> Tailor with your AI key
-                </button>
+                <div className="flex flex-wrap gap-2">
+                  {settings && (
+                    <button type="button" disabled={busy || !text.trim()} onClick={() => run('byok')} className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-brand px-3.5 text-sm font-semibold text-white hover:bg-[#27272a] disabled:opacity-60">
+                      <KeyRound className="size-4" aria-hidden /> Tailor with AI
+                    </button>
+                  )}
+                  <button type="button" disabled={busy || !text.trim()} onClick={() => run('rules')} className={cx('inline-flex h-9 items-center gap-1.5 rounded-lg px-3.5 text-sm font-semibold disabled:opacity-60', settings ? 'border border-line text-ink hover:bg-subtle' : 'bg-brand text-white hover:bg-[#27272a]')}>
+                    <Wand2 className="size-4" aria-hidden /> {settings ? 'Tailor without AI' : 'Tailor my resume'}
+                  </button>
+                </div>
+                {!settings && (
+                  <p className="text-xs text-muted">
+                    Uses your own bullets, word for word. A free AI key (Profile page) also rewords them for this job, with every line fact-checked.
+                  </p>
+                )}
               </div>
             ) : (
               local.status !== 'on' && (
                 <div className="rounded-lg border border-dashed border-line-strong p-3 text-sm text-ink-2">
-                  <p className="font-semibold text-ink">Two ways to turn this on</p>
+                  <p className="font-semibold text-ink">Add your files once</p>
                   <p className="mt-1">
-                    On your computer, run <code className="rounded bg-subtle px-1">uv run python -m pipeline serve</code> and reload.
-                  </p>
-                  <p className="mt-1">
-                    Or on the{' '}
+                    On the{' '}
                     <a href="#/profile" onClick={onClose} className="font-medium underline">
                       Profile page
                     </a>
-                    , add your projects.yaml, your resume template and a free AI key. They stay in this browser.
+                    , import projects.yaml and resume-template.tex. Then this button works on every job. No AI key needed.
                   </p>
                 </div>
               )

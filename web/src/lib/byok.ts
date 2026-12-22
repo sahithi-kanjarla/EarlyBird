@@ -129,9 +129,18 @@ export async function callLlm(s: ByokSettings, user: string, fetcher: typeof fet
   return JSON.parse(json) as Answer
 }
 
-interface Chosen {
+export interface Chosen {
   entry: BankEntry
   bullets: string[]
+}
+
+/** What goes on the page, chosen by the rules (tailorRules.ts) or by an AI (check below). */
+export interface Content {
+  summary: string
+  skills: [string, string[]][]
+  experience: Chosen[]
+  projects: Chosen[]
+  achievements: string[]
 }
 
 /** Keep only what the bank supports. Returns the content plus notes on what was refused. */
@@ -207,7 +216,7 @@ export function check(bank: Bank, a: Answer, jobText: string, jobName = '') {
   return { summary, skills, experience, projects, achievements, gaps, refused, letters, why: String(a.why ?? '') }
 }
 
-function entryTex(c: Chosen, kind: 'experience' | 'project'): string {
+export function entryTex(c: Chosen, kind: 'experience' | 'project'): string {
   const items = `\\begin{itemize}\n${c.bullets.map((b) => `    \\item ${escapeTex(b)}`).join('\n')}\n\\end{itemize}`
   const e = c.entry
   if (kind === 'experience') return `\\entry{${escapeTex(e.org ?? '')}}{${e.dates ?? ''}}{${escapeTex(e.role ?? '')}}{${escapeTex(e.location ?? '')}}\n${items}`
@@ -219,7 +228,7 @@ function entryTex(c: Chosen, kind: 'experience' | 'project'): string {
   return `\\textbf{${name}}${e.note ? ` (${escapeTex(e.note)})` : ''}\n\\hfill \\textit{${(e.tech ?? []).slice(0, 4).map(escapeTex).join(', ')}}${links}\n${items}`
 }
 
-export function renderTex(template: string, bank: Bank, c: ReturnType<typeof check>): string {
+export function renderTex(template: string, bank: Bank, c: Content): string {
   const [head, tail] = splitTemplate(template)
   const out = [`\\section*{Summary}\n${escapeTex(c.summary)}\n`]
   if (bank.education?.length)
