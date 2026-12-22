@@ -16,6 +16,7 @@ no posting date, so a job's age counts from when we first saw its title.
 from __future__ import annotations
 
 import hashlib
+import html
 import re
 from collections import defaultdict
 from dataclasses import dataclass, field
@@ -103,7 +104,9 @@ PLACE = re.compile(
     r"london|berlin|singapore|dubai|toronto|paris|amsterdam|sydney|austin|boston|seattle)\b",
     re.I,
 )
-PLACE_LABEL = re.compile(r"^(job )?(location|based in|work location)\s*[:\-–]?\s*(.*)$", re.I)
+PLACE_LABEL = re.compile(r"^\W*(?:job |work )?(?:locations?|based in)\b\s*[:\-–]?\s*(.*)$", re.I)
+MODE_ONLY = re.compile(r"^\W*(remote|hybrid|on-?site|full[- ]?time|in[- ]?office)\W*$", re.I)
+STREET = re.compile(r"\d{3,}|\b(street|road|floor|suite|avenue|blvd|sector)\b", re.I)
 
 
 @dataclass
@@ -219,10 +222,12 @@ def places_in(lines: list[str]) -> list[str]:
     out = []
     for line in lines:
         label = PLACE_LABEL.match(line)
-        text = label.group(3) if label else line
+        text = label.group(1) if label else line
         for part in re.split(r"\s+[|•·]\s+", text):
             part = part.strip(" ,|•·-–")
-            if 2 < len(part) <= 60 and PLACE.search(part) and not ROLE.search(part):
+            if STREET.search(part) or ROLE.search(part):
+                continue
+            if 2 < len(part) <= 60 and PLACE.search(part):
                 out.append(part)
     return list(dict.fromkeys(out))[:4]
 
@@ -300,24 +305,51 @@ def is_job_page(page: str, title: str) -> bool:
 
 def page_places(page: str, title: str) -> list[str]:
     """Places a job page gives near its title or behind a "Location" label."""
-    text = html_to_text(re.sub(r"(?is)<(script|style|nav|header|footer)\b.*?</\1>", " ", page))
-    lines = [x.strip("- ").strip() for x in text.splitlines() if x.strip()]
-    for i, line in enumerate(lines[:80]):
+    page = re.sub(r"(?is)<(script|style|nav|header|footer)\b.*?</\1>", " ", page)
+    text = html.unescape(re.sub(r"<[^>]+>", "\n", page))  # every tag ends a line here
+    lines = [" ".join(x.split()) for x in text.splitlines() if x.strip()]
+    for i, line in enumerate(lines[:120]):
         label = PLACE_LABEL.match(line)
         if label:
-            found = places_in([label.group(3) or (lines[i + 1] if i + 1 < len(lines) else "")])
+            found = places_in([label.group(1) or (lines[i + 1] if i + 1 < len(lines) else "")])
             if found:
                 return found
     start = next((i for i, x in enumerate(lines[:60]) if title.lower() in x.lower()), None)
     return places_in(lines[start + 1 : start + 8]) if start is not None else []
 
 
-def probe(client: PoliteClient, page: str, page_url: str) -> tuple[list[Listed], str]:
-    """Is this careers page reliable enough to follow? (its jobs, why not)."""
+def _plain(text: str) -> str:
+    return re.sub(r"[^a-z0-9]", "", text.lower())
+
+
+def other_employer(page: str, title: str, names: list[str]) -> str | None:
+    """The employer a job page's <title> gives when it is not this company: "Designer at
+    Globex | Standout", "Designer | Globex". None when it names this company or nobody."""
+    m = re.search(r"(?is)<title\b[^>]*>(.*?)</title>", page)
+    head = " ".join(html.unescape(m.group(1)).split()) if m else ""
+    at = head.lower().find(title.lower())
+    rest = head[at + len(title) :] if at >= 0 else ""
+    said = re.match(r"\s*(?:at|@)\s+([^|·,–—-]+)", rest) or re.match(
+        r"\s*[|·–—-]\s*([^|·–—]+)$", rest
+    )
+    if not said or re.search(r"\b(careers?|jobs?|remote|hiring|roles?)\b", said.group(1), re.I):
+        return None
+    who = _plain(said.group(1))
+    own = [_plain(n) for n in names if _plain(n)]
+    if not who or PLACE.search(said.group(1)) or any(n in who or who in n for n in own):
+        return None
+    return said.group(1).strip()
+
+
+def probe(
+    client: PoliteClient, page: str, page_url: str, names: list[str]
+) -> tuple[list[Listed], str]:
+    """Is this careers page reliable enough to follow? (its jobs, why not). `names`: what the
+    company is called (its name, its website's name)."""
     jobs = jobs_in(page, page_url)
     if not jobs:
         return [], "says no openings" if NO_JOBS.search(html_to_text(page)) else "no job list"
-    step = max(1, len(jobs) // SAMPLE)
+    step, others = max(1, len(jobs) // SAMPLE), set()
     for job in jobs[::step][:SAMPLE]:
         try:
             resp = client.get(job.url, cache=False, quick=True)
@@ -327,6 +359,10 @@ def probe(client: PoliteClient, page: str, page_url: str) -> tuple[list[Listed],
             return [], f"job page HTTP {resp.status}"
         if resp.text == page or not is_job_page(resp.text, job.title):
             return [], f"job page unlike a job post: {job.title}"
+        others.add(other_employer(resp.text, job.title, names))
+    others.discard(None)
+    if len(others) > 1 or (others and len(jobs) == 1):
+        return [], "lists other employers' jobs"
     return jobs, ""
 
 

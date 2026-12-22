@@ -67,6 +67,7 @@ OTHER_SYSTEMS = {
 OTHER = {name: re.compile(p, re.I) for name, p in OTHER_SYSTEMS.items()}
 NOT_NAMES = {"www", "app", "support", "help", "api", "static", "assets", "cdn", "docs", "blog"}
 PLAIN_CAREERS = re.compile(r"^/(?:[a-z]{2}(?:-[a-z]{2})?/)?(careers?|jobs|join-us|hiring)/?$", re.I)
+CAREERS_BASE = re.compile(r"^.*?/(?:careers?|jobs|join-us)(?=/)", re.I)
 NOT_CAREERS = re.compile(r"/(blog|news|docs|guides?|resources|customers|login|signin|legal)/", re.I)
 
 
@@ -112,7 +113,13 @@ def _careers_links(page: str, url: str) -> list[str]:
             continue
         if NOT_CAREERS.search(parts.path + "/"):
             continue
-        out[link] = (not PLAIN_CAREERS.match(parts.path), len(parts.path))
+        base = CAREERS_BASE.match(parts.path)
+        for path in {parts.path, base.group(0) if base else parts.path}:
+            # a homepage may link one job directly; the list is the page above it
+            out[f"{parts.scheme}://{parts.netloc}{path}"] = (
+                not PLAIN_CAREERS.match(path),
+                len(path),
+            )
     return sorted(out, key=lambda x: out[x])
 
 
@@ -167,7 +174,9 @@ def other_systems(v: Visit) -> list[str]:
     return [name for name, _ in out.most_common(3)]
 
 
-def find(client: PoliteClient, website: str, supported: set[str], now: datetime) -> Found:
+def find(
+    client: PoliteClient, website: str, supported: set[str], now: datetime, name: str | None = None
+) -> Found:
     direct = board_from_url(website)
     if direct:
         return Found(*direct) if direct[0] in supported else Found(note=f"uses {direct[0]}")
@@ -188,7 +197,7 @@ def find(client: PoliteClient, website: str, supported: set[str], now: datetime)
     for url, page in careers.items():
         if "?" in url:
             continue  # the address we keep has no query
-        jobs, problem = joblist.probe(client, page, url)
+        jobs, problem = joblist.probe(client, page, url, [home.split(".")[0], name or ""])
         if jobs:
             return Found(joblist.ATS, url.split("://", 1)[1].rstrip("/"))
         why = why if why and problem == "no job list" else problem

@@ -704,7 +704,7 @@ def check_lead(
         if _ignored(domain_of(site)):
             lead.status, lead.note = "no_board", "a hiring system or platform, not a company site"
             return CheckResult(lead)
-        found = careers.find(client, site, SUPPORTED, now)
+        found = careers.find(client, site, SUPPORTED, now, lead.name)
         if not found.ats:
             lead.status, lead.note = "no_board", found.note
             return CheckResult(lead)
@@ -1009,7 +1009,8 @@ def run_check(
                     report.by_ats[c.ats] += 1
                 report.statuses[r.lead.status] += 1
                 if r.lead.status == "no_board" and r.lead.note:
-                    for why in r.lead.note.removeprefix("uses ").split(", "):
+                    uses = r.lead.note.removeprefix("uses ")
+                    for why in uses.split(", ") if uses != r.lead.note else [uses]:
                         report.why_none[why.split(":")[0]] += 1
                 report.results.setdefault(r.lead.ats, Counter())[r.lead.status] += 1
                 seen = report.examples.setdefault(f"{r.lead.ats} {r.lead.status}", [])

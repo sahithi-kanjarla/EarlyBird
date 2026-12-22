@@ -91,14 +91,55 @@ def test_pages_that_are_not_job_lists_give_nothing():
 
 def test_probe_needs_real_job_pages():
     with site(ACME) as c:
-        jobs, why = joblist.probe(c, CARDS, "https://acme.com/careers")
+        jobs, why = joblist.probe(c, CARDS, "https://acme.com/careers", ["acme"])
         assert len(jobs) == 2 and not why
     thin = {**ACME, "/careers/design-intern": page("Design Intern", "<p>Email us</p>")}
     with site(thin) as c:
-        assert joblist.probe(c, CARDS, "https://acme.com/careers")[0] == []
+        assert joblist.probe(c, CARDS, "https://acme.com/careers", ["acme"])[0] == []
     other = {**ACME, "/careers/design-intern": page("Life at Acme")}
     with site(other) as c:
-        assert joblist.probe(c, CARDS, "https://acme.com/careers")[0] == []
+        assert joblist.probe(c, CARDS, "https://acme.com/careers", ["acme"])[0] == []
+
+
+def test_a_platform_that_lists_other_employers_is_refused():
+    def job(title, tail):
+        return f"<html><head><title>{title}{tail}</title></head><h1>{title}</h1>{LONG}"
+
+    names = ["acme", "Acme Labs"]
+    assert joblist.other_employer(job("Designer", " at Globex | Acme"), "Designer", names)
+    assert joblist.other_employer(job("Designer", " | Globex"), "Designer", names) == "Globex"
+    for own in (
+        " at Acme, Zurich",
+        " | Acme Labs",
+        " | Careers at Acme",
+        " - Berlin",
+        " | Remote",
+        "",
+    ):
+        assert joblist.other_employer(job("Designer", own), "Designer", names) is None, own
+    platform = {
+        **ACME,
+        "/careers/backend-engineer": job("Backend Engineer", " at Globex | Acme"),
+        "/careers/design-intern": job("Design Intern", " at Initech | Acme"),
+    }
+    with site(platform) as c:
+        jobs, why = joblist.probe(c, CARDS, "https://acme.com/careers", names)
+    assert not jobs and "other employers" in why
+
+
+def test_the_list_is_the_page_above_a_job_the_homepage_links():
+    direct = {**ACME, "/": '<a href="/careers/backend-engineer">We are hiring!</a>'}
+    with site(direct) as c:
+        assert careers.find(c, "https://acme.com", SUPPORTED, NOW).slug == "acme.com/careers"
+
+
+def test_places_on_a_job_page():
+    def places(html):
+        return joblist.page_places(f"<h1>QA Engineer</h1>{html}", "QA Engineer")
+
+    assert places("<div><span>Location</span><span>Pune, India</span></div>") == ["Pune, India"]
+    assert places("<p>📍 Location: Bengaluru</p>") == ["Bengaluru"]
+    assert places("<p>2261 Market Street #4486 San Francisco</p>") == []
 
 
 def test_find_prefers_a_hiring_system_then_a_list_and_says_why_not():
