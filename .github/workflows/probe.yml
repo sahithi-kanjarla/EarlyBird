@@ -17,5 +17,5 @@ jobs:
           path: probe-branch
       - uses: astral-sh/setup-uv@v6
       - run: uv sync --locked
-      - run: PYTHONPATH=. uv run python probe-branch/probe/smoke.py 2>&1 | grep -v "^  "
+      - run: PYTHONPATH=. uv run python probe-branch/probe/smoke.py
         shell: bash
