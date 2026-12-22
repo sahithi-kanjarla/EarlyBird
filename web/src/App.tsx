@@ -22,7 +22,8 @@ import { Startups } from './pages/Startups'
 import { Today } from './pages/Today'
 import { PAGES, parseRoute } from './routes'
 import { ApplyPrompt } from './components/ApplyPrompt'
-import { notifyNew } from './lib/notify'
+import { applyEvents, fetchEvents, readLink, saveLink, type Change } from './lib/inbox'
+import { notifyMail, notifyNew } from './lib/notify'
 import { move, rememberApplyClick, syncSaved, takePendingApply, useTracker, type JobSnapshot } from './lib/tracker'
 import { Tracker } from './pages/Tracker'
 import type { Feed, Job } from './types'
@@ -68,6 +69,7 @@ export default function App() {
   const opportunities = useOpportunities()
   const news = useNews()
   const tracker = useTracker()
+  const updateTracker = tracker.update
   const [askApplied, setAskApplied] = useState<JobSnapshot | null>(null)
   const [now, setNow] = useState(() => new Date())
   const route = parseRoute(hash)
@@ -159,6 +161,38 @@ export default function App() {
       window.removeEventListener('focus', onBack)
     }
   }, [snapshots, tracker.data.items])
+
+  // Gmail tracking: read the user's Apps Script events on load, on return (30+ min) and right after linking.
+  useEffect(() => {
+    let last = 0
+    const sync = async (force = false) => {
+      const link = readLink()
+      if (!link || (!force && Date.now() - last < 30 * 60_000)) return
+      last = Date.now()
+      try {
+        const data = await fetchEvents(link.url)
+        saveLink({ ...link, checked_at: new Date().toISOString(), scanned_at: data.scanned_at, error: undefined })
+        let changes: Change[] = []
+        updateTracker((t) => {
+          const r = applyEvents(t, data.events)
+          changes = r.changes
+          return r.data
+        })
+        setTimeout(() => notifyMail(changes), 0)
+      } catch (e) {
+        saveLink({ ...link, error: (e as Error).message })
+      }
+    }
+    const onFocus = () => void sync()
+    const onLinked = () => void sync(true)
+    void sync(true)
+    window.addEventListener('focus', onFocus)
+    window.addEventListener('jobscoop:gmail', onLinked)
+    return () => {
+      window.removeEventListener('focus', onFocus)
+      window.removeEventListener('jobscoop:gmail', onLinked)
+    }
+  }, [updateTracker])
 
   // Browser notification for strong new matches (if turned on), when the feed (re)loads.
   useEffect(() => {

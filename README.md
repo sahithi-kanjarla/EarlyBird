@@ -73,6 +73,12 @@ you to follow up, with a short draft. For alerts, the hourly GitHub run sends a
 profile as repository secrets. The site can also show browser notifications while it's
 open. Setup: [docs/alerts.md](docs/alerts.md).
 
+**Gmail tracking (optional):** a small Google Apps Script that you paste into your own
+Google account reads hiring emails every 2 hours: applied, screening, assessment,
+interview, rejected, offer. Your Tracker cards move by themselves, and anything unclear
+waits in "From your inbox" for you. It keeps no email text. Setup:
+[docs/gmail.md](docs/gmail.md).
+
 ## Resume tailoring
 
 Put your project bank (`profile/projects.yaml`), your LaTeX resume

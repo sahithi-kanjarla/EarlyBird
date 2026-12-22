@@ -50,3 +50,20 @@ export function notifyNew(jobs: Job[], scored: Map<string, Scored>, now: Date, c
   localStorage.setItem(SENT, JSON.stringify([...done, ...fresh.map((j) => j.id)].slice(-500)))
   return fresh.length
 }
+
+/** One notification for Gmail updates that matter (interview, offer, rejection). */
+export function notifyMail(changes: { event: { company: string; stage: string }; to: string }[]): number {
+  const prefs = readPrefs()
+  if (!prefs.enabled || !supported() || Notification.permission !== 'granted') return 0
+  const big = changes.filter((c) => ['interview', 'offer', 'rejected'].includes(c.to))
+  if (!big.length) return 0
+  const label = (to: string) => (to === 'rejected' ? 'not moving forward' : to)
+  new Notification(big.length === 1 ? `${big[0].event.company}: ${label(big[0].to)}` : `${big.length} application updates`, {
+    body: big
+      .slice(0, 4)
+      .map((c) => `${c.event.company}: ${label(c.to)}`)
+      .join('\n'),
+    tag: 'jobscoop-mail',
+  })
+  return big.length
+}

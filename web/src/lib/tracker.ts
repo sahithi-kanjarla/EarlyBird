@@ -26,11 +26,34 @@ export interface Tracked {
   applied_at?: string
   followed_up_at?: string
   note?: string
+  /** Hiring emails about this application (Phase 9), oldest first. */
+  history?: { stage: string; at: string; link: string; subject: string }[]
 }
 
 export interface TrackerData {
   items: Record<string, Tracked>
   followUpDays: number
+  /** Gmail events that need a person to decide (see inbox.ts). */
+  inbox?: Pending[]
+  /** Gmail event ids already handled. */
+  seenMail?: string[]
+}
+
+export interface MailEvent {
+  id: string
+  stage: 'applied' | 'screening' | 'assessment' | 'interview' | 'rejected' | 'offer'
+  company: string
+  role: string
+  at: string
+  link: string
+  subject: string
+  confidence: 'high' | 'low'
+}
+
+export interface Pending {
+  event: MailEvent
+  why: 'unclear' | 'several' | 'not tracked'
+  matches: string[]
 }
 
 export interface JobSnapshot {
@@ -168,6 +191,8 @@ export function importTracker(text: string): TrackerData {
   return {
     items: d.items,
     followUpDays: Number(d.followUpDays) || DEFAULT_FOLLOW_UP_DAYS,
+    inbox: d.inbox ?? [],
+    seenMail: d.seenMail ?? [],
   }
 }
 
