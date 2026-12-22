@@ -28,6 +28,8 @@ uv run python -m pipeline check             # check 300 of them -> data/companie
 uv run python -m pipeline jobs --fresh 24   # fetch jobs -> data/jobs.json, print fresh ones
 uv run python -m pipeline match --top 20    # rank them against profile/profile.yaml
 uv run python -m pipeline startups          # hidden startups -> data/startups.json (docs/startups.md)
+uv run python -m pipeline opportunities     # programs, hackathons, good first issues -> data/opportunities.json
+uv run python -m pipeline news              # 10 tech headlines -> data/news.json
 
 cd web && npm install && npm run dev   # http://localhost:5173
 ```
@@ -48,6 +50,16 @@ accelerator portfolios, and marks the hidden ones: small, quiet, and with a sign
 real (a reported round, a filing, open roles). A daily workflow refreshes
 `data/startups.json`. No API key or LLM is needed; set `JOBSCOOP_CONTACT` to also read
 SEC filings. Sources, rules and weak spots: [docs/startups.md](docs/startups.md).
+
+## Opportunities and tech news
+
+The Opportunities page lists paid programs (GSoC, Outreachy, LFX and more, kept by hand
+in `data/opportunities.yaml`), upcoming MLH hackathons, and good first issues in a short
+list of known projects. Dates come from each official site, never guessed, and anything
+closing within 14 days is flagged on Today. The Tech news page has ten headlines a day
+from TechCrunch, Inc42, YourStory and the Hacker News front page, each with one line from
+the publisher (or a short AI line if an LLM is set). Both refresh daily with the startups.
+Details: [docs/opportunities-and-news.md](docs/opportunities-and-news.md).
 
 ## Your profile
 

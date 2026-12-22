@@ -46,3 +46,22 @@ have in mind. Tick items off here as they are done.
   "raises $3M to fund growth" (the word "fund"). An LLM, if set, catches some.
 - [ ] **SEC Form D is off** until `JOBSCOOP_CONTACT` is set (SEC asks bots for a contact).
   Optional, last: set it as a repository variable in GitHub Actions.
+
+## Phase 6: Opportunities and tech news
+
+- [ ] **LFX, MLH Fellowship and Season of KDE have no automatic dates.** LFX is a JS app
+  on a host the cloud blocks; the others have no stable dated page. Fix: find a JSON
+  endpoint for LFX terms, or read each program's announcement post.
+- [ ] **Outreachy dates are loose words** ("early February"). Exact dates appear only on
+  the page during a round; the reader should pick them up then (check in late January).
+- [ ] **Hackathons are MLH only.** Devfolio (India's biggest) can't be read under its
+  robots.txt, so Indian hackathons are under-counted. Fix: ask Devfolio for API access,
+  or add other organisers with open pages.
+- [ ] **Good first issues come from a fixed list of 10 projects.** Fix: build the list from
+  the user's skills, or from GSoC's accepted organisations once they are announced (Feb).
+- [ ] **News ranking is simple** (freshness + HN points + topic). It doesn't read the
+  user's profile beyond topics, and Indian startup news can crowd out world tech news.
+- [ ] **Feed summaries can be cut mid-thought**: some feeds (YourStory) end their own text
+  with "...". An LLM fixes this when set.
+- [ ] **The MLH season URL is worked out from the date** (the season starting in July is
+  next year's). If MLH renames its pages, the run reports "MLH: HTTP 404".
