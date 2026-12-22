@@ -12,9 +12,12 @@ import {
   exportTracker,
   importTracker,
   move,
+  NEXT_STEPS,
+  progress,
   setNote,
   STAGE_LABEL,
   STAGES,
+  toggleStep,
   type Stage,
   type Tracked,
   type TrackerStore,
@@ -32,6 +35,7 @@ const TONE: Record<Stage, string> = {
 function Item({ it, now, tracker }: { it: Tracked; now: Date; tracker: TrackerStore }) {
   const applied = daysSince(it.applied_at, now)
   const [note, setText] = useState(it.note ?? '')
+  const steps = NEXT_STEPS[it.stage]
   return (
     <li className="rounded-lg border border-line bg-surface p-3">
       <div className="flex items-start gap-2.5">
@@ -59,6 +63,24 @@ function Item({ it, now, tracker }: { it: Tracked; now: Date; tracker: TrackerSt
           ))}
         </ul>
       )}
+      <details className="group/steps mt-2 text-xs">
+        <summary className="cursor-pointer font-medium text-ink-2 select-none">
+          Next steps <span className="font-normal text-muted">{steps.filter((_, i) => it.done?.includes(`${it.stage}:${i}`)).length} of {steps.length}</span>
+        </summary>
+        <ul className="mt-1.5 space-y-1.5">
+          {steps.map((s, i) => {
+            const done = !!it.done?.includes(`${it.stage}:${i}`)
+            return (
+              <li key={s}>
+                <label className="flex cursor-pointer items-start gap-2 text-ink-2">
+                  <input type="checkbox" checked={done} onChange={() => tracker.update((t) => toggleStep(t, it.id, i))} className="mt-px size-3.5 shrink-0 accent-[#0a0a0a]" />
+                  <span className={done ? 'text-faint line-through' : ''}>{s}</span>
+                </label>
+              </li>
+            )
+          })}
+        </ul>
+      </details>
       <div className="mt-2 flex items-center gap-2">
         <label className="sr-only" htmlFor={`stage-${it.id}`}>
           Stage for {it.title}
@@ -91,6 +113,7 @@ function Item({ it, now, tracker }: { it: Tracked; now: Date; tracker: TrackerSt
 export function Tracker({ tracker, now }: { tracker: TrackerStore; now: Date }) {
   const groups = byStage(tracker.data)
   const total = Object.keys(tracker.data.items).length
+  const { sent, week, answered } = progress(tracker.data, now)
   const [msg, setMsg] = useState('')
   return (
     <div className="space-y-5">
@@ -152,6 +175,12 @@ export function Tracker({ tracker, now }: { tracker: TrackerStore; now: Date }) 
           </span>
         )}
       </div>
+      {sent > 0 && (
+        <p className="text-sm text-muted">
+          <span className="font-semibold text-ink">{week}</span> applied in the last 7 days · <span className="font-semibold text-ink">{sent}</span> in all ·{' '}
+          <span className="font-semibold text-ink">{answered}</span> answered{sent >= 10 && ` (${Math.round((100 * answered) / sent)}%)`}
+        </p>
+      )}
       {total ? (
         <div className="grid gap-3 md:grid-cols-3 xl:grid-cols-6">
           {STAGES.map((s) => (
@@ -169,9 +198,14 @@ export function Tracker({ tracker, now }: { tracker: TrackerStore; now: Date }) 
           ))}
         </div>
       ) : (
-        <EmptyState icon={<ListChecks className="size-6" />} title="Nothing tracked yet">
-          Save a job, or click Apply on one: JobScoop asks if you applied when you come back.
-        </EmptyState>
+        <Card>
+          <EmptyState icon={<ListChecks className="size-6" />} title="Nothing tracked yet">
+            Save a job, or click Apply on one: JobScoop asks if you applied when you come back.
+            <a href="#/jobs" className="mt-5 inline-flex h-9 items-center rounded-lg bg-brand px-3.5 text-[13px] font-semibold text-white hover:bg-[#27272a]">
+              Browse jobs
+            </a>
+          </EmptyState>
+        </Card>
       )}
     </div>
   )

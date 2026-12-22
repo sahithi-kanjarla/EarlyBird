@@ -71,7 +71,7 @@ def test_days_are_newest_first_and_ranked_inside():
     for day in set(days):
         scores = [i.score for i in top if t.day_of(i) == day]
         assert scores == sorted(scores, reverse=True) and len(scores) <= t.PER_DAY
-        assert sum(i.kind == "india" for i in top if t.day_of(i) == day) <= t.INDIA_DAY
+        assert sum(t.GROUPS[i.source] == "india" for i in top if t.day_of(i) == day) <= t.INDIA_DAY
     assert next(i for i in top if t.day_of(i) == "2026-12-21").title.startswith(
         "Introducing Claude Opus 5.6"
     )
@@ -126,6 +126,14 @@ def test_one_release_told_by_four_sources_is_one_story():
     assert {a["source"] for a in lead.also} == {"TechCrunch", "The Verge"}
     assert lead.summary == "OpenAI released GPT-6 today."
     assert len(got) == 2  # a later, separate post stays
+
+
+def test_a_story_about_the_launch_joins_the_official_post():
+    official = item("Introducing Claude Opus 5.6 and Claude Sonnet 5.6", "Anthropic", hours=20)
+    press = item("Anthropic releases new Sonnet and Opus models with 3D skills", "TechCrunch")
+    other = item("Anthropic releases new Haiku tutorials", "TechCrunch")
+    got = t.rank([official, press, other], NOW)
+    assert {i.title: len(i.also) for i in got} == {official.title: 1, other.title: 0}
 
 
 def test_shopping_and_reviews_are_left_out():

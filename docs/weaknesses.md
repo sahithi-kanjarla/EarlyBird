@@ -139,9 +139,9 @@ have in mind. Tick items off here as they are done.
 
 ## Hiring posts
 
-- [ ] **Tavily, Exa and Reddit are untested with real keys.** They follow each API's
-  documented shape. Check the first run's summary in the Actions tab after adding a key.
-- [ ] **Exa is off by default**: its public terms do not allow showing results without its
+- [x] **Tavily works with a real key** (first run 2026-12-22: 22 LinkedIn posts read, 15 kept).
+- [ ] **Exa and Reddit are untested with real keys.** They follow each API's documented shape.
+- [ ] **Exa is off, although its key is set**: its public terms do not allow showing results without its
   written OK.
 - [ ] **Reddit may refuse a key.** New API apps need Reddit's approval.
 - [ ] **Search engines see only some public posts**, often hours or days late, so this is not

@@ -423,6 +423,23 @@ def plain_url(url: str) -> str:
     return re.sub(r"^https?://(?:www\.)?", "", url.split("?")[0].split("#")[0]).rstrip("/").lower()
 
 
+TIERS = re.compile(r"\b(?:opus|sonnet|haiku|fable|gemini|gemma|gpt|sora|veo|grok|llama)\b", re.I)
+
+
+def one_launch(official: NewsItem, press: NewsItem) -> bool:
+    """A lab's own release and a story about it that gives no version: "Anthropic releases
+    new Sonnet and Opus models"."""
+    if official.kind != "release" or GROUPS.get(official.source) != "lab":
+        return False
+    lab = official.source.split()[0].lower()  # "Google DeepMind", "Google AI" -> google
+    named = lab in press.title.lower() and LAUNCH.search(press.title)
+    if not named or model_key(press.title) or GROUPS.get(press.source) != "press":
+        return False
+    ours = {w.lower() for w in TIERS.findall(official.title)}
+    theirs = {w.lower() for w in TIERS.findall(press.title)}
+    return bool(theirs) and theirs <= ours
+
+
 def is_same(a: NewsItem, b: NewsItem) -> bool:
     if plain_url(a.url) == plain_url(b.url) and "ycombinator" not in a.url:
         return True
@@ -431,6 +448,8 @@ def is_same(a: NewsItem, b: NewsItem) -> bool:
     if abs(a.published - b.published) > timedelta(days=2):
         return False
     if same_story(title_words(a.title), title_words(b.title)):
+        return True
+    if one_launch(a, b) or one_launch(b, a):
         return True
     key = model_key(a.title)
     return bool(key) and key == model_key(b.title) and a.kind == b.kind == "release"
@@ -495,7 +514,7 @@ def rank(items: list[NewsItem], now: datetime) -> list[NewsItem]:
         per: Counter[str] = Counter()
         kept = 0
         for it in sorted(days[day], key=lambda i: -i.score):
-            group = "india" if it.kind == "india" else it.source
+            group = "india" if GROUPS.get(it.source) == "india" else it.source
             cap = INDIA_DAY if group == "india" else PER_SOURCE_DAY
             if it.source == "Hacker News":
                 cap = 10

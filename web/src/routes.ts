@@ -7,7 +7,7 @@ export interface PageInfo {
   id: Page
   label: string
   icon: LucideIcon
-  group: 'main' | 'soon' | 'account'
+  group: 'main' | 'account'
   blurb: string
 }
 

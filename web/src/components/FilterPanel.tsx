@@ -36,7 +36,7 @@ export function FilterPanel({ value, onChange, typeCounts }: { value: Filters; o
             const n = t.id === 'all' ? total : (typeCounts[t.id] ?? 0)
             return (
               <label key={t.id} className={cx('flex h-9 cursor-pointer items-center gap-2.5 rounded-lg px-2.5 text-sm transition-colors', on ? 'bg-subtle font-semibold text-ink' : 'text-ink-2 hover:bg-subtle/70')}>
-                <input type="radio" name="type" checked={on} onChange={() => set({ type: t.id })} className="size-4 accent-[#4b3be0]" />
+                <input type="radio" name="type" checked={on} onChange={() => set({ type: t.id })} className="size-4 accent-[#0a0a0a]" />
                 <span className="flex-1">{t.label}</span>
                 <span className="text-xs text-muted tabular-nums">{n}</span>
               </label>
