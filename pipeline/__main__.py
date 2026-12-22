@@ -312,7 +312,7 @@ def cmd_opportunities(args: argparse.Namespace) -> int:
 
 
 def cmd_news(args: argparse.Namespace) -> int:
-    """Tech news: 8-10 headlines with one-line summaries -> data/news.json."""
+    """Tech news of the last week, grouped into stories -> data/news.json."""
     from pipeline import technews
     from pipeline.http import PoliteClient
     from pipeline.llm import from_settings
@@ -322,14 +322,19 @@ def cmd_news(args: argparse.Namespace) -> int:
     llm = None if args.no_llm else from_settings(settings, CACHE_DIR / "llm")
     with PoliteClient(settings.user_agent, cache_dir=CACHE_DIR / "http", timeout=30) as client:
         items, report = technews.collect(client)
-    top = technews.rank(items, now)
+        if not items:
+            print(f"No source answered ({report.problems}). Kept the previous file.")
+            return 1
+        top = technews.rank(technews.refresh(items, technews.load(args.out)), now)
+        technews.describe(client, top)
     technews.summarize(top, llm)
     technews.write(args.out, top, report, now)
     print(f"Fetched: {report.fetched}; kept {len(top)}")
     for p in report.problems:
         print(f"  problem: {p}")
     for it in top:
-        print(f"  {it.score:5.1f}  {it.source[:11]:11}  {it.title[:70]}")
+        head = f"{technews.day_of(it)} {it.score:5.1f} {it.kind:7} {it.source[:11]:11}"
+        print(f"  {head} {it.title[:70]}")
     return 0
 
 
@@ -600,9 +605,9 @@ def build_parser() -> argparse.ArgumentParser:
     op = sub.add_parser("opportunities", help="programs and hackathons -> opportunities.json")
     op.add_argument("--out", type=Path, default=OPPORTUNITIES_FILE)
     op.set_defaults(func=cmd_opportunities)
-    np_ = sub.add_parser("news", help="8-10 tech headlines -> data/news.json")
+    np_ = sub.add_parser("news", help="tech news of the last week -> data/news.json")
     np_.add_argument("--out", type=Path, default=NEWS_FILE)
-    np_.add_argument("--no-llm", action="store_true", help="feed summaries only")
+    np_.add_argument("--no-llm", action="store_true", help="publishers' summaries only")
     np_.set_defaults(func=cmd_news)
     pp = sub.add_parser("posts", help="hiring posts (HN, Reddit, search APIs) -> data/posts.json")
     pp.add_argument("--out", type=Path, default=POSTS_FILE)

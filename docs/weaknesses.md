@@ -59,10 +59,13 @@ have in mind. Tick items off here as they are done.
   or add other organisers with open pages.
 - [ ] **Good first issues come from a fixed list of 10 projects.** Fix: build the list from
   the user's skills, or from GSoC's accepted organisations once they are announced (Feb).
-- [ ] **News ranking is simple** (freshness + HN points + topic). It doesn't read the
-  user's profile beyond topics, and Indian startup news can crowd out world tech news.
-- [ ] **Feed summaries can be cut mid-thought**: some feeds (YourStory) end their own text
-  with "...". An LLM fixes this when set.
+- [x] **News ranking was simple and Indian startup news crowded out the rest.** Rebuilt: AI
+  releases first, more sources, stories merged, 7 days grouped by day.
+- [x] **Feed summaries could be cut mid-thought.** Only whole sentences are shown now.
+- [ ] **News kinds are read by rules**, so a story can land under the wrong label. Without an AI
+  key, headlines are the publisher's own, and some stories have no summary.
+- [ ] **Anthropic has no feed.** Its news page is read instead; if the layout changes, the run
+  says "Anthropic: read but no items found".
 - [ ] **The MLH season URL is worked out from the date** (the season starting in July is
   next year's). If MLH renames its pages, the run reports "MLH: HTTP 404".
 
