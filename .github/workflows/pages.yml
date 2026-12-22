@@ -17,7 +17,8 @@ permissions:
   id-token: write
 
 concurrency:
-  group: pages
+  # One queue per branch: a dry run on a branch never holds up main's fetch and deploy.
+  group: pages-${{ github.ref }}
   cancel-in-progress: false
 
 env:
