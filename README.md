@@ -25,7 +25,9 @@ uv run pytest                               # offline tests
 uv run python -m pipeline seed              # find job boards -> data/companies.yaml
 uv run python -m pipeline discover          # collect new boards to check (weekly is plenty)
 uv run python -m pipeline check             # check 300 of them -> data/companies.yaml
+uv run python -m pipeline check --no-guess  # same, without guessing missing websites
 uv run python -m pipeline jobs --fresh 24   # fetch jobs -> data/jobs.json, print fresh ones
+uv run python -m pipeline stats             # companies by system, open/fresh/India/intern jobs
 
 cd web && npm install && npm run dev   # http://localhost:5173
 ```
