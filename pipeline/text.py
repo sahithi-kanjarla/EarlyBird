@@ -4,12 +4,21 @@ from __future__ import annotations
 
 import html
 import re
+import unicodedata
 
 _BLOCK = re.compile(r"<\s*(br|/p|/div|/li|/h\d|/tr)\b[^>]*>", re.I)
 _LI = re.compile(r"<\s*li\b[^>]*>", re.I)
 _TAG = re.compile(r"<[^>]+>")
 _SPACES = re.compile(r"[ \t\xa0]+")
 _BLANKS = re.compile(r"\n\s*\n+")
+
+
+# "Bold" letters some posts are typed in (mathematical alphanumerics): no rule matches them.
+_FANCY = re.compile("[\U0001d400-\U0001d7ff]+")
+
+
+def plain_letters(text: str) -> str:
+    return _FANCY.sub(lambda m: unicodedata.normalize("NFKC", m.group(0)), text)
 
 
 def html_to_text(value: str | None, escaped: bool = False) -> str:
@@ -20,7 +29,7 @@ def html_to_text(value: str | None, escaped: bool = False) -> str:
     if escaped:
         value = html.unescape(value)
     value = _LI.sub("\n- ", _BLOCK.sub("\n", value))
-    value = html.unescape(_TAG.sub("", value))
+    value = plain_letters(html.unescape(_TAG.sub("", value)))
     value = _SPACES.sub(" ", value)
     lines = (line.strip() for line in value.splitlines())
     return _BLANKS.sub("\n\n", "\n".join(lines)).strip()

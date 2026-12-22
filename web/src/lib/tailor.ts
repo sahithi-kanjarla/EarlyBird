@@ -1,6 +1,7 @@
 // Resume tailoring in the web app (PRD Phase 7).
 // Local mode: `python -m pipeline serve` does the work (full JD, PDF, one-page check).
-// Public mode: "bring your own key". The browser calls an OpenAI-compatible provider
+// Public mode, no key: tailorRules.ts picks, orders and trims the user's own bullets.
+// Public mode, "bring your own key" (byok.ts): the browser calls an OpenAI-compatible provider
 // with the user's key, then checks every line against the project bank (no new numbers
 // or skills) and writes the .tex here. No PDF in this mode: open it in Overleaf.
 import { useEffect, useState } from 'react'
@@ -24,7 +25,7 @@ export interface TailorResult {
   email: string
   linkedin: string
   hook?: { text: string; source: string; url: string }
-  mode: 'local' | 'byok'
+  mode: 'local' | 'byok' | 'rules'
 }
 
 export type LocalApi = { status: 'checking' } | { status: 'off' } | { status: 'on'; profile: string; engine: string | null; llm: boolean }

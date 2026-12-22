@@ -9,6 +9,7 @@ import { useProfile } from './lib/profile'
 import { useNews } from './lib/news'
 import { useOpportunities } from './lib/opportunities'
 import { useStartups } from './lib/startups'
+import { addStartupFacts } from './lib/match'
 import { scoreAll } from './lib/rank'
 import { useStoredSet, type StoredSet } from './lib/store'
 import { Jobs } from './pages/Jobs'
@@ -115,10 +116,12 @@ export default function App() {
   const saved = useMemo(() => learning(savedSet, readyFeed, learned.record, 1), [savedSet, readyFeed, learned.record])
   const hidden = useMemo(() => learning(hiddenSet, readyFeed, learned.record, -1), [hiddenSet, readyFeed, learned.record])
   // Scores change with the profile, what was learned and the hour, not every minute.
+  const startupList = startups.status === 'ready' && !startups.sample ? startups.data.startups : null
+  const companies = useMemo(() => addStartupFacts(readyFeed?.companies ?? {}, startupList ?? []), [readyFeed, startupList])
   const hourKey = Math.floor(now.getTime() / 3_600_000)
   const scored = useMemo(
-    () => scoreAll(readyFeed?.jobs ?? [], readyFeed?.companies ?? {}, profileStore.profile, learned.weights, new Date(hourKey * 3_600_000)),
-    [readyFeed, profileStore.profile, learned.weights, hourKey],
+    () => scoreAll(readyFeed?.jobs ?? [], companies, profileStore.profile, learned.weights, new Date(hourKey * 3_600_000)),
+    [readyFeed, companies, profileStore.profile, learned.weights, hourKey],
   )
   // Tracker: saved jobs appear in its Saved column; it keeps a copy of each job.
   const snapshots = useMemo(() => {

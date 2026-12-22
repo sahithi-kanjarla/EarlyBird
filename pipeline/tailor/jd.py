@@ -39,7 +39,8 @@ class JD:
         return [self.spelling.get(k, k) for k in top]
 
     def mentions(self, word: str) -> bool:
-        return bool(re.search(rf"(?<![\w]){re.escape(word)}(?![\w])", self.text, re.I))
+        """Loosely: "full stack" is also found as "Full-Stack"."""
+        return bool(term_pattern(word).search(f"{self.title}\n{self.text}"))
 
 
 def skill_pattern(name: str, rules: Rules) -> re.Pattern[str]:

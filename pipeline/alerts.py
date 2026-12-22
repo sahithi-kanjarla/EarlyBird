@@ -30,6 +30,8 @@ FRESH_HOURS = 2  # hourly runs, with room for a late or skipped one
 POSTED_HOURS = 24
 MAX_PER_MESSAGE = 5
 KEEP_DAYS = 30
+RETRY = "retry:"  # marks an alert Telegram refused; tried again for RETRY_HOURS
+RETRY_HOURS = 24
 IST = timezone(timedelta(hours=5, minutes=30))
 QUIET = (23, 7)  # silent from 23:00 to 07:00 India time
 
@@ -66,7 +68,8 @@ def pick(feed: dict[str, Any], p: Profile, now: datetime, sent: dict[str, str],
     names = feed.get("companies", {})
     out = []
     for job, m in rank(feed, p, now):
-        if m.ok and m.score >= min_score and job["id"] not in sent and is_fresh(job, now):
+        new = is_fresh(job, now) or RETRY + job["id"] in sent
+        if m.ok and m.score >= min_score and job["id"] not in sent and new:
             out.append(
                 Alert(job, names.get(job["company_id"], {}).get("name", job["company_id"]), m)
             )
@@ -83,8 +86,8 @@ def place(job: dict[str, Any]) -> str:
     where = ", ".join(job.get("locations") or [])[:60]
     return (
         f"{where} (remote)"
-        if job.get("remote") and where
-        else ("Remote" if job.get("remote") else where)
+        if job.get("remote") == "remote" and where
+        else ("Remote" if job.get("remote") == "remote" else where)
     )
 
 
@@ -149,8 +152,23 @@ def load_sent(path: Path, now: datetime) -> dict[str, str]:
     if not path.exists():
         return {}
     sent = json.loads(path.read_text(encoding="utf-8"))
-    cutoff = now - timedelta(days=KEEP_DAYS)
-    return {k: v for k, v in sent.items() if (_dt(v) or now) >= cutoff}
+
+    def recent(key: str, stamp: str) -> bool:
+        keep = timedelta(hours=RETRY_HOURS) if key.startswith(RETRY) else timedelta(days=KEEP_DAYS)
+        return (_dt(stamp) or now) >= now - keep
+
+    return {k: v for k, v in sent.items() if recent(k, v)}
+
+
+def mark(sent: dict[str, str], found: list[Alert], now: datetime, ok: bool) -> None:
+    """Record a send. A failed one is kept for the next runs, from its first failure."""
+    stamp = now.isoformat(timespec="seconds")
+    for a in found:
+        if ok:
+            sent.pop(RETRY + a.job["id"], None)
+            sent[a.job["id"]] = stamp
+        else:
+            sent.setdefault(RETRY + a.job["id"], stamp)
 
 
 def save_sent(path: Path, sent: dict[str, str]) -> None:

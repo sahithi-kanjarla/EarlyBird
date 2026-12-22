@@ -100,3 +100,25 @@ def test_sent_list_forgets_after_30_days(tmp_path):
     alerts.save_sent(path, {"old": (NOW - timedelta(days=40)).isoformat(), "new": NOW.isoformat()})
     assert alerts.load_sent(path, NOW) == {"new": NOW.isoformat()}
     assert alerts.load_sent(tmp_path / "missing.json", NOW) == {}
+
+
+def test_a_refused_message_is_tried_again_for_a_day(tmp_path, monkeypatch):
+    f = {"companies": {}, "jobs": [job("a", 0.5)]}
+    monkeypatch.setattr(alerts, "rank", lambda f, p, now: [(j, Match(True, 90)) for j in f["jobs"]])
+    found = alerts.pick(f, None, NOW, {}, 50)
+    sent: dict[str, str] = {}
+    alerts.mark(sent, found, NOW, ok=False)
+    path = tmp_path / "alerts.json"
+    alerts.save_sent(path, sent)
+    later = NOW + timedelta(hours=5)  # no longer "new" by itself
+    ids = [a.job["id"] for a in found]
+    again = alerts.pick(f, None, later, alerts.load_sent(path, later), 50)
+    assert [a.job["id"] for a in again] == ids
+    alerts.mark(sent, again, later, ok=True)
+    assert alerts.pick(f, None, later, sent, 50) == [] and set(sent) == set(ids)
+    assert alerts.load_sent(path, NOW + timedelta(days=2)) == {}
+
+
+def test_only_remote_jobs_say_remote():
+    assert alerts.place({"locations": ["Pune"], "remote": "unknown"}) == "Pune"
+    assert alerts.place({"locations": ["India"], "remote": "remote"}) == "India (remote)"

@@ -1,15 +1,17 @@
 import { AlertsSetup } from '../components/AlertsSetup'
 import { GmailSetup } from '../components/GmailSetup'
-import { ClipboardPaste, Download, FileUp, RotateCcw, Trash2, Upload } from 'lucide-react'
+import { Circle, CircleCheck, ClipboardPaste, Download, FileUp, RotateCcw, Trash2, Upload } from 'lucide-react'
 import { useRef, useState, type ReactNode } from 'react'
 import { PageHeader } from '../components/Page'
 import { TagInput } from '../components/TagInput'
 import { TailorSetup } from '../components/TailorSetup'
 import { Card, CardHeader, Segmented } from '../components/ui'
+import { loadBank, loadTemplate } from '../lib/byok'
 import { cx } from '../lib/cx'
+import { importFiles } from '../lib/importFiles'
 import type { Learned } from '../lib/learn'
 import { wantedDomains } from '../lib/match'
-import { EMPTY_PROFILE, lakh, parsePay, parseProfileYaml, profileToYaml, type Profile as P, type ProfileStore, type WatchItem } from '../lib/profile'
+import { EMPTY_PROFILE, lakh, parsePay, profileToYaml, type Profile as P, type ProfileStore, type WatchItem } from '../lib/profile'
 import { RULES } from '../lib/rules'
 
 const field = 'h-10 w-full rounded-lg border border-line bg-surface px-3 text-sm placeholder:text-faint focus:border-brand focus:ring-2 focus:ring-brand/15 focus:outline-none'
@@ -80,15 +82,18 @@ function ImportCard({ onImport, profile }: { onImport: (p: P, notes: string[]) =
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null)
   const file = useRef<HTMLInputElement>(null)
 
-  const load = async (yaml: string) => {
-    try {
-      const { profile: p, notes } = await parseProfileYaml(yaml)
-      onImport(p, notes)
-      setMsg({ ok: true, text: `Imported${p.name ? ` ${p.name}'s` : ''} profile.${notes.length ? ` Note: ${notes.join('; ')}.` : ''}` })
+  const [have, setHave] = useState(() => ({ bank: !!loadBank(), template: !!loadTemplate() }))
+
+  const load = async (files: { name: string; text: () => Promise<string> }[]) => {
+    const { got, errors } = await importFiles(files)
+    if (got.profile) onImport(got.profile, [])
+    setHave({ bank: !!loadBank(), template: !!loadTemplate() })
+    if (got.bank || got.template) window.dispatchEvent(new Event('jobscoop:tailor-files'))
+    const ok = got.notes.length ? `Imported ${got.notes.join(', ')}.` : ''
+    setMsg({ ok: !errors.length, text: [ok, ...errors.map((e) => `Couldn't use ${e}`)].filter(Boolean).join(' ') })
+    if (!errors.length) {
       setPaste(false)
       setText('')
-    } catch (e) {
-      setMsg({ ok: false, text: `Couldn't read that file: ${(e as Error).message}` })
     }
   }
   const exportYaml = async () => {
@@ -103,28 +108,47 @@ function ImportCard({ onImport, profile }: { onImport: (p: P, notes: string[]) =
   const btn = 'inline-flex h-9 items-center gap-1.5 rounded-lg border border-line px-3 text-[13px] font-semibold text-ink-2 hover:bg-subtle'
   return (
     <Card>
-      <CardHeader title="Import or export" sub="Bring in your profile.yaml, or save this profile as one. It never leaves this browser." />
+      <CardHeader title="Set up once: import your files" sub="Choose all three together. They stay in this browser and are never uploaded." />
+      <ul className="grid gap-2 px-5 pb-4 sm:grid-cols-3">
+        {[
+          { file: 'profile.yaml', what: 'your preferences, to rank jobs', done: !!profile },
+          { file: 'projects.yaml', what: 'your projects and experience', done: have.bank },
+          { file: 'resume-template.tex', what: 'your resume layout', done: have.template },
+        ].map((x) => (
+          <li key={x.file} className="flex items-start gap-2.5 rounded-lg border border-line px-3 py-2.5">
+            {x.done ? <CircleCheck className="mt-0.5 size-4 shrink-0 text-ink" aria-label="Added" /> : <Circle className="mt-0.5 size-4 shrink-0 text-faint" aria-label="Not added yet" />}
+            <span className="min-w-0">
+              <span className="block truncate text-[13px] font-semibold text-ink">{x.file}</span>
+              <span className="block text-xs text-muted">{x.what}</span>
+            </span>
+          </li>
+        ))}
+      </ul>
+      <p className="px-5 pb-4 text-[13px] text-muted">
+        {profile && have.bank && have.template ? 'All set. Open any job and press Tailor.' : 'With all three, the Tailor button works on every job, with no AI key. No profile.yaml? Fill in the form below instead.'}
+      </p>
       <div className="flex flex-wrap gap-2 px-5 pb-4">
         <button type="button" onClick={() => file.current?.click()} className={cx(btn, 'border-ink bg-ink text-white hover:bg-[#27272a]')}>
-          <FileUp className="size-4" aria-hidden /> Import profile.yaml
+          <FileUp className="size-4" aria-hidden /> Import files
         </button>
         <input
           ref={file}
           type="file"
-          accept=".yaml,.yml,text/yaml,text/plain"
+          multiple
+          accept=".yaml,.yml,.tex,text/yaml,text/plain"
           className="hidden"
-          aria-label="Profile file"
+          aria-label="Your files"
           onChange={async (e) => {
-            const f = e.target.files?.[0]
-            if (f) await load(await f.text())
+            const files = [...(e.target.files ?? [])]
+            if (files.length) await load(files)
             e.target.value = ''
           }}
         />
         <button type="button" onClick={() => setPaste((v) => !v)} aria-expanded={paste} className={btn}>
-          <ClipboardPaste className="size-4" aria-hidden /> Paste YAML
+          <ClipboardPaste className="size-4" aria-hidden /> Paste instead
         </button>
         <button type="button" onClick={exportYaml} disabled={!profile} className={cx(btn, 'disabled:opacity-40')}>
-          <Download className="size-4" aria-hidden /> Export
+          <Download className="size-4" aria-hidden /> Export profile.yaml
         </button>
       </div>
       {paste && (
@@ -133,11 +157,11 @@ function ImportCard({ onImport, profile }: { onImport: (p: P, notes: string[]) =
             value={text}
             onChange={(e) => setText(e.target.value)}
             rows={8}
-            aria-label="Profile YAML"
+            aria-label="File contents"
             placeholder={'name: ...\nroles:\n  primary: [Software Engineer]'}
             className="w-full rounded-lg border border-line bg-surface p-3 font-mono text-[13px] focus:border-brand focus:ring-2 focus:ring-brand/15 focus:outline-none"
           />
-          <button type="button" onClick={() => load(text)} disabled={!text.trim()} className={cx(btn, 'disabled:opacity-40')}>
+          <button type="button" onClick={() => load([{ name: 'Pasted text', text: async () => text }])} disabled={!text.trim()} className={cx(btn, 'disabled:opacity-40')}>
             <Upload className="size-4" aria-hidden /> Use this
           </button>
         </div>

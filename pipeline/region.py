@@ -22,7 +22,10 @@ REGIONS = ("india", "all")
 
 
 def in_india(job: Job) -> bool:
-    return job.remote_scope == "india" or any(INDIA.search(loc) for loc in job.locations)
+    if any(INDIA.search(loc) for loc in job.locations):
+        return True
+    # Jobs saved before 2026-12-22 can carry scope "india" read from "Indiana".
+    return job.remote_scope == "india" and not any("indian" in x.lower() for x in job.locations)
 
 
 def open_to_india(job: Job) -> bool:

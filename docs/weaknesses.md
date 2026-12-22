@@ -11,12 +11,16 @@ have in mind. Tick items off here as they are done.
   `pipeline/fetchers/base.py` from the full text, once the coverage branch has merged.
 - [ ] **Remote scope is often unknown.** Most US "Remote" posts do not say US-only; they
   are kept with a gap. Company location helps only when known.
-- [ ] **Company stage and size are known only for YC companies.** Could borrow funding
-  stage and team size from `data/startups.json` for companies that appear there.
-- [ ] **Product vs service is `unknown` for many companies** (by design), so
-  `product_only` cannot drop service firms we cannot recognise. Grow
-  `data/company_signals.yaml`.
-- [ ] Currency rates in `data/match_rules.json` are rough fixed numbers.
+- [x] **Company stage and size were known only for YC companies.** They are now also taken from
+  `data/startups.json`. Companies in neither list still have none.
+- [ ] **Product vs service is `unknown` for many companies** (by design). Every company in the
+  India feed was read by hand on 2026-12-22 and 28 service firms were added, among them
+  Weekday, a recruiter with 99 jobs "for its clients". New companies still need the same look.
+- [x] **"Indiana" was read as India**, so US jobs showed up as open to India. Fixed.
+- [x] **Test, Salesforce/SAP, hardware, sales-engineer and video-editor roles counted as
+  software or AI roles.** They are now roles of their own (`data/match_rules.json`).
+- [ ] Currency rates in `data/match_rules.json` are rough fixed numbers. Low priority: they
+  matter only for a job whose stated foreign pay is close to your floor.
 - [ ] LinkedIn/X search links follow today's URL format; if LinkedIn changes it, the
   link still opens a search but loses the "latest / 24h" filter.
 
@@ -71,15 +75,17 @@ have in mind. Tick items off here as they are done.
 
 ## Phase 7: Resume tailoring
 
+- [x] **Tailor on the site needed an AI key.** It now works without one.
 - [ ] **Rules-only mode doesn't reword.** It picks, orders and trims your own bullets, so
   the job's exact phrases appear only when your bullets already use them. An AI key
   fixes this, under the fact check.
 - [ ] **The summary is chosen from your `summaries:` list**, not written fresh, unless an
   AI is set. Write 3-5 pitches for the role types you apply to.
-- [ ] **Bring-your-own-key works from the saved snippet** unless you paste the full job
+- [ ] **Tailoring on the site works from the saved snippet** unless you paste the full job
   description (the browser can't fetch hiring systems because of CORS).
-- [ ] **No PDF or one-page check in the browser.** Overleaf shows it; the AI is asked to
-  keep it short (at most 4 projects, 4 bullets each).
+- [ ] **No PDF in the browser.** Without AI, the page length is estimated and weaker lines are
+  left out. The estimate matched pdflatex on 18 test resumes, but other fonts or margins
+  differ, so check in Overleaf. The AI mode has no estimate.
 - [ ] **Must-have detection depends on headings** like "Requirements" or "What you'll
   need". Jobs without headings use the most-named skills as must-haves.
 - [ ] **Non-English job descriptions** (one Korean job in the feed) match only the
@@ -107,9 +113,9 @@ have in mind. Tick items off here as they are done.
 - [ ] **Browser notifications only work with the site open**; there's no push service.
 - [ ] **Not tested with a real Telegram bot here** (no token in this cloud). Sending and
   `--setup` are tested against Telegram's documented responses.
-- [ ] **A failed Telegram send is not retried** until a job is new again. The step logs
-  the error, and the job isn't marked as sent, so the next hour tries again while it is
-  still within 2 hours.
+- [x] **A failed Telegram send was not retried** once the job was over 2 hours old. It is now
+  retried every run for a day.
+- [x] **Alerts called every job "remote".** Fixed.
 
 ## Phase 9: Gmail tracking
 

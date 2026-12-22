@@ -54,6 +54,8 @@ def test_remote():
         (["Remote (US)"], "us_only"),
         (["San Francisco, CA"], "us_only"),
         (["Remote"], "unknown"),
+        (["Indianapolis"], "unknown"),
+        (["Utah", "Indiana"], "unknown"),
     ],
 )
 def test_remote_scope(locations, expected):
@@ -76,3 +78,7 @@ def test_snippet_and_norm_title():
     assert snippet("one two three", 7) == "one ..."
     assert snippet("short", 100) == "short"
     assert norm_title("Sr. Engineer - Backend (Go/C++)") == "sr engineer backend go c++"
+
+
+def test_bold_letters_are_read_as_plain_ones():
+    assert html_to_text("<b>𝗧𝗵𝗶𝘀 𝗿𝗼𝗹𝗲</b> ½ ™") == "This role ½ ™"
