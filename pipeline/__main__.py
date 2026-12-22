@@ -329,6 +329,19 @@ def cmd_tailor(args: argparse.Namespace) -> int:
     return 0 if result.pages in (1, None) else 1
 
 
+def cmd_serve(args: argparse.Namespace) -> int:
+    """Local API for the web app's Tailor button (127.0.0.1 only)."""
+    from pipeline.http import PoliteClient
+    from pipeline.llm import from_settings
+    from pipeline.tailor.server import App, serve
+
+    settings = load_settings()
+    llm = None if args.no_llm else from_settings(settings, CACHE_DIR / "llm")
+    with PoliteClient(settings.user_agent, cache_dir=CACHE_DIR / "http") as client:
+        serve(App(PROFILE_DIR, client, llm), args.port)
+    return 0
+
+
 def cmd_check(args: argparse.Namespace) -> int:
     from pipeline import discover as d
     from pipeline.http import PoliteClient
@@ -408,6 +421,10 @@ def build_parser() -> argparse.ArgumentParser:
     tp.add_argument("--no-llm", action="store_true", help="rules only, no LLM rewording")
     tp.add_argument("--no-pdf", action="store_true", help="write .tex only")
     tp.set_defaults(func=cmd_tailor)
+    sp = sub.add_parser("serve", help="local API for the Tailor button (127.0.0.1)")
+    sp.add_argument("--port", type=int, default=8765)
+    sp.add_argument("--no-llm", action="store_true")
+    sp.set_defaults(func=cmd_serve)
     op = sub.add_parser("opportunities", help="programs and hackathons -> opportunities.json")
     op.add_argument("--out", type=Path, default=OPPORTUNITIES_FILE)
     op.set_defaults(func=cmd_opportunities)

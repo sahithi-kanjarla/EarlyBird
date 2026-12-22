@@ -191,3 +191,40 @@ def test_full_descriptions_from_hiring_systems():
     assert len(ashby) > 2000 and len(gh) > 2000
     assert "Requirements" in lever and len(lever) > 1000
     assert "<" not in gh[:200]
+
+
+def test_local_api_answers_only_allowed_origins(tmp_path):
+    import threading
+    from http.server import ThreadingHTTPServer
+
+    from pipeline.tailor.server import App, allowed_origin, make_handler
+
+    assert allowed_origin("http://localhost:5173", "") and allowed_origin(
+        "http://127.0.0.1:4173", ""
+    )
+    assert allowed_origin("https://me.github.io", "https://me.github.io/")
+    assert not allowed_origin("https://evil.example", "https://me.github.io")
+
+    app = App(tmp_path, client=None, llm=None, site="https://me.github.io")  # type: ignore[arg-type]
+    httpd = ThreadingHTTPServer(("127.0.0.1", 0), make_handler(app))
+    threading.Thread(target=httpd.serve_forever, daemon=True).start()
+    base = f"http://127.0.0.1:{httpd.server_port}"
+    try:
+        ok = httpx.get(f"{base}/api/health", headers={"Origin": "http://localhost:5173"})
+        assert ok.status_code == 200 and ok.json()["profile"] == "example"
+        assert ok.headers["access-control-allow-origin"] == "http://localhost:5173"
+        assert (
+            httpx.get(f"{base}/api/health", headers={"Origin": "https://evil.example"}).status_code
+            == 403
+        )
+        body = {
+            "text": (FIX / "jd_web.txt").read_text(),
+            "title": "Frontend Developer",
+            "company": "X",
+        }
+        r = httpx.post(f"{base}/api/tailor", json=body, timeout=120)
+        assert r.status_code == 200 and "\\section*{Projects}" in r.json()["tex"]
+        assert len(r.json()["notes"]) == 3
+        assert httpx.post(f"{base}/api/tailor", json={}).status_code == 400
+    finally:
+        httpd.shutdown()
