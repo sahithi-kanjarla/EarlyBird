@@ -1,10 +1,11 @@
+import { CompanyLogo } from './CompanyLogo'
 import { BadgeCheck, Bookmark, EyeOff, ArrowUpRight } from 'lucide-react'
 import { ageLabel, hoursAgo } from '../lib/fresh'
 import { TYPE_LABEL, placeText, salaryText, workMode } from '../lib/labels'
 import type { CompanyInfo, Job } from '../types'
 import type { Scored } from '../lib/rank'
 import { CompBadge, MatchLine, MatchPill } from './MatchInfo'
-import { Badge, CompanyAvatar, FreshBar } from './ui'
+import { Badge, FreshBar } from './ui'
 import { cx } from '../lib/cx'
 
 export interface JobActions {
@@ -30,10 +31,8 @@ export function JobRow({ job, company, now, saved, onSave, onHide, onOpen, score
   const salary = salaryText(job)
 
   return (
-    <li className="group relative flex gap-4 border-t border-line px-5 py-4 transition-colors first:border-t-0 hover:bg-subtle/60">
-      <span className="hidden sm:block">
-        <CompanyAvatar id={job.company_id} name={name} size="md" />
-      </span>
+    <li className="group relative flex gap-3 border-t sm:gap-4 border-line px-5 py-4 transition-colors first:border-t-0 hover:bg-subtle/60">
+      <CompanyLogo id={job.company_id} name={name} size="md" />
       <div className="min-w-0 flex-1">
         <h3 className="text-[15px] leading-snug font-semibold text-ink">
           <button type="button" onClick={onOpen} className="text-left after:absolute after:inset-0 after:content-[''] focus-visible:outline-none">

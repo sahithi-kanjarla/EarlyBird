@@ -1,3 +1,4 @@
+import { CompanyLogo } from './CompanyLogo'
 import { ArrowUpRight, BadgeCheck, Bookmark, Check, EyeOff, ShieldAlert, TriangleAlert, Wand2, X } from 'lucide-react'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { useJobDetails } from '../lib/details'
@@ -9,7 +10,7 @@ import type { Scored } from '../lib/rank'
 import { AgeLabel } from './JobRow'
 import { CompBadge, MatchPill } from './MatchInfo'
 import { TailorPanel } from './TailorPanel'
-import { Badge, CompanyAvatar, FreshBar } from './ui'
+import { Badge, FreshBar } from './ui'
 import { cx } from '../lib/cx'
 
 interface Props {
@@ -104,7 +105,7 @@ export function JobDrawer({ job, company, now, saved, onSave, onHide, onClose, s
         className="animate-drawer-right absolute inset-y-0 right-0 flex w-full max-w-[520px] flex-col bg-surface shadow-pop"
       >
         <header className="flex items-start gap-4 border-b border-line px-6 py-5">
-          <CompanyAvatar id={job.company_id} name={name} size="lg" />
+          <CompanyLogo id={job.company_id} name={name} size="lg" />
           <div className="min-w-0 flex-1">
             <p className="text-sm font-medium text-ink-2">{name}</p>
             <h2 className="mt-0.5 text-xl leading-snug font-semibold tracking-[-0.01em] text-ink">{job.title}</h2>
