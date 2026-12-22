@@ -77,6 +77,7 @@ def cmd_jobs(args: argparse.Namespace) -> int:
             args.include_dead,
             check_all=args.all or bool(args.only),
             always=always,
+            region=settings.region,
         )
     print_report(report)
     if args.fresh:
@@ -148,6 +149,7 @@ def cmd_discover(args: argparse.Namespace) -> int:
         "registry": d.registry_leads,
         "commoncrawl": d.commoncrawl_leads,
         "hn": d.hn_leads,
+        "yc-india": d.yc_india_leads,
     }
     wanted = list(sources) if args.source == "all" else [args.source]
     leads = d.load_leads(LEADS_FILE)
@@ -475,7 +477,9 @@ def build_parser() -> argparse.ArgumentParser:
     sp.add_argument("--workers", type=int, default=16)
     sp.set_defaults(func=cmd_seed)
     dp = sub.add_parser("discover", help="collect job boards to check -> data/state/leads")
-    dp.add_argument("--source", choices=["registry", "commoncrawl", "hn", "all"], default="all")
+    dp.add_argument(
+        "--source", choices=["registry", "commoncrawl", "hn", "yc-india", "all"], default="all"
+    )
     dp.set_defaults(func=cmd_discover)
     cp = sub.add_parser("check", help="check a batch of leads -> data/companies.yaml")
     cp.add_argument("--limit", type=int, default=300, help="leads to check this run")

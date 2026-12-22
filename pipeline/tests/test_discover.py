@@ -1,4 +1,5 @@
 from datetime import UTC, datetime, timedelta
+from pathlib import Path
 
 import httpx
 import pytest
@@ -32,6 +33,9 @@ BOARDS = {
     "otherco": [ashby_job(4, "Read about us at https://bigpizza.com")],
     "silentco": [ashby_job(5, "Nothing.")],
     "emptyco": [],
+    # no website anywhere, jobs in India: kept as "not verified yet" unless already listed
+    "punecareers": [{**ashby_job(9, "Nothing."), "location": "Pune, India"}],
+    "listedco-jobs": [{**ashby_job(10, "Nothing."), "location": "Bengaluru"}],
 }
 SITES = {
     # Guesses: pizzaco.com is a different company that links some other board; pizzaco.io
@@ -301,3 +305,82 @@ def test_hosted_hiring_systems_are_never_a_company_website():
     with client() as c:
         assert d.careers_page_with_jobs(c, "https://axmed.teamtailor.com", NOW) is None
     assert d._ignored("axmed.teamtailor.com") and d._ignored("lobox.com")
+
+
+def test_board_with_no_website_is_kept_unverified_only_with_india_jobs():
+    from pipeline.fetchers.base import BoardResult
+    from pipeline.models import Job
+
+    def job(i, place):
+        return Job(
+            id=f"lever:acme-careers:{i}",
+            company_id=d.PLACEHOLDER_ID,
+            title=f"Engineer {i}",
+            locations=[place],
+            apply_url="https://jobs.lever.co/acme-careers/x",
+            first_seen_at=NOW,
+            last_seen_at=NOW,
+            source="lever",
+        )
+
+    india = BoardResult("lever", "Acme-Careers", "ok", [job(1, "Pune"), job(2, "Berlin")])
+    abroad = BoardResult("lever", "Acme-Careers", "ok", [job(3, "Berlin")])
+    found = lead("Acme-Careers", ats="lever", name="Acme")
+    res = d._board_only(client(), found, "lever", "Acme-Careers", india, NOW)
+    c = res.company
+    assert (
+        found.status == "added" and "not verified yet" in found.note and "1 in India" in found.note
+    )
+    assert c.id == "acme-careers.lever" and d.board_only_id("lever", "Acme-Careers") == c.id
+    assert c.website is None and not c.ats_linked and "no-website" in c.sources
+    from pipeline.verify import verify
+
+    checked = verify(india.jobs[0], c)
+    assert not checked.verified and "No company website found yet" in checked.verify_reasons[1]
+    other = lead("Acme-Careers", ats="lever", name="Acme")
+    assert d._board_only(client(), other, "lever", "Acme-Careers", abroad, NOW).company is None
+    assert other.status == "no_website"
+
+
+def test_yc_india_leads_are_active_indian_companies_with_a_website():
+    fixture = Path(__file__).parent / "fixtures" / "discover" / "yc_all.json"
+
+    def serve(req):
+        if req.url.path == "/robots.txt":
+            return httpx.Response(404)
+        assert str(req.url) == d.YC_ALL
+        return httpx.Response(200, content=fixture.read_bytes())
+
+    c = PoliteClient("t", transport=httpx.MockTransport(serve), sleep=lambda s: None)
+    found = d.yc_india_leads(c)
+    # Markupwand is inactive, Rescale and Gusto are in the US, Sculpt has no website
+    assert [(x.slug, x.name) for x in found] == [
+        ("razorpay.com", "Razorpay"),
+        ("dripcapital.com", "Drip Capital"),
+        ("dabba.com", "Wifi Dabba, Inc."),
+    ]
+    assert all(x.ats == "site" and x.sources == ["yc-india"] for x in found)
+    assert found[1].website == "https://dripcapital.com"
+
+
+def test_india_leads_are_checked_first():
+    leads = [
+        lead("zeta", "https://zeta.com"),
+        lead("acme"),
+        lead("b.in", ats="site", sources=["yc-india"]),
+    ]
+    assert [x.slug for x in sorted(leads, key=d._priority)] == ["b.in", "zeta", "acme"]
+
+
+def test_check_adds_india_boards_without_a_website_unless_the_company_is_listed(tmp_path):
+    leads_path, companies_path = tmp_path / "leads.json.gz", tmp_path / "companies.yaml"
+    listed = Company(id="listedco.com", name="ListedCo", ats="lever", ats_slug="listedco")
+    save_companies([listed], companies_path)
+    found = [lead("punecareers", name="Pune Labs"), lead("listedco-jobs", name="ListedCo")]
+    d.save_leads({x.key: x for x in found}, leads_path)
+    report = d.run_check(client(), leads_path, companies_path, NOW, progress=None, guess=False)
+    got = d.load_leads(leads_path)
+    assert got["ashby:punecareers"].status == "added"
+    assert got["ashby:listedco-jobs"].status == "known"
+    ids = {c.id for c in load_companies(companies_path)}
+    assert ids == {"listedco.com", "punecareers.ashby"} and report.unverified == 1

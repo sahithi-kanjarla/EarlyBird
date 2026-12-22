@@ -14,7 +14,8 @@ permissions:
   contents: write # push the JSON files to the `data` branch
 
 concurrency:
-  group: daily
+  # One queue per branch: a run on a branch never holds up main.
+  group: daily-${{ github.ref }}
   cancel-in-progress: false
 
 env:

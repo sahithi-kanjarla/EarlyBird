@@ -42,7 +42,8 @@ cd web && npm install && npm run dev   # http://localhost:5173
 To put it online for free, see `docs/deploy.md`.
 
 `jobs` checks busy boards every run and quiet ones every 12 hours; add `--all` to check
-everything. Company lists come partly from the career-ops employer registry
+everything. The feed keeps jobs in India, or remote and open to India; set
+`JOBSCOOP_REGION=all` to keep every job. Company lists come partly from the career-ops employer registry
 (CC BY 4.0, see `THIRD_PARTY.md`).
 
 Optional settings go in `.env` (see `.env.example`). Must-have companies go in the

@@ -32,6 +32,7 @@ from datetime import datetime, timedelta
 from pathlib import Path
 from urllib.parse import urljoin
 
+from pipeline import region
 from pipeline.companies import SUPPORTED, load_companies, save_companies
 from pipeline.fetchers import FETCHERS, jsonld
 from pipeline.http import PoliteClient
@@ -320,6 +321,23 @@ def _hn_post_leads(text: str, tag: str) -> list[Lead]:
         root = "https://" + domain_of(site)
         return [Lead("site", domain_of(site), name=name, website=root, sources=[tag])]
     return []
+
+
+YC_ALL = "https://yc-oss.github.io/api/companies/all.json"
+
+
+def yc_india_leads(client: PoliteClient) -> list[Lead]:
+    """Active Y Combinator companies in India, from yc-oss (a daily public mirror of YC's
+    directory, also read by pipeline/startups). Each becomes a website lead: `check` then
+    looks for a job board or careers page on the site. About 11 MB, cached with an ETag."""
+    return [
+        Lead("site", d, name=c.get("name"), website=f"https://{d}", sources=["yc-india"])
+        for c in client.get(YC_ALL).json()
+        if c.get("status") == "Active"
+        and "India" in (c.get("regions") or [])
+        and (d := domain_of(c.get("website") or ""))
+        and not _ignored(d)
+    ]
 
 
 # ---- check ---------------------------------------------------------------------------
@@ -645,8 +663,7 @@ def check_lead(
             website, linked, guessed = f"https://{domain}", True, True
             lead.name = lead.name or name
     if not website:
-        lead.status = "no_website"
-        return CheckResult(lead)
+        return _board_only(client, lead, ats, slug, res, now)
     domain = registrable(domain_of(website))
     if not related(lead, domain) and not linked:
         lead.status, lead.note = "no_proof", f"{domain} does not match the board name"
@@ -675,6 +692,35 @@ def check_lead(
     return CheckResult(lead, company)
 
 
+def board_only_id(ats: str, slug: str) -> str:
+    """Company id for a board with no known website, e.g. "acme.greenhouse" (not a domain:
+    no real top-level domain is named after a hiring system)."""
+    return f"{re.sub(r'[^a-z0-9.-]+', '-', slug.lower()).strip('.-')}.{ats}"
+
+
+def _board_only(
+    client: PoliteClient, lead: Lead, ats: str, slug: str, res, now: datetime
+) -> CheckResult:
+    """A board on a hiring system with no website found for it. It is the company's own
+    board, so it is kept, as "not verified yet", but only when it has a job in India:
+    boards nobody here would see are not worth a request every 12 hours."""
+    india = sum(region.in_india(j) for j in res.jobs)
+    if not india:
+        lead.status = "no_website"
+        return CheckResult(lead)
+    lead.status = "added"
+    lead.note = f"no website (not verified yet, {len(res.jobs)} jobs, {india} in India)"
+    company = Company(
+        id=board_only_id(ats, slug),
+        name=lead.name or res.company_name or board_name(client, ats, slug) or _title(slug),
+        ats=ats,  # type: ignore[arg-type]
+        ats_slug=slug,
+        sources=[*lead.sources, "discovered", "no-website"],
+        first_seen_at=now,
+    )
+    return CheckResult(lead, company)
+
+
 def _title(slug: str) -> str:
     return " ".join(w.capitalize() for w in re.split(r"[-_.]+", slug) if w)
 
@@ -690,10 +736,16 @@ def due(lead: Lead, now: datetime) -> bool:
     return now - datetime.fromisoformat(lead.checked_at) >= wait
 
 
+INDIA_SOURCES = ("yc-india",)
+
+
 def _priority(lead: Lead) -> tuple[int, str]:
-    """Leads with a known website first, then founder posts, then the rest."""
+    """India sources first, then leads with a known website, then founder posts, then
+    the rest."""
+    if any(s in INDIA_SOURCES for s in lead.sources):
+        return (0, lead.key)
     hn = any(s.startswith("hn:") for s in lead.sources)
-    return (0 if lead.website else 1 if hn else 2, lead.key)
+    return (1 if lead.website else 2 if hn else 3, lead.key)
 
 
 @dataclass
@@ -736,6 +788,11 @@ def run_check(
     companies = load_companies(companies_path)
     have_ids = {c.id for c in companies}
     have_boards = {(c.ats, (c.ats_slug or "").lower()) for c in companies}
+    # names of companies listed under a website: a board with no website for one of them
+    # is that company's, not a new one
+    have_names = {
+        _plain(c.name) for c in companies if c.id != board_only_id(c.ats, c.ats_slug or "")
+    }
     todo = []
     for lead in sorted(leads.values(), key=_priority):
         if not due(lead, now):
@@ -762,9 +819,19 @@ def run_check(
             for r in (next(done).result() for _ in chunk):
                 leads[r.lead.key] = r.lead
                 c = r.company
-                if c and (c.id in have_ids or (c.ats, (c.ats_slug or "").lower()) in have_boards):
+                if c and (
+                    c.id in have_ids
+                    or (c.ats, (c.ats_slug or "").lower()) in have_boards
+                    # a board with no website, for a company we already list under its site
+                    or (
+                        c.id == board_only_id(c.ats, c.ats_slug or "")
+                        and _plain(c.name) in have_names
+                    )
+                ):
                     r.lead.status, r.company = "known", None
                 elif c:
+                    if c.id != board_only_id(c.ats, c.ats_slug or ""):
+                        have_names.add(_plain(c.name))
                     have_ids.add(c.id)
                     have_boards.add((c.ats, (c.ats_slug or "").lower()))
                     added.append(c)
@@ -778,7 +845,10 @@ def run_check(
             if guesses:
                 guesses.save()
             if progress:
-                progress(f"  checked {report.checked}/{len(batch)}, added {len(added)} so far")
+                counts = ", ".join(f"{k} {v}" for k, v in report.statuses.most_common())
+                progress(
+                    f"  checked {report.checked}/{len(batch)}, added {len(added)} so far ({counts})"
+                )
     _save(leads, leads_path, companies, added, companies_path, saved_added)
     if guesses:
         guesses.save()

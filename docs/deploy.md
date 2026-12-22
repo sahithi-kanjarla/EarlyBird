@@ -19,6 +19,8 @@ Free for public repositories (Actions minutes are free and unlimited there). No 
 2. In the repository: **Settings > Pages > Build and deployment > Source: GitHub Actions**.
 3. Optional: **Settings > Secrets and variables > Actions > Variables**, add
    `JOBSCOOP_CONTACT` (for example your repo URL). It is added to the User-Agent.
+   Also optional: `JOBSCOOP_REGION` = `all` to show jobs from everywhere (default: jobs in
+   India, or remote and open to India).
 4. **Actions > Fetch jobs and deploy > Run workflow** for the first run. After that it
    runs by itself.
 

@@ -12,6 +12,7 @@ from dataclasses import dataclass, field
 from datetime import datetime, timedelta
 from pathlib import Path
 
+from pipeline import region as region_mod
 from pipeline import state as state_mod
 from pipeline.enrich import company_row, job_facts
 from pipeline.fetchers import FETCHERS, BoardResult
@@ -93,13 +94,18 @@ def due(board: state_mod.BoardState | None, now: datetime, key: str = "") -> boo
     return in_slot and age >= RUN_EVERY - GRACE
 
 
-def feed(st: state_mod.State, companies: dict[str, Company], now: datetime) -> list[Job]:
-    """Open jobs new within FEED_DAYS, verified, duplicates merged, newest first."""
+def feed(
+    st: state_mod.State, companies: dict[str, Company], now: datetime, region: str = "all"
+) -> list[Job]:
+    """Open jobs new within FEED_DAYS, verified, duplicates merged, newest first.
+    `region` "india": only jobs in India or remote and open to India (pipeline/region.py)."""
     since = now - timedelta(days=FEED_DAYS)
     recent = []
     for job in st.open_jobs():
         when = shown_time(job) or job.first_seen_at
         if job.is_repost or when < since or job.company_id not in companies:
+            continue
+        if not region_mod.keep(job, region):
             continue
         recent.append(verify(job, companies[job.company_id]))
     merged = merge_duplicates(recent)
@@ -176,8 +182,10 @@ def run(
     include_dead: bool = False,
     check_all: bool = False,
     always: set[str] | None = None,
+    region: str = "all",
 ) -> tuple[RunReport, list[Job]]:
-    """`always`: board keys checked every run regardless of schedule (the watchlist)."""
+    """`always`: board keys checked every run regardless of schedule (the watchlist).
+    `region`: which jobs the feed keeps ("india" or "all"); the state keeps every job."""
     started = time.monotonic()
     report = RunReport()
     st = state_mod.load(state_path)
@@ -203,7 +211,7 @@ def run(
     report.timings["merge"] = time.monotonic() - lap
     lap = time.monotonic()
     by_id = {c.id: c for c in companies}
-    jobs = feed(st, by_id, now)
+    jobs = feed(st, by_id, now, region)
     write_feed(feed_path, jobs, by_id, now, Counter(j.company_id for j in st.open_jobs()))
     write_index(feed_path.parent / "companies_index.json", companies)
     state_mod.save(st, state_path)
