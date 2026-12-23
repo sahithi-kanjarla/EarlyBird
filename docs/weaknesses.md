@@ -61,8 +61,17 @@ have in mind. Tick items off here as they are done.
   Updated November 2026") say "you will not engage in or use any data mining, robots, scraping
   or similar data gathering or extraction methods". So the Startups page links to the
   company's jobs on YC instead, and the careers-pages-only rule has no exception.
-- [ ] **Most hiring YC companies still have no page we can read**: of 1,160 checked on 2026-12-22,
-  60 passed and 1,093 had no supported job board and no job data on their site.
+- [ ] **Most hiring YC companies still have no page we can read**: of 1,160 checked, 116 passed.
+  126 link to YC's job page and about 470 show no careers page (docs/careers-pages.md).
+
+## Careers pages without a hiring system
+
+- [ ] **Pages drawn by JavaScript are not read** (about 70 of 1,565). A headless browser would
+  read them, at many times the cost per site.
+- [ ] **No posting date.** Jobs from plain lists are "Date unknown" on the first visit.
+- [ ] **A job with no place is not shown for India**, and plain lists often give none.
+- [ ] **Darwinbox, Rippling and Workday sit behind bot checks, and Dover's robots.txt disallows its
+  feed.** All four are skipped (docs/ats-notes.md).
 
 ## Phase 6: Opportunities and tech news
 

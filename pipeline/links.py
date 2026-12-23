@@ -19,12 +19,14 @@ BOARD_URLS = {
     "greenhouse": "https://job-boards.greenhouse.io/{slug}",
     "lever": "https://jobs.lever.co/{slug}",
     "ashby": "https://jobs.ashbyhq.com/{slug}",
+    "gem": "https://jobs.gem.com/{slug}",
     "keka": "https://{slug}.keka.com/careers",
     "workable": "https://apply.workable.com/{slug}",
     "recruitee": "https://{slug}.recruitee.com",
     "freshteam": "https://{slug}.freshteam.com/jobs",
     "zoho_recruit": "https://{slug}/jobs/Careers",
     "careers_page": "https://{slug}",
+    "careers_list": "https://{slug}",
 }
 
 
@@ -43,6 +45,8 @@ PATTERNS: list[tuple[str, re.Pattern[str]]] = [
     ("lever", re.compile(r"jobs\.(?:eu\.)?lever\.co/([\w.-]+)", re.I)),
     ("ashby", re.compile(r"api\.ashbyhq\.com/posting-api/job-board/([\w.%-]+)", re.I)),
     ("ashby", re.compile(r"jobs\.ashbyhq\.com/([\w.%-]+)", re.I)),
+    ("gem", re.compile(r"api\.gem\.com/job_board/v0/([\w-]+)", re.I)),
+    ("gem", re.compile(r"jobs\.gem\.com/([\w-]+)", re.I)),
     ("keka", re.compile(r"//([a-z0-9-]+)\.keka\.com/careers", re.I)),
     ("workable", re.compile(r"apply\.workable\.com/api/v\d/(?:widget/)?accounts/([\w-]+)", re.I)),
     ("workable", re.compile(r"apply\.workable\.com/([\w-]+)", re.I)),

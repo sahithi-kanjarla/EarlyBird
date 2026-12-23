@@ -31,22 +31,20 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 from dataclasses import asdict, dataclass, field, replace
 from datetime import datetime, timedelta
 from pathlib import Path
-from urllib.parse import urljoin
 
-from pipeline import region
+from pipeline import careers, region
 from pipeline.companies import SUPPORTED, load_companies, save_companies
 from pipeline.company_type import is_agency, named_agency
-from pipeline.fetchers import FETCHERS, jsonld
+from pipeline.fetchers import FETCHERS
 from pipeline.http import PoliteClient
 from pipeline.links import (
-    CAREER_LINK,
     NOT_SLUGS,
     boards_in,
     boards_on_site,
     domain_of,
-    find_board,
 )
-from pipeline.models import Company
+from pipeline.models import Company, Job
+from pipeline.verify import OWN_PAGE
 
 # ---- leads ------------------------------------------------------------------------
 
@@ -221,6 +219,7 @@ CC_PREFIXES: list[tuple[str, str, str]] = [
     ("greenhouse", "io,greenhouse,boards)/", "path"),
     ("greenhouse", "io,greenhouse,eu,job-boards)/", "path"),
     ("ashby", "com,ashbyhq,jobs)/", "path"),
+    ("gem", "com,gem,jobs)/", "path"),
     ("keka", "com,keka,", "host:/careers"),
     ("workable", "com,workable,apply)/", "path"),
     ("recruitee", "com,recruitee,", "host:/"),
@@ -465,6 +464,7 @@ IGNORED_DOMAINS = {
     "greenhouse.io",
     "lever.co",
     "ashbyhq.com",
+    "gem.com",
     "keka.com",
     # Hosted hiring systems and job platforms: never a company's own website.
     "workable.com",
@@ -677,35 +677,6 @@ def guess_website(
     return None
 
 
-CAREERS_PAGE_TRIES = 4
-CAREERS_PAGE_LINKS = 10  # job pages read per careers page while checking a lead
-
-
-def careers_page_with_jobs(client: PoliteClient, website: str, now: datetime) -> str | None:
-    """For a company website that links no supported hiring system: its own careers page
-    with schema.org JobPosting data, as a `careers_page` slug (`acme.com/careers`), or
-    None. Only pages on the company's own domain count."""
-    home = registrable(domain_of(website))
-    if _ignored(home):
-        return None  # a hiring system or job platform, not the company's own site
-    root = f"https://{domain_of(website)}"
-    tries = [f"{root}/careers", f"{root}/jobs"]
-    try:
-        page = client.get(root, cache=False, quick=True)
-        if page.status == 200:
-            tries += [urljoin(root, h) for h in CAREER_LINK.findall(page.text)[:3]]
-    except Exception:
-        pass
-    for url in list(dict.fromkeys(tries))[:CAREERS_PAGE_TRIES]:
-        if not url.startswith("https://") or registrable(domain_of(url)) != home:
-            continue
-        slug = url.split("://", 1)[1].split("?")[0].rstrip("/")
-        probe = Company(id=home, name=home, ats="careers_page", ats_slug=slug)
-        if jsonld.read(client, probe, now, CAREERS_PAGE_LINKS).status == "ok":
-            return slug
-    return None
-
-
 def board_name(client: PoliteClient, ats: str, slug: str) -> str | None:
     """The company name the ATS gives for a board, when it is cheap to ask (Greenhouse)."""
     if ats != "greenhouse":
@@ -721,6 +692,7 @@ def board_name(client: PoliteClient, ats: str, slug: str) -> str | None:
 class CheckResult:
     lead: Lead
     company: Company | None = None
+    jobs: list[Job] = field(default_factory=list)  # what its board showed, when it was added
 
 
 def check_lead(
@@ -731,14 +703,14 @@ def check_lead(
     ats, slug, linked = lead.ats, lead.slug, False
     if ats == "site":
         site = lead.website or f"https://{slug}"
-        board = find_board(client, site)
-        if not board or board[0] not in SUPPORTED:
-            page = careers_page_with_jobs(client, site, now)
-            if not page:
-                lead.status = "no_board"
-                return CheckResult(lead)
-            board = ("careers_page", page)
-        (ats, slug), linked = board, True
+        if _ignored(domain_of(site)):
+            lead.status, lead.note = "no_board", "a hiring system or platform, not a company site"
+            return CheckResult(lead)
+        found = careers.find(client, site, SUPPORTED, now, lead.name)
+        if not found.ats:
+            lead.status, lead.note = "no_board", found.note
+            return CheckResult(lead)
+        ats, slug, linked = found.ats, found.slug, True
         lead.note = f"board {ats}:{slug}"
     probe = Company(id=PLACEHOLDER_ID, name=lead.name or slug, ats=ats, ats_slug=slug)  # type: ignore[arg-type]
     res = FETCHERS[ats](client, probe, now, set())
@@ -762,7 +734,7 @@ def check_lead(
     text = "\n".join(
         f"{j.title}\n{j.full_text or j.description or ''}\n{j.apply_url}" for j in res.jobs
     ).lower()
-    on_own_site = lead.ats != "site" or ats == "careers_page"
+    on_own_site = lead.ats != "site" or ats in OWN_PAGE
     if not on_own_site and not board_is_theirs(lead, slug, text, len(res.jobs)):
         lead.status, lead.note = "no_proof", f"links {ats}:{slug}, which looks like another's"
         return CheckResult(lead)
@@ -797,11 +769,11 @@ def check_lead(
         ats=ats,  # type: ignore[arg-type]
         ats_slug=slug,
         ats_linked=linked,
-        careers_url=f"https://{slug}" if ats == "careers_page" else None,  # type: ignore[arg-type]
+        careers_url=f"https://{slug}" if ats in OWN_PAGE else None,  # type: ignore[arg-type]
         sources=[*lead.sources, "discovered"],
         first_seen_at=now,
     )
-    return CheckResult(lead, company)
+    return CheckResult(lead, company, res.jobs)
 
 
 def board_only_id(ats: str, slug: str) -> str:
@@ -853,6 +825,12 @@ def _title(slug: str) -> str:
     return " ".join(w.capitalize() for w in re.split(r"[-_.]+", slug) if w)
 
 
+def _readable_now(lead: Lead) -> bool:
+    """Its website uses a hiring system we could not read then ("uses gem:acme") and can now."""
+    names = (lead.note or "").removeprefix("uses ") if (lead.note or "")[:5] == "uses " else ""
+    return any(x.split(":")[0] in SUPPORTED for x in names.split(", ") if x)
+
+
 def due(lead: Lead, now: datetime) -> bool:
     if lead.status == "pending":
         return True
@@ -898,6 +876,9 @@ class CheckReport:
     remaining: int = 0
     tagged: int = 0  # listed companies newly marked as YC companies
     by_ats: Counter[str] = field(default_factory=Counter)  # companies added, by system
+    lists: list[str] = field(default_factory=list)  # plain job lists accepted, for a hand check
+    unread: list[str] = field(default_factory=list)  # boards on systems we cannot read
+    why_none: Counter[str] = field(default_factory=Counter)  # websites with no board: why
     results: dict[str, Counter[str]] = field(default_factory=dict)  # by system, then result
     examples: dict[str, list[str]] = field(default_factory=dict)  # "keka empty" -> a few slugs
 
@@ -925,6 +906,15 @@ class Throttle:
 
 
 SAVE_EVERY = 200
+
+
+def _review_lines(company: Company, jobs: list[Job]) -> list[str]:
+    """What was read from a plain job list, short enough to check by eye in the log."""
+    rows = [f"{company.name} | https://{company.ats_slug} | {len(jobs)} jobs"]
+    for j in jobs[:5]:
+        words = " ".join((j.full_text or j.description or "").split())[:140]
+        rows.append(f"    {j.title} | {', '.join(j.locations) or '-'} | {j.apply_url} | {words}")
+    return rows
 
 
 def _say(line: str) -> None:
@@ -962,6 +952,9 @@ def run_check(
         _plain(c.name) for c in companies if c.id != board_only_id(c.ats, c.ats_slug or "")
     }
     tagged = tag_yc(companies, list(leads.values()))
+    for lead in leads.values():
+        if lead.status == "no_board" and _readable_now(lead):
+            lead.status = "pending"
     todo = []
     for lead in sorted(leads.values(), key=_priority):
         if not due(lead, now) or (only and lead.ats != only):
@@ -1023,11 +1016,19 @@ def run_check(
                     have_ids.add(c.id)
                     have_boards.add((c.ats, (c.ats_slug or "").lower()))
                     added.append(c)
+                    if c.ats == "careers_list":
+                        report.lists += _review_lines(c, r.jobs)
                     report.verified += c.ats_linked
                     report.unverified += not c.ats_linked
                     report.guessed += "guessed" in (r.lead.note or "")
                     report.by_ats[c.ats] += 1
                 report.statuses[r.lead.status] += 1
+                if r.lead.status == "no_board" and r.lead.note:
+                    uses = r.lead.note.removeprefix("uses ")
+                    if uses != r.lead.note:
+                        report.unread += uses.split(", ")
+                    for why in uses.split(", ") if uses != r.lead.note else [uses]:
+                        report.why_none[why.split(":")[0]] += 1
                 report.results.setdefault(r.lead.ats, Counter())[r.lead.status] += 1
                 seen = report.examples.setdefault(f"{r.lead.ats} {r.lead.status}", [])
                 if len(seen) < 5:

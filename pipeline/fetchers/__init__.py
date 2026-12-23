@@ -3,7 +3,9 @@
 from pipeline.fetchers import (
     ashby,
     freshteam,
+    gem,
     greenhouse,
+    joblist,
     jsonld,
     keka,
     lever,
@@ -17,12 +19,14 @@ FETCHERS = {
     "greenhouse": greenhouse.fetch,
     "lever": lever.fetch,
     "ashby": ashby.fetch,
+    "gem": gem.fetch,
     "keka": keka.fetch,
     "workable": workable.fetch,
     "recruitee": recruitee.fetch,
     "freshteam": freshteam.fetch,
     "zoho_recruit": zoho.fetch,
     "careers_page": jsonld.fetch,  # JSON-LD JobPosting data on the company's own site
+    "careers_list": joblist.fetch,  # the plain list of jobs on the company's own site
 }
 
 __all__ = ["FETCHERS", "BoardResult"]

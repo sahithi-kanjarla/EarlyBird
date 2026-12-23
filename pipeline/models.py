@@ -23,6 +23,7 @@ Ats = Literal[
     "greenhouse",
     "lever",
     "ashby",
+    "gem",
     "smartrecruiters",
     "workable",
     "recruitee",
@@ -34,6 +35,7 @@ Ats = Literal[
     "teamtailor",
     "personio",
     "careers_page",
+    "careers_list",
     "unknown",
 ]
 CompanyType = Literal["product", "service", "unknown"]

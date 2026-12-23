@@ -14,12 +14,14 @@ SUPPORTED = {
     "greenhouse",
     "lever",
     "ashby",
+    "gem",
     "keka",
     "workable",
     "recruitee",
     "freshteam",
     "zoho_recruit",
     "careers_page",
+    "careers_list",
 }
 
 
