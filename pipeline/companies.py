@@ -22,6 +22,7 @@ SUPPORTED = {
     "oracle",
     "workable",
     "recruitee",
+    "teamtailor",
     "freshteam",
     "zoho_recruit",
     "careers_page",

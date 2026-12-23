@@ -25,7 +25,6 @@ JOB_PAGES = 10  # job pages read per careers page while checking a company
 # Hiring systems and hosted job pages we do not read (yet): name -> what a link looks like.
 OTHER_SYSTEMS = {
     "rippling": r"ats\.rippling\.com/(?:[a-z]{2}-[A-Z]{2}/)?([\w-]+)",
-    "teamtailor": r"([\w-]+)\.teamtailor\.com",
     "personio": r"([\w-]+)\.jobs\.personio\.(?:com|de)",
     "bamboohr": r"([\w-]+)\.bamboohr\.com",
     "breezy": r"([\w-]+)\.breezy\.hr",

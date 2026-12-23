@@ -14,6 +14,7 @@ from pipeline.fetchers import (
     lever,
     oracle,
     recruitee,
+    teamtailor,
     workable,
     zoho,
 )
@@ -31,6 +32,7 @@ FETCHERS = {
     "oracle": oracle.fetch,
     "workable": workable.fetch,
     "recruitee": recruitee.fetch,
+    "teamtailor": teamtailor.fetch,
     "freshteam": freshteam.fetch,
     "zoho_recruit": zoho.fetch,
     "careers_page": jsonld.fetch,  # JSON-LD JobPosting data on the company's own site

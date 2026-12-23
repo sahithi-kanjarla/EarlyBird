@@ -28,6 +28,7 @@ HOST_INTERVALS = {
     "api.eu.lever.co": 1.0,
     "keka.com": 0.5,
     "recruitee.com": 0.5,
+    "teamtailor.com": 0.5,
     "freshteam.com": 0.5,  # one request per job page
     "careers.kula.ai": 1.0,  # one page of about 0.5 MB per company
     # Zoho Recruit careers pages are about 1.7 MB each
@@ -45,6 +46,7 @@ HOST_COOLDOWN = {"apply.workable.com": 60.0}
 SHARED_HOSTS = (
     ".keka.com",
     ".recruitee.com",
+    ".teamtailor.com",
     ".freshteam.com",
     ".zohorecruit.com",
     ".zohorecruit.in",

@@ -141,6 +141,11 @@ class FakeAts:
             if not page.exists():
                 return httpx.Response(404, text="Not Found")
             return httpx.Response(200, text=_read(page))
+        if host.endswith(".teamtailor.com") and path == "/jobs.rss":
+            page = FIX / "teamtailor" / f"{host.split('.')[0]}.rss"
+            if not page.exists():
+                return httpx.Response(404, text="Not Found")
+            return httpx.Response(200, text=_read(page))
         if host in CAREERS_PAGES:
             page = CAREERS_PAGES[host].get(path.rstrip("/") or "/")
             if page is None:

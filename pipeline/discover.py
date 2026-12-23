@@ -89,7 +89,7 @@ RECHECK = {
 MAX_TRIES = 3
 # One request at a time for all companies together, some with 1.7 MB pages: a board here is
 # listed only while it has a job in India, or remote and open to India.
-SLOW_ATS = ("keka", "zoho_recruit", "freshteam", "recruitee", "workable", "kula")
+SLOW_ATS = ("keka", "zoho_recruit", "freshteam", "recruitee", "workable", "kula", "teamtailor")
 
 
 def load_leads(path: Path) -> dict[str, Lead]:
@@ -236,6 +236,7 @@ CC_PREFIXES: list[tuple[str, str, str]] = [
     ("kula", "ai,kula,careers)/", "path"),
     ("workable", "com,workable,apply)/", "path"),
     ("recruitee", "com,recruitee,", "host:/"),
+    ("teamtailor", "com,teamtailor,", "host:/"),
     ("freshteam", "com,freshteam,", "host:/"),
     # Zoho Recruit's slug is the whole host (the same name can live on .com, .in or .eu)
     ("zoho_recruit", "com,zohorecruit,", "host:/"),

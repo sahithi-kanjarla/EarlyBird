@@ -386,3 +386,15 @@ def test_eightfold_places():
     assert _place("IN-Bangalore (3811)") == "Bangalore, India"
     assert _place("Bangalore,IND") == "Bangalore, India"
     assert _place("India, Telangana, Hyderabad") == "Hyderabad, Telangana, India"
+
+
+def test_teamtailor_feed(client):
+    now = datetime(2026, 12, 23, 12, tzinfo=UTC)
+    res = FETCHERS["teamtailor"](client, company("teamtailor", "career"), now, set())
+    assert res.status == "ok" and len(res.jobs) == 3 and res.company_name == "Teamtailor"
+    job = res.jobs[0]
+    assert job.id == "teamtailor:career:8909987" and job.title == "Senior Designer"
+    assert job.locations == ["Stockholm, Sweden"] and job.remote == "hybrid"
+    assert job.posted_at == datetime(2026, 12, 18, 9, 7, 1, tzinfo=UTC) and job.description
+    nobody = company("teamtailor", "nobody")
+    assert FETCHERS["teamtailor"](client, nobody, now, set()).status == "not_found"

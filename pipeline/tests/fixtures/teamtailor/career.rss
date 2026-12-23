@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:tt="https://teamtailor.com/locations">
+  <channel>
+    <title>Teamtailor</title>
+    <description>Current job openings</description>
+    <link>https://career.teamtailor.com/jobs</link>
+    <item>
+      <title>Senior Designer</title>
+      <description>&lt;figure&gt;&lt;lite-youtube videoid="TWgAGrX66CY" title="Play: Video" posterquality="sddefault"&gt;&lt;/lite-youtube&gt;&lt;/figure&gt;&lt;p&gt;Used by more than 13,000 companies around the world, Teamtailor helps hiring teams attract, engage and hire the right people. That leaves more time for the conversations and decisions that matter.&lt;/p&gt;</description>
+      <pubDate>Fri, 18 Dec 2026 10:07:01 +0100</pubDate>
+      <link>https://career.teamtailor.com/jobs/8909987-senior-designer</link>
+      <remoteStatus>hybrid</remoteStatus>
+      <guid>7bb98116-ac13-4759-8aae-a83fa0459006</guid>
+      <tt:locations>
+        <tt:location>
+          <tt:name>Stockholm</tt:name>
+          <tt:address>Östgötagatan 16</tt:address>
+          <tt:zip>116 21</tt:zip>
+          <tt:city>Stockholm</tt:city>
+          <tt:country>Sweden</tt:country>
+        </tt:location>
+      </tt:locations>
+      <tt:department>Marketing</tt:department>
+      <tt:role>Designer</tt:role>
+      <tt:division/>
+    </item>
+    <item>
+      <title>Designer</title>
+      <description>&lt;figure&gt;&lt;lite-youtube videoid="TWgAGrX66CY" title="Play: Video" posterquality="sddefault"&gt;&lt;/lite-youtube&gt;&lt;/figure&gt;&lt;p&gt;Used by more than 13,000 companies around the world, Teamtailor helps hiring teams attract, engage and hire the right people. That leaves more time for the conversations and decisions that matter.&lt;br&gt;&lt;br&gt;We believe the right hire can change everything. That’s true for the companies we work with, and it’s true for us. This is one of those hires, and we’d love for it to be you.&lt;/p&gt;</description>
+      <pubDate>Fri, 18 Dec 2026 09:54:22 +0100</pubDate>
+      <link>https://career.teamtailor.com/jobs/8909874-designer</link>
+      <remoteStatus>hybrid</remoteStatus>
+      <guid>0d154a65-91b8-411f-88a3-256eda557f16</guid>
+      <tt:locations>
+        <tt:location>
+          <tt:name>Stockholm</tt:name>
+          <tt:address>Östgötagatan 16</tt:address>
+          <tt:zip>116 21</tt:zip>
+          <tt:city>Stockholm</tt:city>
+          <tt:country>Sweden</tt:country>
+        </tt:location>
+      </tt:locations>
+      <tt:department>Marketing</tt:department>
+      <tt:role>Designer</tt:role>
+      <tt:division/>
+    </item>
+    <item>
+      <title>Customer Support Agent - Finnish/English Speaking</title>
+      <description>&lt;figure&gt;&lt;lite-youtube videoid="sc-TJB8qo00" title="Play: Video" posterquality="sddefault"&gt;&lt;/lite-youtube&gt;&lt;/figure&gt;&lt;h4&gt;&lt;strong&gt;Join us to shape the future!&lt;/strong&gt;&lt;/h4&gt;&lt;p&gt;Teamtailor is a global Employer Branding and ATS SaaS platform used by over 13,000 companies, 250,000 users, and available in 90 countries worldwide. 🌍&lt;/p&gt;</description>
+      <pubDate>Fri, 18 Dec 2026 09:13:51 +0100</pubDate>
+      <link>https://career.teamtailor.com/jobs/8909399-customer-support-agent-finnish-english-speaking</link>
+      <remoteStatus>hybrid</remoteStatus>
+      <guid>87bf4458-c896-4582-b7bd-ebcd2bb5cbcd</guid>
+      <tt:locations>
+        <tt:location>
+          <tt:name>Helsinki</tt:name>
+          <tt:address>Kalevankatu 9</tt:address>
+          <tt:zip>00100</tt:zip>
+          <tt:city>Helsinki</tt:city>
+          <tt:country>Finland</tt:country>
+        </tt:location>
+      </tt:locations>
+      <tt:department>Customer Support</tt:department>
+      <tt:role>Customer Support Agent</tt:role>
+      <tt:division/>
+    </item>
+  </channel>
+</rss>
