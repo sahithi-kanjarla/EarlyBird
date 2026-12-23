@@ -14,6 +14,7 @@ import httpx
 from pipeline.http import PoliteClient
 from pipeline.posts import sources
 from pipeline.posts.budget import Budget
+from pipeline.posts.dates import date_in_url
 from pipeline.posts.model import Post, RawPost
 from pipeline.posts.queries import build
 from pipeline.posts.read import (
@@ -56,6 +57,7 @@ class Report:
     status: dict[str, str] = field(default_factory=dict)  # source -> what happened
     found: Counter[str] = field(default_factory=Counter)
     dropped: Counter[str] = field(default_factory=Counter)
+    searches: list[dict] = field(default_factory=list)  # what each search brought back
 
 
 def search_time(config: dict, now: datetime) -> bool:
@@ -109,10 +111,16 @@ def collect(
         report.status[name] = "budget used up for now"
         while budget.spend(name, now):
             q = queries[budget.next_turn(name, len(queries))]
+            before = len(out)
             if name == "tavily":
                 ask(name, lambda q=q: sources.tavily(http, keys.tavily, q))
             else:
                 ask(name, lambda q=q: sources.exa(http, keys.exa, q, now))
+            dates = [d for r in out[before:] if (d := date_in_url(r.url))]
+            newest = round((now - max(dates)).total_seconds() / 3600) if dates else None
+            report.searches.append(
+                {"site": q.site, "days": q.days, "found": len(dates), "newest_hours": newest}
+            )
             if report.status[name] != "ok":
                 break  # a refused key or a spent limit will not change within this run
     return out, report
@@ -170,6 +178,7 @@ def write(path: Path, rows: list[tuple[Post, str]], report: Report, now: datetim
         "generated_at": now.isoformat(timespec="seconds"),
         "count": len(rows),
         "sources": report.status,
+        "searches": report.searches,
         "posts": [
             p.model_dump(mode="json", exclude_none=True, exclude_defaults=True)
             | {"by": p.by, "fp": fp}
