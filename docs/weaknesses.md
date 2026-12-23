@@ -205,8 +205,15 @@ have in mind. Tick items off here as they are done.
 
 ## Companies found on 2026-12-22
 
-- [ ] **3,900 leads are still unread.** The big check hit its 4.5 hour limit; the daily run takes
-  up to 1,500 a day.
+- [ ] **About 3,400 leads are still pending in the saved list** (2026-12-23). 5,000 leads were
+  checked that day in test runs, which do not save the list, so the daily run (up to 1,500 a day)
+  will ask some of them again.
+- [ ] **427 of the companies added on 2026-12-23 have no website we could confirm**, mostly on Keka
+  and Zoho Recruit.
+- [ ] **1,634 jobs on the site have no posting date** (Zoho Recruit 994, Freshteam 576, plain
+  careers pages the rest). They show for 30 days after we first see them, so some are older.
+- [ ] **Agencies were partly judged by name.** Nine were taken out by hand on 2026-12-23; others
+  may remain.
 - [ ] **Some company names are just the address of their board** ("Thf", "Astpl", "Aga"): Keka does
   not give a name, and those companies have no website we could confirm.
 - [ ] **25 random new companies were read by hand**: no scams, no staffing agencies. An agency that

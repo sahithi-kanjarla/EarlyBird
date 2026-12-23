@@ -30,7 +30,7 @@ The app is published at `https://<your-user>.github.io/<repo>/`.
 
 | Workflow | When | What it does | Time |
 |---|---|---|---|
-| **Fetch jobs and deploy** (`pages.yml`), fetch | about once an hour, and on demand | restores the job history, fetches jobs, sends alerts, saves the history, builds `web/`, deploys | 19 min with 7,397 companies |
+| **Fetch jobs and deploy** (`pages.yml`), fetch | about once an hour, and on demand | restores the job history, fetches jobs, sends alerts, saves the history, builds `web/`, deploys | 19 min with 10,175 companies |
 | **Fetch jobs and deploy** (`pages.yml`), quick | a schedule slot less than 50 min after a full fetch, and after the other data workflows | checks only the boards that posted a job for India in the last 14 days, then saves, builds and deploys | about 2-3 min |
 | **Fetch jobs and deploy** (`pages.yml`), rebuild | every push to main | builds and deploys from the saved job history, no fetching | about 1-2 min |
 | **Daily startups, opportunities and news** (`daily.yml`) | 01:23 UTC, and on demand | writes `startups.json`, `opportunities.json`, `news.json` to the `data` branch | a few minutes |
@@ -55,6 +55,14 @@ Greenhouse, 918 Lever, 158 Recruitee, 28 careers pages, 6 Workable):
   hourly slot (a twelfth of them per run). That is about 3,440 boards per run, so an
   hourly run should take roughly half the warm full run: an estimate, since no hourly
   run on main has used the 7,316-company list yet.
+- **2026-12-23, with 10,175 companies** (dry runs on a branch): a normal fetch checked 5,250
+  boards in 1,113 s, about 19 min, all 1,091 new boards among them, against 844 s and
+  868 s for main's two runs that evening (9,084 companies). Later runs should be a little
+  shorter, because most boards are then known.
+- **Reading every board twice in a row** (`warm_pass`) now takes 81 min, 75 of them waiting for
+  Workable: it starts refusing (429) after some 500 requests in half an hour from one address.
+  Normal runs ask it fewer than 400 boards and got no refusals. A run now stops asking Workable
+  after 10 refusals, and a 429 does not count as a missed board.
 - **Discovery** with the larger lead list: discover took 1.5 min (22,135 leads, 17,815 to
   check). Checking runs at about 2,400 leads an hour, so 2,000 took
   about 50 minutes with 16 workers (40 now). A one-off check of all 17,815 hit the 4.5-hour step limit at 10,800
