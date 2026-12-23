@@ -428,6 +428,5 @@ def test_posts_saved_before_are_judged_by_their_address(tmp_path):
     assert [p.by for p, _ in run.load(path)] == ["hirer", "shared"]
 
 
-def test_half_the_searches_ask_for_the_last_day():
-    days = [q.days for q in build(load_config())]
-    assert days[:4] == [1, 7, 1, 7]
+def test_linkedin_searches_ask_for_the_last_day():
+    assert {(q.site, q.days) for q in build(load_config())} == {("linkedin", 1), ("x", 7)}

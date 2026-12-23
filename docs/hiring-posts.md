@@ -62,7 +62,7 @@ small sample, not a study.
 
 Tavily and Exa search by meaning and don't take LinkedIn's or X's operators. So each search is
 a short line in a poster's own words ("we're hiring founding engineer Bengaluru") with a site
-filter, limited in turn to the last day and the last week. The run takes the next one or two searches from a list of
+filter, limited to the last day on LinkedIn and the last week on X. The run takes the next one or two searches from a list of
 phrases, roles and places each hour. With the profile saved as the `JOBSCOOP_PROFILE` secret,
 your own roles and cities replace the defaults.
 

@@ -57,6 +57,7 @@ class Report:
     status: dict[str, str] = field(default_factory=dict)  # source -> what happened
     found: Counter[str] = field(default_factory=Counter)
     dropped: Counter[str] = field(default_factory=Counter)
+    search_dropped: Counter[str] = field(default_factory=Counter)  # the same, searches only
     searches: list[dict] = field(default_factory=list)  # what each search brought back
 
 
@@ -147,6 +148,8 @@ def assemble(
         post, note = read(raw, now)
         if post is None:
             report.dropped[note] += 1
+            if raw.via in CARRIED:
+                report.search_dropped[note] += 1
             continue
         post.found_at = first_found.get(post.id, now)
         rows.append((post, note))
@@ -179,6 +182,7 @@ def write(path: Path, rows: list[tuple[Post, str]], report: Report, now: datetim
         "count": len(rows),
         "sources": report.status,
         "searches": report.searches,
+        "search_dropped": dict(report.search_dropped.most_common()),
         "posts": [
             p.model_dump(mode="json", exclude_none=True, exclude_defaults=True)
             | {"by": p.by, "fp": fp}

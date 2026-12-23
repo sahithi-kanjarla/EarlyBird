@@ -53,8 +53,9 @@ def build(config: dict) -> list[Query]:
                 if site == "x" and (r + c) % 3:
                     continue
                 phrase = phrases[n % len(phrases)]
-                # Every other search asks for the last day only, so the newest come up.
-                days = 1 if n % 2 == 0 else 7
+                # The last day on LinkedIn brings posts a few hours old; asked for a week, it
+                # gives ones 4 days old (seen live 2026-12-23). X has fewer, so the week.
+                days = 1 if site == "linkedin" else 7
                 text = f"{phrase} {role} {cities[(c + r) % len(cities)]}"
                 out.append(Query(site, text, days))
                 n += 1
