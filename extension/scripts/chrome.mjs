@@ -1,11 +1,11 @@
 // Opens Chromium with the built extension and made-up details. Used by both browser tests.
-import { mkdtempSync } from 'node:fs'
+import { cpSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { chromium } from 'playwright'
 
-const dist = fileURLToPath(new URL('../dist', import.meta.url))
+const built = fileURLToPath(new URL('../dist', import.meta.url))
 const pdf = '%PDF-1.4\n1 0 obj<</Type/Catalog/Pages 2 0 R>>endobj\n2 0 obj<</Type/Pages/Kids[3 0 R]/Count 1>>endobj\n3 0 obj<</Type/Page/Parent 2 0 R/MediaBox[0 0 200 200]>>endobj\ntrailer<</Root 1 0 R>>\n%%EOF'
 export const DETAILS = {
   firstName: 'Asha', lastName: 'Example', preferredName: '', email: 'asha@example.com', phone: '+919000000000',
@@ -16,7 +16,17 @@ export const DETAILS = {
   workCountries: 'India', relocate: 'Yes',
 }
 
-export async function open() {
+/** `extraSites`: a test-only copy of the extension that may also open these sites. A person gives
+ *  that permission by clicking the toolbar icon, which a test cannot do. */
+export async function open(extraSites = []) {
+  let dist = built
+  if (extraSites.length) {
+    dist = mkdtempSync(join(tmpdir(), 'apply-helper-dist-'))
+    cpSync(built, dist, { recursive: true })
+    const manifest = JSON.parse(readFileSync(join(dist, 'manifest.json'), 'utf8'))
+    manifest.host_permissions.push(...extraSites)
+    writeFileSync(join(dist, 'manifest.json'), JSON.stringify(manifest))
+  }
   const context = await chromium.launchPersistentContext(mkdtempSync(join(tmpdir(), 'apply-helper-')), {
     channel: 'chromium', headless: true, viewport: { width: 1100, height: 900 },
     args: [`--disable-extensions-except=${dist}`, `--load-extension=${dist}`],

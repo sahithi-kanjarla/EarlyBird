@@ -71,6 +71,8 @@ try {
     assert.equal(await frame.evaluate(() => window.submitted), 0)
     assert.equal(await frame.inputValue('#trap'), '')
     mkdirSync(at('test-results'), { recursive: true })
+    await page.bringToFront()
+    await page.waitForTimeout(300)
     await page.screenshot({ path: at('test-results/form.png') })
     await panel.screenshot({ path: at('test-results/panel.png'), fullPage: true })
   }

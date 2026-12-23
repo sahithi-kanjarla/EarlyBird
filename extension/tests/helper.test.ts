@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { fromProfile } from '../src/details.ts'
-import { fillForm, safeClick } from '../src/fill.ts'
+import { fillForm, forNumberBox, safeClick } from '../src/fill.ts'
 import { answerFor, maySave, pickOption } from '../src/match.ts'
 import { findForm, questionKey, scan } from '../src/scan.ts'
 import { EMPTY, type Details, type Question, type Row, type Store } from '../src/types.ts'
@@ -10,7 +10,7 @@ import { EMPTY, type Details, type Question, type Row, type Store } from '../src
 const ASHA: Details = {
   ...EMPTY, firstName: 'Asha', lastName: 'Example', email: 'asha@example.com', phone: '+91 90000 00000',
   city: 'Hyderabad', country: 'India', linkedin: 'https://www.linkedin.com/in/asha-example',
-  github: 'https://github.com/asha-example', gradYear: '2026', expectedPay: '10 LPA', workCountries: 'India', relocate: 'Yes',
+  github: 'https://github.com/asha-example', gradYear: '2026', yearsExperience: '0', noticePeriod: 'Immediate', expectedPay: '10 LPA', workCountries: 'India', relocate: 'Yes',
 }
 const page = (name: string): void => {
   document.documentElement.innerHTML = readFileSync(`tests/fixtures/${name}.html`, 'utf8')
@@ -62,6 +62,13 @@ describe('choosing answers', () => {
     expect(answer(label)).toMatchObject({ do: 'fill', value, sure: true })
   })
 
+  it.each([
+    ['Share the link for your LinkedIn profile -', ASHA.linkedin], ['How many years of professional experience do you have?', '0'],
+    ['How soon would you be able to join if we were to extend an offer?', 'Immediate'],
+  ])('%s: please check', (label, value) => {
+    expect(answer(label)).toMatchObject({ do: 'fill', value, sure: false })
+  })
+
   it.each(['Desired Annual Salary', 'Are you willing to relocate to Pune?'])('%s is please check', (label) => {
     expect(answer(label)).toMatchObject({ do: 'fill', sure: false })
   })
@@ -69,6 +76,7 @@ describe('choosing answers', () => {
   it.each([
     'Why do you want to work here?', 'Name of your manager', 'How many years of Python experience do you have?',
     'What is the name of your favourite product?', 'Phone number of a reference', 'Is LinkedIn where you found us?',
+    'Please share what you like about our LinkedIn page',
   ])('does not guess: %s', (label) => {
     expect(answer(label).do).toBe('leave')
   })
@@ -109,6 +117,7 @@ describe('picking an option', () => {
     expect(pickOption(['India +91', 'Indonesia +62'], 'India')).toBe(0)
     expect(pickOption(['Yes, now', 'Yes, later', 'No'], 'Yes')).toBe(-1)
     expect(pickOption(['Hyderabad, Sindh, Pakistan', 'Hyderabad, Telangana, India'], 'Hyderabad', 'India')).toBe(1)
+    expect(pickOption(['Hyderabad, Sind, PAK', 'Hyderabad, Telangana, IND'], 'Hyderabad', 'India')).toBe(1)
     expect(pickOption(['1 month', '2 months'], '30 days')).toBe(-1)
   })
 })
@@ -135,11 +144,36 @@ describe('filling', () => {
     expect(sent).toBe(0)
   })
 
+  it('uses the city search of Lever, which listens for a key press', async () => {
+    page('lever')
+    const box = document.querySelector<HTMLInputElement>('.location-input')!
+    const list = document.querySelector<HTMLElement>('.dropdown-results')!
+    box.addEventListener('keydown', () => setTimeout(() => {
+      list.innerHTML = '<div>Hyderabad, Sind, PAK</div><div>Hyderabad, Telangana, IND</div>'
+    }, 50))
+    list.addEventListener('mousedown', (e) => { box.value = (e.target as HTMLElement).textContent; list.innerHTML = '' })
+    const rows = (await fillForm(document, store))!
+    expect(rowOf(rows, 'Current location')).toMatchObject({ status: 'filled', value: 'Hyderabad, Telangana, IND' })
+  })
+
   it('says so when the page changes an answer afterwards', async () => {
     document.body.innerHTML = '<form><input type="file"><label for="email">Email</label><input id="email" type="email" required></form>'
     const box = document.querySelector<HTMLInputElement>('#email')!
-    box.addEventListener('blur', () => setTimeout(() => { box.value = '' }, 100))
+    let times = 0
+    box.addEventListener('blur', () => { if (++times < 3) setTimeout(() => { box.value = '' }, 100) })
     expect(rowOf((await fillForm(document, store))!, 'Email').status).toBe('needs')
+  })
+
+  it('writes again when the page resets an answer once', async () => {
+    document.body.innerHTML = '<form><input type="file"><label for="email">Email</label><input id="email" type="email" required></form>'
+    const box = document.querySelector<HTMLInputElement>('#email')!
+    box.addEventListener('blur', () => { box.value = '' }, { once: true })
+    expect(rowOf((await fillForm(document, store))!, 'Email')).toMatchObject({ status: 'filled', value: ASHA.email })
+  })
+
+  it('puts only the number in a number box that names the unit', () => {
+    expect(forNumberBox('10 LPA', 'Expected salary (in LPA)')).toBe('10')
+    expect(forNumberBox('10 LPA', 'Expected salary in INR')).toBe('10 LPA')
   })
 
   it('refuses to click anything that could send the form', () => {

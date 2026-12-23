@@ -28,8 +28,8 @@ const RULES: Rule[] = [
   { key: 'fullName', whole: /(your |full |legal |candidate |full legal |legal full )?name/ },
   { key: 'email', whole: /(your |personal |confirm |contact )*(e ?mail)( address| id)?/ },
   { key: 'phone', whole: /(your |mobile |phone |contact |telephone |cell |whatsapp )*(phone|mobile|number|telephone|cell)( number| no)?/ },
-  { key: 'linkedin', whole: /(your |please (provide|share) your )?linke?d ?in( profile)?( url| link)?( profile)?/ },
-  { key: 'github', whole: /(your |please (provide|share) your )?git ?hub( git ?lab)?( profile)?( url| link)?/ },
+  { key: 'linkedin', whole: /(your |please (provide|share) your )?linke?d ?in( profile)?( url| link)?( profile)?/, part: /^(please )?(share|provide|add|enter|paste) .*\blinke?d ?in (profile|url|link)\b/ },
+  { key: 'github', whole: /(your |please (provide|share) your )?git ?hub( git ?lab)?( profile)?( url| link)?/, part: /^(please )?(share|provide|add|enter|paste) .*\bgit ?hub (profile|url|link)\b/ },
   { key: 'portfolio', whole: /(your )?(personal )?(portfolio|website|site)( website| url| link| or website)*/ },
   { key: 'city', whole: /(your |current |present )*(location|city)( city)?/, part: /^where are you (currently )?(based|located|living)|^(what is|which) (your|is your) current (location|city)|^which city/ },
   { key: 'country', whole: /(your |current )*country( of residence)?/ },
@@ -40,10 +40,10 @@ const RULES: Rule[] = [
   { key: 'cgpa', whole: /(your |current |overall )*(c?gpa)( score)?/ },
   { key: 'currentCompany', whole: /(your |name of your )*(current|most recent|current or most recent|current previous) (company|employer|organi[sz]ation)( name)?|what is the name of your current employer/ },
   { key: 'currentTitle', whole: /(what is )?(your )?(current|most recent) (job )?(title|role|designation)/ },
-  { key: 'noticePeriod', part: /\bnotice period\b/, check: 'Check the notice period fits this form' },
+  { key: 'noticePeriod', part: /\bnotice period\b|^how (soon|quickly) (can|could|would) you (be able to )?(join|start)\b/, check: 'Check the notice period fits this form' },
   { key: 'expectedPay', part: /\b(expected|desired|target)\b.*\b(salary|compensation|ctc|pay|remuneration)\b|\b(salary|compensation|pay|ctc) expectations?\b/, check: 'Check the amount, currency and period' },
   { key: 'currentPay', part: /\b(current|present)\b.*\b(salary|compensation|ctc|pay|remuneration)\b/, check: 'Check the amount, currency and period' },
-  { key: 'yearsExperience', whole: /(what is )?(the |your )*total (years|number of years)( of)?( work| professional| relevant)? experience( in years)?|total( work)? experience( in years)?/, check: 'Check the years' },
+  { key: 'yearsExperience', whole: /(what is )?(the |your )*total (years|number of years)( of)?( work| professional| relevant)? experience( in years)?|total( work)? experience( in years)?|how many (total )?years of (total |work |professional )*experience do you have( in total)?/, check: 'Check the years' },
   { key: 'relocate', part: /\b(willing|open|able|ready)\b.*\brelocat/, check: 'Check the place this job is in' },
 ]
 export const NAMES: Record<DetailKey | 'fullName', string> = {
@@ -81,7 +81,7 @@ function workPermission(label: string, details: Details): Answer | null {
   // "Can you work in India without sponsorship?" asks about permission, not about needing a visa.
   const asksPermission = !sponsor || (allowed && /\bwithout\b/i.test(label))
   if (allowed && sponsor && !asksPermission) return { do: 'leave', note: 'Asks two things at once: please answer it yourself' }
-  return { do: 'fill', value: can === asksPermission ? 'Yes' : 'No', sure: false, note: `From the countries you can work in (${named[0]})` }
+  return { do: 'fill', value: can === asksPermission ? 'Yes' : 'No', sure: false, note: `From “${NAMES.workCountries}” in Settings` }
 }
 
 const wholeMatch = (re: RegExp, s: string): boolean => new RegExp(`^(?:${re.source})$`).test(s)
@@ -116,6 +116,13 @@ export const maySave = (q: Question): boolean =>
   !['file', 'tick', 'checks'].includes(q.kind) && !!q.label && !PERSONAL.test(q.label) && !CONSENT.test(q.label)
 
 /** Which option says `value`; -1 when none or more than one could. */
+/** Short forms some place lists use for a country (Lever writes "Hyderabad, Telangana, IND"). */
+const CODES: Record<string, string[]> = {
+  india: ['ind'], 'united states': ['usa', 'us'], usa: ['united states', 'us'], 'united kingdom': ['gbr', 'uk'],
+  uk: ['united kingdom', 'gbr'], canada: ['can'], germany: ['deu'], singapore: ['sgp'], australia: ['aus'],
+  ireland: ['irl'], netherlands: ['nld'], 'united arab emirates': ['are', 'uae'],
+}
+
 export function pickOption(options: string[], value: string, near = ''): number {
   const want = questionKey(value)
   if (!want) return -1
@@ -128,7 +135,8 @@ export function pickOption(options: string[], value: string, near = ''): number 
   if (exact >= 0) return exact
   const place = questionKey(near)
   if (place) {
-    const inCountry = keys.findIndex((k) => k.startsWith(`${want} `) && ` ${k} `.includes(` ${place} `))
+    const names = [place, ...(CODES[place] ?? [])]
+    const inCountry = keys.findIndex((k) => k.startsWith(`${want} `) && names.some((n) => k.endsWith(` ${n}`)))
     if (inCountry >= 0) return inCountry
   }
   return only((k) => k.startsWith(`${want} `))

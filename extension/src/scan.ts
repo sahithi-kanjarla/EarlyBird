@@ -143,5 +143,7 @@ export function scan(form: HTMLElement): Question[] {
     add(kind, [el], box, rawLabel(el, box, false), options)
   }
   for (const q of out) if (q.kind === 'checks' && q.controls.length === 1) q.kind = 'tick'
-  return out
+  // An untitled, optional upload box next to a titled one belongs to the page, not to the form.
+  const titledFile = out.some((q) => q.kind === 'file' && q.label)
+  return out.filter((q) => q.kind !== 'file' || q.label || q.required || !titledFile)
 }

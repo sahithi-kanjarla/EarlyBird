@@ -92,7 +92,8 @@ async function choose(q: Question, value: string, near: string): Promise<boolean
     control.dispatchEvent(new MouseEvent('mouseup', { bubbles: true, button: 0 }))
   }
   setValue(el, value)
-  el.dispatchEvent(new KeyboardEvent('keyup', { bubbles: true, key: value.slice(-1) }))
+  // Lever starts its search on a key press. Always the last letter typed, never Enter.
+  for (const type of ['keydown', 'keyup']) el.dispatchEvent(new KeyboardEvent(type, { bubbles: true, key: value.slice(-1) }))
   let options: HTMLElement[] = []
   const at = await until(() => {
     options = openOptions(el)
@@ -116,9 +117,16 @@ async function choose(q: Question, value: string, near: string): Promise<boolean
   return !!ok
 }
 
+/** A number box that names its unit ("in LPA", "in days") takes only the number of "10 LPA". */
+export function forNumberBox(value: string, label: string): string {
+  const m = value.match(/^(\d+(?:\.\d+)?)\s*([a-z]+)$/i)
+  return m && ` ${questionKey(label)} `.includes(` ${m[2].toLowerCase()} `) ? m[1] : value
+}
+
 /** Put `value` in the question, then read it back. False when the page did not take it. */
-export async function write(q: Question, value: string, near = ''): Promise<boolean> {
+export async function write(q: Question, wanted: string, near = ''): Promise<boolean> {
   const el = q.controls[0] as HTMLInputElement
+  const value = el.type === 'number' ? forNumberBox(wanted, q.label) : wanted
   switch (q.kind) {
     case 'text':
     case 'long': {
@@ -194,7 +202,12 @@ export async function fillForm(doc: Document, store: Store): Promise<Row[] | nul
       const same = a.do === 'fill' && questionKey(a.value) === questionKey(old)
       rows.set(id, row(q, same ? 'filled' : 'kept', same ? '' : 'You had filled this: left as it was', old))
     } else if (a.do === 'fill') {
-      const ok = await write(q, a.value, details.country)
+      let ok = await write(q, a.value, details.country)
+      if (!ok && (q.kind === 'text' || q.kind === 'long')) {
+        await wait(500) // the page may still be redrawing after the resume: try once more
+        const again = find(form, id)
+        ok = !!again && !read(again) && (await write(again, a.value, details.country))
+      }
       if (ok) rows.set(id, row(q, a.sure ? 'filled' : 'check', a.note, read(find(form, id) ?? q)))
       else rows.set(id, row(q, q.required ? 'needs' : 'optional', `Could not enter "${a.value}" here`))
     } else if (a.do !== 'resume') {
@@ -208,7 +221,11 @@ export async function fillForm(doc: Document, store: Store): Promise<Row[] | nul
   for (const [id, r] of rows) {
     const q = now.get(id)
     if (!q || q.kind === 'file' || !(r.status === 'filled' || r.status === 'check')) continue
-    const value = read(q)
+    let value = read(q)
+    if (!value && (q.kind === 'text' || q.kind === 'long') && (await write(q, r.value))) {
+      await wait(400)
+      value = read(find(form, id) ?? q)
+    }
     if (questionKey(value) !== questionKey(r.value)) {
       rows.set(id, { ...r, value, status: value ? 'check' : 'needs', note: value ? 'The site changed this answer' : 'The site cleared this answer' })
     }
