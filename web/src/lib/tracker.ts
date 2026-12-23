@@ -132,6 +132,13 @@ export function move(t: TrackerData, id: string, stage: Stage, now: Date, snapsh
   }
 }
 
+/** Take a job off the tracker, with its note and history. */
+export function remove(t: TrackerData, id: string): TrackerData {
+  const items = { ...t.items }
+  delete items[id]
+  return { ...t, items }
+}
+
 export function setNote(t: TrackerData, id: string, note: string): TrackerData {
   const it = t.items[id]
   return it ? { ...t, items: { ...t.items, [id]: { ...it, note } } } : t

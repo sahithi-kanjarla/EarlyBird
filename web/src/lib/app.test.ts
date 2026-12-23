@@ -67,9 +67,12 @@ describe('routes', () => {
     expect(parseRoute('#/nope').page).toBe('today')
     expect(parseRoute('#/jobs?hours=5&type=bad').filters).toMatchObject({ hours: 24, type: 'all' })
   })
-  it('keeps the old saved link working', () => {
-    expect(parseRoute('#/jobs?saved').page).toBe('saved')
-    expect(parseRoute('#/saved').filters.show).toBe('saved')
+  it('opens the tracker on its saved jobs for old Saved links', () => {
+    for (const old of ['#/jobs?saved', '#/saved']) {
+      expect(parseRoute(old).page).toBe('tracker')
+      expect(parseRoute(old).filters.show).toBe('saved')
+    }
+    expect(parseRoute('#/tracker').filters.show).toBe('all')
   })
   it('round-trips filters through jobsHref', () => {
     const f = { ...DEFAULT_FILTERS, hours: 168 as const, places: ['Hyderabad', 'Pune'], type: 'new_grad' as const }

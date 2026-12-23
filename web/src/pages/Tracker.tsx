@@ -1,10 +1,11 @@
-import { ArrowUpRight, Download, ListChecks, Upload } from 'lucide-react'
-import { useState } from 'react'
+import { ArrowUpRight, Download, ListChecks, Upload, X } from 'lucide-react'
+import { useMemo, useState } from 'react'
 import { EmptyState, PageHeader } from '../components/Page'
 import { CompanyLogo } from '../components/CompanyLogo'
-import { Card } from '../components/ui'
+import { Card, CardHeader } from '../components/ui'
 import { cx } from '../lib/cx'
 import { MAIL_LABEL } from '../lib/inbox'
+import { usePosts } from '../lib/posts'
 import { download } from '../lib/tailor'
 import {
   byStage,
@@ -14,6 +15,7 @@ import {
   move,
   NEXT_STEPS,
   progress,
+  remove,
   setNote,
   STAGE_LABEL,
   STAGES,
@@ -22,104 +24,135 @@ import {
   type Tracked,
   type TrackerStore,
 } from '../lib/tracker'
+import { PostList } from './Posts'
+import type { PageProps } from './types'
 
-const TONE: Record<Stage, string> = {
-  saved: 'bg-subtle',
-  applied: 'bg-subtle',
-  screening: 'bg-fresh-soft',
-  interview: 'bg-fresh-soft',
-  offer: 'bg-leaf-soft',
-  rejected: 'bg-subtle opacity-70',
+type Shown = Stage | 'all'
+
+const control = 'h-9 rounded-lg border border-line bg-surface px-2.5 text-[13px]'
+
+interface ItemProps {
+  it: Tracked
+  now: Date
+  /** Still in the job list, so its details can open here. */
+  listed: boolean
+  onOpen: () => void
+  onStage: (stage: Stage) => void
+  onRemove: () => void
+  tracker: TrackerStore
 }
 
-function Item({ it, now, tracker }: { it: Tracked; now: Date; tracker: TrackerStore }) {
+function Item({ it, now, listed, onOpen, onStage, onRemove, tracker }: ItemProps) {
   const applied = daysSince(it.applied_at, now)
   const [note, setText] = useState(it.note ?? '')
   const steps = NEXT_STEPS[it.stage]
+  const facts = [
+    it.company,
+    it.location,
+    applied !== null && `Applied ${applied === 0 ? 'today' : `${applied} day${applied === 1 ? '' : 's'} ago`}`,
+    !listed && 'No longer listed',
+  ].filter(Boolean)
   return (
-    <li className="rounded-lg border border-line bg-surface p-3">
-      <div className="flex items-start gap-2.5">
-        <CompanyLogo name={it.company} size="sm" />
-        <div className="min-w-0">
-          <a href={it.apply_url} target="_blank" rel="noreferrer" className="group inline-flex items-start gap-1 text-sm font-semibold text-ink hover:underline">
-            <span className="break-words">{it.title}</span>
-            <ArrowUpRight className="mt-0.5 size-3.5 shrink-0 text-muted group-hover:text-ink" aria-hidden />
+    <li className="px-4 py-4 sm:px-5">
+      <div className="flex flex-col gap-3 lg:flex-row lg:items-start lg:gap-6">
+        <div className="flex min-w-0 flex-1 items-start gap-3">
+          <CompanyLogo name={it.company} size="sm" />
+          <div className="min-w-0 flex-1">
+            {listed ? (
+              <button type="button" onClick={onOpen} className="text-left text-sm font-semibold break-words text-ink hover:underline">
+                {it.title}
+              </button>
+            ) : (
+              <p className="text-sm font-semibold break-words text-ink">{it.title}</p>
+            )}
+            <p className="mt-0.5 text-[13px] break-words text-muted">{facts.join(' · ')}</p>
+            {!!it.history?.length && (
+              <ul className="mt-2 space-y-0.5 border-l-2 border-line pl-2 text-xs text-muted">
+                {it.history.slice(-3).map((h) => (
+                  <li key={h.at + h.stage}>
+                    <a href={h.link} target="_blank" rel="noreferrer" className="hover:text-ink hover:underline">
+                      {MAIL_LABEL[h.stage as keyof typeof MAIL_LABEL] ?? h.stage} · {new Date(h.at).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            )}
+            <details className="mt-2 text-[13px]">
+              <summary className="cursor-pointer font-medium text-ink-2 select-none">
+                Next steps{' '}
+                <span className="font-normal text-muted">
+                  {steps.filter((_, i) => it.done?.includes(`${it.stage}:${i}`)).length} of {steps.length}
+                </span>
+              </summary>
+              <ul className="mt-1.5 space-y-1.5">
+                {steps.map((s, i) => {
+                  const done = !!it.done?.includes(`${it.stage}:${i}`)
+                  return (
+                    <li key={s}>
+                      <label className="flex cursor-pointer items-start gap-2 text-ink-2">
+                        <input type="checkbox" checked={done} onChange={() => tracker.update((t) => toggleStep(t, it.id, i))} className="mt-0.5 size-3.5 shrink-0 accent-[#0a0a0a]" />
+                        <span className={done ? 'text-faint line-through' : ''}>{s}</span>
+                      </label>
+                    </li>
+                  )
+                })}
+              </ul>
+            </details>
+          </div>
+        </div>
+        <div className="grid shrink-0 grid-cols-[minmax(0,1fr)_auto_auto] gap-2 lg:w-80">
+          <select aria-label={`Stage for ${it.title}`} value={it.stage} onChange={(e) => onStage(e.target.value as Stage)} className={cx(control, 'min-w-0')}>
+            {STAGES.map((s) => (
+              <option key={s} value={s}>
+                {STAGE_LABEL[s]}
+              </option>
+            ))}
+          </select>
+          <a href={it.apply_url} target="_blank" rel="noreferrer" className="inline-flex h-9 items-center gap-1 rounded-lg border border-line px-3 text-[13px] font-medium text-ink hover:bg-subtle">
+            Posting <ArrowUpRight className="size-3.5" aria-hidden />
           </a>
-          <p className="text-xs text-muted">
-            {it.company}
-            {it.location ? ` · ${it.location}` : ''}
-          </p>
+          <button type="button" onClick={onRemove} aria-label={`Remove ${it.title}`} title="Remove" className="grid size-9 place-items-center rounded-lg text-faint hover:bg-subtle hover:text-ink">
+            <X className="size-4" aria-hidden />
+          </button>
+          <input
+            value={note}
+            onChange={(e) => setText(e.target.value)}
+            onBlur={() => note !== (it.note ?? '') && tracker.update((t) => setNote(t, it.id, note))}
+            placeholder="Note (recruiter, next step…)"
+            aria-label={`Note for ${it.title}`}
+            className={cx(control, 'col-span-3 w-full min-w-0')}
+          />
         </div>
       </div>
-      {applied !== null && <p className="mt-1 text-xs text-muted">Applied {applied === 0 ? 'today' : `${applied} day${applied === 1 ? '' : 's'} ago`}</p>}
-      {!!it.history?.length && (
-        <ul className="mt-1.5 space-y-0.5 border-l-2 border-line pl-2 text-xs text-muted">
-          {it.history.slice(-3).map((h) => (
-            <li key={h.at + h.stage}>
-              <a href={h.link} target="_blank" rel="noreferrer" className="hover:text-ink hover:underline">
-                {MAIL_LABEL[h.stage as keyof typeof MAIL_LABEL] ?? h.stage} · {new Date(h.at).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}
-              </a>
-            </li>
-          ))}
-        </ul>
-      )}
-      <details className="group/steps mt-2 text-xs">
-        <summary className="cursor-pointer font-medium text-ink-2 select-none">
-          Next steps <span className="font-normal text-muted">{steps.filter((_, i) => it.done?.includes(`${it.stage}:${i}`)).length} of {steps.length}</span>
-        </summary>
-        <ul className="mt-1.5 space-y-1.5">
-          {steps.map((s, i) => {
-            const done = !!it.done?.includes(`${it.stage}:${i}`)
-            return (
-              <li key={s}>
-                <label className="flex cursor-pointer items-start gap-2 text-ink-2">
-                  <input type="checkbox" checked={done} onChange={() => tracker.update((t) => toggleStep(t, it.id, i))} className="mt-px size-3.5 shrink-0 accent-[#0a0a0a]" />
-                  <span className={done ? 'text-faint line-through' : ''}>{s}</span>
-                </label>
-              </li>
-            )
-          })}
-        </ul>
-      </details>
-      <div className="mt-2 flex items-center gap-2">
-        <label className="sr-only" htmlFor={`stage-${it.id}`}>
-          Stage for {it.title}
-        </label>
-        <select
-          id={`stage-${it.id}`}
-          value={it.stage}
-          onChange={(e) => tracker.update((t) => move(t, it.id, e.target.value as Stage, new Date()))}
-          className="h-8 flex-1 rounded-md border border-line bg-surface px-2 text-[13px]"
-        >
-          {STAGES.map((s) => (
-            <option key={s} value={s}>
-              {STAGE_LABEL[s]}
-            </option>
-          ))}
-        </select>
-      </div>
-      <input
-        value={note}
-        onChange={(e) => setText(e.target.value)}
-        onBlur={() => note !== (it.note ?? '') && tracker.update((t) => setNote(t, it.id, note))}
-        placeholder="Note (recruiter, next step…)"
-        aria-label={`Note for ${it.title}`}
-        className="mt-2 h-8 w-full rounded-md border border-line bg-surface px-2 text-[13px]"
-      />
     </li>
   )
 }
 
-export function Tracker({ tracker, now }: { tracker: TrackerStore; now: Date }) {
+/** Saved jobs and applications in one list, grouped by stage. */
+export function Tracker({ tracker, now, feed, saved, openJob, initial = 'all' }: PageProps & { initial?: Shown }) {
+  const [shown, setShown] = useState<Shown>(initial)
+  const { posts, remove: removePost } = usePosts()
+  const jobs = useMemo(() => new Map(feed.jobs.map((j) => [j.id, j])), [feed])
   const groups = byStage(tracker.data)
   const total = Object.keys(tracker.data.items).length
   const { sent, week, answered } = progress(tracker.data, now)
   const [msg, setMsg] = useState('')
+  // The bookmark and the Saved stage are the same thing, so they change together.
+  const setStage = (it: Tracked, stage: Stage) => {
+    if (stage === 'saved' && !saved.items.has(it.id)) saved.toggle(it.id)
+    tracker.update((t) => move(t, it.id, stage, new Date()))
+  }
+  const drop = (it: Tracked) => {
+    if ((it.stage !== 'saved' || it.note) && !window.confirm(`Remove "${it.title}" from the tracker? Its note and history go too.`)) return
+    if (saved.items.has(it.id)) saved.toggle(it.id)
+    tracker.update((t) => remove(t, it.id))
+  }
+  const stages = STAGES.filter((s) => (shown === 'all' ? groups[s].length > 0 : s === shown))
   return (
     <div className="space-y-5">
       <PageHeader
         title="Tracker"
-        sub="Saved, applied, screening, interview and offer in one place. Kept in this browser; export it to move to another device."
+        sub="Jobs you saved and jobs you applied to, in one place. Kept in this browser; export it to move to another device."
         actions={
           <div className="flex flex-wrap gap-2">
             <button
@@ -182,21 +215,47 @@ export function Tracker({ tracker, now }: { tracker: TrackerStore; now: Date }) 
         </p>
       )}
       {total ? (
-        <div className="grid gap-3 md:grid-cols-3 xl:grid-cols-6">
-          {STAGES.map((s) => (
-            <Card key={s} className={cx('min-w-0 p-3', TONE[s])}>
-              <h2 className="mb-2 flex items-center justify-between text-sm font-semibold text-ink">
-                {STAGE_LABEL[s]} <span className="text-xs font-medium text-muted tabular-nums">{groups[s].length}</span>
+        <>
+          <div role="group" aria-label="Show stage" className="flex flex-wrap gap-2">
+            {(['all', ...STAGES] as const).map((s) => (
+              <button
+                key={s}
+                type="button"
+                aria-pressed={shown === s}
+                onClick={() => setShown(s)}
+                className={cx(
+                  'inline-flex h-9 items-center gap-1.5 rounded-lg border px-3 text-[13px] font-medium',
+                  shown === s ? 'border-brand bg-brand text-white' : 'border-line bg-surface text-ink-2 hover:bg-subtle',
+                )}
+              >
+                {s === 'all' ? 'All' : STAGE_LABEL[s]}
+                <span className="tabular-nums opacity-60">{s === 'all' ? total : groups[s].length}</span>
+              </button>
+            ))}
+          </div>
+          {stages.map((s) => (
+            <Card key={s} className="overflow-hidden">
+              <h2 className="border-b border-line px-4 py-3 text-sm font-semibold text-ink sm:px-5">
+                {STAGE_LABEL[s]} <span className="font-medium text-muted tabular-nums">{groups[s].length}</span>
               </h2>
-              <ul className="space-y-2">
+              <ul className="divide-y divide-line">
                 {groups[s].map((it) => (
-                  <Item key={it.id} it={it} now={now} tracker={tracker} />
+                  <Item
+                    key={it.id}
+                    it={it}
+                    now={now}
+                    listed={jobs.has(it.id)}
+                    onOpen={() => openJob(jobs.get(it.id)!)}
+                    onStage={(stage) => setStage(it, stage)}
+                    onRemove={() => drop(it)}
+                    tracker={tracker}
+                  />
                 ))}
-                {!groups[s].length && <li className="text-xs text-muted">Nothing here.</li>}
+                {!groups[s].length && <li className="px-5 py-6 text-sm text-muted">Nothing at this stage.</li>}
               </ul>
             </Card>
           ))}
-        </div>
+        </>
       ) : (
         <Card>
           <EmptyState icon={<ListChecks className="size-6" />} title="Nothing tracked yet">
@@ -205,6 +264,14 @@ export function Tracker({ tracker, now }: { tracker: TrackerStore; now: Date }) 
               Browse jobs
             </a>
           </EmptyState>
+        </Card>
+      )}
+      {posts.length > 0 && (
+        <Card className="overflow-hidden">
+          <CardHeader title="Saved hiring posts" sub="Posts you pasted on the Hiring posts page." />
+          <div className="border-t border-line">
+            <PostList posts={posts} onRemove={removePost} />
+          </div>
         </Card>
       )}
     </div>

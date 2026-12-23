@@ -131,7 +131,7 @@ function PasteCard({ feed, saved, onSaved }: Pick<PageProps, 'feed' | 'saved'> &
             </div>
             <div className="flex flex-wrap gap-2">
               <button type="button" onClick={save} disabled={done} className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-ink px-3 text-[13px] font-semibold text-white hover:bg-[#27272a] disabled:opacity-60">
-                {done ? <Check className="size-4" aria-hidden /> : <Bookmark className="size-4" aria-hidden />} {done ? 'Saved' : 'Save to Saved'}
+                {done ? <Check className="size-4" aria-hidden /> : <Bookmark className="size-4" aria-hidden />} {done ? 'Saved' : 'Save'}
               </button>
               {careers && (
                 <a href={careers} target="_blank" rel="noreferrer" className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-line px-3 text-[13px] font-semibold text-ink-2 hover:bg-subtle">
@@ -308,7 +308,7 @@ export function Posts({ feed, saved, profile, now }: PageProps) {
       <PasteCard feed={feed} saved={saved} onSaved={add} />
       {posts.length > 0 && (
         <Card className="overflow-hidden">
-          <CardHeader title="Saved posts" sub="Also listed on the Saved page." />
+          <CardHeader title="Saved posts" sub="Also listed on the Tracker page." />
           <div className="border-t border-line">
             <PostList posts={posts} onRemove={remove} />
           </div>

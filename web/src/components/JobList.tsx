@@ -8,7 +8,7 @@ import { JobRow } from './JobRow'
 const PAGE = 30
 
 /** A list of job rows with "Show more" paging. */
-export function JobList({ jobs, feed, now, saved, hidden, openJob, scored, canHide = true, page = PAGE }: {
+export function JobList({ jobs, feed, now, saved, hidden, openJob, scored, page = PAGE }: {
   jobs: Job[]
   feed: Feed
   now: Date
@@ -16,7 +16,6 @@ export function JobList({ jobs, feed, now, saved, hidden, openJob, scored, canHi
   hidden: HiddenJobs
   openJob: (j: Job) => void
   scored?: Map<string, Scored>
-  canHide?: boolean
   page?: number
 }) {
   const [limit, setLimit] = useState(page)
@@ -31,7 +30,7 @@ export function JobList({ jobs, feed, now, saved, hidden, openJob, scored, canHi
             now={now}
             saved={saved.items.has(j.id)}
             onSave={() => saved.toggle(j.id)}
-            onHide={canHide ? (reason) => hidden.hide(j.id, reason) : undefined}
+            onHide={(reason) => hidden.hide(j.id, reason)}
             onOpen={() => openJob(j)}
             scored={scored?.get(j.id)}
           />
