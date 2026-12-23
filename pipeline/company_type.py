@@ -157,6 +157,7 @@ def is_agency(texts: list[str]) -> bool:
 # "RM Staffing B.V.", "Kendrick Recruitment": the name says it, whatever the posts say.
 AGENCY_NAME = re.compile(
     r"\b(staffing|recruit(ment|ers|ing)|manpower|head\s?hunt(ers?|ing)|talent solutions)\b"
+    r"|\bexecutive search\b"
     r"|\bstaff$",
     re.I,
 )

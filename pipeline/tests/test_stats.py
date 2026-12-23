@@ -52,3 +52,12 @@ def test_stats_count_systems_india_and_early_career():
 def test_india_matches_cities_not_words_inside_others():
     assert stats.in_india(job(1, place="Pune"))
     assert not stats.in_india(job(1, place="Indianapolis, IN"))
+
+
+def test_feed_lines_count_the_site_jobs_by_system():
+    feed = {
+        "jobs": [{"source": "keka"}, {"source": "keka"}, {"source": "kula"}],
+        "companies": {"a.com": {}, "b.com": {}},
+    }
+    text = "\n".join(stats.feed_lines(feed))
+    assert "3 jobs from 2 companies" in text and "By system: keka 2, kula 1" in text
