@@ -316,7 +316,8 @@ def run(
     quick: bool = False,
 ) -> tuple[RunReport, list[Job]]:
     """`always`: board keys checked every run regardless of schedule (the watchlist).
-    `quick`: check only those and the hot boards (about a minute, between full runs).
+    `quick`: check only those, the hot boards and ones never checked before
+    (about a minute, between full runs).
     `region`: which jobs the feed keeps ("india" or "all"); the state keeps every job."""
     started = time.monotonic()
     report = RunReport()
@@ -335,7 +336,7 @@ def run(
             report.skipped_dead += 1
         elif quick:
             just = board and board.last_ok_at and now - board.last_ok_at < QUICK_GAP
-            if key in hot and not just:
+            if (key in hot or not board) and not just:
                 active.append(c)
             else:
                 report.skipped_quiet += 1

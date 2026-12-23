@@ -314,3 +314,11 @@ def test_staffing_agencies_are_not_shown():
     }
     shown = jobs.feed(State(jobs={j.id: j for j in found}), listed, NOW)
     assert [j.company_id for j in shown] == ["acme.com"]
+
+
+def test_a_quick_run_also_checks_a_company_added_since(client, tmp_path):
+    state, feed_file = tmp_path / "state.json.gz", tmp_path / "jobs.json"
+    jobs.run(client, COMPANIES[:1], state, feed_file, NOW)
+    later = NOW + timedelta(minutes=5)
+    report, _ = jobs.run(client, COMPANIES[:2], state, feed_file, later, quick=True)
+    assert sum(report.boards.values()) == 1  # only the new one
