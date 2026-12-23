@@ -430,3 +430,17 @@ def test_posts_saved_before_are_judged_by_their_address(tmp_path):
 
 def test_linkedin_searches_ask_for_the_last_day():
     assert {(q.site, q.days) for q in build(load_config())} == {("linkedin", 1)}
+
+
+def test_an_empty_last_day_search_is_followed_by_the_last_week(tmp_path):
+    ranges = []
+
+    def handler(req: httpx.Request) -> httpx.Response:
+        ranges.append(json.loads(req.content)["time_range"])
+        return httpx.Response(200, json={"results": []})
+
+    config = load_config()
+    client = PoliteClient("JobScoop/test", transport=httpx.MockTransport(hn_api))
+    budget = Budget.load(tmp_path / "none", config["budget"])
+    _, report = run.collect(client, answer(handler), run.Keys(tavily="k"), config, budget, NOW)
+    assert ranges == ["day", "week"] and [s["found"] for s in report.searches] == [0, 0]

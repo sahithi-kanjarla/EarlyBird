@@ -5,7 +5,7 @@ from __future__ import annotations
 import json
 import os
 from collections import Counter
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
@@ -112,6 +112,9 @@ def collect(
         report.status[name] = "budget used up for now"
         while budget.spend(name, now):
             q = queries[budget.next_turn(name, len(queries))]
+            # The last day often has nothing for one wording: then look back a week instead.
+            if report.searches and not report.searches[-1]["found"]:
+                q = replace(q, days=7)
             before = len(out)
             if name == "tavily":
                 ask(name, lambda q=q: sources.tavily(http, keys.tavily, q))
