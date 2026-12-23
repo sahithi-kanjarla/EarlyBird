@@ -3913,6 +3913,16 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-22T05:19:26.441410Z'
+- id: alteonenergy.co
+  name: Alteon
+  website: https://alteonenergy.co/
+  ats: ashby
+  ats_slug: Alteon
+  ats_linked: true
+  sources:
+  - startups
+  - discovered
+  first_seen_at: '2026-12-23T04:24:46.735543Z'
 - id: alternativepayments.io
   name: Alternative Payments
   website: https://alternativepayments.io/
@@ -7914,6 +7924,17 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-22T05:19:26.441410Z'
+- id: atomicwork.com
+  name: Atomicwork
+  website: https://atomicwork.com/
+  careers_url: https://atomicwork.com/company/careers
+  ats: careers_list
+  ats_slug: atomicwork.com/company/careers
+  ats_linked: true
+  sources:
+  - startups
+  - discovered
+  first_seen_at: '2026-12-23T04:24:46.735543Z'
 - id: atominvest.co
   name: Atominvest
   website: https://atominvest.co/
@@ -11277,6 +11298,17 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-22T05:19:26.441410Z'
+- id: biomes.co
+  name: Biomes
+  website: https://biomes.co/
+  careers_url: https://biomes.co/careers
+  ats: careers_list
+  ats_slug: biomes.co/careers
+  ats_linked: true
+  sources:
+  - startups
+  - discovered
+  first_seen_at: '2026-12-23T04:24:46.735543Z'
 - id: biomodal.com
   name: biomodal
   website: https://biomodal.com/
@@ -13520,6 +13552,17 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-21T15:28:31.019412Z'
+- id: brookset.com
+  name: Brookset
+  website: https://brookset.com/
+  careers_url: https://brookset.com/careers
+  ats: careers_list
+  ats_slug: brookset.com/careers
+  ats_linked: true
+  sources:
+  - startups
+  - discovered
+  first_seen_at: '2026-12-23T04:24:46.735543Z'
 - id: brownhavenhomes.com
   name: Brown Haven Homes
   website: https://brownhavenhomes.com/
@@ -15336,6 +15379,16 @@
   - discovered
   - no-website
   first_seen_at: '2026-12-22T14:04:20.700419Z'
+- id: catalyx.space
+  name: Catalyx Space
+  website: https://catalyx.space/
+  ats: zoho_recruit
+  ats_slug: catalyxspace.zohorecruit.in
+  ats_linked: true
+  sources:
+  - startups
+  - discovered
+  first_seen_at: '2026-12-23T04:24:46.735543Z'
 - id: catapultsports.com
   name: Catapult Sports
   website: https://catapultsports.com/
@@ -25425,6 +25478,17 @@
   - yc-hiring
   - discovered
   first_seen_at: '2026-12-23T04:22:27.868148Z'
+- id: e2enetworks.com
+  name: E2E Networks
+  website: https://e2enetworks.com/
+  careers_url: https://e2enetworks.com/careers/jobs/all
+  ats: careers_page
+  ats_slug: e2enetworks.com/careers/jobs/all
+  ats_linked: true
+  sources:
+  - startups
+  - discovered
+  first_seen_at: '2026-12-23T04:24:46.735543Z'
 - id: eagleeng.com
   name: Eagle
   website: https://eagleeng.com/
@@ -36740,6 +36804,17 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-21T15:28:31.019412Z'
+- id: healthifyme.com
+  name: Healthify
+  website: https://healthifyme.com/
+  careers_url: https://healthifyme.com/careers
+  ats: careers_page
+  ats_slug: healthifyme.com/careers
+  ats_linked: true
+  sources:
+  - startups
+  - discovered
+  first_seen_at: '2026-12-23T04:24:46.735543Z'
 - id: healthjoy.com
   name: HealthJoy
   website: https://healthjoy.com/
@@ -37716,6 +37791,17 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-21T15:28:31.019412Z'
+- id: hivel.ai
+  name: Hivel
+  website: https://hivel.ai/
+  careers_url: https://hivel.ai/careers
+  ats: careers_page
+  ats_slug: hivel.ai/careers
+  ats_linked: true
+  sources:
+  - startups
+  - discovered
+  first_seen_at: '2026-12-23T04:24:46.735543Z'
 - id: hivemq.com
   name: HiveMQ
   website: https://hivemq.com/
@@ -40029,6 +40115,16 @@
   location: New York City, NY, USA; San Francisco, CA, USA; Remote
   sources:
   - yc:Winter 2013
+- id: infollion.com
+  name: Infollion
+  website: https://infollion.com/
+  ats: keka
+  ats_slug: infollion
+  ats_linked: true
+  sources:
+  - startups
+  - discovered
+  first_seen_at: '2026-12-23T04:24:46.735543Z'
 - id: infosum.com
   name: InfoSum
   website: https://infosum.com/
@@ -42503,6 +42599,17 @@
   - commoncrawl:CC-MAIN-2026-51
   - discovered
   first_seen_at: '2026-12-22T18:51:38.936090Z'
+- id: kaleidofin.com
+  name: Kaleidofin
+  website: https://kaleidofin.com/
+  careers_url: https://kaleidofin.com/careers
+  ats: careers_list
+  ats_slug: kaleidofin.com/careers
+  ats_linked: true
+  sources:
+  - startups
+  - discovered
+  first_seen_at: '2026-12-23T04:24:46.735543Z'
 - id: kaleo.com
   name: Kaléo
   website: https://kaleo.com/
@@ -44196,6 +44303,17 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-21T15:28:31.019412Z'
+- id: kula.ai
+  name: Kula
+  website: https://kula.ai/
+  careers_url: https://careers.kula.ai/hire
+  ats: careers_page
+  ats_slug: careers.kula.ai/hire
+  ats_linked: true
+  sources:
+  - startups
+  - discovered
+  first_seen_at: '2026-12-23T04:24:46.735543Z'
 - id: kulficollective.com
   name: Kulfi Collective
   website: https://kulficollective.com/
@@ -56577,6 +56695,17 @@
   - commoncrawl:CC-MAIN-2026-51
   - discovered
   first_seen_at: '2026-12-22T05:19:26.441410Z'
+- id: optimizedelectrotech.com
+  name: 'Optimized Electrotech: AI-Driven Surveillance Solutions for Defense and Space'
+  website: https://optimizedelectrotech.com/
+  careers_url: https://optimizedelectrotech.com/company/careers
+  ats: careers_list
+  ats_slug: optimizedelectrotech.com/company/careers
+  ats_linked: true
+  sources:
+  - startups
+  - discovered
+  first_seen_at: '2026-12-23T04:24:46.735543Z'
 - id: options-it.com
   name: Options Technology
   website: https://options-it.com/
@@ -59247,6 +59376,17 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-21T15:28:31.019412Z'
+- id: perit.ai
+  name: Perit.AI
+  website: https://perit.ai/
+  careers_url: https://perit.ai/careers
+  ats: careers_page
+  ats_slug: perit.ai/careers
+  ats_linked: true
+  sources:
+  - startups
+  - discovered
+  first_seen_at: '2026-12-23T04:24:46.735543Z'
 - id: perk.com
   name: Perk
   website: https://perk.com/
@@ -60551,6 +60691,17 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-21T15:28:31.019412Z'
+- id: ploverlabs.ai
+  name: Plover Labs
+  website: https://ploverlabs.ai/
+  careers_url: https://ploverlabs.ai/careers
+  ats: careers_page
+  ats_slug: ploverlabs.ai/careers
+  ats_linked: true
+  sources:
+  - startups
+  - discovered
+  first_seen_at: '2026-12-23T04:24:46.735543Z'
 - id: ploy.ai
   name: Ploy
   website: https://ploy.ai/
@@ -63559,6 +63710,17 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-21T15:28:31.019412Z'
+- id: quippyapp.com
+  name: Quippy
+  website: https://quippyapp.com/
+  careers_url: https://quippyapp.com/careers
+  ats: careers_page
+  ats_slug: quippyapp.com/careers
+  ats_linked: true
+  sources:
+  - startups
+  - discovered
+  first_seen_at: '2026-12-23T04:24:46.735543Z'
 - id: quixquantum.com
   name: QuiX Quantum BV
   website: https://quixquantum.com/
@@ -66482,6 +66644,17 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-21T15:28:31.019412Z'
+- id: rivetdating.com
+  name: Rivet Dating (MeantToBe Inc)
+  website: https://rivetdating.com/
+  careers_url: https://rivetdating.com/careers
+  ats: careers_list
+  ats_slug: rivetdating.com/careers
+  ats_linked: true
+  sources:
+  - startups
+  - discovered
+  first_seen_at: '2026-12-23T04:24:46.735543Z'
 - id: rivia.com
   name: Rivia
   website: https://rivia.com/
@@ -67170,6 +67343,17 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-21T15:28:31.019412Z'
+- id: runable.com
+  name: Runable
+  website: https://runable.com/
+  careers_url: https://runable.com/careers
+  ats: careers_page
+  ats_slug: runable.com/careers
+  ats_linked: true
+  sources:
+  - startups
+  - discovered
+  first_seen_at: '2026-12-23T04:24:46.735543Z'
 - id: runbook.ashby
   name: Runbook
   ats: ashby
@@ -73082,6 +73266,16 @@
   - hn:december-2026
   - discovered
   first_seen_at: '2026-12-22T05:19:26.441410Z'
+- id: spendflo.com
+  name: Spendflo
+  website: https://spendflo.com/
+  ats: zoho_recruit
+  ats_slug: spendflo.zohorecruit.com
+  ats_linked: true
+  sources:
+  - startups
+  - discovered
+  first_seen_at: '2026-12-23T04:24:46.735543Z'
 - id: spherecast.ai
   name: Spherecast
   website: https://spherecast.ai/
@@ -75002,6 +75196,16 @@
   - commoncrawl:CC-MAIN-2026-51
   - discovered
   first_seen_at: '2026-12-22T05:19:26.441410Z'
+- id: superk.in
+  name: SuperK
+  website: https://superk.in/
+  ats: keka
+  ats_slug: superk
+  ats_linked: true
+  sources:
+  - startups
+  - discovered
+  first_seen_at: '2026-12-23T04:24:46.735543Z'
 - id: supermetrics.com
   name: Supermetrics
   website: https://supermetrics.com/
@@ -78136,6 +78340,16 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-22T05:19:26.441410Z'
+- id: theseus.bot
+  name: Theseus Robotics
+  website: https://theseus.bot/
+  ats: gem
+  ats_slug: theseus-bot
+  ats_linked: true
+  sources:
+  - startups
+  - discovered
+  first_seen_at: '2026-12-23T04:24:46.735543Z'
 - id: thesirius.ai
   name: Sirius
   website: https://thesirius.ai/
@@ -79906,6 +80120,16 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-22T05:19:26.441410Z'
+- id: tricog.com
+  name: Tricog
+  website: https://tricog.com/
+  ats: zoho_recruit
+  ats_slug: tricog.zohorecruit.com
+  ats_linked: true
+  sources:
+  - startups
+  - discovered
+  first_seen_at: '2026-12-23T04:24:46.735543Z'
 - id: triedgeinvestments.com
   name: TriEdge Investments
   website: https://triedgeinvestments.com/
@@ -81974,6 +82198,17 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-21T15:28:31.019412Z'
+- id: useforward.co
+  name: Forward
+  website: https://useforward.co/
+  careers_url: https://useforward.co/careers
+  ats: careers_page
+  ats_slug: useforward.co/careers
+  ats_linked: true
+  sources:
+  - startups
+  - discovered
+  first_seen_at: '2026-12-23T04:24:46.735543Z'
 - id: usekojo.com
   name: Kojo
   website: https://usekojo.com/
@@ -86038,6 +86273,16 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-21T15:28:31.019412Z'
+- id: withhopper.com
+  name: Hopper
+  website: https://withhopper.com/
+  ats: ashby
+  ats_slug: hopper-inference
+  ats_linked: true
+  sources:
+  - startups
+  - discovered
+  first_seen_at: '2026-12-23T04:24:46.735543Z'
 - id: within.ai
   name: Within
   website: http://within.ai/
