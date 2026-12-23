@@ -5,6 +5,8 @@ On **Startups → Companies hiring** (and beside each unknown company in From yo
 1. The site looks the company up in our list. If we check it already, it says so.
 2. Otherwise the link is saved to your watchlist, in your browser, and a button opens a **filled-in GitHub request**. Press **Create** there. This needs a free GitHub account, and the request is public: it holds only the link and the name.
 3. A workflow checks the link and answers on the request within a few minutes: added, already there, or not added and why. A company you add yourself goes on the list at once, and its jobs show up with the next hourly check.
+   If its website links a job board under a different name, the answer says so, and you can check
+   that it is theirs.
 4. A request from anyone else is checked and answered too, but nothing is added until you comment `/add` on it.
 
 ## How the workflow stays safe

@@ -696,8 +696,14 @@ class CheckResult:
 
 
 def check_lead(
-    client: PoliteClient, lead: Lead, now: datetime, guesses: GuessCache | None = None
+    client: PoliteClient,
+    lead: Lead,
+    now: datetime,
+    guesses: GuessCache | None = None,
+    vouched: bool = False,
 ) -> CheckResult:
+    """`vouched`: a person says this is the company, so a board its website links is taken
+    even when the names differ (Ati Motors hires on "atirobotics")."""
     stamp = now.isoformat(timespec="seconds")
     lead.checked_at, lead.tries, lead.note = stamp, lead.tries + 1, None
     ats, slug, linked = lead.ats, lead.slug, False
@@ -735,7 +741,8 @@ def check_lead(
         f"{j.title}\n{j.full_text or j.description or ''}\n{j.apply_url}" for j in res.jobs
     ).lower()
     on_own_site = lead.ats != "site" or ats in OWN_PAGE
-    if not on_own_site and not board_is_theirs(lead, slug, text, len(res.jobs)):
+    theirs = on_own_site or board_is_theirs(lead, slug, text, len(res.jobs))
+    if not theirs and not vouched:
         lead.status, lead.note = "no_proof", f"links {ats}:{slug}, which looks like another's"
         return CheckResult(lead)
     website = lead.website or infer_website(text, lead)

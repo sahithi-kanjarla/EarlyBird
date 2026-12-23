@@ -93,6 +93,24 @@ def test_a_run_started_by_hand_uses_its_inputs():
         assert intake.run_check(c, bad, NOW, []).status == "refused"
 
 
+def test_a_board_under_another_name_is_added_with_a_warning():
+    odd = event("https://zeta.com", name="Zeta Motors")
+
+    def serve(req: httpx.Request) -> httpx.Response:
+        if req.url.host == "zeta.com":
+            return httpx.Response(200, text='<a href="https://jobs.ashbyhq.com/acme">Jobs</a>')
+        if req.url.host == "api.ashbyhq.com":
+            return httpx.Response(200, json={"jobs": [JOB]})
+        return httpx.Response(404)
+
+    with PoliteClient("t", transport=httpx.MockTransport(serve), sleep=lambda s: None) as c:
+        result = intake.run_check(c, odd, NOW, [])
+        assert result.status == "added" and result.company["id"] == "zeta.com"
+        assert "named **acme**" in result.message and "check that it is theirs" in result.message
+        odd["issue"]["author_association"] = "NONE"  # a stranger's word is not enough
+        assert intake.run_check(c, odd, NOW, []).status == "needs_owner"
+
+
 def test_known_companies_and_pages_without_jobs():
     acme = Company(id="acme.com", name="Acme", ats="ashby", ats_slug="acme")
     with client() as c:
