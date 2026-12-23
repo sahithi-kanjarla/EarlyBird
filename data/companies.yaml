@@ -4274,6 +4274,15 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-22T05:19:26.441410Z'
+- id: amdocs.com
+  name: Amdocs
+  website: https://amdocs.com/
+  ats: eightfold
+  ats_slug: jobs.amdocs.com
+  ats_linked: true
+  sources:
+  - by hand
+  first_seen_at: '2026-12-23T12:11:35Z'
 - id: ameelio.com
   name: Ameelio
   website: https://ameelio.com/
@@ -5836,6 +5845,15 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-21T15:28:31.019412Z'
+- id: appliedmaterials.com
+  name: Applied Materials
+  website: https://appliedmaterials.com/
+  ats: eightfold
+  ats_slug: careers.appliedmaterials.com
+  ats_linked: true
+  sources:
+  - by hand
+  first_seen_at: '2026-12-23T12:11:35Z'
 - id: appliedmechanicalgroup.com
   name: Applied Mechanical Group
   website: https://appliedmechanicalgroup.com/
@@ -7508,6 +7526,14 @@
   location: San Francisco, CA, USA
   sources:
   - yc:Winter 2016
+- id: astrazeneca.com
+  name: AstraZeneca
+  website: https://astrazeneca.com/
+  ats: eightfold
+  ats_slug: astrazeneca.eightfold.ai
+  sources:
+  - by hand
+  first_seen_at: '2026-12-23T12:11:35Z'
 - id: astrekinnovations.com
   name: Astrek Innovations
   website: https://astrekinnovations.com/
@@ -25700,6 +25726,14 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-21T15:28:31.019412Z'
+- id: eaton.com
+  name: Eaton
+  website: https://eaton.com/
+  ats: eightfold
+  ats_slug: eaton.eightfold.ai
+  sources:
+  - by hand
+  first_seen_at: '2026-12-23T12:11:35Z'
 - id: eatvow.com
   name: Vow
   website: https://eatvow.com/
@@ -34042,6 +34076,14 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-22T05:19:26.441410Z'
+- id: globalfoundries.com
+  name: GlobalFoundries
+  website: https://globalfoundries.com/
+  ats: eightfold
+  ats_slug: globalfoundries.eightfold.ai
+  sources:
+  - by hand
+  first_seen_at: '2026-12-23T12:11:35Z'
 - id: globality.com
   name: Globality, Inc.
   website: https://globality.com/
@@ -44612,6 +44654,15 @@
   location: San Francisco, CA, USA
   sources:
   - yc:Fall 2024
+- id: lamresearch.com
+  name: Lam Research
+  website: https://lamresearch.com/
+  ats: eightfold
+  ats_slug: careers.lamresearch.com
+  ats_linked: true
+  sources:
+  - by hand
+  first_seen_at: '2026-12-23T12:11:35Z'
 - id: lancastersearch.com
   name: LancasterSearch
   website: https://lancastersearch.com/
@@ -47221,6 +47272,14 @@
   - commoncrawl:CC-MAIN-2026-51
   - discovered
   first_seen_at: '2026-12-22T18:51:38.936090Z'
+- id: lumen.com
+  name: Lumen
+  website: https://lumen.com/
+  ats: eightfold
+  ats_slug: lumen.eightfold.ai
+  sources:
+  - by hand
+  first_seen_at: '2026-12-23T12:11:35Z'
 - id: lumilens.com
   name: Lumilens
   website: https://lumilens.com/
@@ -56885,6 +56944,14 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-22T05:19:26.441410Z'
+- id: oracle.com
+  name: Oracle
+  website: https://oracle.com/
+  ats: oracle
+  ats_slug: eeho.fa.us2.oraclecloud.com/CX_45001
+  sources:
+  - by hand
+  first_seen_at: '2026-12-23T12:11:35Z'
 - id: orangetwist.com
   name: OrangeTwist
   website: https://orangetwist.com/
@@ -81488,6 +81555,14 @@
   - commoncrawl:CC-MAIN-2026-51
   - discovered
   first_seen_at: '2026-12-22T18:51:38.936090Z'
+- id: ukg.com
+  name: UKG
+  website: https://ukg.com/
+  ats: eightfold
+  ats_slug: ukg.eightfold.ai
+  sources:
+  - by hand
+  first_seen_at: '2026-12-23T12:11:35Z'
 - id: ultahost.keka
   name: Ultahost
   ats: keka
@@ -84477,6 +84552,15 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-21T15:28:31.019412Z'
+- id: vodafone.com
+  name: Vodafone
+  website: https://vodafone.com/
+  ats: eightfold
+  ats_slug: jobs.vodafone.com
+  ats_linked: true
+  sources:
+  - by hand
+  first_seen_at: '2026-12-23T12:11:35Z'
 - id: voize.ai
   name: voize
   website: https://voize.ai/

@@ -1,4 +1,4 @@
-# ATS notes: Greenhouse, Lever, Ashby, Keka, Workable, Recruitee, Freshteam, Zoho Recruit
+# ATS notes: the hiring systems we read, and the ones we do not
 
 Checked live on 2026-12-21 against 18 company slugs (16 live boards, about 2,800 jobs).
 Trimmed real responses live in `pipeline/tests/fixtures/` and are checked by
@@ -97,6 +97,8 @@ Checked live 2026-12-21 (scimplify, bondada, dashtech, nhpl, perceptyne).
   (`minimum`, `maximum`, `currency`; zeros mean not shown), `salaryRangeFormat`,
   `publishedOn` (ISO, UTC, 1-7 fraction digits), `publishedSinceDays`, `skillNames`.
 - Job page: `/careers/jobdetails/<id>`.
+- Tenants: Common Crawl's newest crawl shows about 200; the 14 before it add about 550 more. Any
+  page of a `<slug>.keka.com` host counts as a lead, and the board itself decides.
 - Unknown slug: 302 to `/careers/Content/TenantNotFound.html` ("Invalid Tenant", 200).
 - No ETag. A big board is about 1 MB, so the 12-hour schedule matters.
 
@@ -160,8 +162,78 @@ the careers host; the company's id is the `domain` parameter.
   `workLocationOption`, `positionUrl`.
 - `GET https://<host>/api/pcsx/position_details?position_id=<id>&domain=<company>`: the text, in
   `data.jobDescription`. Asked once, only for new software, data and AI jobs.
+- Added 2026-12-23 after a live answer with India jobs: Lam Research, Applied Materials, Vodafone,
+  Amdocs, Eaton, GlobalFoundries, UKG, Lumen, AstraZeneca. "PCSX is not enabled" (403): NetApp, Bayer,
+  Amgen, BCG, Albemarle. No India jobs: Ford, John Deere, Trimble, Starbucks. STMicroelectronics
+  ignores the place filter and gave only France.
 - robots.txt closes the site but says `Allow: /api/pcsx`. Netflix and HSBC use an older API that
   is not allowed there, so they are not read. We read the last 30 days, 40 pages at most.
+
+## Kula
+
+Checked live 2026-12-23 (cashfree: 44 jobs, clevertap: 31, sarvam-ai: none). Used by Indian
+startups (Acko, Plum, inFeedo, Avoma and others appear in Common Crawl).
+
+- `GET https://careers.kula.ai/<slug>` is one page of about 0.5 MB with every open job. The data
+  sits in `self.__next_f.push([1,"..."])` scripts: join their strings, then read each
+  `{"id":...,"account_id":...,"title":...}` object.
+- Fields: `id`, `title`, `launch_at` (publish date, ISO UTC), `listed`, `on_career_page`, and in
+  `ats_job`: `job_description` (HTML), `workplace` (`office`), `employment_type` (`full_time`,
+  `internship`), `ats_department.name`, `offices[].location` ("Bengaluru, Karnataka, India").
+- Long descriptions are rows of their own, `1f:T18da,<text>`, where `18da` is the length in bytes
+  (hex), and the job says `"$1f"`.
+- Job page: `/<slug>/<id>-<title-slug>` (it also has JSON-LD). Unknown slug: 404.
+- robots.txt allows the pages and disallows `/api/`, so the API is not used.
+
+## Oracle Recruiting
+
+Checked live 2026-12-23 on Oracle's own site (447 jobs in India). The slug is host and site number:
+`eeho.fa.us2.oraclecloud.com/CX_45001`, as in the link
+`https://<host>/hcmUI/CandidateExperience/en/sites/<site>/...`.
+
+- List: `GET /hcmRestApi/resources/latest/recruitingCEJobRequisitions?onlyData=true&expand=requisitionList.secondaryLocations&finder=findReqs;siteNumber=<site>,limit=100,offset=N,sortBy=POSTING_DATES_DESC,location=India`.
+  `items[0].requisitionList[]`: `Id`, `Title`, `PostedDate` (a day), `PrimaryLocation`,
+  `PrimaryLocationCountry` ("IN"), `secondaryLocations[]` (`Name`, `CountryCode`).
+- Text: `recruitingCEJobRequisitionDetails?...&finder=ById;Id="<id>",siteNumber=<site>`:
+  `ExternalDescriptionStr`, `ExternalResponsibilitiesStr`, `ExternalQualificationsStr`. One request
+  per job, so only for new software, data and AI jobs. The first fetch of Oracle took 74 s.
+- No robots.txt (404). JPMorgan's site refused us earlier and is not read.
+
+## Teamtailor
+
+Checked live 2026-12-23 (career: 13 jobs, sullyai: 2).
+
+- `GET https://<slug>.teamtailor.com/jobs.rss?per_page=200`: `title`, `description` (HTML),
+  `pubDate` (with time), `link`, `remoteStatus` (`none`, `onsite`, `hybrid`, `fully`),
+  `tt:locations/tt:location` (`tt:city`, `tt:country`), `tt:department`.
+- robots.txt closes `/app/`, `/messages/` and `/jobs/internal/` only. Unknown slug: 404.
+- Mostly Nordic companies; only those with a job open to India are listed.
+
+## Workable's public feed (discovery only)
+
+Checked live 2026-12-23. `GET https://www.workable.com/boards/workable.xml` gives every open
+Workable job: 172,545 jobs, 145 MB packed. It answers 403 "compressed download required" without
+`Accept-Encoding: gzip` (our client always sends it), which is why a HEAD looked empty.
+
+- 4,124 jobs were in India, 1,226 of them from the last 30 days, at 194 companies.
+- Each job has the company's name and website but not its board slug. A job link
+  (`apply.workable.com/j/<code>`) redirects to `/<slug>/j/<code>`.
+- `discover --source workable` reads it once a day and makes a lead of each company with an India
+  job from the last 45 days. The jobs themselves still come from the company's own board. So one
+  request finds what thousands of throttled slug checks could not.
+
+## Checked on 2026-12-23 and not used
+
+| System | What happened |
+|---|---|
+| TurboHire (Flipkart, Ola, Tata Motors) | robots.txt: `Disallow: /` for everyone but Googlebot |
+| RippleHire (Mphasis, Tata Steel, CitiusTech) | robots.txt redirects to a login, so we cannot tell what is allowed; the careers page redirects to an address with a token |
+| JOIN (join.com) | the jobs sitemap is a Cloudflare block page, and its customers are small European firms |
+| iCIMS | the India portals seen in Common Crawl (Aon, Principal, Hexagon, Paychex) could not be reached from the machine used, so nothing is known yet |
+| BambooHR | `/careers/list` answers and robots.txt allows it, but the one board tried had no jobs, so its fields are unchecked, and few of its 3,167 companies in Common Crawl look Indian |
+| PyjamaHR | robots.txt allows `jobs.pyjamahr.com`, but it has no company list and Common Crawl refused more requests that day |
+| Zwayam, SpringRecruit | no company pages in the newest Common Crawl |
+| Darwinbox | bot check, see above |
 
 ## Rippling and Dover (skipped)
 
@@ -173,7 +245,7 @@ which its robots.txt disallows.
 
 From the check of 405 startup websites on 2026-12-22 and 2026-12-23: Keka (4), Zoho Recruit
 (3), Darwinbox (3), Kula (1), TurboHire (1), Rippling (1), Gem (1). Keka and Zoho are read.
-Darwinbox sits behind a bot check. Kula and TurboHire were too rare to add now.
+Darwinbox sits behind a bot check. Kula is read since 2026-12-23.
 
 ## Plain job lists (careers pages without job data)
 
