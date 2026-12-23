@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width" />
+    <title>Your details | JobScoop Apply Helper</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body class="settings">
+    <main>
+      <h1><img src="icon48.png" alt="" /> Your details</h1>
+      <p>The helper fills forms with exactly what you write here. Leave a box empty and it leaves that question to you. Everything stays in this browser.</p>
+      <p id="status" role="status"></p>
+
+      <section>
+        <h2>Start from your JobScoop profile</h2>
+        <p>Choose your <b>profile.yaml</b>. It fills the empty boxes below and does not change what you wrote.</p>
+        <input id="profile" type="file" accept=".yaml,.yml" aria-label="Profile file" />
+      </section>
+
+      <section>
+        <h2>Resume</h2>
+        <p id="resume-now"></p>
+        <input id="resume" type="file" accept=".pdf,.doc,.docx" aria-label="Resume file" />
+      </section>
+
+      <form id="details"></form>
+
+      <section>
+        <h2>Saved answers</h2>
+        <p>When you answer a new question on a form, the side panel offers to save it. Saved answers are always marked “please check”.</p>
+        <ul id="answers"></ul>
+      </section>
+
+      <section>
+        <h2>Your data</h2>
+        <div class="row">
+          <button id="export" type="button">Download a copy</button>
+          <button id="delete" type="button" class="danger">Delete everything</button>
+        </div>
+      </section>
+    </main>
+    <script type="module" src="settings.js"></script>
+  </body>
+</html>

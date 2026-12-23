@@ -1,0 +1,27 @@
+{
+  "name": "jobscoop-apply-helper",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "build": "tsc --noEmit && node scripts/build.mjs",
+    "lint": "oxlint src tests scripts",
+    "test": "vitest run",
+    "test:browser": "node scripts/build.mjs && node scripts/browser-test.mjs",
+    "test:live": "node scripts/build.mjs && node scripts/live-test.mjs"
+  },
+  "devDependencies": {
+    "@types/chrome": "^0.3.10",
+    "@types/jsdom": "^30.0.0",
+    "@types/node": "^26.6.12",
+    "esbuild": "^0.28.2",
+    "jsdom": "^29.1.1",
+    "oxlint": "^1.99.0",
+    "playwright": "^1.64.1",
+    "typescript": "~7.1.2",
+    "vitest": "^5.1.2"
+  },
+  "dependencies": {
+    "yaml": "^2.9.1"
+  }
+}

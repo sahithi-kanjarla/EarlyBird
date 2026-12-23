@@ -1,0 +1,370 @@
+<!doctype html>
+<!-- Lever. Trimmed from a live form, 2026-12-24. -->
+<html><body>
+<form id="application-form" enctype="multipart/form-data" method="POST">
+<div class="section page-centered application-form">
+<h4>Submit your application</h4>
+<ul>
+<li class="application-question awli-application-row">
+<div class="application-label">LinkedIn profile</div>
+<div class="application-field">
+<div class="awli-button-container">
+<button type="button" class="template-btn-utility awli-button awli-v3 state-loading">
+<div class="loading">
+<span class="ml2">Loading...</span>
+</div>
+<div class="ready">
+<span class="ml2">Apply with LinkedIn</span>
+</div>
+<div class="completed">
+<span class="ml2">Profile added</span>
+</div>
+</button>
+<p class="awli-disclaimer font-size-small">Authorize sharing of selected<br>LinkedIn profile details to<br>auto-complete this form. <a class="learn-more-link bold text-decoration-none" target="_blank">Learn more</a>
+</p>
+<span class="IN-widget" data-lnkd-debug="&lt;script type=&quot;IN/AwliWidget+init&quot; data-api-key=&quot;77r0efhus50w71&quot; data-integration-context=&quot;urn:li:organization:5022712&quot; data-company-job-code=&quot;bf650bfa-58d1-42f2-b7b6-256edbd9e295&quot; data-mode=&quot;BUTTON_DATA&quot; data-color=&quot;blue&quot; data-size=&quot;large&quot; data-allow-sign-in=&quot;true&quot; data-callback-method=&quot;_awliReceiveData&quot;&gt;&lt;/script&gt;" style="display: inline-block; line-height: 1; vertical-align: bottom; padding: 0px; margin: 0px; text-indent: 0px;">
+</span>
+<div class="iframe-mask button-mask">
+</div>
+</div>
+</div>
+</li>
+<li class="application-question resume">
+<label>
+<div class="application-label">Resume/CV <span class="required">✱</span>
+</div>
+<div class="application-field">
+<a class="postings-btn template-btn-utility visible-resume-upload">
+<span class="filename">
+</span>
+<span class="default-label">ATTACH RESUME/CV</span>
+<input class="application-file-input invisible-resume-upload" data-qa="input-resume" id="resume-upload-input" name="resume" tabindex="-1" type="file">
+</a>
+<span class="resume-upload-failure">
+<div class="resume-upload-label">Couldn't auto-read resume.</div>
+</span>
+<span class="resume-upload-working">
+<div class="loading-indicator">
+</div>
+<div class="resume-upload-label">Analyzing resume...</div>
+</span>
+<span class="resume-upload-success">
+<div class="loading-indicator completed">
+</div>
+<div class="resume-upload-label">Success!</div>
+</span>
+</div>
+</label>
+<span class="resume-upload-oversize">
+<p class="error-message">File exceeds the maximum upload size of <b>100MB</b>. Please try a smaller size.</p>
+</span>
+</li>
+<li class="application-question">
+<label>
+<div class="application-label">Full name<span class="required">✱</span>
+</div>
+<div class="application-field">
+<input type="text" data-qa="name-input" name="name" required="">
+</div>
+</label>
+</li>
+<li class="application-question">
+<label>
+<div class="application-label">Email<span class="required">✱</span>
+</div>
+<div class="application-field">
+<input name="email" data-qa="email-input" type="email" pattern="[a-zA-Z0-9.#$%&amp;'*+\/=?^_`{|}~][a-zA-Z0-9.!#$%&amp;'*+\/=?^_`{|}~-]*@[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?(?:\.[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)*" required="">
+</div>
+</label>
+</li>
+<li class="application-question">
+<label>
+<div class="application-label">Phone <span class="required">✱</span>
+</div>
+<div class="application-field">
+<input type="text" data-qa="phone-input" name="phone" required="">
+</div>
+</label>
+</li>
+<li class="application-question" data-qa="structured-contact-location-question">
+<label>
+<div class="application-label">Current location <span class="required" data-qa="SCL-question-required-asterisk">✱</span>
+</div>
+<div class="application-field">
+<input class="location-input" data-qa="location-input" id="location-input" type="text" maxlength="100" name="location" required="">
+<input id="selected-location" type="hidden" name="selectedLocation" value="">
+<div class="momentum-body flex flex-column items-start width-full height-auto bg-gray-800 text-gray-200 rounded dropdown-container">
+<div class="dropdown-results width-full cursor-pointer">
+</div>
+<div class="dropdown-no-results width-full break-word py1 px2 pointer-events-none">No location found. Try entering a different location</div>
+<div class="dropdown-loading-results width-full break-word height-full py1 px2 pointer-events-none">
+<div class="theme-inverse items-center">
+<span>Loading</span>
+</div>
+</div>
+</div>
+</div>
+</label>
+</li>
+<li class="application-question">
+<label>
+<div class="application-label">Current company <span class="required">✱</span>
+</div>
+<div class="application-field">
+<input type="text" data-qa="org-input" name="org" required="">
+</div>
+</label>
+</li>
+</ul>
+</div>
+<div class="section page-centered application-form">
+<h4>Links</h4>
+<ul>
+<li class="application-question">
+<label>
+<div class="application-label">LinkedIn URL</div>
+<div class="application-field">
+<input type="text" name="urls[LinkedIn]">
+</div>
+</label>
+</li>
+<li class="application-question">
+<label>
+<div class="application-label">Twitter URL</div>
+<div class="application-field">
+<input type="text" name="urls[Twitter]">
+</div>
+</label>
+</li>
+<li class="application-question">
+<label>
+<div class="application-label">GitHub URL</div>
+<div class="application-field">
+<input type="text" name="urls[GitHub]">
+</div>
+</label>
+</li>
+<li class="application-question">
+<label>
+<div class="application-label">Portfolio URL</div>
+<div class="application-field">
+<input type="text" name="urls[Portfolio]">
+</div>
+</label>
+</li>
+<li class="application-question">
+<label>
+<div class="application-label">Other website</div>
+<div class="application-field">
+<input type="text" name="urls[Other]">
+</div>
+</label>
+</li>
+</ul>
+</div>
+<div class="section page-centered application-form" data-qa="additional-cards">
+<h4 data-qa="card-name">Amber Piscatelli</h4>
+<input type="hidden" value="" name="cards[000e9c37-eafb-4cb8-b3d0-fe4027e1325b][baseTemplate]">
+<ul>
+<li class="application-question custom-question">
+<div>
+<div class="application-label full-width textarea">
+<div class="text">Will you now or in the future require sponsorship for employment visa status (e.g., H-1B or other employment-based visa sponsorship) to work legally in the United States?<span class="required">✱</span>
+</div>
+</div>
+<div class="application-field full-width required-field">
+<textarea class="card-field-input" name="cards[000e9c37-eafb-4cb8-b3d0-fe4027e1325b][field0]" required="required">
+</textarea>
+</div>
+</div>
+</li>
+</ul>
+</div>
+<div class="section page-centered application-form">
+<hr>
+<h4>Demographic Survey</h4>
+<div class="application-question">
+<label>
+<div class="application-label">What is your location?</div>
+<div class="application-field">
+<div class="application-dropdown">
+<select class="candidate-location" data-qa="candidate-location-select">
+<option value="">Select...</option>
+<option value="AF">Afghanistan</option>
+<option value="AL">Albania</option>
+<option value="DZ">Algeria</option>
+<option value="IO">British Indian Ocean Territory</option>
+<option value="IN">India</option>
+<option value="GB">United Kingdom</option>
+<option value="US">United States</option>
+<option value="UM">United States Minor Outlying Islands</option>
+</select>
+</div>
+</div>
+</label>
+</div>
+</div>
+<input type="hidden" id="multi-targeted-surveys-enabled" value="">
+<div class="section page-centered application-form hidden">
+<hr>
+<h4 data-qa="card-name">Demographic Survey for Brillio</h4>
+<p>We invite you to complete this optional survey to help us evaluate our diversity and inclusion efforts. Submission of the information on this form is strictly voluntary and refusal to provide it will not subject you to any adverse treatment or affect your job application. Information obtained will be kept separate from your name or job application. This information will be kept secure and confidential and will be used solely to evaluate our diversity and inclusion efforts.</p>
+<input type="hidden" data-name="surveysResponses[cefbedfa-78e7-45f9-b30d-ee3ff9aa7386][baseTemplate]" name="surveysResponses[cefbedfa-78e7-45f9-b30d-ee3ff9aa7386][baseTemplate]" value="">
+<input type="hidden" value="" data-name="surveysResponses[cefbedfa-78e7-45f9-b30d-ee3ff9aa7386][surveyId]" name="surveysResponses[cefbedfa-78e7-45f9-b30d-ee3ff9aa7386][surveyId]">
+<input type="hidden" value="" data-name="surveysResponses[cefbedfa-78e7-45f9-b30d-ee3ff9aa7386][candidateSelectedLocation]" name="surveysResponses[cefbedfa-78e7-45f9-b30d-ee3ff9aa7386][candidateSelectedLocation]">
+<ul>
+<li class="application-question">
+<div class="application-label full-width multiple-choice">
+<div class="text">What is your age range?</div>
+</div>
+<div class="application-field full-width">
+<ul data-qa="multiple-choice">
+<li>
+<label>
+<input type="radio" name="surveysResponses[cefbedfa-78e7-45f9-b30d-ee3ff9aa7386][responses][field0]" value="17 or younger">
+<span class="application-answer-alternative">17 or younger</span>
+</label>
+</li>
+<li>
+<label>
+<input type="radio" name="surveysResponses[cefbedfa-78e7-45f9-b30d-ee3ff9aa7386][responses][field0]" value="18-20">
+<span class="application-answer-alternative">18-20</span>
+</label>
+</li>
+<li>
+<label>
+<input type="radio" name="surveysResponses[cefbedfa-78e7-45f9-b30d-ee3ff9aa7386][responses][field0]" value="21-29">
+<span class="application-answer-alternative">21-29</span>
+</label>
+</li>
+<li>
+<label>
+<input type="radio" name="surveysResponses[cefbedfa-78e7-45f9-b30d-ee3ff9aa7386][responses][field0]" value="30-39">
+<span class="application-answer-alternative">30-39</span>
+</label>
+</li>
+<li>
+<label>
+<input type="radio" name="surveysResponses[cefbedfa-78e7-45f9-b30d-ee3ff9aa7386][responses][field0]" value="40-49">
+<span class="application-answer-alternative">40-49</span>
+</label>
+</li>
+<li>
+<label>
+<input type="radio" name="surveysResponses[cefbedfa-78e7-45f9-b30d-ee3ff9aa7386][responses][field0]" value="50-59">
+<span class="application-answer-alternative">50-59</span>
+</label>
+</li>
+<li>
+<label>
+<input type="radio" name="surveysResponses[cefbedfa-78e7-45f9-b30d-ee3ff9aa7386][responses][field0]" value="60 or older">
+<span class="application-answer-alternative">60 or older</span>
+</label>
+</li>
+</ul>
+</div>
+</li>
+<li class="application-question">
+<div class="application-label full-width multiple-select">
+<div class="text">I identify my ethnicity as</div>
+<p class="description">Select all that apply</p>
+</div>
+<div class="application-field full-width">
+<ul data-qa="checkboxes">
+<li>
+<label>
+<input type="checkbox" name="surveysResponses[cefbedfa-78e7-45f9-b30d-ee3ff9aa7386][responses][field1]" value="White / Caucasian">
+<span class="application-answer-alternative">White / Caucasian</span>
+</label>
+</li>
+<li>
+<label>
+<input type="checkbox" name="surveysResponses[cefbedfa-78e7-45f9-b30d-ee3ff9aa7386][responses][field1]" value="Hispanic, Latino, or Spanish origin">
+<span class="application-answer-alternative">Hispanic, Latino, or Spanish origin</span>
+</label>
+</li>
+<li>
+<label>
+<input type="checkbox" name="surveysResponses[cefbedfa-78e7-45f9-b30d-ee3ff9aa7386][responses][field1]" value="Black or African American">
+<span class="application-answer-alternative">Black or African American</span>
+</label>
+</li>
+<li>
+<label>
+<input type="checkbox" name="surveysResponses[cefbedfa-78e7-45f9-b30d-ee3ff9aa7386][responses][field1]" value="Asian">
+<span class="application-answer-alternative">Asian</span>
+</label>
+</li>
+<li>
+<label>
+<input type="checkbox" name="surveysResponses[cefbedfa-78e7-45f9-b30d-ee3ff9aa7386][responses][field1]" value="Native Hawaiian or other Pacific Islander">
+<span class="application-answer-alternative">Native Hawaiian or other Pacific Islander</span>
+</label>
+</li>
+<li>
+<label>
+<input type="checkbox" name="surveysResponses[cefbedfa-78e7-45f9-b30d-ee3ff9aa7386][responses][field1]" value="Indigenous Peoples, First Nations, Native American, or Alaska Native">
+<span class="application-answer-alternative">Indigenous Peoples, First Nations, Native American, or Alaska Native</span>
+</label>
+</li>
+<li>
+<label>
+<input type="checkbox" name="surveysResponses[cefbedfa-78e7-45f9-b30d-ee3ff9aa7386][responses][field1]" value="Middle Eastern or North African">
+<span class="application-answer-alternative">Middle Eastern or North African</span>
+</label>
+</li>
+<li>
+<label>
+<input type="checkbox" name="surveysResponses[cefbedfa-78e7-45f9-b30d-ee3ff9aa7386][responses][field1]" value="Some other race, ethnicity, or origin">
+<span class="application-answer-alternative">Some other race, ethnicity, or origin</span>
+</label>
+</li>
+</ul>
+</div>
+</li>
+<li class="application-question">
+<div class="application-label full-width multiple-choice">
+<div class="text">What gender do you identify as?</div>
+</div>
+<div class="application-field full-width">
+<ul data-qa="multiple-choice">
+<li>
+<label>
+<input type="radio" name="surveysResponses[cefbedfa-78e7-45f9-b30d-ee3ff9aa7386][responses][field2]" value="Female">
+<span class="application-answer-alternative">Female</span>
+</label>
+</li>
+<li>
+<label>
+<input type="radio" name="surveysResponses[cefbedfa-78e7-45f9-b30d-ee3ff9aa7386][responses][field2]" value="Male">
+<span class="application-answer-alternative">Male</span>
+</label>
+</li>
+<li>
+<label>
+<input type="radio" name="surveysResponses[cefbedfa-78e7-45f9-b30d-ee3ff9aa7386][responses][field2]" value="Non-binary">
+<span class="application-answer-alternative">Non-binary</span>
+</label>
+</li>
+</ul>
+</div>
+</li>
+</ul>
+</div>
+<input type="hidden" name="accountId" value="">
+<input type="hidden" name="linkedInData" value="">
+<input type="hidden" name="origin" value="">
+<input type="hidden" name="referer" value="">
+<input type="hidden" name="timezone" id="applicant-timezone" value="">
+<input type="hidden" name="socialReferralKey" value="">
+<input type="hidden" name="socialSource" value="">
+<input type="hidden" name="resumeStorageId" value="">
+<input id="hcaptchaResponseInput" type="hidden" name="h-captcha-response" value="">
+<button id="hcaptchaSubmitBtn" type="submit" class="hidden">
+</button>
+<input type="hidden" name="source" value="">
+<div class="section page-centered application-form last-section-apply">
+<button id="btn-submit" type="button" class="postings-btn template-btn-submit hex-color" data-qa="btn-submit">Submit application</button>
+</div>
+</form>
+</body></html>

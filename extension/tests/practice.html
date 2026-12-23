@@ -1,0 +1,35 @@
+<!doctype html>
+<!-- A made-up application form with working controls. window.submitted counts submits. -->
+<meta charset="utf-8" />
+<style>
+  body { font: 15px/1.5 system-ui; padding: 24px; } .field { margin: 0 0 16px; max-width: 520px; } label { display: block; font-weight: 600; }
+  input:not([type=radio],[type=checkbox]), textarea, select { width: 100%; padding: 8px; box-sizing: border-box; } [role=option] { padding: 6px; border: 1px solid #ddd; }
+</style>
+<form id="form">
+  <div class="field"><label for="first">First Name *</label><input id="first" required /></div>
+  <div class="field"><label for="last">Last Name *</label><input id="last" required /></div>
+  <div class="field"><label for="email">Email *</label><input id="email" type="email" required /></div>
+  <div class="field"><label for="phone">Phone *</label><input id="phone" type="tel" required /></div>
+  <div class="field"><label for="cv">Resume *</label><input id="cv" type="file" required /></div>
+  <div class="field"><label for="place">Location (City) *</label><input id="place" role="combobox" aria-controls="places" required /><div id="places" role="listbox"></div></div>
+  <div class="field"><label for="year">Graduation year</label><select id="year"><option value="">Select</option><option>2025</option><option>2026</option></select></div>
+  <fieldset class="field"><legend>Are you authorized to work in India? *</legend>
+    <label><input type="radio" name="india" value="1" /> Yes</label><label><input type="radio" name="india" value="0" /> No</label></fieldset>
+  <fieldset class="field"><legend>Will you need sponsorship to work in the United States?</legend>
+    <label><input type="radio" name="us" value="1" /> Yes</label><label><input type="radio" name="us" value="0" /> No</label></fieldset>
+  <div class="field"><label for="why">Why us? *</label><textarea id="why" required></textarea></div>
+  <div class="field"><label><input type="checkbox" id="agree" required /> I agree to the privacy policy *</label></div>
+  <div style="position: absolute; left: -9999px"><label for="trap">Website</label><input id="trap" /></div>
+  <button>Submit application</button>
+</form>
+<script>
+  window.submitted = 0
+  document.getElementById('form').addEventListener('submit', (e) => { e.preventDefault(); window.submitted++ })
+  const place = document.getElementById('place'), list = document.getElementById('places')
+  place.addEventListener('input', () => setTimeout(() => {
+    list.replaceChildren(...(place.value ? ['Hyderabad, Sindh, Pakistan', 'Hyderabad, Telangana, India'] : []).map((t) => {
+      const o = document.createElement('div'); o.setAttribute('role', 'option'); o.textContent = t
+      o.addEventListener('click', () => { place.value = t; list.replaceChildren() }); return o
+    }))
+  }, 300))
+</script>
