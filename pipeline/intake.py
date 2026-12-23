@@ -26,7 +26,7 @@ import httpx
 from pydantic import ValidationError
 
 from pipeline.companies import load_companies, save_companies
-from pipeline.discover import Lead, _ignored, check_lead, registrable
+from pipeline.discover import Lead, _ignored, check_lead, registrable, related
 from pipeline.http import PoliteClient
 from pipeline.links import board_from_url
 from pipeline.models import Company
@@ -44,7 +44,7 @@ WHY = {
     "agency": "most of its posts are for other companies, so it looks like a staffing agency",
     "no_website": "we could not tell which company's website the board belongs to. "
     "Send the company's own website instead",
-    "no_proof": "the job board it links does not look like its own",
+    "no_proof": "the job board and the website do not belong together",
 }
 
 
@@ -139,7 +139,7 @@ def check(client: PoliteClient, link: str, name: str | None, now: datetime, know
         lead = Lead(board[0], board[1], name=name, sources=["user"])
     else:
         lead = Lead("site", domain, name=name, website=link, sources=["user"])
-    result = check_lead(client, lead, now)
+    result = check_lead(client, lead, now, vouched=True)
     company = result.company
     if company is None:
         why = WHY.get(lead.status) or (
@@ -150,10 +150,16 @@ def check(client: PoliteClient, link: str, name: str | None, now: datetime, know
     if old or company.id in {c.id for c in known}:
         return Result("known", f"We already check **{plain((old or company).name)}**.")
     row = company.model_dump(mode="json", exclude_defaults=True, exclude_none=True)
+    odd = ""
+    if not company.ats.startswith("careers") and not related(lead, f"{company.ats_slug}.com"):
+        odd = (
+            f" Its website links a board named **{plain(company.ats_slug or '')}**, which is not "
+            "the company's name, so check that it is theirs."
+        )
     return Result(
         "added",
         f"Found **{plain(company.name)}**: {len(result.jobs)} open jobs on "
-        f"{'its own careers page' if company.ats.startswith('careers') else company.ats}.",
+        f"{'its own careers page' if company.ats.startswith('careers') else company.ats}.{odd}",
         row,
         [plain(j.title) for j in result.jobs[:5]],
     )
