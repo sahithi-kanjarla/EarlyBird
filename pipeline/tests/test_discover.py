@@ -150,6 +150,7 @@ def test_slug_and_domain_helpers():
     keka = "host:/careers"
     assert d._cc_slug("com,keka,acme)/careers/jobdetails/9", "com,keka,", keka) == "acme"
     assert d._cc_slug("com,keka,acme)/hrms", "com,keka,", keka) is None
+    assert d._cc_slug("com,keka,acme)/hrms", "com,keka,", "host:/") == "acme"
     assert d._cc_slug("com,keka,cdn)/careers/x", "com,keka,", keka) is None
     assert d._cc_slug("com,recruitee,bunq)/o/branch-manager", "com,recruitee,", "host:/") == "bunq"
     assert d._cc_slug("com,recruitee,www)/", "com,recruitee,", "host:/") is None
@@ -323,8 +324,32 @@ def test_commoncrawl_finds_freshteam_and_zoho_hosts(monkeypatch):
             return iter(keys.get(prefix, []))
 
     monkeypatch.setattr(d, "CommonCrawl", FakeCC)
-    found = {(x.ats, x.slug) for x in d.commoncrawl_leads(None)}
+    found = {(x.ats, x.slug) for x in d.commoncrawl_leads(None, "CC-TEST")}
     assert found == {("freshteam", "ninjacart"), ("zoho_recruit", "cheq.zohorecruit.in")}
+
+
+def test_older_crawls_are_read_once_and_only_for_indian_systems(monkeypatch):
+    class FakeCC:
+        def __init__(self, client, collection=None):
+            self.collection = collection or "CC-3"
+
+        def keys(self, prefix):
+            if self.collection == "CC-1":
+                raise RuntimeError("HTTP 503")
+            name = self.collection.lower()
+            return iter([f"com,keka,{name})/"] if prefix == "com,keka," else [f"{prefix}{name}/1"])
+
+    class Client:
+        def get(self, url):
+            rows = [{"id": f"CC-{n}"} for n in (3, 2, 1, 0)]
+            return type("R", (), {"json": lambda self: rows})()
+
+    monkeypatch.setattr(d, "CommonCrawl", FakeCC)
+    found = d.commoncrawl_leads(Client(), seen={"CC-0"})
+    assert {x.slug for x in found if x.ats == "keka"} == {"cc-3", "cc-2"}  # 1 failed, 0 was read
+    assert {x.sources[0] for x in found if x.ats == "greenhouse"} == {"commoncrawl:CC-3"}
+    leads = {x.key: x for x in found}
+    assert d.crawls_read(leads) == {"CC-3", "CC-2"}
 
 
 def test_hosted_hiring_systems_are_never_a_company_website():
@@ -357,7 +382,7 @@ def test_board_with_no_website_is_kept_unverified_only_with_india_jobs():
     res = d._board_only(client(), found, "lever", "Acme-Careers", india, NOW)
     c = res.company
     assert (
-        found.status == "added" and "not verified yet" in found.note and "1 in India" in found.note
+        found.status == "added" and "not verified yet" in found.note and "1 for India" in found.note
     )
     assert c.id == "acme-careers.lever" and d.board_only_id("lever", "Acme-Careers") == c.id
     assert c.website is None and not c.ats_linked and "no-website" in c.sources

@@ -213,22 +213,28 @@ def registry_leads(client: PoliteClient) -> list[Lead]:
 CC_INFO = "https://index.commoncrawl.org/collinfo.json"
 CC_BASE = "https://data.commoncrawl.org/cc-index/collections/{id}/indexes/"
 # SURT key prefixes of board pages, and how to read the slug out of a key: from the first
-# path part ("path"), or from the subdomain ("host:<path the page must start with>").
+# path part ("path"), or from the subdomain ("host:<path the page must start with>"). "host:/"
+# takes any page of a company's host, even its login page: `check` asks the board itself.
 CC_PREFIXES: list[tuple[str, str, str]] = [
     ("greenhouse", "io,greenhouse,job-boards)/", "path"),
     ("greenhouse", "io,greenhouse,boards)/", "path"),
     ("greenhouse", "io,greenhouse,eu,job-boards)/", "path"),
     ("ashby", "com,ashbyhq,jobs)/", "path"),
     ("gem", "com,gem,jobs)/", "path"),
-    ("keka", "com,keka,", "host:/careers"),
+    ("keka", "com,keka,", "host:/"),
     ("workable", "com,workable,apply)/", "path"),
     ("recruitee", "com,recruitee,", "host:/"),
-    ("freshteam", "com,freshteam,", "host:/jobs"),
+    ("freshteam", "com,freshteam,", "host:/"),
     # Zoho Recruit's slug is the whole host (the same name can live on .com, .in or .eu)
-    ("zoho_recruit", "com,zohorecruit,", "host:/jobs"),
-    ("zoho_recruit", "in,zohorecruit,", "host:/jobs"),
-    ("zoho_recruit", "eu,zohorecruit,", "host:/jobs"),
+    ("zoho_recruit", "com,zohorecruit,", "host:/"),
+    ("zoho_recruit", "in,zohorecruit,", "host:/"),
+    ("zoho_recruit", "eu,zohorecruit,", "host:/"),
 ]
+# Hiring systems used mostly in India have few pages in any one crawl, so older crawls are
+# read for them too. A crawl never changes, so each is read once (its name is kept as a
+# source on the leads it gave).
+CC_OLDER = 14  # crawls besides the newest, about a year and a half
+CC_OLDER_ATS = ("keka", "zoho_recruit", "freshteam", "recruitee")
 
 
 def _cc_slug(key: str, prefix: str, mode: str) -> str | None:
@@ -316,10 +322,29 @@ class CommonCrawl:
                     yield key
 
 
-def commoncrawl_leads(client: PoliteClient, collection: str | None = None) -> list[Lead]:
-    cc = CommonCrawl(client, collection)
+def commoncrawl_leads(
+    client: PoliteClient, collection: str | None = None, seen: set[str] | None = None
+) -> list[Lead]:
+    """Boards in the newest crawl (or `collection`), then in the older ones not in `seen`
+    (names of crawls read before) for the systems in CC_OLDER_ATS."""
+    out = _crawl_leads(CommonCrawl(client, collection), {ats for ats, _, _ in CC_PREFIXES})
+    if collection:
+        return out
+    for row in client.get(CC_INFO).json()[1 : CC_OLDER + 1]:
+        if row["id"] in (seen or set()):
+            continue
+        try:
+            out += _crawl_leads(CommonCrawl(client, row["id"]), set(CC_OLDER_ATS))
+        except Exception as exc:  # an older crawl is a bonus: keep what the others gave
+            print(f"commoncrawl: {row['id']} skipped ({type(exc).__name__}: {exc})", flush=True)
+    return out
+
+
+def _crawl_leads(cc: CommonCrawl, systems: set[str]) -> list[Lead]:
     found: dict[tuple[str, str], None] = {}
     for ats, prefix, mode in CC_PREFIXES:
+        if ats not in systems:
+            continue
         for key in cc.keys(prefix):
             slug = _cc_slug(key, prefix, mode)
             if slug and ats == "zoho_recruit":
@@ -328,6 +353,17 @@ def commoncrawl_leads(client: PoliteClient, collection: str | None = None) -> li
                 found[(ats, slug)] = None
     tag = f"commoncrawl:{cc.collection}"
     return [Lead(ats=a, slug=s, sources=[tag]) for a, s in found]
+
+
+def crawls_read(leads: dict[str, Lead]) -> set[str]:
+    """Common Crawl collections already read for the systems we read older crawls for."""
+    return {
+        s.removeprefix("commoncrawl:")
+        for lead in leads.values()
+        if lead.ats in CC_OLDER_ATS
+        for s in lead.sources
+        if s.startswith("commoncrawl:")
+    }
 
 
 # ---- source: Hacker News "Who is hiring?" ----------------------------------------------
@@ -793,14 +829,15 @@ def _board_only(
     client: PoliteClient, lead: Lead, ats: str, slug: str, res, now: datetime
 ) -> CheckResult:
     """A board on a hiring system with no website found for it. It is the company's own
-    board, so it is kept, as "not verified yet", but only when it has a job in India:
-    boards nobody here would see are not worth a request every 12 hours."""
-    india = sum(region.in_india(j) for j in res.jobs)
+    board, so it is kept, as "not verified yet", but only when it has a job in India (or
+    remote and open to India): boards nobody here would see are not worth a request every
+    12 hours."""
+    india = sum(region.open_to_india(j) for j in res.jobs)
     if not india:
         lead.status = "no_website"
         return CheckResult(lead)
     lead.status = "added"
-    lead.note = f"no website (not verified yet, {len(res.jobs)} jobs, {india} in India)"
+    lead.note = f"no website (not verified yet, {len(res.jobs)} jobs, {india} for India)"
     company = Company(
         id=board_only_id(ats, slug),
         name=lead.name or res.company_name or board_name(client, ats, slug) or _title(slug),

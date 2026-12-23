@@ -178,7 +178,7 @@ def cmd_discover(args: argparse.Namespace) -> int:
     now = datetime.now(UTC)
     sources = {
         "registry": d.registry_leads,
-        "commoncrawl": d.commoncrawl_leads,
+        "commoncrawl": lambda c: d.commoncrawl_leads(c, seen=d.crawls_read(leads)),
         "hn": d.hn_leads,
         "yc": d.yc_leads,
         "startups": lambda _: d.startup_leads([STARTUPS_FILE, older_path(STARTUPS_FILE)]),
