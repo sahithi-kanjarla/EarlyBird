@@ -232,6 +232,10 @@ Example fields: name, grad year, degree, locations, remote rules (e.g. "US remot
 ### Phase 11: Open-source release
 - README with screenshots, "Fork and run in 10 minutes" guide, `profile.example/`, config docs, CONTRIBUTING (add companies/programs via issue templates), license (MIT unless an AGPL dependency forces otherwise), `THIRD_PARTY.md`.
 
+### Phase 12: Apply Helper (agreed 2026-12-23, may be built before Phase 11)
+- A Chrome extension that fills application forms from the user's profile. The user checks the form and presses Submit, so "no auto-apply" stays. Plan and steps: `docs/apply-helper.md`. One step at a time.
+- **Done when (step 1):** it fills real Greenhouse, Lever and Ashby forms, marks what needs checking, invents nothing and never submits.
+
 ## 12. Non-goals
 - No auto-apply bots. No sending email on the user's behalf without review.
 - No scraping LinkedIn, Naukri, Indeed or any logged-in site.
