@@ -3,7 +3,7 @@ import cases from '../../../pipeline/tests/fixtures/match_cases.json'
 import type { CompanyInfo, Job } from '../types'
 import { competition } from './competition'
 import { features, learnFrom, nudge } from './learn'
-import { matchJob, titleKeys } from './match'
+import { matchJob, nearMiss, titleKeys } from './match'
 import { asList, normalizeProfile, parsePay, parseProfileYaml, profileToYaml } from './profile'
 import { chancesKey, keepMatches, scoreAll, sortJobs } from './rank'
 
@@ -32,6 +32,27 @@ describe('roles', () => {
     expect(titleKeys('Product Manager, AI')).toEqual(['product_manager'])
     expect(titleKeys('Software Engineer, Growth')).not.toContain('gtm')
     expect(titleKeys('Growth Marketing Manager')).toEqual(['gtm'])
+  })
+})
+
+describe('worth a look', () => {
+  const job = (o: object) => asJob({ id: 'a:n:1', company_id: 'x.ai', title: 'Software Engineer', type: 'full_time', locations: ['Hyderabad'], remote: 'onsite', remote_scope: 'unknown', skills: [], ...o })
+  const near = (o: object, type = 'product') => {
+    const c = { name: 'X', type } as CompanyInfo
+    const why = matchJob(job(o), c, profile, NOW).whyNot
+    return why && nearMiss(job(o), c, profile, why)
+  }
+  it('keeps jobs that miss by one small thing', () => {
+    expect(near({ exp_min: 3 })).toMatch(/3 years/)
+    expect(near({ exp_min: 0 }, 'service')).toMatch(/service company/)
+    expect(near({ title: 'DevOps Engineer', exp_min: 1 })).toMatch(/close to yours/)
+  })
+  it('leaves out the rest', () => {
+    expect(near({ exp_min: 4 })).toBeNull()
+    expect(near({ exp_min: 3 }, 'service')).toBeNull()
+    expect(near({ title: 'DevOps Engineer' })).toBeNull() // does not say it takes juniors
+    expect(near({ title: 'Accountant', exp_min: 0 })).toBeNull()
+    expect(near({ title: 'DevOps Engineer', exp_min: 1, type: 'contract' })).toBeNull()
   })
 })
 

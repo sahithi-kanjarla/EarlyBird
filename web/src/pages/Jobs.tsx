@@ -4,9 +4,9 @@ import { FilterPanel } from '../components/FilterPanel'
 import { JobList } from '../components/JobList'
 import { EmptyState, PageHeader } from '../components/Page'
 import { NotForMeList } from '../components/NotForMe'
-import { Card, Kbd, Segmented } from '../components/ui'
+import { Card, CardHeader, Kbd, Segmented } from '../components/ui'
 import { activeFilters, DEFAULT_FILTERS, filterJobs, type Filters, type Window } from '../lib/filter'
-import { keepMatches, sortJobs, type SortMode } from '../lib/rank'
+import { keepMatches, nearMisses, sortJobs, type SortMode } from '../lib/rank'
 import { countBy } from '../lib/stats'
 import { jobsHref } from '../routes'
 import type { PageProps } from './types'
@@ -41,6 +41,14 @@ export function Jobs({ feed, now, saved, hidden, openJob, initial, profile, scor
 
   const base = useMemo(() => filterJobs(feed.jobs, feed.companies, filters, saved.items, hidden.items, now), [feed, filters, saved, hidden, now])
   const jobs = useMemo(() => sortJobs(keepMatches(base, scored, showAll || !profile), scored, sort), [base, scored, showAll, profile, sort])
+  // Below the matches: earlier ones still open, and jobs that miss by one small thing.
+  const near = useMemo(() => (profile && !showAll ? nearMisses(base, scored) : []), [base, scored, showAll, profile])
+  const earlier = useMemo(() => {
+    if (!profile || showAll || filters.hours === 720 || filters.show === 'saved') return []
+    const now30 = filterJobs(feed.jobs, feed.companies, { ...filters, hours: 720 }, saved.items, hidden.items, now)
+    const shown = new Set(base.map((j) => j.id))
+    return sortJobs(keepMatches(now30, scored, false).filter((j) => !shown.has(j.id)), scored, sort)
+  }, [feed, filters, saved, hidden, now, base, scored, showAll, profile, sort])
   const filteredOut = base.length - keepMatches(base, scored, false).length
   useEffect(() => localStorage.setItem('jobscoop:sort', sort), [sort])
   const typeCounts = useMemo(
@@ -166,6 +174,20 @@ export function Jobs({ feed, now, saved, hidden, openJob, initial, profile, scor
               </EmptyState>
             )}
           </Card>
+          {[
+            { key: 'earlier', list: earlier, title: 'Earlier matches, still open', sub: `They fit your profile but were posted before ${WINDOW_TEXT[filters.hours]}, or give no date.` },
+            { key: 'near', list: near, title: 'Worth a look', sub: `Posted in ${WINDOW_TEXT[filters.hours]}. Each one misses your profile by one small thing.` },
+          ].map(
+            (s) =>
+              s.list.length > 0 && (
+                <Card key={s.key}>
+                  <div className="border-b border-line">
+                    <CardHeader title={`${s.title} (${s.list.length})`} sub={s.sub} />
+                  </div>
+                  <JobList key={JSON.stringify([filters, sort])} page={10} jobs={s.list} feed={feed} now={now} saved={saved} hidden={hidden} openJob={openJob} scored={scored} />
+                </Card>
+              ),
+          )}
         </div>
       </div>
 

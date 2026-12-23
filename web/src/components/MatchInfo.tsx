@@ -37,6 +37,13 @@ export function CompBadge({ comp }: { comp: Competition }) {
 export function MatchLine({ scored }: { scored: Scored }) {
   const m = scored.match
   if (!m) return null
+  if (m.near)
+    return (
+      <p className="mt-1.5 text-[12.5px] leading-snug text-ink-2">
+        Not an exact fit: {m.near}
+        {m.reasons.length > 0 && <span className="text-muted"> · {m.reasons.slice(0, 3).join(' · ')}</span>}
+      </p>
+    )
   if (!m.ok)
     return (
       <p className="mt-1.5 flex items-center gap-1 text-[12.5px] text-muted">

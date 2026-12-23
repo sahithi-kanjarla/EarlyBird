@@ -36,6 +36,9 @@ def test_level():
     assert level("Staff Engineer", "full_time") == "staff"
     assert level("Software Engineer I", "full_time") == "entry"
     assert level("Software Engineer", "full_time") is None
+    assert level("Data Engineer I, Translation Services", "full_time") == "entry"
+    assert level("Java Developer - Assistant Vice President", "full_time") == "senior"
+    assert level("Technology Developer - Vice President", "full_time") == "director"
     assert level("Anything", "internship") == "intern"
 
 

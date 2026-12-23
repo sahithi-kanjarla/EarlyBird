@@ -8,7 +8,7 @@ import { JobRow } from './JobRow'
 const PAGE = 30
 
 /** A list of job rows with "Show more" paging. */
-export function JobList({ jobs, feed, now, saved, hidden, openJob, scored, canHide = true }: {
+export function JobList({ jobs, feed, now, saved, hidden, openJob, scored, canHide = true, page = PAGE }: {
   jobs: Job[]
   feed: Feed
   now: Date
@@ -17,8 +17,9 @@ export function JobList({ jobs, feed, now, saved, hidden, openJob, scored, canHi
   openJob: (j: Job) => void
   scored?: Map<string, Scored>
   canHide?: boolean
+  page?: number
 }) {
-  const [limit, setLimit] = useState(PAGE)
+  const [limit, setLimit] = useState(page)
   return (
     <>
       <ul>
@@ -37,8 +38,8 @@ export function JobList({ jobs, feed, now, saved, hidden, openJob, scored, canHi
         ))}
       </ul>
       {jobs.length > limit && (
-        <button type="button" onClick={() => setLimit((l) => l + PAGE)} className="block w-full border-t border-line py-3 text-[13px] font-semibold text-ink-2 hover:bg-subtle">
-          Show {Math.min(PAGE, jobs.length - limit)} more
+        <button type="button" onClick={() => setLimit((l) => l + page)} className="block w-full border-t border-line py-3 text-[13px] font-semibold text-ink-2 hover:bg-subtle">
+          Show {Math.min(page, jobs.length - limit)} more
         </button>
       )}
     </>

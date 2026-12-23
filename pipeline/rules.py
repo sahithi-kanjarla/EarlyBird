@@ -20,6 +20,7 @@ class Role:
     triggers: tuple[str, ...]
     title: re.Pattern[str]
     exclusive: bool = False  # a title that is this role first is only this role
+    team: bool = False  # after the role it only names a team: "Data Engineer, Marketing"
 
 
 @dataclass(frozen=True)
@@ -62,6 +63,7 @@ def load_rules(path: Path = RULES_FILE) -> Rules:
                 tuple(r["triggers"]),
                 _re(r["title"]),
                 r.get("exclusive", False),
+                r.get("team", False),
             )
             for r in raw["roles"]
         ],
