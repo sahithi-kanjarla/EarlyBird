@@ -17,7 +17,6 @@ import { useStoredSet, type StoredSet } from './lib/store'
 import { Jobs } from './pages/Jobs'
 import { Posts } from './pages/Posts'
 import { Profile } from './pages/Profile'
-import { Saved } from './pages/Saved'
 import { News } from './pages/News'
 import { Programs } from './pages/Programs'
 import { Startups } from './pages/Startups'
@@ -238,9 +237,8 @@ export default function App() {
     now,
     counts: {
       jobs: ready ? ready.feed.jobs.filter((j) => isFresh(j, 24, now) && !hidden.items.has(j.id) && scored.get(j.id)?.match?.ok !== false).length : undefined,
-      saved: saved.items.size,
       alerts: mail.jobs.filter((j) => !mail.dismissed.has(j.id)).length || undefined,
-      tracker: Object.values(tracker.data.items).filter((t) => t.stage !== 'saved' && t.stage !== 'rejected').length || undefined,
+      tracker: Object.values(tracker.data.items).filter((t) => t.stage !== 'rejected').length || undefined,
     },
     feed: ready ? { generatedAt: ready.feed.generated_at, companies: Object.keys(ready.feed.companies).length, sample: ready.sample } : undefined,
   }
@@ -278,11 +276,10 @@ export default function App() {
     else if (route.page === 'profile') body = <Profile store={profileStore} learned={learned} />
     else if (route.page === 'alerts') body = <MailAlerts {...props} mail={mail} profileStore={profileStore} />
     else if (route.page === 'jobs') body = <Jobs key={hash} {...props} initial={route.filters} />
-    else if (route.page === 'saved') body = <Saved {...props} />
     else if (route.page === 'startups') body = <Startups {...props} profileStore={profileStore} />
     else if (route.page === 'programs') body = <Programs {...props} />
     else if (route.page === 'news') body = <News {...props} />
-    else body = <Tracker tracker={tracker} now={now} />
+    else body = <Tracker key={hash} {...props} initial={route.filters.show === 'saved' ? 'saved' : 'all'} />
   }
 
   const open = ready && openId ? (ready.feed.jobs.find((j) => j.id === openId) ?? null) : null
@@ -300,7 +297,7 @@ export default function App() {
         now={now}
         saved={open ? saved.items.has(open.id) : false}
         onSave={() => open && saved.toggle(open.id)}
-        onHide={route.page === 'saved' || !open ? undefined : (reason) => hidden.hide(open.id, reason)}
+        onHide={route.page === 'tracker' || !open ? undefined : (reason) => hidden.hide(open.id, reason)}
         onClose={closeJob}
         scored={open ? scored.get(open.id) : undefined}
         skills={profileStore.profile?.skills}

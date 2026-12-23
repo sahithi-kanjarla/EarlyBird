@@ -1,7 +1,7 @@
-import { Award, Bookmark, Briefcase, LayoutGrid, ListChecks, MailSearch, Megaphone, Newspaper, Rocket, UserRound, type LucideIcon } from 'lucide-react'
+import { Award, Briefcase, LayoutGrid, ListChecks, MailSearch, Megaphone, Newspaper, Rocket, UserRound, type LucideIcon } from 'lucide-react'
 import { DEFAULT_FILTERS, type Filters, type TypeFilter, type Window } from './lib/filter'
 
-export type Page = 'today' | 'jobs' | 'saved' | 'posts' | 'alerts' | 'startups' | 'programs' | 'news' | 'tracker' | 'profile'
+export type Page = 'today' | 'jobs' | 'posts' | 'alerts' | 'startups' | 'programs' | 'news' | 'tracker' | 'profile'
 
 export interface PageInfo {
   id: Page
@@ -16,11 +16,10 @@ export const PAGES: PageInfo[] = [
   { id: 'jobs', label: 'Jobs', icon: Briefcase, group: 'main', blurb: 'Roles straight from company careers pages.' },
   { id: 'posts', label: 'Hiring posts', icon: Megaphone, group: 'main', blurb: 'Live posts from founders and teams who say they are hiring.' },
   { id: 'alerts', label: 'From your alerts', icon: MailSearch, group: 'main', blurb: 'Jobs from the alert emails other sites send you. Only in this browser.' },
-  { id: 'saved', label: 'Saved', icon: Bookmark, group: 'main', blurb: 'Jobs you bookmarked, kept in this browser.' },
   { id: 'startups', label: 'Startups', icon: Rocket, group: 'main', blurb: 'Hidden startups: small, quiet, real, with their open roles and founders.' },
   { id: 'programs', label: 'Opportunities', icon: Award, group: 'main', blurb: 'Hackathons, research, grants, open source, courses and events, with who can enter and by when.' },
   { id: 'news', label: 'Tech news', icon: Newspaper, group: 'main', blurb: 'What people in tech are talking about, AI first, day by day.' },
-  { id: 'tracker', label: 'Tracker', icon: ListChecks, group: 'main', blurb: 'Saved, applied, interview and offer stages in one board.' },
+  { id: 'tracker', label: 'Tracker', icon: ListChecks, group: 'main', blurb: 'Jobs you saved and applied to, from saved to offer.' },
   { id: 'profile', label: 'Profile', icon: UserRound, group: 'account', blurb: 'Your locations, roles and skills, used to rank jobs.' },
 ]
 
@@ -32,12 +31,14 @@ export interface Route {
 const TYPES: TypeFilter[] = ['all', 'full_time', 'internship', 'new_grad']
 const WINDOWS: Window[] = [24, 48, 168, 720]
 
-/** Read "#/jobs?hours=48&loc=India&loc=Remote&yc=1&type=internship&q=react". "#/jobs?saved" is the old Saved link. */
+/** Read "#/jobs?hours=48&loc=India&loc=Remote&yc=1&type=internship&q=react". "#/saved" and
+ *  "#/jobs?saved" are old links to the Saved page, now part of the tracker. */
 export function parseRoute(hash: string): Route {
   const [path, query = ''] = hash.replace(/^#\/?/, '').split('?')
   const params = new URLSearchParams(query)
   let page = PAGES.find((p) => p.id === path)?.id ?? 'today'
-  if (page === 'jobs' && params.has('saved')) page = 'saved'
+  const oldSaved = path === 'saved' || (page === 'jobs' && params.has('saved'))
+  if (oldSaved) page = 'tracker'
   const hours = Number(params.get('hours')) as Window
   const type = params.get('type') as TypeFilter
   return {
@@ -50,7 +51,7 @@ export function parseRoute(hash: string): Route {
       remoteOnly: params.get('remote') === '1',
       hours: WINDOWS.includes(hours) ? hours : DEFAULT_FILTERS.hours,
       type: TYPES.includes(type) ? type : 'all',
-      show: page === 'saved' ? 'saved' : 'all',
+      show: oldSaved ? 'saved' : 'all',
     },
   }
 }

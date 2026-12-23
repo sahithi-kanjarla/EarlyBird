@@ -11,6 +11,7 @@ import {
   importTracker,
   markFollowedUp,
   move,
+  remove,
   rememberApplyClick,
   syncSaved,
   takePendingApply,
@@ -31,6 +32,12 @@ describe('tracker', () => {
     t = syncSaved(t, new Set(), snaps, NOW)
     expect(Object.keys(t.items)).toEqual(['b']) // a was only saved; b is an application now
     expect(syncSaved(t, new Set(), snaps, NOW)).toBe(t) // no change, same object
+  })
+
+  it('removes a job without touching the others', () => {
+    const t = syncSaved(emptyTracker(), new Set(['a', 'b']), snaps, NOW)
+    expect(Object.keys(remove(t, 'a').items)).toEqual(['b'])
+    expect(Object.keys(t.items)).toEqual(['a', 'b'])
   })
 
   it('keeps a copy of the job, so it stays after the job leaves the feed', () => {
