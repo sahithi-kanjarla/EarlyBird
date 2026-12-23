@@ -130,6 +130,17 @@ class FakeAts:
             if not page.exists():
                 return httpx.Response(404, text="Not Found")
             return httpx.Response(200, text=_read(page))
+        if host == "careers.kula.ai":
+            page = FIX / "kula" / f"{path.strip('/')}.html"
+            if not page.exists():
+                return httpx.Response(404, text="Not Found")
+            return httpx.Response(200, text=_read(page))
+        if host.endswith(".oraclecloud.com") and "/recruitingCEJobRequisition" in path:
+            kind = "details" if path.endswith("Details") else "search"
+            page = FIX / "oracle" / f"{host.split('.')[0]}.{kind}.json"
+            if not page.exists():
+                return httpx.Response(404, text="Not Found")
+            return httpx.Response(200, text=_read(page))
         if host in CAREERS_PAGES:
             page = CAREERS_PAGES[host].get(path.rstrip("/") or "/")
             if page is None:

@@ -1,0 +1,96 @@
+{
+ "items": [
+  {
+   "Id": "344597",
+   "Title": "Senior Oracle Database Administrator",
+   "Category": "Services and Support",
+   "RequisitionType": "Professional",
+   "JobGrade": null,
+   "RequisitionId": 302969186550715,
+   "ExternalPostedStartDate": "2026-12-23T08:45:06+00:00",
+   "JobLevel": null,
+   "JobSchedule": null,
+   "JobShift": null,
+   "StudyLevel": null,
+   "InternationalTravelRequired": null,
+   "ExternalContactName": null,
+   "ExternalContactEmail": null,
+   "ContractType": null,
+   "ExternalPostedEndDate": null,
+   "JobFamilyId": 302958537548247,
+   "GeographyId": 300000000106947,
+   "GeographyNodeId": 100879842726383,
+   "ExternalDescriptionStr": "<p><strong>Oracle DBA / Exadata Engineer</strong></p>\n<p><strong>Location: Mumbai</strong><br><br><br>\n  ## Experience</p>\n<p>**6–10+ years** of hands-on experience as an Oracle DBA / Database Engineer supporting enterprise and mission-critical production environments.</p>\n<p>## Must-Have Skills</p>\n<p>* Strong hands-on **Oracle Database Administration &amp; Troubleshooting**<br>\n  * Strong experience with **Oracle Exadata architecture and administration**<br>\n  * Advanced hands-on experience with **Oracle RAC and ASM**<br>\n  * Strong **Oracle Database Performance Tuning** and troubleshooting skills<br>\n  * Hands-on experience with **Data Guard**, including:</p>\n<p>&nbsp;* Physical Standby<br>\n  &nbsp;* Active Data Guard<br>\n  &nbsp;* Data Guard Broker<br>\n  * Strong **RMAN Backup, Restore &amp; Recovery** experience, including complex recovery scenarios<br>\n  * Experience with **Database Installation, Upgrades, Migrations &amp; Patching**<br>\n  * Strong production troubleshooting skills across **performance, availability, RAC/ASM, backup/recovery, and patching**<br>\n  * Ability to diagnose and resolve **complex/critical production incidents** under pressure<br>\n  * Excellent **written and verbal communication skills**<br>\n  * Strong customer-facing and **service/support mindset**<br>\n  * Willingness to work in **shifts and weekends**, when required</p>\n<p>## Good-to-Have Skills</p>\n<p>* **Oracle GoldenGate** replication and troubleshooting<br>\n  * **ZDLRA (Zero Data Loss Rec",
+   "CorporateDescriptionStr": "<p style=\"margin-bottom:12pt\">Only Oracle brings together the data, infrastructure, applications, and expertise to power everything from industry innovations to life-saving care. And with AI embedded across our products and services, we help customers turn that promise into a better future for all. Discover your potential at a company leading the way in AI and cloud solutions that impact billions of lives.</p>\n<p style=\"margin-bottom:12pt\">True innovation starts when everyone is empowered to contribute. That’s why we’re committed to growing a workforce that promotes opportunities for all with competitive benefits that support our people with flexible medical, life insurance, and retirement options. We also encourage employees to give back to their communities through our volunteer programs.</p>\n<p style=\"margin-bottom:12pt\">We’re committed to including people with disabilities at all stages of the employment process. If you require accessibility assistance or accommodation for a disability at any point, let us know by emailing <u><a href=\"mailto:accommodation-request_mb@oracle.com\" target=\"_blank\" rel=\"nofollow\">accommodation-request_mb@oracle.com</a></u> or by calling 1-888-404-2494 in the United States.</p>\n<p style=\"margin-bottom:12pt\">Oracle is an Equal Employment Opportunity Employer. All qualified applicants will receive consideration for employment without regard to race, color, religion, sex, national origin, sexual orientation, gender identity, disability and protect",
+   "OrganizationDescriptionStr": "",
+   "ShortDescriptionStr": "Oracle DBA / Exadata Engineer\n\nLocation: Mumbai\n",
+   "ContentLocale": "en",
+   "PrimaryLocation": "India",
+   "PrimaryLocationCountry": "IN",
+   "ObjectVerNumberProfile": "1",
+   "ApplyWhenNotPostedFlag": true,
+   "ExternalQualificationsStr": "<p>Career Level - IC3</p>",
+   "InternalQualificationsStr": "<p>Career Level - IC3</p>",
+   "InternalResponsibilitiesStr": "<div class=\"WordSection1\"><p class=\"MsoNormal\" style=\"line-height: normal; margin-bottom: 12pt;\"><span style=\"color: black; font-family: &quot;Oracle Sans Light&quot;, sans-serif;\"><span style=\"font-size: 12pt;\"><strong>Key Responsibilities</strong></span></span><br>* Administer and support Oracle databases running on **Exadata and RAC/ASM environments**<br>* Troubleshoot database performance, availability, backup/recovery, Data Guard, and infrastructure-related issues<br>* Perform **database upgrades, migrations, installations and patching**<br>* Manage and troubleshoot **RMAN backup/recovery and Data Guard environments**<br>* Perform performance analysis and recommend preventive/proactive improvements<br>* Handle critical production incidents and provide timely technical resolution<br>* Collaborate with customers and global engineering/support teams across time zones<br>* Maintain high standards of **availability, reliability, customer satisfaction and engineering quality</p></div>",
+   "ExternalResponsibilitiesStr": "<div class=\"WordSection1\"><p class=\"MsoNormal\" style=\"line-height: normal; margin-bottom: 12pt;\"><span style=\"color: black; font-family: &quot;Oracle Sans Light&quot;, sans-serif;\"><span style=\"font-size: 12pt;\"><strong>Key Responsibilities</strong></span></span><br>* Administer and support Oracle databases running on **Exadata and RAC/ASM environments**<br>* Troubleshoot database performance, availability, backup/recovery, Data Guard, and infrastructure-related issues<br>* Perform **database upgrades, migrations, installations and patching**<br>* Manage and troubleshoot **RMAN backup/recovery and Data Guard environments**<br>* Perform performance analysis and recommend preventive/proactive improvements<br>* Handle critical production incidents and provide timely technical resolution<br>* Collaborate with customers and global engineering/support teams across time zones<br>* Maintain high standards of **availability, reliability, customer satisfaction and engineering quality</p></div>",
+   "JobFunctionCode": "CUSTMGMT",
+   "HotJobFlag": false,
+   "TrendingFlag": false,
+   "BeFirstToApplyFlag": true,
+   "WorkplaceTypeCode": null,
+   "WorkplaceType": "",
+   "OtherRequisitionTitle": null,
+   "NumberOfOpenings": null,
+   "HiringManager": null,
+   "Organization": null,
+   "BusinessUnitId": 300001096514516,
+   "LegalEmployerId": 300000000864862,
+   "OrganizationId": 300001902541887,
+   "WorkerType": null,
+   "JobType": null,
+   "WorkMonths": null,
+   "WorkYears": null,
+   "WorkHours": null,
+   "WorkDays": null,
+   "LegalEmployer": null,
+   "BusinessUnit": null,
+   "Department": null,
+   "DomesticTravelRequired": null,
+   "JobFunction": "Customer Account Management",
+   "secondaryLocations": [],
+   "media": [],
+   "workLocation": [],
+   "otherWorkLocations": [],
+   "requisitionFlexFields": [
+    {
+     "Prompt": "Role",
+     "Value": "Individual Contributor",
+     "ControlType": "SingleChoiceList",
+     "SequenceNumber": 4
+    }
+   ],
+   "primaryLocationCoordinates": [
+    {
+     "GeographyNodeId": 100879842726383,
+     "GeographyId": 300000000106947,
+     "Latitude": "20.79519",
+     "Longitude": "79.00132",
+     "CountryCode": "IN"
+    }
+   ],
+   "skills": []
+  }
+ ],
+ "count": 1,
+ "hasMore": false,
+ "limit": 499,
+ "offset": 0,
+ "links": [
+  {
+   "rel": "self",
+   "href": "https://eeho.fa.us2.oraclecloud.com:443/hcmRestApi/resources/11.13.18.05/recruitingCEJobRequisitionDetails",
+   "name": "recruitingCEJobRequisitionDetails",
+   "kind": "collection"
+  }
+ ]
+}

@@ -585,3 +585,65 @@ def test_startups_with_a_website_become_leads(tmp_path):
         ("site:bar.com", ["startups"]),
     ]
     assert sorted(found, key=d._priority)[0].slug == "foo.in"
+
+
+FEED = Path(__file__).parent / "fixtures" / "discover" / "workable_feed.xml"
+
+
+def test_workable_feed_gives_companies_with_recent_india_jobs(monkeypatch):
+    now = datetime(2026, 12, 23, tzinfo=UTC)
+    # the feed also holds an Indian job from 2021 and one in the US
+    assert list(d.workable_companies(FEED, now)) == ["CIMMYT"]
+
+    class Client:
+        def __init__(self):
+            self.asked = []
+
+        def download(self, url, path):
+            path.write_bytes(FEED.read_bytes())
+
+        def get(self, url, cache=True):
+            self.asked.append(url)
+            text = '<link href="https://apply.workable.com/cimmyt-1/j/7264DD2B1F">'
+            return type("R", (), {"text": text})()
+
+    web = Client()
+    found = d.workable_leads(web, {}, now)
+    assert [(x.slug, x.website) for x in found] == [("cimmyt-1", "https://cimmyt.org")]
+    assert len(web.asked) == 1 and d._priority(found[0])[0] == 0
+    # known by name: no request, and an empty board is due again
+    old = lead("cimmyt-1", ats="workable", name="CIMMYT")
+    old.status = "empty"
+    d.workable_leads(web, {old.key: old}, now)
+    assert len(web.asked) == 1 and old.status == "pending"
+
+
+def test_slow_systems_list_only_boards_open_to_india(monkeypatch):
+    from pipeline.fetchers.base import BoardResult, build_job
+    from pipeline.models import Company
+
+    def board(place, name=None):
+        def fetch(client, company: Company, now, known):
+            job = build_job(
+                company=company, ats="keka", slug="acme", raw_id=1, title="Engineer",
+                apply_url="https://acme.keka.com/careers/jobdetails/1", now=now, locations=[place],
+            )  # fmt: skip
+            return BoardResult("keka", "acme", "ok", [job], company_name=name)
+
+        return fetch
+
+    def result(place, name=None):
+        monkeypatch.setitem(d.FETCHERS, "keka", board(place, name))
+        with client() as c:
+            return d.check_lead(c, lead("acme", ats="keka"), NOW)
+
+    assert result("Berlin").lead.status == "no_india"
+    added = result("Pune, India")
+    assert added.lead.status == "added" and d.recent_india(added.jobs, NOW) == 1
+    assert result("Pune, India", "AV Staffing Solutions").lead.status == "agency"
+
+
+def test_curated_employers_are_website_leads():
+    found = d.curated_leads(Path(__file__).parents[2] / "data" / "seed_curated.yaml")
+    assert len(found) > 200 and all(x.ats == "site" and "/" not in x.slug for x in found)
+    assert len({x.slug for x in found}) == len(found)

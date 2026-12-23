@@ -9,6 +9,7 @@ and AI. The slug is the careers host; the company's id is the `domain` they ask 
 
 from __future__ import annotations
 
+import re
 from datetime import UTC, datetime
 
 from pipeline.fetchers.base import INDIA_RECENT, BoardResult, build_job
@@ -29,7 +30,8 @@ TECH |= {"frontend", "mobile", "devops", "software", "solutions"}
 def _place(text: str) -> str:
     """ "India, Telangana, Hyderabad" -> "Hyderabad, Telangana, India"; some sites already
     end with the country, and some leave it out ("Bangalore BTP")."""
-    parts = [p.strip() for p in text.split(",") if p.strip()]
+    text = re.sub(r"^IN-|\(\d+\)", "", text)  # Lam: "IN-Bangalore (3811)"
+    parts = ["India" if p.strip() == "IND" else p.strip() for p in text.split(",") if p.strip()]
     if parts and parts[0] == "India":
         parts.reverse()
     elif "India" not in parts and INDIA.search(text):

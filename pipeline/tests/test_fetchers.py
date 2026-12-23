@@ -326,3 +326,63 @@ def test_eightfold_reads_text_only_for_new_tech_jobs(client, fake_ats):
     assert not any("position_details" in u for u in fake_ats.calls)
     nobody = company("eightfold", "nobody.eightfold.ai")
     assert FETCHERS["eightfold"](client, nobody, now, set()).status == "not_found"
+
+
+def test_kula_reads_jobs_and_their_long_texts_from_one_page(client, fake_ats):
+    from pipeline.verify import verify
+
+    now = datetime(2026, 12, 23, 12, tzinfo=UTC)
+    c = company("kula", "cashfree", "cashfree.com").model_copy(update={"ats_linked": True})
+    res = FETCHERS["kula"](client, c, now, set())
+    assert res.status == "ok" and len(res.jobs) == 3
+    assert res.company_name == "Cashfree Payments India Private Limited"
+    first, second, intern = res.jobs
+    assert first.posted_at == datetime(2026, 12, 22, 12, 14, 12, tzinfo=UTC)
+    assert "Bengaluru, Karnataka, India" in second.locations and second.remote == "onsite"
+    # the text sits in its own row, cut at its length in bytes: no other row leaks into it
+    assert all(j.description and "$L1d" not in j.full_text for j in res.jobs)
+    assert intern.type == "internship"
+    assert str(first.apply_url).startswith("https://careers.kula.ai/cashfree/")
+    assert verify(first, c).verified
+    assert sum("robots" not in u for u in fake_ats.calls) == 1
+    assert FETCHERS["kula"](client, company("kula", "nobody"), now, set()).status == "not_found"
+
+
+def test_kula_page_without_data_is_an_error_not_an_empty_board(client, monkeypatch):
+    from pipeline.http import Fetched
+
+    monkeypatch.setattr(client, "get", lambda url: Fetched(url, 200, "<html>changed</html>"))
+    assert FETCHERS["kula"](client, company("kula", "cashfree"), NOW, set()).status == "error"
+
+
+def test_oracle_reads_india_jobs_and_text_once_for_tech(client, fake_ats):
+    from pipeline.links import board_url, boards_in
+    from pipeline.verify import verify
+
+    now = datetime(2026, 12, 23, 12, 30, tzinfo=UTC)
+    slug = "eeho.fa.us2.oraclecloud.com/CX_45001"
+    c = company("oracle", slug, "oracle.com").model_copy(update={"ats_linked": True})
+    res = FETCHERS["oracle"](client, c, now, set())
+    assert res.status == "ok" and len(res.jobs) == 3
+    sre = res.jobs[1]
+    assert "HYDERABAD, TELANGANA, India" in sre.locations
+    assert sre.posted_at == datetime(2026, 12, 23, 12, tzinfo=UTC)  # a day, no time
+    assert sre.description and res.jobs[2].description is None  # accounting: text not asked
+    assert verify(sre, c).verified
+    assert boards_in(str(sre.apply_url)) == {("oracle", slug): 1}
+    assert board_url(c).startswith("https://eeho.fa.us2.oraclecloud.com/hcmUI/")
+    fake_ats.calls.clear()
+    FETCHERS["oracle"](client, c, now, {j.id for j in res.jobs})
+    assert not any("Details" in u for u in fake_ats.calls)
+    later = datetime(2027, 2, 23, tzinfo=UTC)
+    assert FETCHERS["oracle"](client, c, later, set()).status == "empty"  # older than a month
+    nobody = company("oracle", "none.fa.ocs.oraclecloud.com/CX_1")
+    assert FETCHERS["oracle"](client, nobody, now, set()).status == "not_found"
+
+
+def test_eightfold_places():
+    from pipeline.fetchers.eightfold import _place
+
+    assert _place("IN-Bangalore (3811)") == "Bangalore, India"
+    assert _place("Bangalore,IND") == "Bangalore, India"
+    assert _place("India, Telangana, Hyderabad") == "Hyderabad, Telangana, India"
