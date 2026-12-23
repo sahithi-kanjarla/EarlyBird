@@ -619,6 +619,31 @@ def cmd_check(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_intake(args: argparse.Namespace) -> int:
+    """The three steps of the "Add a company" workflow."""
+    import os
+    from dataclasses import asdict
+
+    from pipeline import companies as comp
+    from pipeline import intake
+    from pipeline.http import PoliteClient
+
+    if args.step == "check":
+        event = json.loads(Path(os.environ["GITHUB_EVENT_PATH"]).read_text(encoding="utf-8"))
+        listed = comp.load_companies(COMPANIES_FILE)
+        with PoliteClient(load_settings().user_agent, timeout=20) as client:
+            result = intake.run_check(client, event, datetime.now(UTC), listed)
+        args.out.write_text(json.dumps(asdict(result)), encoding="utf-8")
+        print(f"{result.status}: {result.message}")
+        return 0
+    result = intake.load_result(args.result)
+    if args.step == "add":
+        print("added" if intake.add(result, COMPANIES_FILE) else "nothing to add")
+    else:
+        print(intake.answer(result))
+    return 0
+
+
 def cmd_stats(_: argparse.Namespace) -> int:
     """Companies by hiring system and the jobs held in the job history (markdown)."""
     from pipeline import companies as comp
@@ -741,6 +766,11 @@ def build_parser() -> argparse.ArgumentParser:
     lg.add_argument("--limit", type=int, default=300, help="sites asked per run")
     lg.add_argument("--workers", type=int, default=8)
     lg.set_defaults(func=cmd_logos)
+    ip = sub.add_parser("intake", help="check a company link from a GitHub issue")
+    ip.add_argument("step", choices=["check", "add", "answer"])
+    ip.add_argument("--out", type=Path, default=Path("intake.json"))
+    ip.add_argument("--result", type=Path, default=Path("intake.json"))
+    ip.set_defaults(func=cmd_intake)
     sub.add_parser("stats", help="companies by system, open/fresh/India/intern jobs").set_defaults(
         func=cmd_stats
     )

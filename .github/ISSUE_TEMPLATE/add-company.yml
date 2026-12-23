@@ -1,0 +1,23 @@
+name: Add a company
+description: Ask JobScoop to check a company's careers page and follow it.
+title: "Add company: "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        A workflow checks the link and answers here within a few minutes. This issue is public: send only the company's link.
+  - type: input
+    id: link
+    attributes:
+      label: Company or careers link
+      description: The company's own website or careers page, starting with https://. Not LinkedIn, Naukri or another job board.
+      placeholder: https://acme.com/careers
+    validations:
+      required: true
+  - type: input
+    id: company
+    attributes:
+      label: Company name
+      placeholder: Acme
+    validations:
+      required: false

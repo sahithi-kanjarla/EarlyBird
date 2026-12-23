@@ -27,7 +27,7 @@ LinkedIn, Naukri, Wellfound and similar sites can email you new jobs. The script
 - **It keeps** title, company, place, link, site and date of each job, for 14 days. Never the email text. Links lose everything after the address, because alert links carry codes that sign you in.
 - **It never visits the sites.** Neither the script nor JobScoop opens a link; they open only when you click.
 - **It reads only alert emails** from LinkedIn, Naukri, Wellfound, Indeed, Instahyre, Hirist, iimjobs, Cutshort, Internshala, foundit, Glassdoor and Work at a Startup. "Your application was sent" and messages from the same sites are not alerts.
-- **On the page**, a job that is also on a careers page we check is shown from there, verified. The rest are labelled **Unverified**. For a company we don't know, "Check the company" searches for its careers page and "Watch" adds it to your watchlist. Jobs your profile rules out are folded away, not deleted.
+- **On the page**, a job that is also on a careers page we check is shown from there, verified. The rest are labelled **Unverified**. For a company we don't know, "Check the company" searches for its careers page and "Add company" takes the link you found and asks for it to be checked. Jobs your profile rules out are folded away, not deleted.
 
 **Already using the script?** Paste the new `gmail/JobScoop.gs` over the old code, run **setup** again, then **Deploy → Manage deployments → Edit (pencil) → Version: New version → Deploy**. Your link stays the same. Setting `READ_ALERTS = false` at the top turns alerts off.
 

@@ -22,8 +22,7 @@ appears later counts from when we first saw it. The job says so under "Why you c
 
 ## Hand check, 2026-12-23
 
-Two checks of 1,565 websites (1,160 YC, 405 startups we knew, most of the India ones
-included) accepted **55 sites** by their plain list. I read the titles, places, addresses and
+Two checks of 1,565 websites (1,160 YC, 405 startups we knew) accepted **55 sites** by their plain list. I read the titles, places, addresses and
 opening words of up to five jobs per site from the run logs:
 
 - **54 of 55 right**: the titles are real roles and lead to that job's page. All 7 from the
@@ -31,7 +30,7 @@ opening words of up to five jobs per site from the run logs:
 - **1 wrong**: Standout, which lists other companies' jobs. It is refused since.
 - An earlier version accepted 60 and got 5 wrong: three such platforms, and two sites where one
   job's page was taken for the list.
-- **Places are weaker than titles**: about a third of the sites give none beside the title, so
+- **Places are weaker than titles**: about a quarter of the sites gave none, so
   it is read from the job's page, or stays empty. A job with no place is not shown for India.
 
 This was judged from what the run logged, not by opening each site, and says nothing about the
