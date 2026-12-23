@@ -32,6 +32,8 @@ Ats = Literal[
     "freshteam",
     "workday",
     "keka",
+    "kula",
+    "oracle",
     "darwinbox",
     "zoho_recruit",
     "teamtailor",

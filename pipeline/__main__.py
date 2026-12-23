@@ -179,6 +179,8 @@ def cmd_discover(args: argparse.Namespace) -> int:
     sources = {
         "registry": d.registry_leads,
         "commoncrawl": lambda c: d.commoncrawl_leads(c, seen=d.crawls_read(leads)),
+        "workable": lambda c: d.workable_leads(c, leads, now),
+        "curated": lambda _: d.curated_leads(DATA_DIR / "seed_curated.yaml"),
         "hn": d.hn_leads,
         "yc": d.yc_leads,
         "startups": lambda _: d.startup_leads([STARTUPS_FILE, older_path(STARTUPS_FILE)]),
@@ -613,6 +615,9 @@ def cmd_check(args: argparse.Namespace) -> int:
         f"{report.guessed} found by a verified website guess). "
         f"{report.remaining} leads still to check. {report.tagged} listed companies marked as YC."
     )
+    total = sum(int(x.rsplit(" ", 1)[1]) for x in report.india)
+    print(f"India jobs of the last 30 days (or undated) on added boards: {total}")
+    print("  " + ", ".join(report.india))
     print(
         f"Added by system: {dict(report.by_ats)} | guessed websites visited: {report.sites_asked}"
     )
@@ -691,7 +696,7 @@ def build_parser() -> argparse.ArgumentParser:
     dp = sub.add_parser("discover", help="collect job boards to check -> data/state/leads")
     dp.add_argument(
         "--source",
-        choices=["registry", "commoncrawl", "hn", "yc", "startups", "all"],
+        choices=["registry", "commoncrawl", "workable", "curated", "hn", "yc", "startups", "all"],
         default="all",
     )
     dp.set_defaults(func=cmd_discover)

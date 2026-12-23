@@ -18,6 +18,8 @@ SUPPORTED = {
     "ashby",
     "gem",
     "keka",
+    "kula",
+    "oracle",
     "workable",
     "recruitee",
     "freshteam",

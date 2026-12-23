@@ -31,7 +31,6 @@ OTHER_SYSTEMS = {
     "breezy": r"([\w-]+)\.breezy\.hr",
     "pinpoint": r"([\w-]+)\.pinpointhq\.com",
     "dover": r"app\.dover\.(?:com|io)/(?:apply/|jobs/)?([\w-]+)",
-    "kula": r"careers\.kula\.ai/([\w-]+)",
     "smartrecruiters": r"(?:careers|jobs)\.smartrecruiters\.com/([\w-]+)",
     "workday": r"([\w-]+)\.wd\d+\.myworkdayjobs\.com",
     "darwinbox": r"([\w-]+)\.darwinbox\.(?:in|com)",
@@ -67,6 +66,7 @@ OTHER = {name: re.compile(p, re.I) for name, p in OTHER_SYSTEMS.items()}
 NOT_NAMES = {"www", "app", "support", "help", "api", "static", "assets", "cdn", "docs", "blog"}
 PLAIN_CAREERS = re.compile(r"^/(?:[a-z]{2}(?:-[a-z]{2})?/)?(careers?|jobs|join-us|hiring)/?$", re.I)
 CAREERS_BASE = re.compile(r"^.*?/(?:careers?|jobs|join-us)(?=/)", re.I)
+EIGHTFOLD = re.compile(r"static\.vscdn\.net", re.I)  # where Eightfold keeps its scripts
 NOT_CAREERS = re.compile(r"/(blog|news|docs|guides?|resources|customers|login|signin|legal)/", re.I)
 
 
@@ -152,6 +152,8 @@ def visit(client: PoliteClient, website: str, max_pages: int = MAX_PAGES) -> Vis
             continue
         v.pages[url] = page.text
         v.boards.update(boards_in(page.text))
+        if EIGHTFOLD.search(page.text) and url.split("://", 1)[1] != domain_of(website):
+            v.boards[("eightfold", urlparse(url).netloc)] += 1
         if v.boards:
             return v
         links = _careers_links(page.text, url)[:3]

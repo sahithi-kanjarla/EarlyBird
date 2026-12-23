@@ -78,3 +78,182 @@
 - {name: Perfios, website: https://www.perfios.com}
 - {name: Uniphore, website: https://www.uniphore.com}
 - {name: Turing, website: https://www.turing.com, slug_hints: [turing]}
+
+# Large employers and product companies in India (2026-12-23). `discover --source curated`
+# makes each a website lead; `check` keeps it only when its own site links a board we can read.
+- {name: "Flipkart", website: https://www.flipkart.com}
+- {name: "Myntra", website: https://www.myntra.com}
+- {name: "Eternal", website: https://www.eternal.com}
+- {name: "Zomato", website: https://www.zomato.com}
+- {name: "Ola", website: https://www.olacabs.com}
+- {name: "Ola Electric", website: https://www.olaelectric.com}
+- {name: "Delhivery", website: https://www.delhivery.com}
+- {name: "PolicyBazaar", website: https://www.policybazaar.com}
+- {name: "PB Fintech", website: https://www.pbfintech.in}
+- {name: "Zoho", website: https://www.zoho.com}
+- {name: "Glance", website: https://www.glance.com}
+- {name: "MakeMyTrip", website: https://www.makemytrip.com}
+- {name: "OYO", website: https://www.oyorooms.com}
+- {name: "BookMyShow", website: https://www.bookmyshow.com}
+- {name: "BigBasket", website: https://www.bigbasket.com}
+- {name: "CarDekho", website: https://www.cardekho.com}
+- {name: "Cashfree Payments", website: https://www.cashfree.com}
+- {name: "Navi", website: https://www.navi.com}
+- {name: "Pine Labs", website: https://www.pinelabs.com}
+- {name: "BillDesk", website: https://www.billdesk.com}
+- {name: "MoEngage", website: https://www.moengage.com}
+- {name: "CleverTap", website: https://www.clevertap.com}
+- {name: "WebEngage", website: https://www.webengage.com}
+- {name: "Icertis", website: https://www.icertis.com}
+- {name: "Vedantu", website: https://www.vedantu.com}
+- {name: "Scaler", website: https://www.scaler.com}
+- {name: "Cult.fit", website: https://www.cult.fit}
+- {name: "PharmEasy", website: https://www.pharmeasy.in}
+- {name: "Practo", website: https://www.practo.com}
+- {name: "MediBuddy", website: https://www.medibuddy.in}
+- {name: "Porter", website: https://www.porter.in}
+- {name: "Shadowfax", website: https://www.shadowfax.in}
+- {name: "Ather Energy", website: https://www.atherenergy.com}
+- {name: "Arcesium", website: https://www.arcesium.com}
+- {name: "D. E. Shaw India", website: https://www.deshawindia.com}
+- {name: "Media.net", website: https://www.media.net}
+- {name: "Sprinklr", website: https://www.sprinklr.com}
+- {name: "Netcore Cloud", website: https://www.netcorecloud.com}
+- {name: "Atlassian", website: https://www.atlassian.com}
+- {name: "Adobe", website: https://www.adobe.com}
+- {name: "SAP", website: https://www.sap.com}
+- {name: "Cisco", website: https://www.cisco.com}
+- {name: "Uber", website: https://www.uber.com}
+- {name: "Intuit", website: https://www.intuit.com}
+- {name: "Visa", website: https://www.visa.com}
+- {name: "Mastercard", website: https://www.mastercard.com}
+- {name: "American Express", website: https://www.americanexpress.com}
+- {name: "IBM", website: https://www.ibm.com}
+- {name: "Intel", website: https://www.intel.com}
+- {name: "AMD", website: https://www.amd.com}
+- {name: "Arm", website: https://www.arm.com}
+- {name: "Texas Instruments", website: https://www.ti.com}
+- {name: "NXP", website: https://www.nxp.com}
+- {name: "Synopsys", website: https://www.synopsys.com}
+- {name: "Cadence", website: https://www.cadence.com}
+- {name: "MediaTek", website: https://www.mediatek.com}
+- {name: "Broadcom", website: https://www.broadcom.com}
+- {name: "Dell", website: https://www.dell.com}
+- {name: "HP", website: https://www.hp.com}
+- {name: "HPE", website: https://www.hpe.com}
+- {name: "NetApp", website: https://www.netapp.com}
+- {name: "Nutanix", website: https://www.nutanix.com}
+- {name: "Akamai", website: https://www.akamai.com}
+- {name: "Fortinet", website: https://www.fortinet.com}
+- {name: "Siemens", website: https://www.siemens.com}
+- {name: "Bosch", website: https://www.bosch.in}
+- {name: "Honeywell", website: https://www.honeywell.com}
+- {name: "GE Aerospace", website: https://www.geaerospace.com}
+- {name: "GE Vernova", website: https://www.gevernova.com}
+- {name: "GE HealthCare", website: https://www.gehealthcare.com}
+- {name: "Philips", website: https://www.philips.com}
+- {name: "Emerson", website: https://www.emerson.com}
+- {name: "Cummins", website: https://www.cummins.com}
+- {name: "Schneider Electric", website: https://www.se.com}
+- {name: "ABB", website: https://www.abb.com}
+- {name: "Hitachi Energy", website: https://www.hitachienergy.com}
+- {name: "Nokia", website: https://www.nokia.com}
+- {name: "Samsung", website: https://www.samsung.com}
+- {name: "LG Soft India", website: https://www.lgsoftindia.com}
+- {name: "Mercedes-Benz R&D India", website: https://www.mbrdi.co.in}
+- {name: "Volvo Group", website: https://www.volvogroup.com}
+- {name: "Continental", website: https://www.continental.com}
+- {name: "Harman", website: https://www.harman.com}
+- {name: "Goldman Sachs", website: https://www.goldmansachs.com}
+- {name: "Barclays", website: https://www.barclays.com}
+- {name: "UBS", website: https://www.ubs.com}
+- {name: "Deutsche Bank", website: https://www.db.com}
+- {name: "BNY", website: https://www.bny.com}
+- {name: "State Street", website: https://www.statestreet.com}
+- {name: "Fidelity", website: https://www.fidelity.com}
+- {name: "Wells Fargo", website: https://www.wellsfargo.com}
+- {name: "Target", website: https://www.target.com}
+- {name: "Lowe's", website: https://www.lowes.com}
+- {name: "Tesco", website: https://www.tesco.com}
+- {name: "Walmart", website: https://www.walmart.com}
+- {name: "Expedia Group", website: https://www.expediagroup.com}
+- {name: "Booking Holdings", website: https://www.bookingholdings.com}
+- {name: "Thomson Reuters", website: https://www.thomsonreuters.com}
+- {name: "S&P Global", website: https://www.spglobal.com}
+- {name: "MSCI", website: https://www.msci.com}
+- {name: "FactSet", website: https://www.factset.com}
+- {name: "Morningstar", website: https://www.morningstar.com}
+- {name: "Moody's", website: https://www.moodys.com}
+- {name: "FIS", website: https://www.fisglobal.com}
+- {name: "Fiserv", website: https://www.fiserv.com}
+- {name: "Kyndryl", website: https://www.kyndryl.com}
+- {name: "Publicis Sapient", website: https://www.publicissapient.com}
+- {name: "EPAM", website: https://www.epam.com}
+- {name: "Nagarro", website: https://www.nagarro.com}
+- {name: "GlobalLogic", website: https://www.globallogic.com}
+- {name: "LTIMindtree", website: https://www.ltimindtree.com}
+- {name: "Persistent Systems", website: https://www.persistent.com}
+- {name: "Hexaware", website: https://www.hexaware.com}
+- {name: "Mphasis", website: https://www.mphasis.com}
+- {name: "Virtusa", website: https://www.virtusa.com}
+- {name: "Birlasoft", website: https://www.birlasoft.com}
+- {name: "Zensar", website: https://www.zensar.com}
+- {name: "UST", website: https://www.ust.com}
+- {name: "Coforge", website: https://www.coforge.com}
+- {name: "KPIT", website: https://www.kpit.com}
+- {name: "Tata Elxsi", website: https://www.tataelxsi.com}
+- {name: "Cyient", website: https://www.cyient.com}
+- {name: "Quest Global", website: https://www.quest-global.com}
+- {name: "Tata 1mg", website: https://www.1mg.com}
+- {name: "Tata Digital", website: https://www.tatadigital.com}
+- {name: "Jio", website: https://www.jio.com}
+- {name: "Airtel", website: https://www.airtel.in}
+- {name: "ICICI Bank", website: https://www.icicibank.com}
+- {name: "HDFC Bank", website: https://www.hdfcbank.com}
+- {name: "Axis Bank", website: https://www.axisbank.com}
+- {name: "Kotak Mahindra Bank", website: https://www.kotak.com}
+- {name: "Bajaj Finserv", website: https://www.bajajfinserv.in}
+- {name: "Angel One", website: https://www.angelone.in}
+- {name: "Upstox", website: https://www.upstox.com}
+- {name: "INDmoney", website: https://www.indmoney.com}
+- {name: "M2P Fintech", website: https://www.m2pfintech.com}
+- {name: "Lentra", website: https://www.lentra.ai}
+- {name: "KreditBee", website: https://www.kreditbee.in}
+- {name: "Acko", website: https://www.acko.com}
+- {name: "Go Digit", website: https://www.godigit.com}
+- {name: "Plum", website: https://www.plumhq.com}
+- {name: "Leadsquared", website: https://www.leadsquared.com}
+- {name: "Facilio", website: https://www.facilio.com}
+- {name: "Zoomcar", website: https://www.zoomcar.com}
+- {name: "Ixigo", website: https://www.ixigo.com}
+- {name: "Cleartrip", website: https://www.cleartrip.com}
+- {name: "IndiaMART", website: https://www.indiamart.com}
+- {name: "Info Edge", website: https://www.infoedge.in}
+- {name: "Games24x7", website: https://www.games24x7.com}
+- {name: "Nazara", website: https://www.nazara.com}
+- {name: "MPL", website: https://www.mplgaming.com}
+- {name: "Mamaearth", website: https://www.honasa.in}
+- {name: "boAt", website: https://www.boat-lifestyle.com}
+- {name: "Agnikul Cosmos", website: https://www.agnikul.in}
+- {name: "Pixxel", website: https://www.pixxel.space}
+- {name: "Ideaforge", website: https://www.ideaforgetech.com}
+- {name: "Tejas Networks", website: https://www.tejasnetworks.com}
+- {name: "Mavenir", website: https://www.mavenir.com}
+- {name: "Informatica", website: https://www.informatica.com}
+- {name: "Marriott", website: https://www.marriott.com}
+- {name: "Hilton", website: https://www.hilton.com}
+- {name: "Baker Hughes", website: https://www.bakerhughes.com}
+- {name: "Novartis", website: https://www.novartis.com}
+- {name: "Eli Lilly", website: https://www.lilly.com}
+- {name: "McKinsey", website: https://www.mckinsey.com}
+- {name: "Deloitte", website: https://www.deloitte.com}
+- {name: "KPMG India", website: https://www.kpmg.com}
+- {name: "PwC India", website: https://www.pwc.in}
+- {name: "Accenture", website: https://www.accenture.com}
+- {name: "Cognizant", website: https://www.cognizant.com}
+- {name: "Capgemini", website: https://www.capgemini.com}
+- {name: "Infosys", website: https://www.infosys.com}
+- {name: "TCS", website: https://www.tcs.com}
+- {name: "Wipro", website: https://www.wipro.com}
+- {name: "HCLTech", website: https://www.hcltech.com}
+- {name: "Tech Mahindra", website: https://www.techmahindra.com}

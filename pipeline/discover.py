@@ -4,6 +4,7 @@
    `data/state/leads.json.gz`. Leads are never shown to users.
    - career-ops employer registry (CC BY 4.0, credited in THIRD_PARTY.md)
    - Common Crawl's URL index: board pages seen on the open web
+   - Workable's public feed: companies on Workable with a recent job in India
    - Hacker News "Ask HN: Who is hiring?" threads: founders posting their own jobs
    - Y Combinator companies in India, and the startups `pipeline startups` found
 2. `check` decides a batch of due leads:
@@ -23,6 +24,7 @@ import gzip
 import html
 import json
 import re
+import tempfile
 import threading
 import zlib
 from collections import Counter
@@ -30,12 +32,17 @@ from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from dataclasses import asdict, dataclass, field, replace
 from datetime import datetime, timedelta
+from email.utils import parsedate_to_datetime
 from pathlib import Path
+from xml.etree import ElementTree
+
+import yaml
 
 from pipeline import careers, region
 from pipeline.companies import SUPPORTED, load_companies, save_companies
 from pipeline.company_type import is_agency, named_agency
 from pipeline.fetchers import FETCHERS
+from pipeline.fetchers.base import INDIA_RECENT
 from pipeline.http import PoliteClient
 from pipeline.links import (
     NOT_SLUGS,
@@ -57,7 +64,7 @@ class Lead:
     website: str | None = None
     sources: list[str] = field(default_factory=list)
     found_at: str = ""
-    # pending|added|known|gone|empty|no_board|no_website|no_proof|agency|blocked|error
+    # pending|added|known|gone|empty|no_board|no_website|no_proof|no_india|agency|blocked|error
     status: str = "pending"
     checked_at: str | None = None
     tries: int = 0
@@ -77,8 +84,12 @@ RECHECK = {
     "no_proof": timedelta(days=60),
     "gone": timedelta(days=90),
     "blocked": timedelta(days=30),
+    "no_india": timedelta(days=30),
 }
 MAX_TRIES = 3
+# One request at a time for all companies together, some with 1.7 MB pages: a board here is
+# listed only while it has a job in India, or remote and open to India.
+SLOW_ATS = ("keka", "zoho_recruit", "freshteam", "recruitee", "workable", "kula")
 
 
 def load_leads(path: Path) -> dict[str, Lead]:
@@ -222,6 +233,7 @@ CC_PREFIXES: list[tuple[str, str, str]] = [
     ("ashby", "com,ashbyhq,jobs)/", "path"),
     ("gem", "com,gem,jobs)/", "path"),
     ("keka", "com,keka,", "host:/"),
+    ("kula", "ai,kula,careers)/", "path"),
     ("workable", "com,workable,apply)/", "path"),
     ("recruitee", "com,recruitee,", "host:/"),
     ("freshteam", "com,freshteam,", "host:/"),
@@ -234,7 +246,7 @@ CC_PREFIXES: list[tuple[str, str, str]] = [
 # read for them too. A crawl never changes, so each is read once (its name is kept as a
 # source on the leads it gave).
 CC_OLDER = 14  # crawls besides the newest, about a year and a half
-CC_OLDER_ATS = ("keka", "zoho_recruit", "freshteam", "recruitee")
+CC_OLDER_ATS = ("keka", "kula", "zoho_recruit", "freshteam", "recruitee")
 
 
 def _cc_slug(key: str, prefix: str, mode: str) -> str | None:
@@ -366,6 +378,68 @@ def crawls_read(leads: dict[str, Lead]) -> set[str]:
     }
 
 
+# ---- source: Workable's public feed ----------------------------------------------------
+
+# Every open Workable job in one file (about 145 MB packed), which Workable publishes for job
+# sites. It gives each company's website, but not its board's slug: a job link shows that.
+WORKABLE_FEED = "https://www.workable.com/boards/workable.xml"
+WORKABLE_SLUG = re.compile(r"apply\.workable\.com/([\w-]+)/j/", re.I)
+WORKABLE_DAYS = 45  # a company counts when it posted a job in India this recently
+
+
+def workable_companies(path: Path, now: datetime) -> dict[str, dict[str, str]]:
+    """Companies in the feed with a recent job in India: name -> website and one job link."""
+    out: dict[str, dict[str, str]] = {}
+    since = now - timedelta(days=WORKABLE_DAYS)
+    for _, el in ElementTree.iterparse(path):
+        if el.tag != "job":
+            continue
+        row = {c.tag: (c.text or "").strip() for c in el}
+        el.clear()
+        place = f"{row.get('city')}, {row.get('state')}"
+        if row.get("country") != "IN" and not (
+            not row.get("country") and region.INDIA.search(place)
+        ):
+            continue
+        try:
+            posted = parsedate_to_datetime(row["date"].replace("UTC", "+0000"))
+        except (KeyError, ValueError):
+            continue
+        if posted >= since and row.get("company") and row.get("url"):
+            out.setdefault(row["company"], {"website": row.get("website", ""), "url": row["url"]})
+    return out
+
+
+def workable_leads(client: PoliteClient, leads: dict[str, Lead], now: datetime) -> list[Lead]:
+    """Boards of the feed's companies hiring in India. One we know by name needs no request; if
+    it was set aside as empty or with no website, it is due for a check again."""
+    known = {_plain(x.name): x for x in leads.values() if x.ats == "workable" and x.name}
+    with tempfile.TemporaryDirectory() as folder:
+        file = Path(folder) / "workable.xml"
+        client.download(WORKABLE_FEED, file)
+        companies = workable_companies(file, now)
+    out = []
+    for name, row in companies.items():
+        old = known.get(_plain(name))
+        if old:
+            if old.status in ("empty", "no_website", "error"):
+                old.status, old.tries = "pending", 0
+            slug = old.slug
+        else:
+            try:
+                found = WORKABLE_SLUG.search(client.get(row["url"], cache=False).text)
+            except Exception as exc:
+                print(f"workable feed: {name} skipped ({type(exc).__name__})", flush=True)
+                continue
+            if not found or not good_slug(found.group(1)):
+                continue
+            slug = found.group(1)
+        domain = domain_of(row["website"]) if row["website"] else ""
+        site = None if _ignored(domain) else f"https://{domain}"
+        out.append(Lead("workable", slug, name, site, sources=["workable-feed"]))
+    return out
+
+
 # ---- source: Hacker News "Who is hiring?" ----------------------------------------------
 
 HN_SEARCH = "https://hn.algolia.com/api/v1/search_by_date"
@@ -456,6 +530,15 @@ def _add_tags(company: Company, tags: list[str]) -> bool:
     return True
 
 
+def curated_leads(path: Path) -> list[Lead]:
+    """Websites of well-known employers in India from our own list (data/seed_curated.yaml)."""
+    rows = yaml.safe_load(path.read_text(encoding="utf-8")) or []
+    return [
+        Lead("site", domain_of(r["website"]), r["name"], r["website"], sources=["curated"])
+        for r in rows
+    ]
+
+
 def startup_leads(files: list[Path]) -> list[Lead]:
     """Websites of the startups we found (pipeline/startups), so that `check` looks for
     their job board or careers page. Startups known by name only have no website to try."""
@@ -525,6 +608,9 @@ IGNORED_DOMAINS = {
     "join.com",
     "rippling.com",
     "darwinbox.in",
+    "oraclecloud.com",
+    "turbohire.co",
+    "ripplehire.com",
     "lobox.com",
     "opentrain.ai",
     "upwork.com",
@@ -754,7 +840,9 @@ def check_lead(
             return CheckResult(lead)
         ats, slug, linked = found.ats, found.slug, True
         lead.note = f"board {ats}:{slug}"
-    probe = Company(id=PLACEHOLDER_ID, name=lead.name or slug, ats=ats, ats_slug=slug)  # type: ignore[arg-type]
+    # Eightfold is asked by the company's domain, so its probe needs the real one.
+    own = registrable(domain_of(lead.website or slug)) if ats == "eightfold" else PLACEHOLDER_ID
+    probe = Company(id=own, name=lead.name or slug, ats=ats, ats_slug=slug)  # type: ignore[arg-type]
     res = FETCHERS[ats](client, probe, now, set())
     if res.status in ("not_found", "blocked"):
         # "blocked" (robots.txt) is not "gone": say so, or a rule we read wrongly looks like
@@ -767,6 +855,11 @@ def check_lead(
     if res.status == "empty":
         lead.status = "empty"
         return CheckResult(lead)
+    if ats in SLOW_ATS and not any(region.open_to_india(j) for j in res.jobs):
+        lead.status, lead.note = "no_india", f"{len(res.jobs)} jobs, none open to India"
+        return CheckResult(lead)
+    if res.company_name and not lead.name:
+        probe.name = res.company_name
     if named_agency(probe):
         lead.status, lead.note = "agency", "its name says so"
         return CheckResult(lead)
@@ -846,7 +939,7 @@ def _board_only(
         sources=[*lead.sources, "discovered", "no-website"],
         first_seen_at=now,
     )
-    return CheckResult(lead, company)
+    return CheckResult(lead, company, res.jobs)
 
 
 def board_is_theirs(lead: Lead, slug: str, text: str, jobs: int) -> bool:
@@ -886,8 +979,8 @@ def due(lead: Lead, now: datetime) -> bool:
     return now - datetime.fromisoformat(lead.checked_at) >= wait
 
 
-INDIA_SOURCES = ("yc-india",)
-INDIA_ATS = ("keka", "zoho_recruit", "freshteam")  # hiring systems used mostly in India
+INDIA_SOURCES = ("curated", "yc-india", "workable-feed")
+INDIA_ATS = ("keka", "kula", "zoho_recruit", "freshteam")  # hiring systems used mostly in India
 INDIA_NAME = re.compile(r"india|bharat|\.in$|bengaluru|bangalore|hyderabad|mumbai", re.I)
 
 
@@ -919,6 +1012,7 @@ class CheckReport:
     sites_asked: int = 0  # guessed websites visited this run (the rest came from the cache)
     remaining: int = 0
     tagged: int = 0  # listed companies newly marked as YC companies
+    india: list[str] = field(default_factory=list)  # added boards: their recent India jobs
     by_ats: Counter[str] = field(default_factory=Counter)  # companies added, by system
     lists: list[str] = field(default_factory=list)  # plain job lists accepted, for a hand check
     unread: list[str] = field(default_factory=list)  # boards on systems we cannot read
@@ -950,6 +1044,12 @@ class Throttle:
 
 
 SAVE_EVERY = 200
+
+
+def recent_india(jobs: list[Job], now: datetime) -> int:
+    """Jobs the site would show: open to India, and from the last 30 days or with no date."""
+    since = now - INDIA_RECENT
+    return sum(region.open_to_india(j) and (j.posted_at or now) >= since for j in jobs)
 
 
 def _review_lines(company: Company, jobs: list[Job]) -> list[str]:
@@ -1021,7 +1121,8 @@ def run_check(
     def check(lead: Lead) -> CheckResult | None:
         if throttle.stopped(lead.ats):
             return None
-        result = check_lead(client, replace(lead), now, guesses)
+        vouched = "curated" in lead.sources  # our own list names the company and its website
+        result = check_lead(client, replace(lead), now, guesses, vouched)
         throttle.saw(result.lead)
         return result
 
@@ -1066,6 +1167,7 @@ def run_check(
                     report.unverified += not c.ats_linked
                     report.guessed += "guessed" in (r.lead.note or "")
                     report.by_ats[c.ats] += 1
+                    report.india.append(f"{c.ats}:{c.ats_slug} {recent_india(r.jobs, now)}")
                 report.statuses[r.lead.status] += 1
                 if r.lead.status == "no_board" and r.lead.note:
                     uses = r.lead.note.removeprefix("uses ")

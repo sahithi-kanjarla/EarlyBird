@@ -22,6 +22,7 @@ BOARD_URLS = {
     "lever": "https://jobs.lever.co/{slug}",
     "ashby": "https://jobs.ashbyhq.com/{slug}",
     "gem": "https://jobs.gem.com/{slug}",
+    "kula": "https://careers.kula.ai/{slug}",
     "keka": "https://{slug}.keka.com/careers",
     "workable": "https://apply.workable.com/{slug}",
     "recruitee": "https://{slug}.recruitee.com",
@@ -34,6 +35,9 @@ BOARD_URLS = {
 
 def board_url(c: Company) -> str | None:
     """Where a person can see this company's open jobs."""
+    if c.ats == "oracle" and c.ats_slug:
+        host, _, site = c.ats_slug.partition("/")
+        return f"https://{host}/hcmUI/CandidateExperience/en/sites/{site}/jobs?location=India"
     if c.ats in BOARD_URLS and c.ats_slug:
         return BOARD_URLS[c.ats].format(slug=c.ats_slug)
     return str(c.careers_url) if c.careers_url else None
@@ -50,6 +54,15 @@ PATTERNS: list[tuple[str, re.Pattern[str]]] = [
     ("gem", re.compile(r"api\.gem\.com/job_board/v0/([\w-]+)", re.I)),
     ("gem", re.compile(r"jobs\.gem\.com/([\w-]+)", re.I)),
     ("keka", re.compile(r"//([a-z0-9-]+)\.keka\.com/careers", re.I)),
+    # Eightfold on its own host; on a company's own ("careers.acme.com") see careers.visit
+    ("eightfold", re.compile(r"//((?!(?:app|www|static)\.)[a-z0-9-]+\.eightfold\.ai)", re.I)),
+    ("kula", re.compile(r"careers\.kula\.ai/([\w-]+)", re.I)),
+    (
+        "oracle",  # slug: host and site number
+        re.compile(
+            r"([\w.-]+\.oraclecloud\.com)/hcmUI/CandidateExperience/[\w-]+/sites?/([\w-]+)", re.I
+        ),
+    ),
     ("workable", re.compile(r"apply\.workable\.com/api/v\d/(?:widget/)?accounts/([\w-]+)", re.I)),
     ("workable", re.compile(r"apply\.workable\.com/([\w-]+)", re.I)),
     ("recruitee", re.compile(r"//([a-z0-9-]+)\.recruitee\.com", re.I)),

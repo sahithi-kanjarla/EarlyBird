@@ -29,6 +29,7 @@ HOST_INTERVALS = {
     "keka.com": 0.5,
     "recruitee.com": 0.5,
     "freshteam.com": 0.5,  # one request per job page
+    "careers.kula.ai": 1.0,  # one page of about 0.5 MB per company
     # Zoho Recruit careers pages are about 1.7 MB each
     "zohorecruit.com": 1.0,
     "zohorecruit.in": 1.0,
@@ -160,6 +161,16 @@ class PoliteClient:
         return Fetched(
             full, resp.status_code, resp.text, content=resp.content, headers=dict(resp.headers)
         )
+
+    def download(self, url: str, path: Path) -> None:
+        """Stream one big file to disk (unpacked), with the same robots check and pacing."""
+        if not self.allowed(url):
+            raise RobotsBlocked(url)
+        self._pace(urlparse(url).netloc)
+        with self._http.stream("GET", url) as resp, path.open("wb") as out:
+            resp.raise_for_status()
+            for chunk in resp.iter_bytes():
+                out.write(chunk)
 
     def allowed(self, url: str) -> bool:
         """True if robots.txt for the URL's host lets our User-Agent fetch it."""
