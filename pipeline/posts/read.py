@@ -215,6 +215,7 @@ _URL = re.compile(r"https?://\S+")
 
 def _tidy_role(text: str) -> str:
     text = re.sub(r"\s+", " ", text.replace("’", "'")).strip(" ,/&-")
+    text = re.sub(r"(?i)\bsde-?(i{1,3}|\d)\b", r"SDE \1", text)
     text = re.sub(r"(?i)\bsr\b\.?", "Senior", text)
     text = re.sub(r"(?i)\bjr\b\.?", "Junior", text)
     text = re.sub(

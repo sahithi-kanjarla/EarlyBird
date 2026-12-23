@@ -284,9 +284,9 @@ export function Profile({ store, learned }: { store: ProfileStore; learned: Lear
           <Field label="Lowest pay you'd take" hint={<PayHint text={p.pay_floor} />}>
             <input aria-label="Lowest pay you'd take" value={p.pay_floor} onChange={(e) => save({ pay_floor: e.target.value })} placeholder="7 LPA" className={field} />
           </Field>
-          <Field label="Companies">
+          <Field label="Companies" hint="Hides service, consulting and staffing firms.">
             <Check checked={wantsServiceOut(p)} onChange={(on) => save(productOnly(p, on))}>
-              Product companies only (hide service and staffing firms)
+              Product companies only
             </Check>
           </Field>
         </div>
