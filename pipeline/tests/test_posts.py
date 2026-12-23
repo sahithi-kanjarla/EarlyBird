@@ -278,7 +278,7 @@ def test_a_damaged_budget_file_stops_the_run(tmp_path):
 
 
 def test_queries_cover_every_role_and_both_sites():
-    config = load_config()
+    config = load_config() | {"sites": ["linkedin", "x"]}
     qs = build(config)
     assert {q.site for q in qs} == {"linkedin", "x"}
     assert all(any(r in q.text for q in qs) for r in config["roles"] + config["cities"])
@@ -429,4 +429,4 @@ def test_posts_saved_before_are_judged_by_their_address(tmp_path):
 
 
 def test_linkedin_searches_ask_for_the_last_day():
-    assert {(q.site, q.days) for q in build(load_config())} == {("linkedin", 1), ("x", 7)}
+    assert {(q.site, q.days) for q in build(load_config())} == {("linkedin", 1)}

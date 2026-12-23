@@ -47,7 +47,7 @@ def build(config: dict) -> list[Query]:
     out = []
     n = 0
     for c in range(len(cities)):
-        for site in ("linkedin", "x"):
+        for site in config.get("sites", ("linkedin", "x")):
             for r, role in enumerate(roles):
                 # LinkedIn has far more India hiring posts, so X gets every third role.
                 if site == "x" and (r + c) % 3:

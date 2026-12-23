@@ -28,6 +28,10 @@ roles:
   - software engineer intern
   - fresher or new grad engineer, 2026 batch
 
+# Where to search. X ("x") was tried live on 2026-12-23: 40 posts, nearly all from accounts
+# that repost job ads, so every search goes to LinkedIn.
+sites: [linkedin]
+
 cities: [India, remote, Hyderabad, Bengaluru, Pune]
 
 # Subreddits whose new posts are read (needs Reddit API keys). Titles carry a [Hiring] tag
