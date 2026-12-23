@@ -16,7 +16,7 @@ Lists may be written as one string; pay can be `7 LPA`, `INR 700000`, `$60k`,
 
 Per job (from title, team and the description snippet the fetcher keeps):
 `skills` (names from `match_rules.json`), `domains` (ai, document_ai, data_tools,
-devtools, insurtech, fintech, ...), `exp_min` (fewest years asked; 0 when it welcomes
+devtools, insurtech, fintech, ...), `exp_min` (years asked, from the first requirement; 0 when it welcomes
 freshers or is a new grad / intern role; missing when the post is silent).
 
 Also `seasoned` (the post asks for an experienced person but gives no number) and `mba`. A
@@ -96,6 +96,23 @@ job's nudge is the sum, company counted twice, capped at 8.
 
 The list of jobs is what is kept, so undoing one (the message after a click, or the "not for
 you" list on Jobs) takes its effect away exactly. It lives in this browser.
+
+## Hand check of the best matches, 2026-12-23
+
+One fresher's profile (software, AI, data and Founder's Office roles; product companies; India
+or remote), on the same day's jobs. I read each posting. A job is good when the role is on the
+list, it asks for two years or less (or gives no number and nothing says senior), and the
+company sells its own product.
+
+| | Matches in all | Read | Good |
+|---|---|---|---|
+| Before (7 days of jobs, old rules) | 39 | 39 | 9 |
+| After (30 days, new rules) | 98 | top 50 | 37 |
+
+The commonest mistake before was the years: the smallest number in the post was used, so "4+
+years of software, 1+ with React" counted as 1. The first requirement counts now. The 13 that
+are still wrong: posts that give no years but read as senior, service firms that never say so,
+and roles beside the list (DevOps, PHP, operations).
 
 ## Company facts
 
