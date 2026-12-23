@@ -11,6 +11,8 @@ from pipeline.links import board_from_url, domain_of, find_board
 from pipeline.models import Company
 
 SUPPORTED = {
+    "amazon",
+    "eightfold",
     "greenhouse",
     "lever",
     "ashby",

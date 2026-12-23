@@ -20,6 +20,8 @@ from pydantic import (
 )
 
 Ats = Literal[
+    "amazon",
+    "eightfold",
     "greenhouse",
     "lever",
     "ashby",

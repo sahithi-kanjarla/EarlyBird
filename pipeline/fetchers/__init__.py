@@ -1,7 +1,9 @@
 """ATS fetchers. Each exposes `fetch(client, company, now, known_ids) -> BoardResult`."""
 
 from pipeline.fetchers import (
+    amazon,
     ashby,
+    eightfold,
     freshteam,
     gem,
     greenhouse,
@@ -16,6 +18,8 @@ from pipeline.fetchers import (
 from pipeline.fetchers.base import BoardResult
 
 FETCHERS = {
+    "amazon": amazon.fetch,  # one company: Amazon's own jobs site
+    "eightfold": eightfold.fetch,
     "greenhouse": greenhouse.fetch,
     "lever": lever.fetch,
     "ashby": ashby.fetch,

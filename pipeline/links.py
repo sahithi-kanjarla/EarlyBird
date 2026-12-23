@@ -16,6 +16,8 @@ from pipeline.models import Company
 
 # The page a person opens to see a company's jobs.
 BOARD_URLS = {
+    "amazon": "https://www.amazon.jobs/en/search?loc_query=India",
+    "eightfold": "https://{slug}/careers?location=India",
     "greenhouse": "https://job-boards.greenhouse.io/{slug}",
     "lever": "https://jobs.lever.co/{slug}",
     "ashby": "https://jobs.ashbyhq.com/{slug}",

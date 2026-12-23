@@ -4142,6 +4142,15 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-22T18:51:38.936090Z'
+- id: amazon.jobs
+  name: Amazon
+  website: https://www.amazon.jobs/
+  ats: amazon
+  ats_slug: amazon
+  ats_linked: true
+  sources:
+  - by hand
+  first_seen_at: '2026-12-23T07:46:52Z'
 - id: ambaflex.com
   name: AmbaFlex
   website: https://ambaflex.com/
@@ -17041,6 +17050,15 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-21T15:28:31.019412Z'
+- id: citi.com
+  name: Citi
+  website: https://citi.com/
+  ats: eightfold
+  ats_slug: citi.eightfold.ai
+  ats_linked: true
+  sources:
+  - by hand
+  first_seen_at: '2026-12-23T07:46:52Z'
 - id: citian.io
   name: Citian
   website: https://citian.io/
@@ -24558,6 +24576,15 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-21T15:28:31.019412Z'
+- id: dolby.com
+  name: Dolby
+  website: https://dolby.com/
+  ats: eightfold
+  ats_slug: jobs.dolby.com
+  ats_linked: true
+  sources:
+  - by hand
+  first_seen_at: '2026-12-23T07:46:52Z'
 - id: dollarshaveclub.com
   name: Dollar Shave Club
   website: https://dollarshaveclub.com/
@@ -26112,6 +26139,15 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-21T15:28:31.019412Z'
+- id: eightfold.ai
+  name: Eightfold
+  website: https://eightfold.ai/
+  ats: eightfold
+  ats_slug: app.eightfold.ai
+  ats_linked: true
+  sources:
+  - by hand
+  first_seen_at: '2026-12-23T07:46:52Z'
 - id: eightsleep.com
   name: Eight Sleep
   website: http://eightsleep.com/
@@ -27875,6 +27911,15 @@
   - commoncrawl:CC-MAIN-2026-51
   - discovered
   first_seen_at: '2026-12-22T05:19:26.441410Z'
+- id: ericsson.com
+  name: Ericsson
+  website: https://ericsson.com/
+  ats: eightfold
+  ats_slug: jobs.ericsson.com
+  ats_linked: true
+  sources:
+  - by hand
+  first_seen_at: '2026-12-23T07:46:52Z'
 - id: eridan.ai
   name: Eridan
   website: https://eridan.ai/
@@ -39983,6 +40028,15 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-21T15:28:31.019412Z'
+- id: infineon.com
+  name: Infineon
+  website: https://infineon.com/
+  ats: eightfold
+  ats_slug: jobs.infineon.com
+  ats_linked: true
+  sources:
+  - by hand
+  first_seen_at: '2026-12-23T07:46:52Z'
 - id: infinitaslearning.com
   name: Infinitas Learning
   website: https://infinitaslearning.com/
@@ -50220,6 +50274,15 @@
   - commoncrawl:CC-MAIN-2026-51
   - discovered
   first_seen_at: '2026-12-22T05:19:26.441410Z'
+- id: micron.com
+  name: Micron
+  website: https://micron.com/
+  ats: eightfold
+  ats_slug: careers.micron.com
+  ats_linked: true
+  sources:
+  - by hand
+  first_seen_at: '2026-12-23T07:46:52Z'
 - id: microsoft.ai
   name: Microsoft AI
   website: https://microsoft.ai/
@@ -50230,6 +50293,15 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-21T15:28:31.019412Z'
+- id: microsoft.com
+  name: Microsoft
+  website: https://microsoft.com/
+  ats: eightfold
+  ats_slug: apply.careers.microsoft.com
+  ats_linked: true
+  sources:
+  - by hand
+  first_seen_at: '2026-12-23T07:46:52Z'
 - id: microventures.com
   name: MicroVentures
   website: https://microventures.com/
@@ -51561,6 +51633,14 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-21T15:28:31.019412Z'
+- id: morganstanley.com
+  name: Morgan Stanley
+  website: https://morganstanley.com/
+  ats: eightfold
+  ats_slug: morganstanley.eightfold.ai
+  sources:
+  - by hand
+  first_seen_at: '2026-12-23T07:46:52Z'
 - id: morningbrew.com
   name: Morning Brew
   website: https://morningbrew.com/
@@ -54904,6 +54984,15 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-22T05:19:26.441410Z'
+- id: nvidia.com
+  name: NVIDIA
+  website: https://nvidia.com/
+  ats: eightfold
+  ats_slug: jobs.nvidia.com
+  ats_linked: true
+  sources:
+  - by hand
+  first_seen_at: '2026-12-23T07:46:52Z'
 - id: nxfiltration.com
   name: NX Filtration
   website: https://nxfiltration.com/
@@ -58861,6 +58950,15 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-21T15:28:31.019412Z'
+- id: paypal.com
+  name: PayPal
+  website: https://paypal.com/
+  ats: eightfold
+  ats_slug: paypal.eightfold.ai
+  ats_linked: true
+  sources:
+  - by hand
+  first_seen_at: '2026-12-23T07:46:52Z'
 - id: payrails.com
   name: Payrails GmbH
   website: https://payrails.com/
@@ -63295,6 +63393,15 @@
   - hn:november-2026
   - discovered
   first_seen_at: '2026-12-22T05:19:26.441410Z'
+- id: qualcomm.com
+  name: Qualcomm
+  website: https://qualcomm.com/
+  ats: eightfold
+  ats_slug: careers.qualcomm.com
+  ats_linked: true
+  sources:
+  - by hand
+  first_seen_at: '2026-12-23T07:46:52Z'
 - id: qualifiedhealthai.com
   name: Qualified Health
   website: https://qualifiedhealthai.com/

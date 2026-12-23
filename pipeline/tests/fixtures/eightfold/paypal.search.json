@@ -1,0 +1,73 @@
+{
+ "status": 200,
+ "data": {
+  "positions": [
+   {
+    "id": 274923957890,
+    "displayJobId": "R0139731",
+    "name": "Software Engineer",
+    "locations": [
+     "Chennai, Tamil Nadu, India"
+    ],
+    "standardizedLocations": [
+     "Chennai, TN, IN"
+    ],
+    "postedTs": 1797897600,
+    "solrScore": null,
+    "stars": 0,
+    "department": "Software Engineering",
+    "creationTs": 1797552000,
+    "isHot": 0,
+    "workLocationOption": "onsite",
+    "locationFlexibility": null,
+    "atsJobId": "R0139731",
+    "positionUrl": "/careers/job/274923957890"
+   },
+   {
+    "id": 274924182109,
+    "displayJobId": "R0139912",
+    "name": "Cyber Security Engineer \u2013 Intern",
+    "locations": [
+     "Bangalore, Karnataka, India"
+    ],
+    "standardizedLocations": [
+     "Bengaluru, KA, IN"
+    ],
+    "postedTs": 1797897600,
+    "solrScore": null,
+    "stars": 0,
+    "department": "Intern",
+    "creationTs": 1797811200,
+    "isHot": 0,
+    "workLocationOption": "onsite",
+    "locationFlexibility": null,
+    "atsJobId": "R0139912",
+    "positionUrl": "/careers/job/274924182109"
+   },
+   {
+    "id": 274924213809,
+    "displayJobId": "R0139940",
+    "name": "Machine Learning, AI Intern",
+    "locations": [
+     "Bangalore, Karnataka, India",
+     "Chennai, Tamil Nadu, India"
+    ],
+    "standardizedLocations": [
+     "Bengaluru, KA, IN",
+     "Chennai, TN, IN"
+    ],
+    "postedTs": 1797897600,
+    "solrScore": null,
+    "stars": 0,
+    "department": "Intern",
+    "creationTs": 1797897600,
+    "isHot": 0,
+    "workLocationOption": "onsite",
+    "locationFlexibility": null,
+    "atsJobId": "R0139940",
+    "positionUrl": "/careers/job/274924213809"
+   }
+  ],
+  "count": 3
+ }
+}
