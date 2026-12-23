@@ -20,6 +20,7 @@ QUERIES_FILE = DATA_DIR / "post_queries.yaml"
 class Query:
     site: str  # "linkedin" or "x"
     text: str
+    days: int = 7  # how far back to look
 
 
 def load_config(path: Path = QUERIES_FILE) -> dict:
@@ -52,6 +53,9 @@ def build(config: dict) -> list[Query]:
                 if site == "x" and (r + c) % 3:
                     continue
                 phrase = phrases[n % len(phrases)]
-                out.append(Query(site, f"{phrase} {role} {cities[(c + r) % len(cities)]}"))
+                # Every other search asks for the last day only, so the newest come up.
+                days = 1 if n % 2 == 0 else 7
+                text = f"{phrase} {role} {cities[(c + r) % len(cities)]}"
+                out.append(Query(site, text, days))
                 n += 1
     return out

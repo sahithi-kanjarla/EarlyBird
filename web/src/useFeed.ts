@@ -3,6 +3,7 @@ import { setDetailsSource } from './lib/details'
 import { loadSampleFeed } from './lib/sample'
 import type { Feed } from './types'
 import { FEED_URL } from './lib/config'
+import { keepFresh } from './lib/refresh'
 
 
 export type FeedState =
@@ -24,23 +25,20 @@ async function loadRealFeed(): Promise<Feed> {
   }
 }
 
-const REFRESH_MS = 30 * 60_000
-
 export function useFeed(): FeedState {
   const [state, setState] = useState<FeedState>({ status: 'loading' })
-  // Reload the real feed when the tab comes back after a while (it updates hourly).
-  useEffect(() => {
-    let loadedAt = Date.now()
-    const onFocus = () => {
-      if (Date.now() - loadedAt < REFRESH_MS) return
-      loadedAt = Date.now()
-      loadRealFeed()
-        .then((feed) => setState((old) => (old.status === 'ready' && old.sample ? old : { status: 'ready', feed, sample: false })))
-        .catch(() => {})
-    }
-    window.addEventListener('focus', onFocus)
-    return () => window.removeEventListener('focus', onFocus)
-  }, [])
+  // Pick up the next hourly run without a reload. An unchanged feed changes nothing.
+  useEffect(
+    () =>
+      keepFresh(() => {
+        loadRealFeed()
+          .then((feed) =>
+            setState((old) => (old.status === 'ready' && (old.sample || old.feed.generated_at === feed.generated_at) ? old : { status: 'ready', feed, sample: false })),
+          )
+          .catch(() => {})
+      }),
+    [],
+  )
   useEffect(() => {
     loadRealFeed()
       .then((feed) => setState({ status: 'ready', feed, sample: false }))

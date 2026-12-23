@@ -140,6 +140,29 @@ Checked live 2026-12-23 (rootly: 12 jobs, unsiloed-ai: 3, gem: 1). Found on 18 Y
 - Unknown slug: 404. No ETag. The API host answers 403 for robots.txt, which RFC 9309 reads as
   no rules; `jobs.gem.com` has none either (404).
 
+## Amazon
+
+Checked live 2026-12-23 (2,004 jobs in India). `ats: amazon`, one company.
+
+- `GET https://www.amazon.jobs/en/search.json?normalized_country_code[]=IND&sort=recent&result_limit=100&offset=N`
+  returns `jobs[]`: `id_icims`, `title`, `job_path`, `city`, `posted_date` ("December 23, 2026", a
+  day with no time), `job_category`, `is_intern`, and the text in `description`,
+  `basic_qualifications` and `preferred_qualifications`.
+- robots.txt only closes `/internal`. We read India jobs of the last 30 days, 15 pages at most.
+
+## Eightfold
+
+Checked live 2026-12-23 on 11 companies (Microsoft, NVIDIA, PayPal, Qualcomm, Citi...). The slug is
+the careers host; the company's id is the `domain` parameter.
+
+- `GET https://<host>/api/pcsx/search?domain=<company>&location=India&sort_by=timestamp&start=N`:
+  `data.positions[]`, 10 a page: `id`, `name`, `locations[]`, `postedTs` (seconds), `department`,
+  `workLocationOption`, `positionUrl`.
+- `GET https://<host>/api/pcsx/position_details?position_id=<id>&domain=<company>`: the text, in
+  `data.jobDescription`. Asked once, only for new software, data and AI jobs.
+- robots.txt closes the site but says `Allow: /api/pcsx`. Netflix and HSBC use an older API that
+  is not allowed there, so they are not read. We read the last 30 days, 40 pages at most.
+
 ## Rippling and Dover (skipped)
 
 Checked 2026-12-23. **Rippling** (`ats.rippling.com`) answers our client with a Cloudflare

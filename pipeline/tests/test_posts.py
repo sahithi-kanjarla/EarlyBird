@@ -393,3 +393,41 @@ def test_hacker_news_posts_survive_one_failed_run():
     )
     assert run.assemble([], rows, NOW, run.Report(status={"hn": "Hacker News: HTTP 503"}))
     assert not run.assemble([], rows, NOW, run.Report(status={"hn": "ok"}))
+
+
+@pytest.mark.parametrize(
+    ("text", "by"),
+    [
+        ("We're hiring a founding engineer in Pune. DM me with your GitHub.", "hirer"),
+        ("I'm hiring a backend engineer for my team at Kitepay, Bengaluru.", "hirer"),
+        ("My team at Google is hiring a software engineer in Bengaluru.", "hirer"),
+        ("Google is hiring Software Engineer in Bengaluru! Apply link in comments.", "shared"),
+        ("Kitepay is hiring a backend engineer, Pune. Follow me for more job updates.", "shared"),
+        ("We are hiring! Software Engineer, India. Join our Telegram channel.", "shared"),
+    ],
+)
+def test_who_wrote_the_post(text, by):
+    post, why = read(li(text), NOW)
+    assert post, why
+    assert post.by == by
+
+
+def test_posts_saved_before_are_judged_by_their_address(tmp_path):
+    rows = []
+    for n, slug in enumerate(("asha_we-are-hiring-ai-engineer", "ravi_citi-is-hiring-sde")):
+        url = li_url(NOW - timedelta(hours=n + 1), slug)
+        post, fp = read(
+            RawPost(
+                site="linkedin", via="tavily", url=url, text=f"We're hiring! AI Engineer {n}, Pune"
+            ),
+            NOW,
+        )  # noqa: E501
+        rows.append(post.model_dump(mode="json", exclude={"by"}) | {"fp": fp})
+    path = tmp_path / "posts.json"
+    path.write_text(json.dumps({"posts": rows}), encoding="utf-8")
+    assert [p.by for p, _ in run.load(path)] == ["hirer", "shared"]
+
+
+def test_half_the_searches_ask_for_the_last_day():
+    days = [q.days for q in build(load_config())]
+    assert days[:4] == [1, 7, 1, 7]

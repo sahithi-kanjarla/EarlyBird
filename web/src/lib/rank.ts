@@ -3,7 +3,7 @@ import type { CompanyInfo, Job } from '../types'
 import { competition, type Competition, type Level } from './competition'
 import { shownTime } from './fresh'
 import { features, nudge, type Weights } from './learn'
-import { matchJob, type Match } from './match'
+import { matchJob, nearMiss, type Match } from './match'
 import { effectOn, type NotForMeItem } from './notForMe'
 import type { Profile } from './profile'
 
@@ -32,6 +32,7 @@ export function scoreAll(
     const match = profile ? matchJob(j, c, profile, now, learned) : null
     if (match) match.gaps.push(...no.why)
     if (match && no.block && match.ok) Object.assign(match, { ok: false, whyNot: no.block })
+    else if (match?.whyNot && profile) match.near = nearMiss(j, c, profile, match.whyNot) ?? undefined
     out.set(j.id, { match, comp: competition(j, c, now) })
   }
   return out
@@ -54,6 +55,12 @@ export function sortJobs(jobs: Job[], scored: Map<string, Scored>, mode: SortMod
     return mode === 'chances' ? chancesKey(s) : (s.match?.score ?? 0)
   }
   return [...jobs].sort((a, b) => ok(b) - ok(a) || key(b) - key(a) || time(b) - time(a))
+}
+
+/** Jobs the profile left out for one small thing, best first. */
+export function nearMisses(jobs: Job[], scored: Map<string, Scored>): Job[] {
+  const score = (j: Job) => scored.get(j.id)?.match?.score ?? 0
+  return jobs.filter((j) => scored.get(j.id)?.match?.near).sort((a, b) => score(b) - score(a) || time(b) - time(a))
 }
 
 /** Keep only jobs that pass the profile's hard filters (unless showAll). */

@@ -155,6 +155,13 @@ service:
 # in words the rules read; the rest are recognised from their own posts.
 product:
   - Razorpay
+  - PayPal
+  - Qualcomm
+  - Micron
+  - Dolby
+  - Ericsson
+  - Infineon
+  - Eightfold
   - CRED
   - Groww
   - FamPay
@@ -210,6 +217,11 @@ product:
 # Big, well-known names: their posts draw many applicants, and they are never "hidden".
 famous:
   - Google
+  - PayPal
+  - Qualcomm
+  - Citi
+  - Morgan Stanley
+  - Ericsson
   - Microsoft
   - Amazon
   - Meta

@@ -2,8 +2,8 @@ import type { ReactNode } from 'react'
 
 export function PageHeader({ eyebrow, title, sub, actions }: { eyebrow?: ReactNode; title: ReactNode; sub?: ReactNode; actions?: ReactNode }) {
   return (
-    <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-      <div className="min-w-0">
+    <div className="flex flex-col gap-4 sm:flex-row sm:flex-wrap sm:items-end sm:justify-between">
+      <div className="min-w-0 sm:min-w-80 sm:flex-1">
         {eyebrow && <p className="text-[13px] font-medium text-muted">{eyebrow}</p>}
         <h1 className="mt-1 text-2xl font-semibold tracking-[-0.02em] text-ink sm:text-[28px] sm:leading-9">{title}</h1>
         {sub && <p className="mt-1.5 max-w-2xl text-sm text-muted">{sub}</p>}

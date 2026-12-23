@@ -11,11 +11,14 @@ export interface Match {
   whyNot: string | null
   reasons: string[]
   gaps: string[]
+  /** Filtered out by one small thing: worth a look. Says which. */
+  near?: string
 }
 
 const SENIOR_LEVELS = new Set(['senior', 'staff', 'director'])
 const SENIOR_NUMERAL = /\b(iii|iv|v|vi)\s*$|\b(iii|iv)\b|\bsnr\b|\bl[4-7]\b|\b(engineer|developer|sdet|sde|sre)\s*-?\s*[3-6]\b/i
 const MID_NUMERAL = /\bii\b|\b(engineer|developer|sdet|sde|sre)\s*-?\s*2\b|\b2\s*$/i
+const TITLE_END = /,|\s[-–—|]\s|\(/
 const MID_LEVEL = 'level II, usually 2+ years'
 const SEASONED = 'the post asks for an experienced person'
 const US_PLACE = /\b(usa|united states|us)\b|,\s*[a-z]{2}\s*,\s*usa/i
@@ -33,10 +36,15 @@ export const roleKeys = remember((phrase: string): string[] => {
   return role ? [role.key] : []
 })
 
-/** Role keys a title is. A title whose first match is an exclusive role is only that role. */
+/** Role keys a title is. A title whose first match is an exclusive role is only that role.
+ *  After the role, a team name does not count: "Data Engineer, Marketing" is a data engineer. */
 export const titleKeys = remember((title: string): string[] => {
   const t = norm(title)
-  const hits = RULES.roles.filter((r) => r.title.test(t))
+  let hits = RULES.roles.filter((r) => r.title.test(t))
+  if (hits[0]?.team) {
+    const head = norm(title.split(TITLE_END)[0])
+    if (RULES.roles.some((r) => !r.exclusive && r.title.test(head))) hits = hits.filter((r) => !r.team || r.title.test(head))
+  }
   if (hits.length && hits[0].exclusive) return [hits[0].key]
   return hits.filter((r) => !r.exclusive).map((r) => r.key)
 })
@@ -106,7 +114,7 @@ function dealbreakerHit(title: string, keywords: string[], rules: Rules): string
   return null
 }
 
-function wantsServiceOut(p: Profile, rules: Rules): boolean {
+export function wantsServiceOut(p: Profile, rules: Rules = RULES): boolean {
   return p.company_preferences.product_only || p.dealbreakers.company_type.some((t) => rules.serviceTypes.has(norm(t).replace(/ /g, '_')))
 }
 
@@ -363,4 +371,26 @@ export function matchJob(job: Job, company: CompanyInfo | undefined, p: Profile,
   if (learned >= 3) reasons.push('like jobs you saved')
   score += learned
   return { ok: whyNot === null, score: Math.max(0, Math.min(100, Math.round(score))), whyNot, reasons, gaps }
+}
+
+// ---------- worth a look ----------
+
+const TECH = new Set(['software', 'backend', 'fullstack', 'frontend', 'ai', 'data_engineering', 'product_engineer', 'mobile', 'devops', 'data_science'])
+const NEIGHBOURS = ['DevOps', 'Data Scientist', 'Data Analyst', 'QA', 'Security', 'Mobile', 'Solutions Engineer']
+
+/** Why a filtered-out job is still worth a look, or null. Only one thing may be off: it asks
+ *  exactly 3 years, it is a fresher role at a service company, or it is a role next to yours
+ *  that takes juniors. Everything else about it must pass. */
+export function nearMiss(job: Job, company: CompanyInfo | undefined, p: Profile, whyNot: string): string | null {
+  const passes = (j: Job, c: CompanyInfo | undefined, q: Profile) => hardFilter(j, c, q)[0] === null
+  if (whyNot === 'asks 3+ years') return passes({ ...job, exp_min: 2 }, company, p) ? 'asks 3 years, one more than usual for you' : null
+  if (whyNot === 'service company') return fresherFriendly(job) && company && passes(job, { ...company, type: 'unknown' }, p) ? 'a service company, but it takes freshers' : null
+  if (whyNot === 'not one of your roles') {
+    const mine = [...p.roles.primary, ...p.roles.also_fine].flatMap(roleKeys)
+    const junior = fresherFriendly(job) || (job.exp_min !== undefined && job.exp_min <= 2)
+    if (!junior || !mine.some((k) => TECH.has(k))) return null
+    const wider = { ...p, roles: { ...p.roles, also_fine: [...p.roles.also_fine, ...NEIGHBOURS] } }
+    return passes(job, company, wider) ? 'a role close to yours' : null
+  }
+  return null
 }

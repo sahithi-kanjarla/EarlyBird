@@ -33,7 +33,8 @@ class Hook:
 
 def _day(iso: str) -> str:
     try:
-        return datetime.fromisoformat(iso.replace("Z", "+00:00")).strftime("%-d %b %Y")
+        day = datetime.fromisoformat(iso.replace("Z", "+00:00"))
+        return f"{day.day} {day:%b %Y}"  # "%-d" does not exist on Windows
     except ValueError:
         return iso[:10]
 

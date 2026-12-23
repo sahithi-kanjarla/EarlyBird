@@ -1,6 +1,6 @@
 import { AlertsSetup } from '../components/AlertsSetup'
 import { GmailSetup } from '../components/GmailSetup'
-import { Circle, CircleCheck, ClipboardPaste, Download, FileUp, RotateCcw, Trash2, Upload } from 'lucide-react'
+import { ChevronDown, Circle, CircleCheck, ClipboardPaste, Download, FileUp, RotateCcw, Trash2, Upload } from 'lucide-react'
 import { useRef, useState, type ReactNode } from 'react'
 import { PageHeader } from '../components/Page'
 import { TagInput } from '../components/TagInput'
@@ -10,7 +10,7 @@ import { loadBank, loadTemplate } from '../lib/byok'
 import { cx } from '../lib/cx'
 import { importFiles } from '../lib/importFiles'
 import type { Learned } from '../lib/learn'
-import { wantedDomains } from '../lib/match'
+import { wantedDomains, wantsServiceOut } from '../lib/match'
 import { EMPTY_PROFILE, lakh, parsePay, profileToYaml, type Profile as P, type ProfileStore, type WatchItem } from '../lib/profile'
 import { RULES } from '../lib/rules'
 
@@ -52,28 +52,38 @@ const SCOPES = [
   { id: 'india', label: 'Remote in India' },
   { id: 'us_only', label: 'Remote, US only' },
 ]
-type Stance = 'prefer' | 'accept' | 'reject'
-const STANCES: { id: Stance; label: string }[] = [
-  { id: 'prefer', label: 'Prefer' },
-  { id: 'accept', label: 'OK' },
-  { id: 'reject', label: 'Never' },
-]
-const COMPANY_TYPES = ['service', 'it_outsourcing', 'consulting', 'agency', 'staffing']
-
-function stanceOf(p: P, scope: string): Stance {
-  if (p.remote.reject.includes(scope)) return 'reject'
-  if (p.remote.prefer.includes(scope)) return 'prefer'
-  return 'accept'
+/** Turn one kind of remote job on or off. */
+function setScope(p: P, scope: string, on: boolean): P['remote'] {
+  const without = (l: string[]) => l.filter((x) => x !== scope)
+  if (on) return { prefer: p.remote.prefer, accept: [...without(p.remote.accept), scope], reject: without(p.remote.reject) }
+  return { prefer: without(p.remote.prefer), accept: without(p.remote.accept), reject: [...without(p.remote.reject), scope] }
 }
 
-function setStance(p: P, scope: string, s: Stance): P['remote'] {
-  const order = SCOPES.map((x) => x.id)
-  const without = (l: string[]) => l.filter((x) => x !== scope)
-  const sorted = (l: string[]) => [...l].sort((a, b) => order.indexOf(a) - order.indexOf(b))
-  const prefer = s === 'prefer' ? sorted([...without(p.remote.prefer), scope]) : without(p.remote.prefer)
-  const reject = s === 'reject' ? sorted([...without(p.remote.reject), scope]) : without(p.remote.reject)
-  const accept = s === 'reject' ? without(p.remote.accept) : sorted([...without(p.remote.accept), scope])
-  return { prefer, accept, reject }
+/** The switch stands for two fields of profile.yaml, so both follow it. */
+function productOnly(p: P, on: boolean): Partial<P> {
+  const others = p.dealbreakers.company_type.filter((t) => !RULES.serviceTypes.has(t))
+  return {
+    company_preferences: { ...p.company_preferences, product_only: on },
+    dealbreakers: { ...p.dealbreakers, company_type: on ? [...others, 'service'] : others },
+  }
+}
+
+/** A section that stays closed until you want it. */
+function Fold({ title, sub, children }: { title: string; sub: string; children: ReactNode }) {
+  return (
+    <Card>
+      <details className="group/fold">
+        <summary className="flex cursor-pointer list-none items-center justify-between gap-3 rounded-xl px-5 py-4 hover:bg-subtle/60 [&::-webkit-details-marker]:hidden">
+          <span>
+            <span className="block text-[15px] font-semibold text-ink">{title}</span>
+            <span className="mt-0.5 block text-[13px] text-muted">{sub}</span>
+          </span>
+          <ChevronDown className="size-5 shrink-0 text-faint transition-transform group-open/fold:rotate-180" aria-hidden />
+        </summary>
+        <div className="border-t border-line pt-4 [&>section]:-mt-4 [&>section]:border-0 [&>section]:shadow-none">{children}</div>
+      </details>
+    </Card>
+  )
 }
 
 function ImportCard({ onImport, profile }: { onImport: (p: P, notes: string[]) => void; profile: P | null }) {
@@ -108,7 +118,7 @@ function ImportCard({ onImport, profile }: { onImport: (p: P, notes: string[]) =
   const btn = 'inline-flex h-9 items-center gap-1.5 rounded-lg border border-line px-3 text-[13px] font-semibold text-ink-2 hover:bg-subtle'
   return (
     <Card>
-      <CardHeader title="Set up once: import your files" sub="Choose all three together. They stay in this browser and are never uploaded." />
+      <CardHeader title="Have your files? Import them" sub="Or skip this and fill in the basics below. Files stay in this browser and are never uploaded." />
       <ul className="grid gap-2 px-5 pb-4 sm:grid-cols-3">
         {[
           { file: 'profile.yaml', what: 'your preferences, to rank jobs', done: !!profile },
@@ -125,7 +135,7 @@ function ImportCard({ onImport, profile }: { onImport: (p: P, notes: string[]) =
         ))}
       </ul>
       <p className="px-5 pb-4 text-[13px] text-muted">
-        {profile && have.bank && have.template ? 'All set. Open any job and press Tailor.' : 'With all three, the Tailor button works on every job, with no AI key. No profile.yaml? Fill in the form below instead.'}
+        {profile && have.bank && have.template ? 'All set. Open any job and press Tailor.' : 'With all three, the Tailor button also works on every job, with no AI key.'}
       </p>
       <div className="flex flex-wrap gap-2 px-5 pb-4">
         <button type="button" onClick={() => file.current?.click()} className={cx(btn, 'border-ink bg-ink text-white hover:bg-[#27272a]')}>
@@ -208,7 +218,7 @@ export function Profile({ store, learned }: { store: ProfileStore; learned: Lear
     <div className="space-y-6">
       <PageHeader
         title="Profile"
-        sub="Your preferences rank every job: hard filters first, then a score with reasons. Saved in this browser only; no sign-up."
+        sub="Tell us what you want and every job is ranked for you. Saved in this browser only; no sign-up."
         actions={
           store.profile && (
             <button type="button" onClick={() => confirm('Clear your profile from this browser?') && store.clear()} className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-line px-3 text-[13px] font-semibold text-muted hover:bg-subtle hover:text-ink">
@@ -226,167 +236,107 @@ export function Profile({ store, learned }: { store: ProfileStore; learned: Lear
       />
       {notes.length > 0 && <p className="text-[13px] text-muted">{notes.join(' · ')}</p>}
 
-      <div className="grid gap-6 xl:grid-cols-2">
-        <Card>
-          <CardHeader title="About you" />
-          <div className="grid gap-4 px-5 pb-5 sm:grid-cols-2">
-            <Field label="Name">
-              <input value={p.name} onChange={(e) => save({ name: e.target.value })} className={field} />
-            </Field>
-            <Field label="Home city">
-              <input value={p.home_city} onChange={(e) => save({ home_city: e.target.value })} className={field} />
-            </Field>
-            <Field label="Degree">
-              <input value={p.degree} onChange={(e) => save({ degree: e.target.value })} className={field} />
-            </Field>
-            <div className="grid grid-cols-2 gap-3">
-              <Field label="Graduation year">
-                <input inputMode="numeric" value={p.grad_year ?? ''} onChange={(e) => save({ grad_year: e.target.value ? Number(e.target.value) || null : null })} className={field} />
-              </Field>
-              <Field label="CGPA">
-                <input value={p.cgpa} onChange={(e) => save({ cgpa: e.target.value })} className={field} />
-              </Field>
+      <Card>
+        <CardHeader title="The basics" sub="Fill in what you can. Everything saves as you type." />
+        <div className="grid gap-x-6 gap-y-5 px-5 pb-5 lg:grid-cols-2">
+          <Field label="Roles you want" hint="Press Enter after each one.">
+            <TagInput label="Roles you want" value={p.roles.primary} onChange={(primary) => nested('roles', { primary })} placeholder="Backend Engineer" />
+          </Field>
+          <Field label="Your skills" hint="Compared with the skills each job asks for.">
+            <TagInput label="Skills" value={p.skills} onChange={(skills) => save({ skills })} placeholder="Python, React, SQL" />
+          </Field>
+          <Field label="Job types">
+            <div className="flex flex-wrap gap-2">
+              {TYPES.map((t) => (
+                <Check key={t.id} checked={p.types_wanted.includes(t.id)} onChange={(on) => save({ types_wanted: on ? [...p.types_wanted, t.id] : p.types_wanted.filter((x) => x !== t.id) })}>
+                  {t.label}
+                </Check>
+              ))}
             </div>
-            <div className="sm:col-span-2">
-              <Field label="Skills" hint="Plain names. Matching compares them with the skills each post mentions.">
-                <TagInput label="Skills" value={p.skills} onChange={(skills) => save({ skills })} placeholder="Python, React, SQL" />
-              </Field>
+          </Field>
+          <Field label="Graduation year" hint="New and recent graduates don't see senior jobs or ones asking 3+ years.">
+            <input inputMode="numeric" aria-label="Graduation year" value={p.grad_year ?? ''} onChange={(e) => save({ grad_year: e.target.value ? Number(e.target.value) || null : null })} placeholder="2026" className={field} />
+          </Field>
+          <Field label="Cities" hint='Add "Remote" if remote is as good as local for you.'>
+            <TagInput label="Cities" value={p.locations.preferred} onChange={(preferred) => nested('locations', { preferred })} suggestions={['Remote', 'Bengaluru', 'Hyderabad', 'Pune']} />
+          </Field>
+          <Field label="Would you move to another city?">
+            <Segmented
+              label="Would you move to another city?"
+              value={reloc === true ? 'yes' : Array.isArray(reloc) && reloc.length ? 'some' : 'no'}
+              options={[
+                { id: 'no', label: 'No' },
+                { id: 'some', label: 'Within India' },
+                { id: 'yes', label: 'Anywhere' },
+              ]}
+              onChange={(v) => nested('locations', { open_to_relocate: v === 'yes' ? true : v === 'some' ? ['India'] : false })}
+            />
+          </Field>
+          <Field label="Remote jobs to show">
+            <div className="flex flex-wrap gap-2">
+              {SCOPES.map((s) => (
+                <Check key={s.id} checked={!p.remote.reject.includes(s.id)} onChange={(on) => save({ remote: setScope(p, s.id, on) })}>
+                  {s.label}
+                </Check>
+              ))}
             </div>
-          </div>
-        </Card>
-
-        <Card>
-          <CardHeader title="Roles" />
-          <div className="space-y-4 px-5 pb-5">
-            <Field label="Primary roles">
-              <TagInput label="Primary roles" value={p.roles.primary} onChange={(primary) => nested('roles', { primary })} placeholder="Backend Engineer" />
-            </Field>
-            <Field label="Also fine">
-              <TagInput label="Also fine roles" value={p.roles.also_fine} onChange={(also_fine) => nested('roles', { also_fine })} placeholder="Solutions Engineer" />
-            </Field>
-            <Field label="Only if fresher-friendly" hint="Shown only when the post says freshers, new grads or 0 years are welcome.">
-              <TagInput label="Roles only if fresher-friendly" value={p.roles.only_if_fresher_friendly} onChange={(only_if_fresher_friendly) => nested('roles', { only_if_fresher_friendly })} placeholder="Product Manager" />
-            </Field>
-            <Field label="Job types">
-              <div className="flex flex-wrap gap-2">
-                {TYPES.map((t) => (
-                  <Check key={t.id} checked={p.types_wanted.includes(t.id)} onChange={(on) => save({ types_wanted: on ? [...p.types_wanted, t.id] : p.types_wanted.filter((x) => x !== t.id) })}>
-                    {t.label}
-                  </Check>
-                ))}
-              </div>
-            </Field>
-          </div>
-        </Card>
-
-        <Card>
-          <CardHeader title="Where" />
-          <div className="space-y-4 px-5 pb-5">
-            <Field label="Preferred locations" hint='Add "Remote" to count remote jobs as local.'>
-              <TagInput label="Preferred locations" value={p.locations.preferred} onChange={(preferred) => nested('locations', { preferred })} suggestions={['Remote', 'Bengaluru', 'Hyderabad', 'Pune']} />
-            </Field>
-            <Field label="Relocate">
-              <Segmented
-                label="Relocate"
-                value={reloc === true ? 'yes' : Array.isArray(reloc) && reloc.length ? 'some' : 'no'}
-                options={[
-                  { id: 'no', label: 'No' },
-                  { id: 'some', label: 'Within…' },
-                  { id: 'yes', label: 'Anywhere' },
-                ]}
-                onChange={(v) => nested('locations', { open_to_relocate: v === 'yes' ? true : v === 'some' ? ['India'] : false })}
-              />
-              {Array.isArray(reloc) && reloc.length > 0 && (
-                <div className="mt-2">
-                  <TagInput label="Places you would move to" value={reloc} onChange={(v) => nested('locations', { open_to_relocate: v.length ? v : false })} />
-                </div>
-              )}
-            </Field>
-            {reloc !== false && (
-              <Field label="Move only if pay is at least" hint={<PayHint text={p.locations.relocate_if_pay_at_least} />}>
-                <input value={p.locations.relocate_if_pay_at_least} onChange={(e) => nested('locations', { relocate_if_pay_at_least: e.target.value })} placeholder="10 LPA" className={field} />
-              </Field>
-            )}
-            <Field label="Remote jobs" hint='"US remote" usually means US residents only.'>
-              <div className="space-y-2">
-                {SCOPES.map((s) => (
-                  <div key={s.id} className="flex items-center justify-between gap-3">
-                    <span className="text-sm text-ink-2">{s.label}</span>
-                    <Segmented label={s.label} value={stanceOf(p, s.id)} options={STANCES} onChange={(v) => save({ remote: setStance(p, s.id, v) })} />
-                  </div>
-                ))}
-              </div>
-            </Field>
-          </div>
-        </Card>
-
-        <Card>
-          <CardHeader title="Pay" />
-          <div className="grid gap-4 px-5 pb-5 sm:grid-cols-2">
-            <Field label="Pay floor" hint={<PayHint text={p.pay_floor} />}>
-              <input value={p.pay_floor} onChange={(e) => save({ pay_floor: e.target.value })} placeholder="7 LPA" className={field} />
-            </Field>
-            <Field label='"Great" pay' hint={<PayHint text={p.pay_great} />}>
-              <input value={p.pay_great} onChange={(e) => save({ pay_great: e.target.value })} placeholder="10 LPA" className={field} />
-            </Field>
-          </div>
-        </Card>
-
-        <Card>
-          <CardHeader title="Companies" />
-          <div className="space-y-4 px-5 pb-5">
-            <Check checked={p.company_preferences.product_only} onChange={(product_only) => nested('company_preferences', { product_only })}>
+          </Field>
+          <Field label="Lowest pay you'd take" hint={<PayHint text={p.pay_floor} />}>
+            <input aria-label="Lowest pay you'd take" value={p.pay_floor} onChange={(e) => save({ pay_floor: e.target.value })} placeholder="7 LPA" className={field} />
+          </Field>
+          <Field label="Companies" hint="Hides service, consulting and staffing firms.">
+            <Check checked={wantsServiceOut(p)} onChange={(on) => save(productOnly(p, on))}>
               Product companies only
             </Check>
-            <Field label="Stage preference">
-              <TagInput label="Stage preference" value={p.company_preferences.stage_preference} onChange={(stage_preference) => nested('company_preferences', { stage_preference })} suggestions={['pre_seed', 'seed', 'series_a', 'series_b', 'series_c']} />
+          </Field>
+        </div>
+      </Card>
+
+      <Fold title="More options" sub="Optional: other roles, companies to watch, words to skip.">
+        <div className="grid gap-x-6 gap-y-5 px-5 pb-5 lg:grid-cols-2">
+          <Field label="Other roles you'd accept">
+            <TagInput label="Other roles you'd accept" value={p.roles.also_fine} onChange={(also_fine) => nested('roles', { also_fine })} placeholder="Solutions Engineer" />
+          </Field>
+          <Field label="Roles only if open to freshers">
+            <TagInput label="Roles only if open to freshers" value={p.roles.only_if_fresher_friendly} onChange={(only_if_fresher_friendly) => nested('roles', { only_if_fresher_friendly })} placeholder="Product Manager" />
+          </Field>
+          <Field label="Fields you like" hint={domains.length ? `Read as: ${domains.map((d) => RULES.domains[d].label).join(', ')}` : 'For example: developer tools, fintech, AI. They rank higher.'}>
+            <TagInput label="Fields you like" value={p.company_preferences.best_fit_domains} onChange={(best_fit_domains) => nested('company_preferences', { best_fit_domains })} />
+          </Field>
+          <Field label="Words in a job title to skip">
+            <TagInput label="Words in a job title to skip" value={p.dealbreakers.role_keywords} onChange={(role_keywords) => nested('dealbreakers', { role_keywords })} placeholder="customer support" />
+          </Field>
+          {reloc !== false && (
+            <Field label="Move only if the pay is at least" hint={<PayHint text={p.locations.relocate_if_pay_at_least} />}>
+              <input aria-label="Move only if the pay is at least" value={p.locations.relocate_if_pay_at_least} onChange={(e) => nested('locations', { relocate_if_pay_at_least: e.target.value })} placeholder="10 LPA" className={field} />
             </Field>
-            <Field label="Funding signals">
-              <TagInput label="Funding signals" value={p.company_preferences.funding_signal} onChange={(funding_signal) => nested('company_preferences', { funding_signal })} placeholder="recently funded" />
-            </Field>
-            <Field label="Best-fit domains" hint={domains.length ? `Read as: ${domains.map((d) => RULES.domains[d].label).join(', ')}` : 'For example: developer tools, fintech, AI-native.'}>
-              <TagInput label="Best-fit domains" value={p.company_preferences.best_fit_domains} onChange={(best_fit_domains) => nested('company_preferences', { best_fit_domains })} />
-            </Field>
-            <Field label="Push down" hint='"big tech" or "hyped" lowers famous companies.'>
-              <TagInput label="Push down" value={p.company_preferences.push_down} onChange={(push_down) => nested('company_preferences', { push_down })} />
-            </Field>
-            <Field label="Never show as hidden startups">
-              <TagInput label="Never show as hidden" value={p.company_preferences.skip_as_hidden} onChange={(skip_as_hidden) => nested('company_preferences', { skip_as_hidden })} />
-            </Field>
-            <Field label="Must-have companies (watchlist)" hint="Ranked up here. The pipeline also checks them every run when they are in profile/profile.yaml.">
+          )}
+          <Field label="Pay you'd be very happy with" hint={<PayHint text={p.pay_great} />}>
+            <input aria-label="Pay you'd be very happy with" value={p.pay_great} onChange={(e) => save({ pay_great: e.target.value })} placeholder="10 LPA" className={field} />
+          </Field>
+          <Field label="Name">
+            <input aria-label="Name" value={p.name} onChange={(e) => save({ name: e.target.value })} className={field} />
+          </Field>
+          <Field label="Degree">
+            <input aria-label="Degree" value={p.degree} onChange={(e) => save({ degree: e.target.value })} className={field} />
+          </Field>
+          <div className="lg:col-span-2">
+            <Field label="Companies you're watching" hint="Their jobs rank higher.">
               <Watchlist value={p.watchlist} onChange={(watchlist) => save({ watchlist })} />
             </Field>
-            <Field label="Incubators to track">
-              <TagInput label="Incubators to track" value={p.incubators_to_track} onChange={(incubators_to_track) => save({ incubators_to_track })} suggestions={['T-Hub', 'T-Works', 'WE Hub']} />
-            </Field>
           </div>
-        </Card>
+        </div>
+      </Fold>
 
-        <Card>
-          <CardHeader title="Dealbreakers" />
-          <div className="space-y-4 px-5 pb-5">
-            <Field label="Company types to skip">
-              <div className="flex flex-wrap gap-2">
-                {COMPANY_TYPES.map((t) => (
-                  <Check key={t} checked={p.dealbreakers.company_type.includes(t)} onChange={(on) => nested('dealbreakers', { company_type: on ? [...p.dealbreakers.company_type, t] : p.dealbreakers.company_type.filter((x) => x !== t) })}>
-                    {t.replace('_', ' ')}
-                  </Check>
-                ))}
-              </div>
-            </Field>
-            <Field label="Role keywords to skip" hint='"customer support", "no-growth roles" and "roles AI will soon automate" are understood.'>
-              <TagInput label="Role keywords to skip" value={p.dealbreakers.role_keywords} onChange={(role_keywords) => nested('dealbreakers', { role_keywords })} />
-            </Field>
-            <Field label="Skip these roles when they ask for experience">
-              <TagInput label="Roles that must not ask for experience" value={p.dealbreakers.experience_required_for} onChange={(experience_required_for) => nested('dealbreakers', { experience_required_for })} suggestions={['Product Manager', 'GTM']} />
-            </Field>
-          </div>
-        </Card>
-      </div>
-
-      <TailorSetup />
-      <AlertsSetup />
-      <GmailSetup onLinked={() => window.dispatchEvent(new Event('jobscoop:gmail'))} />
+      <Fold title="Resume tailoring and AI key" sub="Files the Tailor button uses, and an optional free AI key.">
+        <TailorSetup />
+      </Fold>
+      <Fold title="Alerts" sub="Telegram or browser messages about strong new matches.">
+        <AlertsSetup />
+      </Fold>
+      <Fold title="Gmail tracking" sub="Move tracker cards from your hiring emails.">
+        <GmailSetup onLinked={() => window.dispatchEvent(new Event('jobscoop:gmail'))} />
+      </Fold>
 
       <Card className="flex flex-wrap items-center justify-between gap-3 px-5 py-4">
         <p className="text-sm text-muted">

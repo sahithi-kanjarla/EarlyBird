@@ -7,6 +7,7 @@ import re
 from pipeline.models import Company, Job
 
 ATS_HOSTS = {
+    "amazon": ("www.amazon.jobs",),
     "greenhouse": (
         "boards.greenhouse.io",
         "job-boards.greenhouse.io",
@@ -19,12 +20,15 @@ ATS_HOSTS = {
 }
 # One host per company: <slug>.keka.com, <slug>.recruitee.com, ...
 ATS_SUFFIXES: dict[str, str | tuple[str, ...]] = {
+    "eightfold": ".eightfold.ai",
     "keka": ".keka.com",
     "recruitee": ".recruitee.com",
     "freshteam": ".freshteam.com",
     "zoho_recruit": (".zohorecruit.com", ".zohorecruit.in", ".zohorecruit.eu"),
 }
 ATS_NAMES = {
+    "amazon": "Amazon Jobs",
+    "eightfold": "Eightfold",
     "greenhouse": "Greenhouse",
     "lever": "Lever",
     "ashby": "Ashby",

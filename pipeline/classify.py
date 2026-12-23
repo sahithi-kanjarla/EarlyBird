@@ -71,13 +71,18 @@ def level(title: str, kind: JobType) -> str | None:
     if kind == "new_grad":
         return "entry"
     t = title.lower()
-    if re.search(r"\b(director|head|vp|chief)\b", t):
+    # Banks: an assistant vice president is an experienced hire, a vice president more so.
+    if re.search(r"\b(assistant|associate) vice president\b|\bavp\b", t):
+        return "senior"
+    if re.search(r"\b(director|vice president|head|vp|chief)\b", t):
         return "director"
     if re.search(r"\b(staff|principal|architect)\b", t):
         return "staff"
     if re.search(r"\b(senior|sr\.?|lead)\b", t):
         return "senior"
     if re.search(r"\b(junior|jr\.?|associate)\b|\b(i|1)$", t):
+        return "entry"
+    if re.search(r"\b(engineer|developer|scientist|sde)[ -](i|1)\b", t):
         return "entry"
     return None
 

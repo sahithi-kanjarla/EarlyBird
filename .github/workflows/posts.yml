@@ -11,6 +11,9 @@ name: Hiring posts
 on:
   schedule:
     - cron: "53 * * * *" # before the Pages build at minute 17
+  push: # a change to how posts are found or read runs once at once
+    branches: [main]
+    paths: ["pipeline/posts/**", "data/post_queries.yaml"]
   workflow_dispatch:
 
 permissions:

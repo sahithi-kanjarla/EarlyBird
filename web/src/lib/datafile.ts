@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { FEED_URL } from './config'
+import { keepFresh } from './refresh'
 
 export type DataState<T> = { status: 'loading' } | { status: 'error'; message: string } | { status: 'ready'; data: T; sample: boolean }
 
@@ -30,8 +31,14 @@ export function useDataFile<T>(name: string, sampleUrl: string | null, empty?: T
       if (!data) throw new Error(`no ${name}`)
       if (live) setState({ status: 'ready', data, sample: !real && !!sampleUrl })
     })().catch((e: Error) => live && setState({ status: 'error', message: e.message }))
+    const stop = keepFresh(() => {
+      load<T>(dataUrl(name))
+        .then((data) => data && live && setState({ status: 'ready', data, sample: false }))
+        .catch(() => {})
+    })
     return () => {
       live = false
+      stop()
     }
   }, [name, sampleUrl, empty])
   return state

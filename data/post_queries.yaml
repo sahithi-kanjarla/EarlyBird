@@ -2,7 +2,16 @@
 # When profile/profile.yaml exists, its roles and cities replace `roles` and `cities`.
 
 # How people word it. One phrase per search, taken in turn.
-phrases: ["we're hiring", "hiring", "join our team", "looking for"]
+# Written the way founders and hiring managers speak, so that shares by others ("X is hiring,
+# follow for more") come up less.
+phrases:
+  - "we're hiring a"
+  - "I'm hiring a"
+  - "my team is hiring a"
+  - "our startup is looking for a"
+  - "join us as a"
+  - "DM me if you are a"
+  - "founder here, hiring our first"
 
 roles:
   - founding engineer

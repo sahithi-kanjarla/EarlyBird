@@ -70,7 +70,7 @@ def test_ashby_parses_salary_and_intern_title(client):
 
 
 def test_unknown_slugs_are_not_found(client):
-    for ats in FETCHERS:
+    for ats in set(FETCHERS) - {"amazon"}:  # Amazon's site has no other companies on it
         res = FETCHERS[ats](client, company(ats, "nope-404"), NOW, set())
         assert res.status == "not_found" and not res.fetched
 
@@ -290,3 +290,39 @@ def test_gem_reads_the_publish_date_not_the_last_edit(client):
     assert job.locations == ["Toronto, Canada"] and job.description
     assert verify(job, c).verified
     assert FETCHERS["gem"](client, company("gem", "nobody"), NOW, set()).status == "not_found"
+
+
+def test_amazon_reads_recent_india_jobs(client):
+    from pipeline.verify import verify
+
+    now = datetime(2026, 12, 23, 6, tzinfo=UTC)
+    c = company("amazon", "amazon", "amazon.jobs").model_copy(update={"ats_linked": True})
+    res = FETCHERS["amazon"](client, c, now, set())
+    assert res.status == "ok" and len(res.jobs) == 3
+    job = res.jobs[0]
+    assert job.title.startswith("Software Development Engineer II")
+    assert job.posted_at.date().isoformat() == "2026-12-22"
+    assert job.locations == ["Bengaluru, India"] and job.description
+    assert str(job.apply_url).startswith("https://www.amazon.jobs/en/jobs/")
+    assert verify(job, c).verified
+
+
+def test_eightfold_reads_text_only_for_new_tech_jobs(client, fake_ats):
+    from pipeline.verify import verify
+
+    now = datetime(2026, 12, 23, 6, tzinfo=UTC)
+    host = "paypal.eightfold.ai"
+    c = company("eightfold", host, "paypal.com").model_copy(update={"ats_linked": True})
+    res = FETCHERS["eightfold"](client, c, now, set())
+    assert res.status == "ok" and len(res.jobs) == 3
+    job = res.jobs[0]
+    assert job.title == "Software Engineer" and job.description
+    assert job.posted_at == datetime.fromtimestamp(1797897600, UTC)
+    assert job.locations == ["Chennai, Tamil Nadu, India"]
+    assert verify(job, c).verified
+    assert sum("position_details" in u for u in fake_ats.calls) == 2  # not the security intern
+    fake_ats.calls.clear()
+    FETCHERS["eightfold"](client, c, now, {j.id for j in res.jobs})
+    assert not any("position_details" in u for u in fake_ats.calls)
+    nobody = company("eightfold", "nobody.eightfold.ai")
+    assert FETCHERS["eightfold"](client, nobody, now, set()).status == "not_found"

@@ -121,6 +121,15 @@ class FakeAts:
             if not page.exists():
                 return httpx.Response(404, json={"code": 404, "message": "not found"})
             return httpx.Response(200, text=_read(page))
+        if host == "www.amazon.jobs" and path == "/en/search.json":
+            return httpx.Response(200, text=_read(FIX / "amazon" / "india.json"))
+        if path.startswith("/api/pcsx/"):
+            slug = host.split(".")[0]
+            kind = "search" if path.endswith("/search") else "details"
+            page = FIX / "eightfold" / f"{slug}.{kind}.json"
+            if not page.exists():
+                return httpx.Response(404, text="Not Found")
+            return httpx.Response(200, text=_read(page))
         if host in CAREERS_PAGES:
             page = CAREERS_PAGES[host].get(path.rstrip("/") or "/")
             if page is None:

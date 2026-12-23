@@ -23,6 +23,7 @@ SENIOR_NUMERAL = re.compile(
     re.I,
 )
 MID_NUMERAL = re.compile(r"\bii\b|\b(engineer|developer|sdet|sde|sre)\s*-?\s*2\b|\b2\s*$", re.I)
+TITLE_END = re.compile(r",|\s[-–—|]\s|\(")
 MID_LEVEL = "level II, usually 2+ years"
 SEASONED = "the post asks for an experienced person"
 US_PLACE = re.compile(r"\b(usa|united states|us)\b|,\s*[a-z]{2}\s*,\s*usa", re.I)
@@ -60,9 +61,14 @@ def role_keys(phrase: str, rules: Rules) -> list[str]:
 
 def title_keys(title: str, rules: Rules) -> list[str]:
     """Role keys a job title is. "Product Manager, AI" is only product_manager: a title
-    whose first match is an exclusive role is that role alone."""
+    whose first match is an exclusive role is that role alone. After the role itself, a
+    team name does not count: "Data Engineer, Marketing" is a data engineer."""
     t = norm(title)
     hits = [r for r in rules.roles if r.title.search(t)]
+    if hits and hits[0].team:
+        head = norm(TITLE_END.split(title)[0])
+        if any(r.title.search(head) and not r.exclusive for r in rules.roles):
+            hits = [r for r in hits if not r.team or r.title.search(head)]
     if hits and hits[0].exclusive:
         return [hits[0].key]
     return [r.key for r in hits if not r.exclusive]
