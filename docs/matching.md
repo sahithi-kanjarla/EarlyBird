@@ -19,6 +19,9 @@ Per job (from title, team and the description snippet the fetcher keeps):
 devtools, insurtech, fintech, ...), `exp_min` (fewest years asked; 0 when it welcomes
 freshers or is a new grad / intern role; missing when the post is silent).
 
+Also `seasoned` (the post asks for an experienced person but gives no number) and `mba`. A
+line of its own such as "Experience: 3-6 years" beats years mentioned elsewhere in the post.
+
 Per company: `type` (`product` / `service` / `unknown`) and `type_reason`, `domains`,
 `open_roles` (all its open jobs, not only fresh ones), `stage`, `team_size`, `location`,
 `yc` batch, `famous`.
@@ -40,9 +43,13 @@ the app loads it only to look up a company named in a pasted post.
    (`dealbreaker_expansions`); other keywords match as words.
 3. Service company, when `product_only` or `dealbreakers.company_type` asks.
 4. Fresher (no `experience` beyond internships): senior / staff / director titles,
-   "III" or "IV" titles, and posts asking 3+ years are out. "II" titles get a gap.
+   "III", "IV", "L4" or "Snr." titles, and posts asking 3+ years are out. "II" titles and
+   posts asking for an "experienced" or "seasoned" person get a gap and lose 13 points. A
+   post for MBAs is out unless your degree says MBA.
 5. Title is none of your roles (when you listed roles). Role phrases map to role
    families (`roles` in the rules); "Product Manager, AI" is a PM role, not an AI role.
+   Sales, support, teaching, managing engineers, developer relations, test, hardware and
+   Salesforce or SAP work are families of their own, so "Software Engineer" never means them.
 6. `experience_required_for` roles that ask 1+ years; `only_if_fresher_friendly` roles
    that do not say freshers are welcome.
 7. Location: remote jobs by scope (`remote.reject` / `accept`). A remote job limited to
@@ -59,20 +66,48 @@ the app loads it only to look up a company named in a pasted post.
 |---|---|
 | Role: primary / also fine / fresher-only | 35 / 22 / 18 |
 | Skills the post mentions that you have (3 or more = full) | up to 25 (10 when the post names none) |
+| Title built around a tool you don't list ("PHP Developer") | -15 |
 | Level: fresher-friendly / 1 year / silent / 2 years | 10 / 7 / 5 / 2 |
 | Place: preferred remote scope (first, second) / preferred city / India-based remote / other | 10, 9 / 8 / 7 / 2-5 |
 | Domain in `best_fit_domains` | 10 |
 | Freshness: under 6h / 24h / 48h | 5 / 4 / 2 |
 | Company: stage in `stage_preference` +3, product +1, verified +1, watchlist +5, famous and you push down big names -8 | |
 | Pay at or above `pay_great` | +5 |
-| Learned from save / hide (browser only) | -8 to +8 |
+| Learned from saved jobs (browser only) | -8 to +8 |
+| Reasons you gave under "Not for me" (browser only) | -30 to 0 |
 
 Reasons list what scored ("Backend Engineer role · matches Python, SQL · remote, india
 · early stage"); gaps list what is missing or unknown ("gap: Kafka", "asks 2+ years",
 "remote, but from where is not stated").
 
-Learning: saving a job adds 1 to its company, role family and domains; hiding takes 1
-away (each capped at 5). A job's nudge is the sum, company counted twice, capped at 8.
+Learning: saving a job adds 1 to its company, role family and domains (each capped at 5). A
+job's nudge is the sum, company counted twice, capped at 8.
+
+**Not for me** (`web/src/lib/notForMe.ts`) asks why:
+
+| Reason | What it does to other jobs |
+|---|---|
+| Wrong role | -5 per job of the same narrow role you passed on, at most -15; -20 for the very same title. "Software" alone is too wide to count |
+| Not this company | its jobs are out |
+| Wrong place | -8 each, at most -16, for office jobs that are only in that city |
+| Too senior | -8 each, at most -16, for jobs asking the same years or more, or also level II |
+| Pay too low | -15 for jobs that state the same pay or less |
+| Just hide it | -3 each, at most -6, for the same company |
+
+The list of jobs is what is kept, so undoing one (the message after a click, or the "not for
+you" list on Jobs) takes its effect away exactly. It lives in this browser.
+
+## Company facts
+
+Each job shows what the company does, product or service, stage, funding, investors, team
+size and where it hires (`pipeline/company_facts.py`). They come only from the startups list
+(investor portfolios, filings, funding news), the company's own job posts, and its open jobs,
+and each names its source. What nobody says is shown as "Not known".
+
+## How far back
+
+The feed holds jobs for India from the last 30 days, and ones with no date we first saw in
+that time. The site opens on 24 hours; 30 days is a choice at the top of Jobs.
 
 ## Competition estimate
 

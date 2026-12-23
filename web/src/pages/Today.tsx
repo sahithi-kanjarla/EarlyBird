@@ -335,7 +335,7 @@ export function Today({ feed, now, saved, hidden, openJob, profile, scored, star
                   now={now}
                   saved={saved.items.has(j.id)}
                   onSave={() => saved.toggle(j.id)}
-                  onHide={() => hidden.toggle(j.id)}
+                  onHide={(reason) => hidden.hide(j.id, reason)}
                   onOpen={() => openJob(j)}
                   scored={scored.get(j.id)}
                 />

@@ -3,7 +3,8 @@ import { isFresh, shownTime } from './fresh'
 import { INDIA, namesPlace } from './places'
 
 export type TypeFilter = 'all' | Exclude<JobType, 'unknown' | 'contract'>
-export type Window = 24 | 48 | 168
+/** Hours. 720 (30 days) is everything we hold, jobs that give no date included. */
+export type Window = 24 | 48 | 168 | 720
 
 export interface Filters {
   query: string
@@ -40,6 +41,10 @@ export function matchesPlaces(job: Job, places: string[]): boolean {
   })
 }
 
+export function inWindow(job: Job, hours: Window, now: Date): boolean {
+  return hours === 720 ? !job.is_repost : isFresh(job, hours, now)
+}
+
 export function filterJobs(
   jobs: Job[],
   companies: Record<string, CompanyInfo>,
@@ -52,7 +57,7 @@ export function filterJobs(
   return jobs
     .filter((j) => {
       if (f.show === 'saved' ? !saved.has(j.id) : hidden.has(j.id)) return false
-      if (f.show !== 'saved' && !isFresh(j, f.hours, now)) return false
+      if (f.show !== 'saved' && !inWindow(j, f.hours, now)) return false
       if (f.type !== 'all' && j.type !== f.type) return false
       if (f.remoteOnly && j.remote !== 'remote') return false
       if (f.yc && !companies[j.company_id]?.yc) return false

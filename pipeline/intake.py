@@ -225,7 +225,7 @@ def answer(result: Result) -> str:
         lines += [
             "",
             "Added. Its jobs reach the site with the next hourly check. The site "
-            "shows jobs in India, or remote and open to India, from the last 7 days.",
+            "shows jobs in India, or remote and open to India, from the last 30 days.",
         ]
     elif result.status == "needs_owner":
         lines += ["", "It passed the check. The repository owner can add it by commenting `/add`."]

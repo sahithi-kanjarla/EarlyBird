@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import type { Feed, Job } from '../types'
 import type { Scored } from '../lib/rank'
+import type { HiddenJobs } from '../lib/notForMe'
 import type { StoredSet } from '../lib/store'
 import { JobRow } from './JobRow'
 
@@ -12,7 +13,7 @@ export function JobList({ jobs, feed, now, saved, hidden, openJob, scored, canHi
   feed: Feed
   now: Date
   saved: StoredSet
-  hidden: StoredSet
+  hidden: HiddenJobs
   openJob: (j: Job) => void
   scored?: Map<string, Scored>
   canHide?: boolean
@@ -29,7 +30,7 @@ export function JobList({ jobs, feed, now, saved, hidden, openJob, scored, canHi
             now={now}
             saved={saved.items.has(j.id)}
             onSave={() => saved.toggle(j.id)}
-            onHide={canHide ? () => hidden.toggle(j.id) : undefined}
+            onHide={canHide ? (reason) => hidden.hide(j.id, reason) : undefined}
             onOpen={() => openJob(j)}
             scored={scored?.get(j.id)}
           />

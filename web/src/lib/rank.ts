@@ -4,6 +4,7 @@ import { competition, type Competition, type Level } from './competition'
 import { shownTime } from './fresh'
 import { features, nudge, type Weights } from './learn'
 import { matchJob, type Match } from './match'
+import { effectOn, type NotForMeItem } from './notForMe'
 import type { Profile } from './profile'
 
 export type SortMode = 'match' | 'chances' | 'newest'
@@ -21,12 +22,17 @@ export function scoreAll(
   profile: Profile | null,
   weights: Weights,
   now: Date,
+  notForMe: NotForMeItem[] = [],
 ): Map<string, Scored> {
   const out = new Map<string, Scored>()
   for (const j of jobs) {
     const c = companies[j.company_id]
-    const learned = profile ? nudge(weights, features(j, c)) : 0
-    out.set(j.id, { match: profile ? matchJob(j, c, profile, now, learned) : null, comp: competition(j, c, now) })
+    const no = effectOn(j, notForMe)
+    const learned = (profile ? nudge(weights, features(j, c)) : 0) + no.points
+    const match = profile ? matchJob(j, c, profile, now, learned) : null
+    if (match) match.gaps.push(...no.why)
+    if (match && no.block && match.ok) Object.assign(match, { ok: false, whyNot: no.block })
+    out.set(j.id, { match, comp: competition(j, c, now) })
   }
   return out
 }

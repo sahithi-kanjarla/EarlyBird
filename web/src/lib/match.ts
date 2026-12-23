@@ -3,7 +3,7 @@
 import type { CompanyInfo, Feed, Job } from '../types'
 import { shownTime } from './fresh'
 import { isFresher, lakh, parsePay, type Profile } from './profile'
-import { hasPhrase, norm, RULES, type Rules } from './rules'
+import { hasPhrase, norm, remember, RULES, type Rules } from './rules'
 
 export interface Match {
   ok: boolean
@@ -14,9 +14,10 @@ export interface Match {
 }
 
 const SENIOR_LEVELS = new Set(['senior', 'staff', 'director'])
-const SENIOR_NUMERAL = /\b(iii|iv|v|vi)\s*$|\b(iii|iv)\b|\bsnr\b|\b(engineer|developer|sdet|sde|sre)\s*-?\s*[3-6]\b/i
+const SENIOR_NUMERAL = /\b(iii|iv|v|vi)\s*$|\b(iii|iv)\b|\bsnr\b|\bl[4-7]\b|\b(engineer|developer|sdet|sde|sre)\s*-?\s*[3-6]\b/i
 const MID_NUMERAL = /\bii\b|\b(engineer|developer|sdet|sde|sre)\s*-?\s*2\b|\b2\s*$/i
 const MID_LEVEL = 'level II, usually 2+ years'
+const SEASONED = 'the post asks for an experienced person'
 const US_PLACE = /\b(usa|united states|us)\b|,\s*[a-z]{2}\s*,\s*usa/i
 const INDIA =
   /\b(india|bengaluru|bangalore|hyderabad|mumbai|pune|gurugram|gurgaon|delhi|noida|chennai|kolkata|ahmedabad|jaipur|kochi|coimbatore|indore|chandigarh)\b/i
@@ -26,24 +27,24 @@ const GENERIC = new Set(['engineer', 'engineering', 'developer', 'role', 'roles'
 
 // ---------- roles ----------
 
-export function roleKeys(phrase: string, rules: Rules = RULES): string[] {
+export const roleKeys = remember((phrase: string): string[] => {
   const text = norm(phrase)
-  const role = rules.roles.find((r) => r.triggers.some((t) => hasPhrase(text, t)))
+  const role = RULES.roles.find((r) => r.triggers.some((t) => hasPhrase(text, t)))
   return role ? [role.key] : []
-}
+})
 
 /** Role keys a title is. A title whose first match is an exclusive role is only that role. */
-export function titleKeys(title: string, rules: Rules = RULES): string[] {
+export const titleKeys = remember((title: string): string[] => {
   const t = norm(title)
-  const hits = rules.roles.filter((r) => r.title.test(t))
+  const hits = RULES.roles.filter((r) => r.title.test(t))
   if (hits.length && hits[0].exclusive) return [hits[0].key]
   return hits.filter((r) => !r.exclusive).map((r) => r.key)
-}
+})
 
-export function titleMatches(title: string, phrase: string, rules: Rules = RULES): boolean {
-  const keys = roleKeys(phrase, rules)
+export function titleMatches(title: string, phrase: string): boolean {
+  const keys = roleKeys(phrase)
   if (keys.length) {
-    const have = titleKeys(title, rules)
+    const have = titleKeys(title)
     return keys.some((k) => have.includes(k))
   }
   const core = norm(phrase)
@@ -173,7 +174,9 @@ export function hardFilter(job: Job, company: CompanyInfo | undefined, p: Profil
     if (SENIOR_NUMERAL.test(title)) return ['senior level (III or above)', gaps]
     if (MID_NUMERAL.test(title)) gaps.push(MID_LEVEL)
     if (exp !== undefined && exp >= 3) return [`asks ${exp}+ years`, gaps]
+    if (job.seasoned && exp === undefined) gaps.push(SEASONED)
   }
+  if (job.mba && p.degree && !/mba/i.test(p.degree)) return ['asks for an MBA', gaps]
   const [tier] = roleFit(title, p)
   if (tier === null && p.roles.primary.length + p.roles.also_fine.length > 0) return ['not one of your roles', gaps]
   if (tier === null || tier === 'fresher_only') {
@@ -193,11 +196,18 @@ export function hardFilter(job: Job, company: CompanyInfo | undefined, p: Profil
 
 // ---------- score ----------
 
-export function canonSkill(name: string, rules: Rules = RULES): string {
+export const canonSkill = remember((name: string): string => {
   const low = norm(name).replace(' basics', '').trim()
-  if (rules.skillAliases[low]) return rules.skillAliases[low]
-  return Object.keys(rules.skills).find((c) => norm(c) === low) ?? name.trim()
-}
+  if (RULES.skillAliases[low]) return RULES.skillAliases[low]
+  return Object.keys(RULES.skills).find((c) => norm(c) === low) ?? name.trim()
+})
+
+/** The tools a title names ("PHP Developer"), fields such as "Machine learning" aside. */
+const toolsIn = remember((title: string): string[] =>
+  Object.entries(RULES.skills)
+    .filter(([name, pattern]) => !RULES.broadSkills.has(name) && pattern.test(title))
+    .map(([name]) => name),
+)
 
 function skillPart(job: Job, p: Profile): [number, string[], string[]] {
   const mine = new Set(p.skills.map((s) => canonSkill(s)))
@@ -212,13 +222,23 @@ function skillPart(job: Job, p: Profile): [number, string[], string[]] {
   ]
 }
 
+/** A title built around tools you don't list ("PHP Developer") is a poor fit however common
+ *  the role: -15, unless it names one of yours too. */
+function stackPart(job: Job, p: Profile, gaps: string[]): number {
+  if (!p.skills.length) return 0
+  const named = toolsIn(job.title)
+  if (!named.length || p.skills.some((s) => named.includes(canonSkill(s)))) return 0
+  gaps.push(`built around ${named.slice(0, 2).join(', ')}`)
+  return -15
+}
+
 function levelPart(job: Job, p: Profile, reasons: string[], gaps: string[]): number {
   if (!isFresher(p)) return 7
   if (fresherFriendly(job)) {
     reasons.push('fresher friendly')
     return 10
   }
-  if (job.exp_min === undefined) return gaps.includes(MID_LEVEL) ? -8 : 5
+  if (job.exp_min === undefined) return gaps.includes(MID_LEVEL) || gaps.includes(SEASONED) ? -8 : 5
   gaps.push(`asks ${job.exp_min}+ years`)
   return job.exp_min === 1 ? 7 : 2
 }
@@ -328,6 +348,7 @@ export function matchJob(job: Job, company: CompanyInfo | undefined, p: Profile,
   score += s
   reasons.push(...r)
   gaps.push(...g)
+  score += stackPart(job, p, gaps)
   score += levelPart(job, p, reasons, gaps)
   score += placePart(job, company, p, reasons)
   score += domainPart(job, company, p, reasons)

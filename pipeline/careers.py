@@ -126,7 +126,7 @@ def _careers_links(page: str, url: str) -> list[str]:
 def visit(client: PoliteClient, website: str, max_pages: int = MAX_PAGES) -> Visit:
     root = f"https://{domain_of(website)}"
     v = Visit(root)
-    queue, seen = [website, f"{root}/careers", f"{root}/jobs"], set()
+    queue, seen = [website, root, f"{root}/careers", f"{root}/jobs"], set()
     while queue and len(seen) < max_pages:
         url = queue.pop(0)
         if url.rstrip("/") in seen:
@@ -144,7 +144,7 @@ def visit(client: PoliteClient, website: str, max_pages: int = MAX_PAGES) -> Vis
             continue
         if page.status != 200:
             if len(seen) == 1:
-                v.problem = f"HTTP {page.status}"
+                v.problem = f"the page answered HTTP {page.status}"
             continue
         if page.text in v.pages.values():
             # an app that answers every address with the same shell, drawn by JavaScript

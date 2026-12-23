@@ -127,7 +127,7 @@ export function MailAlerts({ feed, now, saved, hidden, openJob, profile, scored,
           now={now}
           saved={saved.items.has(v.job.id)}
           onSave={() => saved.toggle(v.job.id)}
-          onHide={() => (mail.dismiss(v.mail.id), hidden.toggle(v.job.id))}
+          onHide={(reason) => (mail.dismiss(v.mail.id), hidden.hide(v.job.id, reason))}
           onOpen={() => openJob(v.job)}
           scored={scored.get(v.job.id)}
         />
@@ -137,7 +137,7 @@ export function MailAlerts({ feed, now, saved, hidden, openJob, profile, scored,
     const id = `alert:${m.id}`
     const entry = v.kind === 'tracked' ? index.find((r) => r[0] === v.companyId) : undefined
     const board = entry && (boardUrl(entry[2], entry[3]) ?? `https://${entry[0]}`)
-    const about = [sinceLabel(m.at, now), note, v.kind === 'tracked' ? 'not among the jobs its careers page posted in the last 7 days' : null]
+    const about = [sinceLabel(m.at, now), note, v.kind === 'tracked' ? 'not among the jobs its careers page posted in the last 30 days' : null]
     const button = 'inline-flex h-8 items-center gap-1 rounded-lg border border-line px-2.5 text-[13px] font-medium text-ink-2 hover:bg-subtle'
     return (
       <AlertRow

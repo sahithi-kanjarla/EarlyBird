@@ -1,17 +1,19 @@
 import { CompanyLogo } from './CompanyLogo'
-import { BadgeCheck, Bookmark, EyeOff, ArrowUpRight } from 'lucide-react'
+import { BadgeCheck, Bookmark, ArrowUpRight } from 'lucide-react'
 import { ageLabel, hoursAgo } from '../lib/fresh'
 import { TYPE_LABEL, placeText, salaryText, workMode } from '../lib/labels'
 import type { CompanyInfo, Job } from '../types'
+import type { Reason } from '../lib/notForMe'
 import type { Scored } from '../lib/rank'
 import { CompBadge, MatchLine, MatchPill } from './MatchInfo'
 import { Badge, FreshBar } from './ui'
+import { NotForMe } from './NotForMe'
 import { cx } from '../lib/cx'
 
 export interface JobActions {
   saved: boolean
   onSave: () => void
-  onHide?: () => void
+  onHide?: (reason: Reason | null) => void
   onOpen: () => void
 }
 
@@ -48,6 +50,7 @@ export function JobRow({ job, company, now, saved, onSave, onHide, onOpen, score
           )}
           {job.locations.length > 0 && <span className="truncate">· {placeText(job)}</span>}
         </p>
+        {company?.facts?.about && <p className="mt-0.5 line-clamp-1 text-[13px] text-muted">{company.facts.about.text}</p>}
         <div className="mt-2 flex flex-wrap gap-1.5">
           {scored?.match && <MatchPill match={scored.match} />}
           {type && <Badge tone={job.type === 'full_time' ? 'plain' : 'outline'}>{type}</Badge>}
@@ -64,7 +67,7 @@ export function JobRow({ job, company, now, saved, onSave, onHide, onOpen, score
               <FreshBar job={job} now={now} className="w-12" />
             </div>
           </div>
-          <RowActions job={job} saved={saved} onSave={onSave} onHide={onHide} />
+          <RowActions job={job} name={name} saved={saved} onSave={onSave} onHide={onHide} />
         </div>
       </div>
       <div className="hidden shrink-0 flex-col items-end justify-between gap-3 sm:flex">
@@ -72,13 +75,13 @@ export function JobRow({ job, company, now, saved, onSave, onHide, onOpen, score
           <AgeLabel job={job} now={now} />
           <FreshBar job={job} now={now} />
         </div>
-        <RowActions job={job} saved={saved} onSave={onSave} onHide={onHide} />
+        <RowActions job={job} name={name} saved={saved} onSave={onSave} onHide={onHide} />
       </div>
     </li>
   )
 }
 
-function RowActions({ job, saved, onSave, onHide }: { job: Job; saved: boolean; onSave: () => void; onHide?: () => void }) {
+function RowActions({ job, name, saved, onSave, onHide }: { job: Job; name: string } & Pick<JobActions, 'saved' | 'onSave' | 'onHide'>) {
   const icon = 'relative z-10 grid size-8 place-items-center rounded-lg text-faint transition-colors hover:bg-surface hover:text-ink hover:ring-1 hover:ring-line'
   return (
     <div className="flex items-center gap-1">
@@ -86,9 +89,7 @@ function RowActions({ job, saved, onSave, onHide }: { job: Job; saved: boolean; 
         <Bookmark className={cx('size-[17px]', saved && 'fill-brand text-brand')} />
       </button>
       {onHide && (
-        <button type="button" onClick={onHide} aria-label="Hide job" title="Hide" className={icon}>
-          <EyeOff className="size-[17px]" />
-        </button>
+        <NotForMe job={job} name={name} onPick={onHide} className={icon} />
       )}
       <a
         href={job.apply_url}
