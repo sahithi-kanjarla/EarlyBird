@@ -116,6 +116,11 @@ class FakeAts:
             page = FIX / "zoho_recruit" / f"{host}.html"
             fallback = FIX / "zoho_recruit" / "_not_found.html"
             return httpx.Response(200, text=_read(page if page.exists() else fallback))
+        if host == "api.gem.com":
+            page = FIX / "gem" / f"{path.split('/')[3]}.json"
+            if not page.exists():
+                return httpx.Response(404, json={"code": 404, "message": "not found"})
+            return httpx.Response(200, text=_read(page))
         if host in CAREERS_PAGES:
             page = CAREERS_PAGES[host].get(path.rstrip("/") or "/")
             if page is None:

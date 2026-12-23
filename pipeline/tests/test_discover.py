@@ -412,6 +412,17 @@ def test_listed_yc_companies_are_marked_with_their_batch(tmp_path):
     assert report.tagged == 1
 
 
+def test_a_website_is_checked_again_once_we_can_read_its_hiring_system(tmp_path):
+    leads_path, companies_path = tmp_path / "leads.json.gz", tmp_path / "companies.yaml"
+    save_companies([], companies_path)
+    rows = [("a.com", "uses gem:a"), ("b.com", "uses rippling:b"), ("c.com", "no careers page")]
+    found = [lead(slug, ats="site") for slug, _ in rows]
+    for x, (_, note) in zip(found, rows, strict=True):
+        x.status, x.note, x.checked_at = "no_board", note, NOW.isoformat()
+    d.save_leads({x.key: x for x in found}, leads_path)
+    assert d.run_check(client(), leads_path, companies_path, NOW, progress=None).checked == 1
+
+
 def test_a_board_linked_from_a_website_must_be_that_companys():
     site = lead("acme.com", ats="site", name="Acme Labs")
     assert d.board_is_theirs(site, "acmelabs", "", 3)

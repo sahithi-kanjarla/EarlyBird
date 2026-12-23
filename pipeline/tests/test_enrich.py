@@ -193,3 +193,30 @@ def test_an_agency_is_told_by_posts_for_its_clients():
     assert not is_agency([own] * 10)
     assert not is_agency([client, own])  # one odd post proves nothing
     assert not is_agency([client] * 3 + [own] * 20)
+
+
+def test_agency_by_name_or_list():
+    from pipeline.company_type import named_agency
+    from pipeline.models import Company
+
+    def named(name: str) -> bool:
+        return named_agency(Company(id="a.com", name=name, ats="lever", ats_slug="a"))
+
+    for name in ("RM Staffing B.V.", "Kendrick Recruitment", "C9 Staff", "RemoteStar"):
+        assert named(name), name
+    for name in ("Recruitee", "Job&Talent", "United Talent Agency", "Staffbase", "Paytm"):
+        assert not named(name), name
+
+
+def test_founder_calls_are_not_jobs():
+    from pipeline.jobs import is_founder_call
+
+    assert is_founder_call("AI Co-Founder / Head of Growth (100 % remote) (m/f/d)")
+    assert is_founder_call("CEO & Cofounder AI SaaS Insurtech")
+    for title in (
+        "Chief of Staff to Co-Founder",
+        "Executive Assistant (Co-founder Office)",
+        "Founder's Office Intern",
+        "Founding Engineer",
+    ):
+        assert not is_founder_call(title), title

@@ -14,6 +14,7 @@ ATS_HOSTS = {
     ),
     "lever": ("jobs.lever.co", "jobs.eu.lever.co"),
     "ashby": ("jobs.ashbyhq.com",),
+    "gem": ("jobs.gem.com",),
     "workable": ("apply.workable.com",),
 }
 # One host per company: <slug>.keka.com, <slug>.recruitee.com, ...
@@ -27,6 +28,7 @@ ATS_NAMES = {
     "greenhouse": "Greenhouse",
     "lever": "Lever",
     "ashby": "Ashby",
+    "gem": "Gem",
     "keka": "Keka",
     "workable": "Workable",
     "recruitee": "Recruitee",

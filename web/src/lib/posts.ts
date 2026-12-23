@@ -74,6 +74,7 @@ const BOARD_RE: [string, RegExp][] = [
   ['greenhouse', /(?:boards|job-boards)(?:\.eu)?\.greenhouse\.io\/([\w-]+)/i],
   ['lever', /jobs(?:\.eu)?\.lever\.co\/([\w.-]+)/i],
   ['ashby', /jobs\.ashbyhq\.com\/([\w.%-]+)/i],
+  ['gem', /jobs\.gem\.com\/([\w-]+)/i],
   ['keka', /([\w-]+)\.keka\.com\/careers/i],
   ['workable', /apply\.workable\.com\/([\w-]+)/i],
   ['smartrecruiters', /jobs\.smartrecruiters\.com\/([\w-]+)/i],
@@ -197,6 +198,7 @@ export function boardUrl(ats: string, slug: string): string | null {
     greenhouse: `https://job-boards.greenhouse.io/${slug}`,
     lever: `https://jobs.lever.co/${slug}`,
     ashby: `https://jobs.ashbyhq.com/${slug}`,
+    gem: `https://jobs.gem.com/${slug}`,
     keka: `https://${slug}.keka.com/careers`,
   }
   return urls[ats] ?? null

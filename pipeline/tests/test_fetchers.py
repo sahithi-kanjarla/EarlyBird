@@ -273,3 +273,20 @@ def test_zoho_recruit_reads_the_jobs_on_the_careers_page(client, fake_ats):
     assert gone.status == "not_found"
     bad = FETCHERS["zoho_recruit"](client, company("zoho_recruit", "cheq"), NOW, set())
     assert bad.status == "not_found"  # a slug must be the whole host
+
+
+def test_gem_reads_the_publish_date_not_the_last_edit(client):
+    from pipeline.links import board_from_url
+    from pipeline.verify import verify
+
+    assert board_from_url("https://jobs.gem.com/rootly/4015886007") == ("gem", "rootly")
+    c = company("gem", "rootly", "rootly.com").model_copy(update={"ats_linked": True})
+    res = FETCHERS["gem"](client, c, NOW, set())
+    assert res.status == "ok" and len(res.jobs) == 3
+    job = res.jobs[0]
+    assert job.id == "gem:rootly:4015886007" and job.title == "Senior Product Engineer"
+    assert job.posted_at == datetime(2023, 4, 17, 14, 11, 41, tzinfo=UTC)  # updated in 2026
+    assert job.remote == "hybrid" and job.department == "Engineering"
+    assert job.locations == ["Toronto, Canada"] and job.description
+    assert verify(job, c).verified
+    assert FETCHERS["gem"](client, company("gem", "nobody"), NOW, set()).status == "not_found"

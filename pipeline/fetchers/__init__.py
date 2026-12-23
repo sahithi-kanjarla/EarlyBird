@@ -3,6 +3,7 @@
 from pipeline.fetchers import (
     ashby,
     freshteam,
+    gem,
     greenhouse,
     joblist,
     jsonld,
@@ -18,6 +19,7 @@ FETCHERS = {
     "greenhouse": greenhouse.fetch,
     "lever": lever.fetch,
     "ashby": ashby.fetch,
+    "gem": gem.fetch,
     "keka": keka.fetch,
     "workable": workable.fetch,
     "recruitee": recruitee.fetch,

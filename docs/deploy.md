@@ -91,6 +91,9 @@ a workflow on any other branch is a dry run, useful to test a change.
 
 ### If the schedule is not running often enough
 
+Measured on 2026-12-22: GitHub started **three** scheduled runs all day (00:35, 15:54 and
+23:22 UTC). So hourly updates cannot be counted on until one of the triggers below is set up.
+
 GitHub does not promise scheduled runs: at busy times it delays them or drops them without
 an error. That is what happened here on 2026-12-22. The workflow was active and its runs
 passed, but of the slots due between 00:35 and 15:54 UTC not one was started, while runs

@@ -14,6 +14,7 @@ SUPPORTED = {
     "greenhouse",
     "lever",
     "ashby",
+    "gem",
     "keka",
     "workable",
     "recruitee",

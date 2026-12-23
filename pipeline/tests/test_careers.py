@@ -133,6 +133,15 @@ def test_the_list_is_the_page_above_a_job_the_homepage_links():
         assert careers.find(c, "https://acme.com", SUPPORTED, NOW).slug == "acme.com/careers"
 
 
+def test_a_single_job_page_is_not_taken_for_the_list():
+    one = page("Data Analyst", LONG + CARDS)
+    assert joblist.is_one_job(one) and not joblist.is_one_job(CARDS)
+    pages = {**ACME, "/": '<a href="/jobs/data-analyst">Jobs</a>', "/jobs/data-analyst": one}
+    del pages["/careers"]
+    with site(pages) as c:
+        assert careers.find(c, "https://acme.com", SUPPORTED, NOW).ats is None
+
+
 def test_places_on_a_job_page():
     def places(html):
         return joblist.page_places(f"<h1>QA Engineer</h1>{html}", "QA Engineer")

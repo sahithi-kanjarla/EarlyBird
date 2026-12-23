@@ -23,6 +23,7 @@ Ats = Literal[
     "greenhouse",
     "lever",
     "ashby",
+    "gem",
     "smartrecruiters",
     "workable",
     "recruitee",

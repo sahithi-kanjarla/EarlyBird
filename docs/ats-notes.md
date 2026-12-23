@@ -129,6 +129,35 @@ Checked live 2026-12-22 (seekho, sakana-ai, semios; hubspot-1 has a board with n
   host pauses 60 s (more on each retry). A 429 is an error that is retried on a later
   run, never "gone". No ETag.
 
+## Gem
+
+Checked live 2026-12-23 (rootly: 12 jobs, unsiloed-ai: 3, gem: 1). Found on 18 YC websites.
+
+- `GET https://api.gem.com/job_board/v0/<slug>/job_posts/` returns a JSON list: `id`, `title`,
+  `absolute_url` (`https://jobs.gem.com/<slug>/<id>`), `content` (HTML, whole text),
+  `first_published_at` (used), `updated_at` (moves on edits, not used), `employment_type`,
+  `location.name`, `location_type` (`in_office`, `hybrid`, `remote`), `offices[]`, `departments[]`.
+- Unknown slug: 404. No ETag. The API host answers 403 for robots.txt, which RFC 9309 reads as
+  no rules; `jobs.gem.com` has none either (404).
+
+## Rippling and Dover (skipped)
+
+Checked 2026-12-23. **Rippling** (`ats.rippling.com`) answers our client with a Cloudflare
+challenge page (403), like Workday. **Dover** (`app.dover.com`) loads its jobs from `/api/`,
+which its robots.txt disallows.
+
+## Hiring systems on Indian startup sites
+
+From the check of 405 startup websites on 2026-12-22 and 2026-12-23: Keka (4), Zoho Recruit
+(3), Darwinbox (3), Kula (1), TurboHire (1), Rippling (1), Gem (1). Keka and Zoho are read.
+Darwinbox sits behind a bot check. Kula and TurboHire were too rare to add now.
+
+## Plain job lists (careers pages without job data)
+
+`pipeline/fetchers/joblist.py`, `ats: careers_list`. The page is accepted only when titles
+that name a role link to pages that repeat the title and read like a job post. See the hand
+check in docs/careers-pages.md.
+
 ## Recruitee
 
 Checked live 2026-12-22 (bunq, channable, lenskartcareers; livestorm is a 404).

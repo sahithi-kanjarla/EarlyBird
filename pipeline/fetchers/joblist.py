@@ -33,6 +33,7 @@ from pipeline.text import html_to_text
 ATS = "careers_list"
 MAX_NEW = 30  # job pages read per run, for titles not seen before
 SAMPLE = 3  # job pages tried before a careers page is accepted
+PLATFORM = "lists other employers' jobs"
 MIN_SHARE = 0.6  # of the links beside the jobs that are jobs too
 
 SKIP_TAGS = {"script", "style", "nav", "header", "footer", "noscript", "svg", "template", "head"}
@@ -303,6 +304,13 @@ def is_job_page(page: str, title: str) -> bool:
     )
 
 
+def is_one_job(page: str) -> bool:
+    """Is this page itself a single job post (whatever other jobs it links)?"""
+    m = re.search(r"(?is)<h1\b[^>]*>(.*?)</h1>", page)
+    title = " ".join(html_to_text(m.group(1)).split()) if m else ""
+    return is_title(title) and is_job_page(page, title)
+
+
 def page_places(page: str, title: str) -> list[str]:
     """Places a job page gives near its title or behind a "Location" label."""
     page = re.sub(r"(?is)<(script|style|nav|header|footer)\b.*?</\1>", " ", page)
@@ -362,7 +370,7 @@ def probe(
         others.add(other_employer(resp.text, job.title, names))
     others.discard(None)
     if len(others) > 1 or (others and len(jobs) == 1):
-        return [], "lists other employers' jobs"
+        return [], PLATFORM
     return jobs, ""
 
 

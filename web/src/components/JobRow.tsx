@@ -60,7 +60,9 @@ export function JobRow({ job, company, now, saved, onSave, onHide, onOpen, score
         <div className="mt-3 flex items-center justify-between gap-3 sm:hidden">
           <div className="flex items-center gap-2">
             <AgeLabel job={job} now={now} />
-            <FreshBar job={job} now={now} className="w-12" />
+            <div className="hidden min-[430px]:block">
+              <FreshBar job={job} now={now} className="w-12" />
+            </div>
           </div>
           <RowActions job={job} saved={saved} onSave={onSave} onHide={onHide} />
         </div>

@@ -61,8 +61,17 @@ have in mind. Tick items off here as they are done.
   Updated November 2026") say "you will not engage in or use any data mining, robots, scraping
   or similar data gathering or extraction methods". So the Startups page links to the
   company's jobs on YC instead, and the careers-pages-only rule has no exception.
-- [ ] **Most hiring YC companies still have no page we can read**: of 1,160 checked on 2026-12-22,
-  60 passed and 1,093 had no supported job board and no job data on their site.
+- [ ] **Most hiring YC companies still have no page we can read**: of 1,160 checked, 116 passed.
+  126 link to YC's job page and about 470 show no careers page (docs/careers-pages.md).
+
+## Careers pages without a hiring system
+
+- [ ] **Pages drawn by JavaScript are not read** (about 70 of 1,565). A headless browser would
+  read them, at many times the cost per site.
+- [ ] **No posting date.** Jobs from plain lists are "Date unknown" on the first visit.
+- [ ] **A job with no place is not shown for India**, and plain lists often give none.
+- [ ] **Darwinbox, Rippling and Workday sit behind bot checks, and Dover's robots.txt disallows its
+  feed.** All four are skipped (docs/ats-notes.md).
 
 ## Phase 6: Opportunities and tech news
 
@@ -188,3 +197,13 @@ have in mind. Tick items off here as they are done.
 - [ ] **The message to a startup is a draft from rules.** It quotes the startup's own one-liner
   and a pitch from your files; the reason you like them is left as a [bracket] for you.
 - [ ] **No reply tracking for startups you write to.** Add them to the tracker by hand.
+
+## Companies found on 2026-12-22
+
+- [ ] **3,900 leads are still unread.** The big check hit its 4.5 hour limit; the daily run takes
+  up to 1,500 a day.
+- [ ] **Some company names are just the address of their board** ("Thf", "Astpl", "Aga"): Keka does
+  not give a name, and those companies have no website we could confirm.
+- [ ] **25 random new companies were read by hand**: no scams, no staffing agencies. An agency that
+  neither says so in its name nor writes "our client" still gets through (GeekSoft Consulting
+  might be one).

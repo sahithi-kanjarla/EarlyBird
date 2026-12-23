@@ -62,6 +62,9 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0 # full history, so the companies commit can rebase onto a newer main
+          # The newest commit, not the one from when the run was queued: a run that waited for
+          # another would start from an old company list and clash with it when it commits.
+          ref: ${{ github.ref }}
       - uses: astral-sh/setup-uv@v6
         with:
           python-version: "3.11"

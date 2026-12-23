@@ -34,7 +34,7 @@ from pathlib import Path
 
 from pipeline import careers, region
 from pipeline.companies import SUPPORTED, load_companies, save_companies
-from pipeline.company_type import is_agency
+from pipeline.company_type import is_agency, named_agency
 from pipeline.fetchers import FETCHERS
 from pipeline.http import PoliteClient
 from pipeline.links import (
@@ -219,6 +219,7 @@ CC_PREFIXES: list[tuple[str, str, str]] = [
     ("greenhouse", "io,greenhouse,boards)/", "path"),
     ("greenhouse", "io,greenhouse,eu,job-boards)/", "path"),
     ("ashby", "com,ashbyhq,jobs)/", "path"),
+    ("gem", "com,gem,jobs)/", "path"),
     ("keka", "com,keka,", "host:/careers"),
     ("workable", "com,workable,apply)/", "path"),
     ("recruitee", "com,recruitee,", "host:/"),
@@ -463,6 +464,7 @@ IGNORED_DOMAINS = {
     "greenhouse.io",
     "lever.co",
     "ashbyhq.com",
+    "gem.com",
     "keka.com",
     # Hosted hiring systems and job platforms: never a company's own website.
     "workable.com",
@@ -723,6 +725,9 @@ def check_lead(
     if res.status == "empty":
         lead.status = "empty"
         return CheckResult(lead)
+    if named_agency(probe):
+        lead.status, lead.note = "agency", "its name says so"
+        return CheckResult(lead)
     if is_agency([j.full_text or j.description or "" for j in res.jobs]):
         lead.status, lead.note = "agency", "most posts are for its clients"
         return CheckResult(lead)
@@ -818,6 +823,12 @@ def board_is_theirs(lead: Lead, slug: str, text: str, jobs: int) -> bool:
 
 def _title(slug: str) -> str:
     return " ".join(w.capitalize() for w in re.split(r"[-_.]+", slug) if w)
+
+
+def _readable_now(lead: Lead) -> bool:
+    """Its website uses a hiring system we could not read then ("uses gem:acme") and can now."""
+    names = (lead.note or "").removeprefix("uses ") if (lead.note or "")[:5] == "uses " else ""
+    return any(x.split(":")[0] in SUPPORTED for x in names.split(", ") if x)
 
 
 def due(lead: Lead, now: datetime) -> bool:
@@ -941,6 +952,9 @@ def run_check(
         _plain(c.name) for c in companies if c.id != board_only_id(c.ats, c.ats_slug or "")
     }
     tagged = tag_yc(companies, list(leads.values()))
+    for lead in leads.values():
+        if lead.status == "no_board" and _readable_now(lead):
+            lead.status = "pending"
     todo = []
     for lead in sorted(leads.values(), key=_priority):
         if not due(lead, now) or (only and lead.ats != only):

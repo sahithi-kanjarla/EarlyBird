@@ -30,7 +30,6 @@ OTHER_SYSTEMS = {
     "bamboohr": r"([\w-]+)\.bamboohr\.com",
     "breezy": r"([\w-]+)\.breezy\.hr",
     "pinpoint": r"([\w-]+)\.pinpointhq\.com",
-    "gem": r"jobs\.gem\.com/([\w-]+)",
     "dover": r"app\.dover\.(?:com|io)/(?:apply/|jobs/)?([\w-]+)",
     "kula": r"careers\.kula\.ai/([\w-]+)",
     "smartrecruiters": r"(?:careers|jobs)\.smartrecruiters\.com/([\w-]+)",
@@ -200,11 +199,15 @@ def find(
     for url, page in careers.items():
         if "?" in url:
             continue  # the address we keep has no query
+        if joblist.is_one_job(page):
+            continue  # one job with links to others, not the list
         jobs, problem = joblist.probe(client, page, url, [home.split(".")[0], name or ""])
+        if problem == joblist.PLATFORM:
+            return Found(note=problem)
         if jobs:
             return Found(joblist.ATS, url.split("://", 1)[1].rstrip("/"))
         why = why if why and problem == "no job list" else problem
     systems = other_systems(v)
     if systems:
         return Found(note=f"uses {', '.join(systems)}")
-    return Found(note=f"careers page, {why}")
+    return Found(note=f"careers page, {why or 'no job list'}")
