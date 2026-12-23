@@ -8,6 +8,11 @@ have in mind. Tick items off here as they are done.
 - [x] **Skills and years come from a 1,000-character description snippet.** Done: both are
   read from the whole posting when a job is first seen and kept with the job. Jobs the India
   feed shows also keep (nearly) the whole posting, up to 8,000 characters.
+- [ ] **About 1 in 4 of the best 50 matches is still wrong** (docs/matching.md): senior posts that
+  give no years, service firms that never say so, and roles beside the list.
+- [ ] **Company facts are thin.** Many companies never say their funding, size or investors in a
+  place we may read, so those lines say "Not known".
+- [ ] **"Not for me" reasons stay in one browser** and do not reach the Telegram alerts.
 - [ ] **Remote scope is often unknown.** Most US "Remote" posts do not say US-only; they
   are kept with a gap. Company location helps only when known.
 - [x] **Company stage and size were known only for YC companies.** They are now also taken from

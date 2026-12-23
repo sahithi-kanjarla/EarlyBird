@@ -243,6 +243,12 @@ def test_years_from_the_posts_own_experience_line():
         "Freshers or candidates with 1-4 years of experience in sales": 0,
         "Experience: Fresher to 1 year": 0,
         "Experience: 12 LPA max": None,
+        "4+ years of software experience. 3+ years with Java. 1+ years of React.": 4,
+        "An engineer with 3–5 years of experience, at least 2 years on LLMs": 3,
+        "Degree with 3+ years of experience or 6+ years without one": 3,
+        "Acme has 15+ years of experience in payments. You bring 2+ years of Go.": 2,
+        "12 to 15 years in engineering, including 3+ years managing": 12,
+        "1.5+ years of development experience": 1,
         "User experience: 3 pillars of design": None,
     }
     for text, years in asks.items():
