@@ -1,4 +1,52 @@
-# Apply Helper: plan
+# Apply Helper
+
+Step 1 is built: it fills Greenhouse, Lever and Ashby forms, and **you** press Submit.
+
+## Install it (once, about 5 minutes)
+
+1. Get the code and install [Node 22](https://nodejs.org). In the `extension` folder run `npm ci`,
+   then `npm run build`. This makes the folder `extension/dist`.
+2. In Chrome, open `chrome://extensions` and turn on **Developer mode** (top right).
+3. Click **Load unpacked** and choose the `extension/dist` folder.
+4. Click the puzzle icon in the toolbar and pin **JobScoop Apply Helper**.
+5. Click its icon, then **Settings**. Import your `profile.yaml`, choose your resume PDF, and fill
+   the empty boxes. Each box saves by itself.
+
+After an update: run `npm run build` again, then press the reload arrow on `chrome://extensions`.
+
+## Use it
+
+1. Open a job's application form and wait until it shows.
+2. Click the JobScoop icon, then **Fill this form**.
+3. Green is filled, yellow is "please check", red needs you. Click a question in the panel to jump to it.
+4. Type the missing answers. **Save answer** keeps one for next time.
+5. Read the whole form, then press Submit on the page yourself.
+
+## Good to know
+
+- Your details, resume and answers stay in this browser. The helper sends nothing anywhere.
+- The job site does its own sending, as when you type by hand: Ashby saves answers while the form is
+  being filled, Lever and Greenhouse upload the resume when it is attached, and city boxes look up
+  the city. So press Fill only on jobs you mean to apply to.
+- It never answers gender, race, caste, disability, age or similar questions, and never ticks agreements.
+- Work permission is answered only when the question names one country, and is always "please check".
+
+## How well it fills (live forms, 2026-12-24, made-up details, sending blocked, nothing submitted)
+
+| System | Forms | Required questions filled |
+|---|---|---|
+| Greenhouse (one inside a company's own site) | 5 | 32 of 59 |
+| Lever | 3 | 24 of 51 |
+| Ashby | 4 | 23 of 40 |
+
+The basics (name, email, phone, resume, links, city) are filled; what is left is mostly each company's
+own questions. Run it again with `npm run test:live -- <job link>`.
+
+**Weak spots.** Sending was blocked in the tests, so a finished resume upload has not been seen: make
+sure the file's name shows on the page. Clicking the toolbar icon on a company's own site was not
+tested automatically either, as tests cannot click it. Tick-box lists are left to you.
+
+# The plan
 
 A Chrome extension that fills job application forms from the user's own profile. The user checks
 the form and presses Submit. Agreed with the owner on 2026-12-23. On 2026-12-24 the owner added a
@@ -33,7 +81,7 @@ Repos above are for ideas. Anything adapted from them needs a line in `THIRD_PAR
 - Ashby (2 pages): drawn by JavaScript, reCAPTCHA code on the page. The fields are not studied yet.
 - Some companies put the Greenhouse form inside their own site (Navan, Rubrik).
 
-## Step 1 (this build)
+## Step 1 (built)
 
 A Manifest V3 extension in `extension/`, TypeScript, its own `package.json`, no server, no AI.
 

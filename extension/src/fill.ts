@@ -185,7 +185,7 @@ export async function fillForm(doc: Document, store: Store): Promise<Row[] | nul
     else if (a.do === 'resume' && resume) {
       attach(q, resume)
       const ok = await until(() => read(find(form, q.id) ?? q).includes(resume.name), 4000)
-      rows.set(q.id, ok ? row(q, 'filled', '', resume.name) : row(q, 'needs', 'The site did not take the file: attach it yourself'))
+      rows.set(q.id, ok ? row(q, 'filled', 'Make sure its name shows on the page', resume.name) : row(q, 'needs', 'The site did not take the file: attach it yourself'))
       await wait(300)
       await until(() => ![...form.querySelectorAll<HTMLElement>('.resume-upload-working')].some((e) => e.offsetParent), 10000)
     } else if (a.do !== 'fill' && a.do !== 'resume') {
@@ -208,7 +208,10 @@ export async function fillForm(doc: Document, store: Store): Promise<Row[] | nul
         const again = find(form, id)
         ok = !!again && !read(again) && (await write(again, a.value, details.country))
       }
-      if (ok) rows.set(id, row(q, a.sure ? 'filled' : 'check', a.note, read(find(form, id) ?? q)))
+      const now = ok ? read(find(form, id) ?? q) : ''
+      // A place list can hold the same city twice, under another state.
+      const place = (q.kind === 'combo' || q.kind === 'lookup') && now.includes(',')
+      if (ok) rows.set(id, row(q, a.sure && !place ? 'filled' : 'check', a.note || (place ? 'Check the state and country' : ''), now))
       else rows.set(id, row(q, q.required ? 'needs' : 'optional', `Could not enter "${a.value}" here`))
     } else if (a.do !== 'resume') {
       rows.set(id, row(q, a.do === 'yours' ? 'yours' : q.required ? 'needs' : 'optional', a.note))

@@ -153,7 +153,7 @@ describe('filling', () => {
     }, 50))
     list.addEventListener('mousedown', (e) => { box.value = (e.target as HTMLElement).textContent; list.innerHTML = '' })
     const rows = (await fillForm(document, store))!
-    expect(rowOf(rows, 'Current location')).toMatchObject({ status: 'filled', value: 'Hyderabad, Telangana, IND' })
+    expect(rowOf(rows, 'Current location')).toMatchObject({ status: 'check', value: 'Hyderabad, Telangana, IND' })
   })
 
   it('says so when the page changes an answer afterwards', async () => {

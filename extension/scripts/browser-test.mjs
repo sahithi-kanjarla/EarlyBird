@@ -61,7 +61,7 @@ try {
     const res = await fill(panel)
     const frame = page.frames()[1]
     for (const [label, group, value] of [
-      ['Location (City)', 'Filled', 'Hyderabad, Telangana, India'],
+      ['Location (City)', 'Please check', 'Hyderabad, Telangana, India'],
       ['Are you authorized to work in India?', 'Please check', 'Yes'],
       ['Will you need sponsorship to work in the United States?', 'Please check', 'Yes'],
       ['Graduation year', 'Filled', '2026'],

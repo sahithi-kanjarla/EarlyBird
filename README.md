@@ -11,6 +11,7 @@ Created by **Sahithi Kanjarla** ([@sahithi-kanjarla](https://github.com/sahithi-
 |---|---|
 | `pipeline/` | Python data pipeline (`python -m pipeline`) |
 | `web/` | Vite + React + Tailwind web app |
+| `extension/` | Apply Helper, a Chrome extension that fills application forms |
 | `data/` | Generated JSON the web app reads |
 | `profile.example/` | Example profile; copy to `profile/` (gitignored) |
 | `docs/` | Research and ATS notes |
@@ -93,6 +94,12 @@ letter, cold email and LinkedIn note from the same facts. It never invents: an A
 set) may reword lines, and any line with a new number, skill or tool is thrown away.
 Use the Tailor button with `python -m pipeline serve` running, or on the public site
 with your own free AI key. Details: [docs/tailoring.md](docs/tailoring.md).
+
+## Apply Helper
+
+A Chrome extension that fills Greenhouse, Lever and Ashby application forms from your own
+details and resume. It never guesses and never submits: you check the form and press Submit.
+Install guide: [docs/apply-helper.md](docs/apply-helper.md).
 
 ## Your profile
 
