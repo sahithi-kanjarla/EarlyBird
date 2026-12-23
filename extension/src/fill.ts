@@ -1,0 +1,239 @@
+import { answerFor, maySave, pickOption } from './match.ts'
+import { clean, findForm, optionText, questionKey, scan } from './scan.ts'
+import type { Question, Resume, Row, Store } from './types.ts'
+
+const wait = (ms: number): Promise<void> => new Promise((r) => setTimeout(r, ms))
+
+async function until<T>(get: () => T | null | undefined | false, ms: number): Promise<T | null> {
+  for (const end = Date.now() + ms; ; await wait(60)) {
+    const got = get()
+    if (got) return got
+    if (Date.now() > end) return null
+  }
+}
+
+/** The only place that clicks. It refuses anything that could send the form or leave the page. */
+export function safeClick(el: HTMLElement): void {
+  const button = el.closest<HTMLElement>('button, input, a')
+  const type = button?.getAttribute('type')
+  const inForm = !!button?.closest('form')
+  const sends =
+    button?.tagName === 'A' || type === 'submit' || type === 'image' ||
+    (button?.tagName === 'BUTTON' && inForm && type !== 'button') ||
+    /\b(submit|apply)\b/i.test(button?.tagName === 'BUTTON' ? (button.textContent ?? '') : '')
+  if (sends) throw new Error('Refused to click a button that could send the form')
+  el.click()
+}
+
+/** Write as the page's own code expects: React ignores a plain `.value =`. */
+function setValue(el: HTMLElement, value: string): void {
+  const proto = Object.getPrototypeOf(el) as object
+  Object.getOwnPropertyDescriptor(proto, 'value')?.set?.call(el, value)
+  el.dispatchEvent(new Event('input', { bubbles: true }))
+  el.dispatchEvent(new Event('change', { bubbles: true }))
+}
+
+/** What a question holds now, read from the page. '' = empty. */
+export function read(q: Question): string {
+  const el = q.controls[0] as HTMLInputElement
+  switch (q.kind) {
+    case 'select': {
+      const s = q.controls[0] as unknown as HTMLSelectElement
+      return s.value ? clean(s.selectedOptions[0]?.textContent) : ''
+    }
+    case 'radio':
+    case 'checks':
+    case 'tick':
+      return q.controls.filter((c) => (c as HTMLInputElement).checked).map(optionText).join(', ')
+    case 'yesno':
+      return clean(q.controls.find((b) => b.getAttribute('aria-pressed') === 'true')?.textContent)
+    case 'combo': {
+      const shown = el.closest('.select__control, [class*="control"]')?.querySelector('[class*="single-value"], [class*="singleValue"]')
+      return clean(shown?.textContent) || clean(el.value)
+    }
+    case 'file':
+      return el.files?.[0]?.name ?? attachedName(q)
+    default:
+      return clean(el.value)
+  }
+}
+
+/** Some sites empty the file box and show the file's name next to it. */
+const attachedName = (q: Question): string =>
+  clean(q.box.textContent).match(/[^\s/\\]+(?: [^\s/\\]+)*\.(pdf|docx?|rtf|txt|odt)\b/i)?.[0] ?? ''
+
+function attach(q: Question, resume: Resume): void {
+  const el = q.controls[0] as HTMLInputElement
+  const bytes = Uint8Array.from(atob(resume.base64), (c) => c.charCodeAt(0))
+  const files = new DataTransfer()
+  files.items.add(new File([bytes], resume.name, { type: resume.type }))
+  el.files = files.files
+  el.dispatchEvent(new Event('input', { bubbles: true }))
+  el.dispatchEvent(new Event('change', { bubbles: true }))
+}
+
+/** The list a search box has opened. */
+function openOptions(el: HTMLElement): HTMLElement[] {
+  const doc = el.ownerDocument
+  const own = doc.getElementById(el.getAttribute('aria-controls') ?? '') ?? doc.getElementById(el.getAttribute('aria-owns') ?? '')
+  const near = el.closest('.application-question')?.querySelector<HTMLElement>('.dropdown-results')
+  const items = own ? own.querySelectorAll<HTMLElement>('[role="option"]')
+    : near ? near.querySelectorAll<HTMLElement>(':scope > *')
+      : doc.querySelectorAll<HTMLElement>('[role="listbox"] [role="option"]')
+  return [...items].filter((o) => clean(o.textContent))
+}
+
+async function choose(q: Question, value: string, near: string): Promise<boolean> {
+  const el = q.controls[0] as HTMLInputElement
+  el.focus()
+  if (q.kind === 'combo') {
+    const control = el.closest<HTMLElement>('.select__control') ?? el
+    control.dispatchEvent(new MouseEvent('mousedown', { bubbles: true, button: 0 }))
+    control.dispatchEvent(new MouseEvent('mouseup', { bubbles: true, button: 0 }))
+  }
+  setValue(el, value)
+  // Lever starts its search on a key press. Always the last letter typed, never Enter.
+  for (const type of ['keydown', 'keyup']) el.dispatchEvent(new KeyboardEvent(type, { bubbles: true, key: value.slice(-1) }))
+  let options: HTMLElement[] = []
+  const at = await until(() => {
+    options = openOptions(el)
+    const i = pickOption(options.map((o) => clean(o.textContent)), value, near)
+    return i >= 0 ? { i } : null
+  }, 3500)
+  if (!at) {
+    setValue(el, '')
+    el.dispatchEvent(new KeyboardEvent('keydown', { bubbles: true, key: 'Escape' }))
+    el.blur()
+    return false
+  }
+  const option = options[at.i]
+  const picked = clean(option.textContent)
+  for (const type of ['mousemove', 'mouseover', 'mousedown', 'mouseup']) {
+    option.dispatchEvent(new MouseEvent(type, { bubbles: true, button: 0 }))
+  }
+  safeClick(option)
+  const ok = await until(() => questionKey(read(q)) && questionKey(picked).startsWith(questionKey(read(q)).slice(0, 12)), 800)
+  el.blur()
+  return !!ok
+}
+
+/** A number box that names its unit ("in LPA", "in days") takes only the number of "10 LPA". */
+export function forNumberBox(value: string, label: string): string {
+  const m = value.match(/^(\d+(?:\.\d+)?)\s*([a-z]+)$/i)
+  return m && ` ${questionKey(label)} `.includes(` ${m[2].toLowerCase()} `) ? m[1] : value
+}
+
+/** Put `value` in the question, then read it back. False when the page did not take it. */
+export async function write(q: Question, wanted: string, near = ''): Promise<boolean> {
+  const el = q.controls[0] as HTMLInputElement
+  const value = el.type === 'number' ? forNumberBox(wanted, q.label) : wanted
+  switch (q.kind) {
+    case 'text':
+    case 'long': {
+      if (el.type === 'number' && !/^\d+(\.\d+)?$/.test(value)) return false
+      if (el.type === 'date' && !/^\d{4}-\d\d-\d\d$/.test(value)) return false
+      if (el.maxLength > 0 && value.length > el.maxLength) return false
+      el.focus()
+      setValue(el, value)
+      el.blur()
+      await wait(30)
+      const digits = (s: string): string => s.replace(/\D/g, '')
+      return el.value.trim() === value.trim() || (el.type === 'tel' && digits(el.value) !== '' && digits(value).endsWith(digits(el.value)))
+    }
+    case 'select': {
+      const s = q.controls[0] as unknown as HTMLSelectElement
+      const real = [...s.options].filter((o) => o.value)
+      const i = pickOption(real.map((o) => clean(o.textContent)), value, near)
+      if (i < 0) return false
+      setValue(s, real[i].value)
+      await wait(30)
+      return s.value === real[i].value
+    }
+    case 'radio':
+    case 'yesno': {
+      const i = pickOption(q.options, value, near)
+      if (i < 0) return false
+      safeClick(q.controls[i])
+      return !!(await until(() => questionKey(read(q)) === questionKey(q.options[i]), 600))
+    }
+    case 'combo':
+    case 'lookup':
+      return choose(q, value, near)
+    default:
+      return false
+  }
+}
+
+const row = (q: Question, status: Row['status'], note: string, value = ''): Row => ({
+  id: q.id, label: q.label || 'Question without a title', kind: q.kind, required: q.required, status, note, value,
+  canSave: maySave(q),
+})
+
+/** Fill what the user's details answer. Never submits, never replaces what was there before. */
+export async function fillForm(doc: Document, store: Store): Promise<Row[] | null> {
+  const form = findForm(doc)
+  if (!form) return null
+  const { details, resume, answers } = store
+  const before = new Map(scan(form).map((q) => [q.id, read(q)]))
+  const rows = new Map<string, Row>()
+
+  // The resume goes first: some sites read it and fill boxes themselves, and may redraw the form.
+  for (const q of scan(form)) {
+    if (q.kind !== 'file') continue
+    const a = answerFor(q, details, answers, !!resume)
+    if (before.get(q.id)) rows.set(q.id, row(q, 'kept', 'Already attached', before.get(q.id)))
+    else if (a.do === 'resume' && resume) {
+      attach(q, resume)
+      const ok = await until(() => read(find(form, q.id) ?? q).includes(resume.name), 4000)
+      rows.set(q.id, ok ? row(q, 'filled', 'Make sure its name shows on the page', resume.name) : row(q, 'needs', 'The site did not take the file: attach it yourself'))
+      await wait(300)
+      await until(() => ![...form.querySelectorAll<HTMLElement>('.resume-upload-working')].some((e) => e.offsetParent), 10000)
+    } else if (a.do !== 'fill' && a.do !== 'resume') {
+      rows.set(q.id, row(q, a.do === 'yours' ? 'yours' : q.required ? 'needs' : 'optional', a.note))
+    }
+  }
+
+  for (const { id } of scan(form)) {
+    const q = find(form, id) // the page may have redrawn it since
+    if (!q || rows.has(id)) continue
+    const a = answerFor(q, details, answers, !!resume)
+    const old = before.get(id) ?? ''
+    if (old) {
+      const same = a.do === 'fill' && questionKey(a.value) === questionKey(old)
+      rows.set(id, row(q, same ? 'filled' : 'kept', same ? '' : 'You had filled this: left as it was', old))
+    } else if (a.do === 'fill') {
+      let ok = await write(q, a.value, details.country)
+      if (!ok && (q.kind === 'text' || q.kind === 'long')) {
+        await wait(500) // the page may still be redrawing after the resume: try once more
+        const again = find(form, id)
+        ok = !!again && !read(again) && (await write(again, a.value, details.country))
+      }
+      const now = ok ? read(find(form, id) ?? q) : ''
+      // A place list can hold the same city twice, under another state.
+      const place = (q.kind === 'combo' || q.kind === 'lookup') && now.includes(',')
+      if (ok) rows.set(id, row(q, a.sure && !place ? 'filled' : 'check', a.note || (place ? 'Check the state and country' : ''), now))
+      else rows.set(id, row(q, q.required ? 'needs' : 'optional', `Could not enter "${a.value}" here`))
+    } else if (a.do !== 'resume') {
+      rows.set(id, row(q, a.do === 'yours' ? 'yours' : q.required ? 'needs' : 'optional', a.note))
+    }
+  }
+
+  // Read everything once more: a site may have changed an answer after we wrote it.
+  await wait(400)
+  const now = new Map(scan(form).map((q) => [q.id, q]))
+  for (const [id, r] of rows) {
+    const q = now.get(id)
+    if (!q || q.kind === 'file' || !(r.status === 'filled' || r.status === 'check')) continue
+    let value = read(q)
+    if (!value && (q.kind === 'text' || q.kind === 'long') && (await write(q, r.value))) {
+      await wait(400)
+      value = read(find(form, id) ?? q)
+    }
+    if (questionKey(value) !== questionKey(r.value)) {
+      rows.set(id, { ...r, value, status: value ? 'check' : 'needs', note: value ? 'The site changed this answer' : 'The site cleared this answer' })
+    }
+  }
+  return [...rows.values()]
+}
+
+export const find = (form: HTMLElement, id: string): Question | undefined => scan(form).find((q) => q.id === id)
