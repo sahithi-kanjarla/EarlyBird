@@ -139,6 +139,17 @@ service:
   - Growetalents
   - Remote People
   - RemoteStar
+  # Added 2026-12-23 after reading the 50 best matches. Softobiz, Techdome, Academian and Metyis
+  # say so in their posts; the rest are known software services firms.
+  - Softobiz
+  - Techdome
+  - Academian
+  - Metyis
+  - 10decoders
+  - Coditude
+  - Anblicks
+  - Tvsnext
+  - Amantya
 
 # Companies whose main business is their own product. Only ones whose posts do not say so
 # in words the rules read; the rest are recognised from their own posts.

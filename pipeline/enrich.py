@@ -92,6 +92,9 @@ def read_facts(job: Job) -> None:
     job.full_text = None
 
 
+PART = 2000  # a cut posting this long still holds its requirements, more often than not
+
+
 def is_whole(description: str | None) -> bool:
     """Not cut short by `text.snippet`."""
     return bool(description) and not description.endswith(" ...")
@@ -102,8 +105,10 @@ def job_facts(job: Job) -> JobFacts:
     better rule helps jobs we already have."""
     if job.skills is not None:
         exp = job.exp_min
-        if is_whole(job.description):
-            exp = min_years(f"{job.title}\n{job.department or ''}\n{job.description}")
+        text = job.description or ""
+        again = min_years(f"{job.title}\n{job.department or ''}\n{text}") if text else None
+        if is_whole(text) or (len(text) > PART and again is not None):
+            exp = again
             if exp is None and job.type in ("new_grad", "internship"):
                 exp = 0
         return JobFacts(skills=job.skills, domains=job.domains or [], exp_min=exp)
