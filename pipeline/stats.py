@@ -134,6 +134,7 @@ def feed_lines(feed: dict) -> list[str]:
     if not rows:
         return []
     systems = Counter(r["source"] for r in rows if r.get("source"))
+    undated = Counter(r["source"] for r in rows if r.get("source") and not r.get("posted_at"))
     kinds = Counter(c.get("type", "unknown") for c in companies)
     return [
         f"- On the site: {len(rows):,} jobs from {len(companies):,} companies; "
@@ -142,4 +143,6 @@ def feed_lines(feed: dict) -> list[str]:
         f"- Company type: {kinds['product']:,} product, {kinds['service']:,} service, "
         f"{kinds['unknown']:,} unknown",
         "- By system: " + ", ".join(f"{a} {n:,}" for a, n in systems.most_common()),
+        f"- No posting date (age unknown): {undated.total():,}: "
+        + ", ".join(f"{a} {n:,}" for a, n in undated.most_common()),
     ]

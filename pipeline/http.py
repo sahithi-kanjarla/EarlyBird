@@ -43,10 +43,10 @@ HOST_INTERVALS = {
 # After a 429, every request to these hosts waits this long (seconds), not just the one
 # that got it: Workable keeps throttling for minutes when asked again too soon.
 HOST_COOLDOWN = {"apply.workable.com": 60.0}
-# When this many requests in a row to such a host end in 429 after all their retries, stop
-# asking it: the rest of the run gets a 429 at once. One refused request takes minutes, so
-# hundreds of them would hold up every other board and annoy the host.
-GIVE_UP_AFTER = 3
+# After this many 429s from such a host in one run, stop asking it: every later request gets
+# a 429 at once. Workable starts refusing after some 500 requests in half an hour and then
+# lets one through now and then, so waiting on held up every other board for over an hour.
+GIVE_UP_AFTER = 10
 # Hosts that are one service behind many subdomains share one pacing slot.
 SHARED_HOSTS = (
     ".keka.com",
@@ -126,7 +126,7 @@ class PoliteClient:
         self._host_locks: dict[str, threading.Lock] = {}
         self._last_call: dict[str, float] = {}
         self._cooldown: dict[str, float] = {}  # host -> monotonic time it may be asked again
-        self._refused: Counter[str] = Counter()  # host -> requests in a row that ended in 429
+        self._refused: Counter[str] = Counter()  # host -> 429s seen in this run
         self._robots: dict[str, Rules | None] = {}
         self._lock = threading.Lock()
 
@@ -260,11 +260,10 @@ class PoliteClient:
                 pause = HOST_COOLDOWN[host] * (attempt + 1)
                 with self._lock:
                     self._cooldown[host] = time.monotonic() + pause
+                    self._refused[host] += 1
                 if attempt < attempts - 1:
                     continue  # the next _pace waits out the cooldown
-                self._refused[host] += 1
                 return resp
-            self._refused[host] = 0
             if resp.status_code in RETRY_STATUS and attempt < attempts - 1:
                 self.sleep(self._retry_delay(resp, attempt))
                 continue

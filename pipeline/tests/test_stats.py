@@ -56,8 +56,13 @@ def test_india_matches_cities_not_words_inside_others():
 
 def test_feed_lines_count_the_site_jobs_by_system():
     feed = {
-        "jobs": [{"source": "keka"}, {"source": "keka"}, {"source": "kula"}],
+        "jobs": [
+            {"source": "keka", "posted_at": "2026-12-22T00:00:00Z"},
+            {"source": "keka", "posted_at": "2026-12-22T00:00:00Z"},
+            {"source": "kula"},
+        ],
         "companies": {"a.com": {}, "b.com": {}},
     }
     text = "\n".join(stats.feed_lines(feed))
     assert "3 jobs from 2 companies" in text and "By system: keka 2, kula 1" in text
+    assert "(age unknown): 1: kula 1" in text
