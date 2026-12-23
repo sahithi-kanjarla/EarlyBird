@@ -1,0 +1,54 @@
+{
+ "refineSearch": {
+  "status": 200,
+  "hits": 3,
+  "totalHits": 3,
+  "data": {
+   "jobs": [
+    {
+     "jobSeqNo": "ADOBUSR173877EXTERNALENUS",
+     "title": "Regional Manager-Licensing Advisory",
+     "locale": "en_US",
+     "type": "Full time",
+     "category": "Sales",
+     "multi_location": [
+      "Noida, Uttar Pradesh, India",
+      "Gurgaon, Haryāna, India"
+     ],
+     "cityStateCountry": "Noida, Uttar Pradesh, India",
+     "location": "Noida, Uttar Pradesh, India",
+     "country": "India",
+     "postedDate": "2026-12-23T00:00:00.000+0000"
+    },
+    {
+     "jobSeqNo": "ADOBUSR174269EXTERNALENUS",
+     "title": "Forward Deployed Engineer",
+     "locale": "en_US",
+     "type": "Full time",
+     "category": "Sales",
+     "multi_location": [
+      "Bangalore, Karnātaka, India"
+     ],
+     "cityStateCountry": "Bangalore, Karnātaka, India",
+     "location": "Bangalore, Karnātaka, India",
+     "country": "India",
+     "postedDate": "2026-12-21T00:00:00.000+0000"
+    },
+    {
+     "jobSeqNo": "ADOBUSR170952EXTERNALENUS",
+     "title": "Senior Manager, Risk Advisory & Assurance Services (JAPAC)",
+     "locale": "en_US",
+     "type": "Full time",
+     "category": "Finance and Operations",
+     "multi_location": [
+      "Bangalore, Karnātaka, India"
+     ],
+     "cityStateCountry": "Bangalore, Karnātaka, India",
+     "location": "Bangalore, Karnātaka, India",
+     "country": "India",
+     "postedDate": "2026-09-18T00:00:00.000+0000"
+    }
+   ]
+  }
+ }
+}

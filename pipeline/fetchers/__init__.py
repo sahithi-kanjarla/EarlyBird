@@ -11,6 +11,7 @@ from pipeline.fetchers import (
     jsonld,
     keka,
     lever,
+    phenom,
     recruitee,
     workable,
     zoho,
@@ -20,6 +21,7 @@ from pipeline.fetchers.base import BoardResult
 FETCHERS = {
     "amazon": amazon.fetch,  # one company: Amazon's own jobs site
     "eightfold": eightfold.fetch,
+    "phenom": phenom.fetch,
     "greenhouse": greenhouse.fetch,
     "lever": lever.fetch,
     "ashby": ashby.fetch,

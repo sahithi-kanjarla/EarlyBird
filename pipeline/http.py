@@ -161,6 +161,14 @@ class PoliteClient:
             full, resp.status_code, resp.text, content=resp.content, headers=dict(resp.headers)
         )
 
+    def post_json(self, url: str, body: dict[str, Any]) -> Fetched:
+        """POST a JSON question to a public read-only search (Phenom careers sites), with the
+        same robots check, pacing and retries as `get`. Never cached."""
+        if not self.allowed(url):
+            raise RobotsBlocked(url)
+        resp = self._request(url, {}, body=body)
+        return Fetched(url, resp.status_code, resp.text, headers=dict(resp.headers))
+
     def allowed(self, url: str) -> bool:
         """True if robots.txt for the URL's host lets our User-Agent fetch it."""
         parts = urlparse(url)
@@ -207,13 +215,16 @@ class PoliteClient:
         headers: dict[str, str],
         retries: int | None = None,
         timeout: float | None = None,
+        body: dict[str, Any] | None = None,
     ) -> httpx.Response:
         host = urlparse(url).netloc
         attempts = (self.retries if retries is None else retries) + 1
         for attempt in range(attempts):
             self._pace(host)
             try:
-                if timeout is None:
+                if body is not None:
+                    resp = self._http.post(url, headers=headers, json=body)
+                elif timeout is None:
                     resp = self._http.get(url, headers=headers)
                 else:
                     resp = self._http.get(url, headers=headers, timeout=timeout)

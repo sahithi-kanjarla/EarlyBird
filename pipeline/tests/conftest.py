@@ -130,6 +130,13 @@ class FakeAts:
             if not page.exists():
                 return httpx.Response(404, text="Not Found")
             return httpx.Response(200, text=_read(page))
+        if path == "/widgets" and req.method == "POST":
+            kind = "details" if json.loads(req.content)["ddoKey"] == "jobDetail" else "search"
+            self.calls[-1] += f"#{kind}"
+            page = FIX / "phenom" / f"{host}.{kind}.json"
+            if not page.exists():
+                return httpx.Response(404, text="Not Found")
+            return httpx.Response(200, text=_read(page))
         if host in CAREERS_PAGES:
             page = CAREERS_PAGES[host].get(path.rstrip("/") or "/")
             if page is None:

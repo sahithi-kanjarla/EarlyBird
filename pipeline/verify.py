@@ -29,6 +29,7 @@ ATS_SUFFIXES: dict[str, str | tuple[str, ...]] = {
 ATS_NAMES = {
     "amazon": "Amazon Jobs",
     "eightfold": "Eightfold",
+    "phenom": "Phenom",
     "greenhouse": "Greenhouse",
     "lever": "Lever",
     "ashby": "Ashby",
@@ -62,6 +63,8 @@ def apply_host_ok(job: Job, company: Company) -> bool:
     host = (job.apply_url.host or "").lower()
     if host in ATS_HOSTS.get(job.source, ()):
         return True
+    if job.source == "phenom" and host == company.ats_slug:
+        return True  # the careers host itself, e.g. careers.abb
     suffix = ATS_SUFFIXES.get(job.source)
     if suffix and host.endswith(suffix):
         return True

@@ -163,6 +163,24 @@ the careers host; the company's id is the `domain` parameter.
 - robots.txt closes the site but says `Allow: /api/pcsx`. Netflix and HSBC use an older API that
   is not allowed there, so they are not read. We read the last 30 days, 40 pages at most.
 
+## Phenom
+
+Checked live 2026-12-23 on 333 sites from the career-ops list: 325 answered, 73 had jobs in India
+(Adobe, Cisco, HPE, GE HealthCare...). The slug is the careers host. How the two questions work was
+learned from freehire's notes (MIT); the code is our own.
+
+- `POST https://<host>/widgets` with `{"ddoKey": "refineSearch", "jobs": true, "from": N, "size": 100,
+  "sort": {"order": "desc", "field": "postedDate"}, "selected_fields": {"country": ["India"]}}`:
+  `refineSearch.data.jobs[]`: `jobSeqNo`, `title`, `locale`, `type`, `category`, `multi_location[]`,
+  `postedDate` (nearly always midnight, so a day). `sortBy: "Most recent"` does **not** sort.
+- The same address with `{"ddoKey": "jobDetail", "jobSeqNo": ...}`: the text, in
+  `jobDetail.data.job.description`. Asked once, only for new software, data and AI jobs.
+- Job page: `/<country>/<lang>/job/<jobSeqNo>` from `locale` (`en_GLOBAL` is `/global/en/`). A wrong
+  locale silently opens the home page.
+- robots.txt is each company's own and is checked before every site; the usual one closes `/apply`
+  and `/jobcart`, not `/widgets` or job pages. Many jobs stay listed for a year or more, so we read
+  the last 30 days, 10 pages at most.
+
 ## Rippling and Dover (skipped)
 
 Checked 2026-12-23. **Rippling** (`ats.rippling.com`) answers our client with a Cloudflare
