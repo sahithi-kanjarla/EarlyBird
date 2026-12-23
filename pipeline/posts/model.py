@@ -32,6 +32,7 @@ class Post(BaseModel):
     place: str | None = None
     remote: bool = False
     remote_open: bool = False  # says worldwide, India or Asia, not just "remote"
+    by: Literal["hirer", "shared"] = "hirer"  # by the person hiring, or passed on by others
     level: Literal["fresher", "open", "senior"] = "open"
     keys: list[str] = Field(default_factory=list)  # role keys from data/match_rules.json
     skills: list[str] = Field(default_factory=list)

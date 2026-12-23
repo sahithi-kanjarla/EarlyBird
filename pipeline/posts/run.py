@@ -16,7 +16,14 @@ from pipeline.posts import sources
 from pipeline.posts.budget import Budget
 from pipeline.posts.model import Post, RawPost
 from pipeline.posts.queries import build
-from pipeline.posts.read import DEFAULT_AGE, MAX_AGE, company_in_link, is_service, read
+from pipeline.posts.read import (
+    DEFAULT_AGE,
+    MAX_AGE,
+    company_in_link,
+    is_service,
+    posted_by_link,
+    read,
+)
 
 KEEP = 400
 IST = timezone(timedelta(hours=5, minutes=30))
@@ -151,7 +158,11 @@ def load(path: Path) -> list[tuple[Post, str]]:
     if not path.exists():
         return []
     data = json.loads(path.read_text(encoding="utf-8"))
-    return [(Post(**{k: v for k, v in p.items() if k != "fp"}), p["fp"]) for p in data["posts"]]
+    rows = [(Post(**{k: v for k, v in p.items() if k != "fp"}), p["fp"]) for p in data["posts"]]
+    for post, _ in rows:  # saved before `by` was kept: judge by the address
+        if "by" not in post.model_fields_set and post.via in CARRIED:
+            post.by = posted_by_link(post.url, post.company or company_in_link(post.url))
+    return rows
 
 
 def write(path: Path, rows: list[tuple[Post, str]], report: Report, now: datetime) -> None:
@@ -160,7 +171,8 @@ def write(path: Path, rows: list[tuple[Post, str]], report: Report, now: datetim
         "count": len(rows),
         "sources": report.status,
         "posts": [
-            p.model_dump(mode="json", exclude_none=True, exclude_defaults=True) | {"fp": fp}
+            p.model_dump(mode="json", exclude_none=True, exclude_defaults=True)
+            | {"by": p.by, "fp": fp}
             for p, fp in rows
         ],
     }

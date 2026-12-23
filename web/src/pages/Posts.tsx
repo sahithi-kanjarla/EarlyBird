@@ -209,6 +209,7 @@ export function LivePostRow({ post, now }: { post: LivePost; now: Date }) {
             {post.remote && <Badge>{post.remote_open && post.place !== 'India' ? 'Remote, worldwide' : 'Remote'}</Badge>}
             {post.level === 'fresher' && <Badge tone="outline">Freshers</Badge>}
             {post.level === 'senior' && <Badge tone="outline">Senior</Badge>}
+            {post.by === 'shared' && <Badge tone="outline">Shared by someone else</Badge>}
             <span>{postedLabel(post.posted_at, now)}</span>
             <span>on {SITE_NAME[post.site]}</span>
           </p>
@@ -223,11 +224,12 @@ export function LivePostRow({ post, now }: { post: LivePost; now: Date }) {
 function LivePosts({ profile, now }: Pick<PageProps, 'profile' | 'now'>) {
   const state = useLivePosts()
   const [mine, setMine] = useState<'mine' | 'all'>('mine')
+  const [by, setBy] = useState<'hirer' | 'all'>('hirer')
   const [site, setSite] = useState<PostSite | 'all'>('all')
   const [query, setQuery] = useState('')
   const [limit, setLimit] = useState(PAGE)
   const posts = useMemo(() => (state.status === 'ready' ? state.data.posts : []), [state])
-  const shown = useMemo(() => filterPosts(posts, { mine: mine === 'mine', site, query }, profile), [posts, mine, site, query, profile])
+  const shown = useMemo(() => filterPosts(posts, { mine: mine === 'mine', site, shared: by === 'all', query }, profile), [posts, mine, by, site, query, profile])
   const sites = sitesIn(posts)
 
   if (state.status === 'loading') return <div className="h-96 animate-pulse rounded-2xl bg-line/40" aria-label="Loading posts" />
@@ -239,7 +241,7 @@ function LivePosts({ profile, now }: Pick<PageProps, 'profile' | 'now'>) {
           {posts.length ? `${shown.length} live ${shown.length === 1 ? 'opening' : 'openings'}` : 'Hiring posts'}
         </h1>
         <p className="mt-2 max-w-2xl text-sm text-muted">
-          Posts by founders and teams who say they are hiring. They are posts, not verified jobs: check the company before you apply. A plain "Remote" doesn't say from where, so ask if India is fine.
+          Written by the person or team hiring, newest first, so you can reply to them. They are posts, not verified jobs: check the company before you apply. A plain "Remote" doesn't say from where, so ask if India is fine.
           {state.data.generated_at && ` Checked ${sinceLabel(state.data.generated_at, now)}.`}
         </p>
       </div>
@@ -251,7 +253,16 @@ function LivePosts({ profile, now }: Pick<PageProps, 'profile' | 'now'>) {
             onChange={setMine}
             options={[
               { id: 'mine', label: profile ? 'My roles' : 'Not senior' },
-              { id: 'all', label: 'All posts' },
+              { id: 'all', label: 'All roles' },
+            ]}
+          />
+          <Segmented
+            label="Posted by"
+            value={by}
+            onChange={setBy}
+            options={[
+              { id: 'hirer', label: 'By the hirer' },
+              { id: 'all', label: 'Also shared by others' },
             ]}
           />
           {sites.length > 1 && (
@@ -278,7 +289,7 @@ function LivePosts({ profile, now }: Pick<PageProps, 'profile' | 'now'>) {
           </>
         ) : (
           <EmptyState icon={<Megaphone className="size-5" />} title={posts.length ? 'No post fits these filters' : 'No posts yet'}>
-            {posts.length ? 'Switch to "All posts" or clear the search.' : 'The hourly run collects them. Until then, use the searches below.'}
+            {posts.length ? 'Choose "All roles" or "Also shared by others", or clear the search.' : 'The hourly run collects them. Until then, use the searches below.'}
           </EmptyState>
         )}
       </Card>

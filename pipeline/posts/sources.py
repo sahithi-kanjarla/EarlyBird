@@ -170,7 +170,7 @@ def tavily(http: httpx.Client, key: str, q: Query) -> list[RawPost]:
         "query": q.text,
         "search_depth": "basic",  # 1 credit; "advanced" costs 2
         "include_domains": DOMAINS[q.site],
-        "time_range": "week",
+        "time_range": "day" if q.days == 1 else "week",
         "max_results": 20,
     }
     r = http.post(TAVILY, json=body, headers={"Authorization": f"Bearer {key}"})

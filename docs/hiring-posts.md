@@ -62,7 +62,7 @@ small sample, not a study.
 
 Tavily and Exa search by meaning and don't take LinkedIn's or X's operators. So each search is
 a short line in a poster's own words ("we're hiring founding engineer Bengaluru") with a site
-filter, limited to the last week. The run takes the next one or two searches from a list of
+filter, limited in turn to the last day and the last week. The run takes the next one or two searches from a list of
 phrases, roles and places each hour. With the profile saved as the `JOBSCOOP_PROFILE` secret,
 your own roles and cities replace the defaults.
 
@@ -77,4 +77,9 @@ your own roles and cities replace the defaults.
   post stays unless it names another region ("Remote (US)"); "Remote (US or India)" stays.
 - **Duplicates.** The same company and role is one row, wherever it was posted. With no
   company name, the same opening words count as the same post.
-- **Senior** posts are kept but hidden until you choose "All posts".
+- **Senior** posts are kept but hidden until you choose "All roles".
+- **Who wrote it.** `by: hirer` when the writer speaks for the team ("we're hiring", "my
+  team", "DM me"). `by: shared` when they only pass a job on: "X is hiring" from outside,
+  "follow for more", a WhatsApp or Telegram group, or a very well-known company with no "my
+  team". The page shows hirers and hides the rest until you choose "Also shared by others".
+  Posts found before this rule are judged by the first words in their LinkedIn address.

@@ -9,8 +9,9 @@ from __future__ import annotations
 import hashlib
 import re
 from datetime import UTC, datetime, timedelta
+from typing import Literal
 
-from pipeline.company_type import SERVICE_NAME, classify
+from pipeline.company_type import SERVICE_NAME, classify, is_famous
 from pipeline.enrich import min_years, skills_in
 from pipeline.models import Company
 from pipeline.posts.dates import date_in_url
@@ -81,6 +82,59 @@ UNPAID = _rx(
     r"\bno (?:pay|salary|stipend)\b",
     r"\bcommission[- ]only\b",
 )
+
+# Who wrote it. Someone hiring speaks for the team ("we're", "my team", "DM me"); someone
+# passing a job on names the company from outside or asks for a follow.
+FIRST_PERSON = _rx(
+    r"\bwe(?:['’]?re| are) (?:\w+ ){0,2}(?:hiring|looking|building|growing|expanding|searching)\b",
+    r"\bi(?:['’]?m| am) (?:\w+ ){0,2}(?:hiring|building|looking for (?:an? |my |our |someone))",
+    r"\b(?:my|our) (?:\w+ ){0,2}(?:team|startup|company|founders?|co-?founders?)\b",
+    r"\b(?:join us|join me|work with me|work with us|come build)\b",
+    r"\b(?:dm|message|email|mail|ping|write to|reach out to) (?:me|us)\b|\bmy dms\b",
+    r"\bwe (?:just )?(?:raised|need|want)\b",
+)
+PASSED_ON = _rx(
+    r"\bfollow (?:me|us|this page|for)\b|\bfor more (?:such )?(?:jobs?|updates|openings)\b",
+    r"\b(?:whats\s?app|telegram) (?:group|channel|community)\b|\bt\.me/|chat\.whatsapp",
+    r"\b(?:job|hiring) (?:alert|updates?)\b|\boff[- ]campus\b|\bmass hiring\b",
+    r"\bcomment (?:[\"“'‘]?\w+[\"”'’]? )?(?:for|to get|below for) (?:the )?(?:link|referral)",
+    r"\b(?:tag|share (?:this )?with) (?:a |your |someone|friends)",
+)
+_SLUG_FIRST = re.compile(
+    r"-(?:we-?a?re-(?:\w+-)?(?:hiring|looking|building|growing)|i-?a?m-(?:\w+-)?(?:hiring|looking)|"
+    r"my-team|our-team|join-us|join-our|join-my|dm-me)-"
+)
+
+
+# Posters whose name says they fill jobs for others: "shifa-hr", "jobs-and-careers".
+_AGENT = re.compile(
+    r"hr$|(?:^|-)hr-|jobs?(?:-|$)|careers|recruit|staffing|internship|talent-", re.I
+)
+_AUTHOR = re.compile(r"linkedin\.com/posts/([^/_]+)_", re.I)
+
+
+def _agent(url: str) -> bool:
+    author = _AUTHOR.search(url)
+    return bool(author and _AGENT.search(author.group(1)))
+
+
+def posted_by(text: str, company: str | None, url: str) -> Literal["hirer", "shared"]:
+    """Written by the person or team hiring, or passed on by someone else. A post at a very
+    well-known company counts only when the writer names their own team."""
+    if _agent(url) or PASSED_ON.search(text) or not FIRST_PERSON.search(text):
+        return "shared"
+    if company and _famous(company) and not re.search(r"\b(?:my|our) (?:\w+ )?team\b", text, re.I):
+        return "shared"
+    return "hirer"
+
+
+def posted_by_link(url: str, company: str | None) -> Literal["hirer", "shared"]:
+    """The same from a LinkedIn address alone, which holds the post's first words."""
+    m = _SLUG.search(url)
+    words = f"-{m.group(1).lower()}-" if m else ""
+    first = _SLUG_FIRST.search(words)
+    return "hirer" if first and not _agent(url) and not (company and _famous(company)) else "shared"
+
 
 REMOTE = _rx(r"\bremote\b", r"\bwork from (?:home|anywhere)\b", r"\bwfh\b")
 OFFICE = re.compile(r"\bon-?site\b|\bhybrid\b|\bin[- ](?:person|office)\b", re.I)
@@ -259,6 +313,11 @@ def india_place(text: str) -> str | None:
     return ", ".join(cities[:2]) or (found[0] if found else None)
 
 
+def _famous(name: str) -> bool:
+    plain = re.sub(r"[^a-z0-9]", "", name.lower()) or "x"
+    return is_famous(Company(id=f"{plain}.invalid", name=name))
+
+
 def is_service(name: str) -> bool:
     """On the hand-checked list, or named like one ("... IT Solutions", "... Consulting")."""
     if re.search(r"\bit (?:solutions|services)\b", name, re.I):
@@ -371,6 +430,7 @@ def read(raw: RawPost, now: datetime) -> tuple[Post | None, str]:
         place=india,
         remote=remote,
         remote_open=remote and (wide or bool(india)),
+        by="hirer" if raw.site in ("hn", "reddit") else posted_by(whole, company, raw.url),
         level=level,
         keys=sorted({k for r in roles for k in _keys(r)}),
         skills=skills_in(whole)[:8],

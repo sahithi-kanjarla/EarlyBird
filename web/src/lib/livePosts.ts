@@ -16,6 +16,7 @@ export interface LivePost {
   place?: string
   remote?: boolean
   remote_open?: boolean
+  by?: 'hirer' | 'shared' // by the person hiring, or passed on by someone else
   level?: 'fresher' | 'senior' // absent: neither is said
   keys?: string[]
   skills?: string[]
@@ -40,6 +41,7 @@ export const useLivePosts = () => useDataFile<PostsFile>('posts.json', null, NON
 export interface PostFilter {
   mine: boolean // only my roles, and nothing marked senior
   site: PostSite | 'all'
+  shared?: boolean // also posts passed on by people who are not hiring
   query: string
 }
 
@@ -54,6 +56,7 @@ export function filterPosts(posts: LivePost[], f: PostFilter, profile: Profile |
   const wanted = wantedKeys(profile)
   const words = f.query.toLowerCase().split(/\s+/).filter(Boolean)
   return posts.filter((p) => {
+    if (!f.shared && p.by === 'shared') return false
     if (f.site !== 'all' && p.site !== f.site) return false
     if (f.mine && p.level === 'senior') return false
     if (f.mine && wanted && p.keys?.length && !p.keys.some((k) => wanted.has(k))) return false
@@ -67,12 +70,12 @@ export function sitesIn(posts: LivePost[]): PostSite[] {
   return (['linkedin', 'x', 'reddit', 'hn'] as const).filter((s) => posts.some((p) => p.site === s))
 }
 
-/** "posted today", "posted yesterday", "posted 4 Dec". */
+/** "posted 20 min ago", "posted 5h ago", "posted 3 days ago", "posted 4 Dec". */
 export function postedLabel(iso: string, now: Date): string {
   const d = new Date(iso)
-  const day = (x: Date) => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime()
-  const days = Math.round((day(now) - day(d)) / 86_400_000)
-  if (days <= 0) return 'posted today'
-  if (days === 1) return 'posted yesterday'
+  const minutes = Math.max(1, Math.floor((now.getTime() - d.getTime()) / 60_000))
+  if (minutes < 60) return `posted ${minutes} min ago`
+  if (minutes < 48 * 60) return `posted ${Math.floor(minutes / 60)}h ago`
+  if (minutes < 7 * 1440) return `posted ${Math.floor(minutes / 1440)} days ago`
   return `posted ${d.getDate()} ${d.toLocaleString('en', { month: 'short' })}`
 }

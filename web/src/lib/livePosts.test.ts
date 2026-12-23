@@ -22,10 +22,18 @@ describe('live posts', () => {
     expect(filterPosts(all, { ...f, site: 'linkedin' }, null).map((p) => p.role)).toEqual(['Security Engineer'])
     expect(sitesIn(all)).toEqual(['linkedin', 'hn'])
   })
+  it('hides posts passed on by others until asked', () => {
+    const both = [post({ role: 'Founding Engineer', by: 'hirer' }), post({ role: 'SDE', by: 'shared' })]
+    expect(filterPosts(both, f, null).map((p) => p.role)).toEqual(['Founding Engineer'])
+    expect(filterPosts(both, { ...f, shared: true }, null)).toHaveLength(2)
+  })
   it('says when it was posted', () => {
     const now = new Date(2026, 11, 22, 1)
-    expect(postedLabel(new Date(2026, 11, 22, 0).toISOString(), now)).toBe('posted today')
-    expect(postedLabel(new Date(2026, 11, 21, 23).toISOString(), now)).toBe('posted yesterday')
+    expect(postedLabel(new Date(2026, 11, 22, 0, 40).toISOString(), now)).toBe('posted 20 min ago')
+    expect(postedLabel(new Date(2026, 11, 22, 0).toISOString(), now)).toBe('posted 1h ago')
+    // The same post, opened an hour later.
+    expect(postedLabel(new Date(2026, 11, 22, 0).toISOString(), new Date(2026, 11, 22, 2))).toBe('posted 2h ago')
+    expect(postedLabel(new Date(2026, 11, 19, 0).toISOString(), now)).toBe('posted 3 days ago')
     expect(postedLabel(new Date(2026, 11, 4).toISOString(), now)).toBe('posted 4 Dec')
   })
 })
