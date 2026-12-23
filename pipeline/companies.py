@@ -13,6 +13,7 @@ from pipeline.models import Company
 SUPPORTED = {
     "amazon",
     "eightfold",
+    "phenom",
     "greenhouse",
     "lever",
     "ashby",

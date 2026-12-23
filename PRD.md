@@ -22,7 +22,7 @@ Built first for one person (the owner), then published as a repo anyone can fork
 - **No repeats:** the same job, company or funding round appears once.
 - **Free:** runs on free tiers only (GitHub Actions, GitHub Pages or Vercel, free LLM tiers).
 - **Personal but general:** everything about the user lives in config files. The code never hardcodes one person.
-- **Draft, never act:** the app prepares resumes and emails. The user reviews and sends. No auto-apply.
+- **Draft, never act:** the app prepares resumes and emails. The user reviews and sends. One exception, off by default: the Apply Helper's auto mode (Phase 12), which the user turns on.
 
 ## 3. Sections of the app
 
@@ -232,8 +232,12 @@ Example fields: name, grad year, degree, locations, remote rules (e.g. "US remot
 ### Phase 11: Open-source release
 - README with screenshots, "Fork and run in 10 minutes" guide, `profile.example/`, config docs, CONTRIBUTING (add companies/programs via issue templates), license (MIT unless an AGPL dependency forces otherwise), `THIRD_PARTY.md`.
 
+### Phase 12: Apply Helper (agreed 2026-12-23, may be built before Phase 11)
+- A Chrome extension that fills application forms from the user's profile. Two modes: **helper** (default), where the user checks the form and presses Submit, and **auto** (agreed 2026-12-24, off until the user turns it on), where the extension submits under strict rules. Helper first, then auto. Plan and steps: `docs/apply-helper.md`. One step at a time.
+- **Done when (step 1):** it fills real Greenhouse, Lever and Ashby forms, marks what needs checking, invents nothing and never submits.
+
 ## 12. Non-goals
-- No auto-apply bots. No sending email on the user's behalf without review.
+- No mass auto-apply bots. Auto mode (Phase 12) submits only jobs the user picked, with answers the user saved, under a daily limit. No sending email on the user's behalf without review.
 - No scraping LinkedIn, Naukri, Indeed or any logged-in site.
 - No storing other people's personal emails.
 - No paid infrastructure.

@@ -1,0 +1,12 @@
+{
+ "jobDetail": {
+  "status": 200,
+  "data": {
+   "job": {
+    "jobSeqNo": "ADOBUSR174269EXTERNALENUS",
+    "title": "Forward Deployed Engineer",
+    "description": "<h1><b>Co-Innovation with CX Enterprise Coworker (FDE)</b></h1><p><b>Experience: </b>8–12&#43; years</p><h2><b>About the Role</b></h2><p>As a Forward Deployed Engineer (FDE), you’ll work directly with enterprise customers and Engineering to build customer-specific solutions with Adobe CX Enterprise Coworker. You’ll turn business problems into working software, write and debug the code yourself, and take solutions from prototype through pilot and production deployment.</p><p>You’ll build agents, custom skills, MCP servers, and integrations that extend Coworker into the systems and workflows customers use. You’ll also bring what you learn in customer deployments back to Adobe Product Engineeri"
+   }
+  }
+ }
+}

@@ -235,6 +235,32 @@ Workable job: 172,545 jobs, 145 MB packed. It answers 403 "compressed download r
 | Zwayam, SpringRecruit | no company pages in the newest Common Crawl |
 | Darwinbox | bot check, see above |
 
+## Phenom
+
+Checked live 2026-12-23 on 333 sites from the career-ops list: 325 answered, 73 had jobs in India
+(Adobe, Cisco, HPE, GE HealthCare...). The slug is the careers host. How the two questions work was
+learned from freehire's notes (MIT); the code is our own.
+
+- `POST https://<host>/widgets` with `{"ddoKey": "refineSearch", "jobs": true, "from": N, "size": 100,
+  "sort": {"order": "desc", "field": "postedDate"}, "selected_fields": {"country": ["India"]}}`:
+  `refineSearch.data.jobs[]`: `jobSeqNo`, `title`, `locale`, `type`, `category`, `multi_location[]`,
+  `postedDate` (nearly always midnight, so a day). `sortBy: "Most recent"` does **not** sort.
+- The same address with `{"ddoKey": "jobDetail", "jobSeqNo": ...}`: the text, in
+  `jobDetail.data.job.description`. Asked once, only for new software, data and AI jobs.
+- Job page: `/<country>/<lang>/job/<jobSeqNo>` from `locale` (`en_GLOBAL` is `/global/en/`). A wrong
+  locale silently opens the home page.
+- robots.txt is each company's own and is checked before every site; the usual one closes `/apply`
+  and `/jobcart`, not `/widgets` or job pages. Many jobs stay listed for a year or more, so we read
+  the last 30 days, 10 pages at most.
+
+## SuccessFactors (not read yet)
+
+Checked live 2026-12-23 on the 1,631 sites of the career-ops list: 1,611 answered, 152 list jobs in
+India at `/search/?locationsearch=India&sortColumn=referencedate&sortDirection=desc` (plain HTML, a
+different layout per company; 1,159 answered without the usual list). Their first pages had about 66
+titles near the user's roles, mostly at factories, pharma and service firms, so no reader was
+written. SAP's own site closes `?q=` in robots.txt.
+
 ## Rippling and Dover (skipped)
 
 Checked 2026-12-23. **Rippling** (`ats.rippling.com`) answers our client with a Cloudflare

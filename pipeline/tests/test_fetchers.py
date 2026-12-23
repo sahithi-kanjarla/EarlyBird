@@ -398,3 +398,26 @@ def test_teamtailor_feed(client):
     assert job.posted_at == datetime(2026, 12, 18, 9, 7, 1, tzinfo=UTC) and job.description
     nobody = company("teamtailor", "nobody")
     assert FETCHERS["teamtailor"](client, nobody, now, set()).status == "not_found"
+
+
+def test_phenom_reads_recent_india_jobs_and_text_only_for_new_tech_jobs(client, fake_ats):
+    from pipeline.verify import verify
+
+    now = datetime(2026, 12, 23, 18, tzinfo=UTC)
+    host = "careers.adobe.com"
+    c = company("phenom", host, "adobe.com").model_copy(update={"ats_linked": True})
+    res = FETCHERS["phenom"](client, c, now, set())
+    assert res.status == "ok" and len(res.jobs) == 2  # the September job is too old
+    sales, job = res.jobs
+    assert job.title == "Forward Deployed Engineer" and job.description
+    assert sales.description is None
+    assert job.posted_at == datetime(2026, 12, 21, 12, tzinfo=UTC)  # a day, no time given
+    assert job.locations == ["Bangalore, Karnātaka, India"]
+    assert str(job.apply_url) == f"https://{host}/us/en/job/ADOBUSR174269EXTERNALENUS"
+    assert verify(job, c).verified
+    assert sum(u.endswith("#details") for u in fake_ats.calls) == 1
+    fake_ats.calls.clear()
+    FETCHERS["phenom"](client, c, now, {j.id for j in res.jobs})
+    assert not any(u.endswith("#details") for u in fake_ats.calls)
+    nobody = company("phenom", "careers.nobody.com")
+    assert FETCHERS["phenom"](client, nobody, now, set()).status == "not_found"

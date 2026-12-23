@@ -13,6 +13,7 @@ from pipeline.fetchers import (
     kula,
     lever,
     oracle,
+    phenom,
     recruitee,
     teamtailor,
     workable,
@@ -23,6 +24,7 @@ from pipeline.fetchers.base import BoardResult
 FETCHERS = {
     "amazon": amazon.fetch,  # one company: Amazon's own jobs site
     "eightfold": eightfold.fetch,
+    "phenom": phenom.fetch,
     "greenhouse": greenhouse.fetch,
     "lever": lever.fetch,
     "ashby": ashby.fetch,
