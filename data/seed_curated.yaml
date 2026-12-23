@@ -37,7 +37,6 @@
 - {name: Khatabook, website: https://khatabook.com}
 - {name: Unacademy, website: https://unacademy.com}
 - {name: upGrad, website: https://www.upgrad.com}
-- {name: Physics Wallah, website: https://www.pw.live}
 - {name: Rapido, website: https://www.rapido.bike}
 - {name: Lenskart, website: https://www.lenskart.com}
 - {name: Nykaa, website: https://www.nykaa.com}
@@ -115,7 +114,6 @@
 - {name: "Shadowfax", website: https://www.shadowfax.in}
 - {name: "Ather Energy", website: https://www.atherenergy.com}
 - {name: "Arcesium", website: https://www.arcesium.com}
-- {name: "D. E. Shaw India", website: https://www.deshawindia.com}
 - {name: "Media.net", website: https://www.media.net}
 - {name: "Sprinklr", website: https://www.sprinklr.com}
 - {name: "Netcore Cloud", website: https://www.netcorecloud.com}
@@ -131,9 +129,7 @@
 - {name: "IBM", website: https://www.ibm.com}
 - {name: "Intel", website: https://www.intel.com}
 - {name: "AMD", website: https://www.amd.com}
-- {name: "Arm", website: https://www.arm.com}
 - {name: "Texas Instruments", website: https://www.ti.com}
-- {name: "NXP", website: https://www.nxp.com}
 - {name: "Synopsys", website: https://www.synopsys.com}
 - {name: "Cadence", website: https://www.cadence.com}
 - {name: "MediaTek", website: https://www.mediatek.com}
@@ -149,7 +145,6 @@
 - {name: "Bosch", website: https://www.bosch.in}
 - {name: "Honeywell", website: https://www.honeywell.com}
 - {name: "GE Aerospace", website: https://www.geaerospace.com}
-- {name: "GE Vernova", website: https://www.gevernova.com}
 - {name: "GE HealthCare", website: https://www.gehealthcare.com}
 - {name: "Philips", website: https://www.philips.com}
 - {name: "Emerson", website: https://www.emerson.com}
@@ -170,14 +165,11 @@
 - {name: "Deutsche Bank", website: https://www.db.com}
 - {name: "BNY", website: https://www.bny.com}
 - {name: "State Street", website: https://www.statestreet.com}
-- {name: "Fidelity", website: https://www.fidelity.com}
 - {name: "Wells Fargo", website: https://www.wellsfargo.com}
 - {name: "Target", website: https://www.target.com}
 - {name: "Lowe's", website: https://www.lowes.com}
 - {name: "Tesco", website: https://www.tesco.com}
 - {name: "Walmart", website: https://www.walmart.com}
-- {name: "Expedia Group", website: https://www.expediagroup.com}
-- {name: "Booking Holdings", website: https://www.bookingholdings.com}
 - {name: "Thomson Reuters", website: https://www.thomsonreuters.com}
 - {name: "S&P Global", website: https://www.spglobal.com}
 - {name: "MSCI", website: https://www.msci.com}
@@ -196,7 +188,6 @@
 - {name: "Hexaware", website: https://www.hexaware.com}
 - {name: "Mphasis", website: https://www.mphasis.com}
 - {name: "Virtusa", website: https://www.virtusa.com}
-- {name: "Birlasoft", website: https://www.birlasoft.com}
 - {name: "Zensar", website: https://www.zensar.com}
 - {name: "UST", website: https://www.ust.com}
 - {name: "Coforge", website: https://www.coforge.com}
@@ -250,7 +241,6 @@
 - {name: "KPMG India", website: https://www.kpmg.com}
 - {name: "PwC India", website: https://www.pwc.in}
 - {name: "Accenture", website: https://www.accenture.com}
-- {name: "Cognizant", website: https://www.cognizant.com}
 - {name: "Capgemini", website: https://www.capgemini.com}
 - {name: "Infosys", website: https://www.infosys.com}
 - {name: "TCS", website: https://www.tcs.com}

@@ -544,6 +544,16 @@
   - discovered
   - no-website
   first_seen_at: '2026-12-22T14:04:20.700419Z'
+- id: 73strings.com
+  name: 73 Strings
+  website: https://73strings.com/
+  ats: teamtailor
+  ats_slug: 73strings
+  ats_linked: true
+  sources:
+  - commoncrawl:CC-MAIN-2026-51
+  - discovered
+  first_seen_at: '2026-12-23T16:44:28.593064Z'
 - id: 805title.com
   name: 805Title
   website: https://805title.com/
@@ -15484,6 +15494,24 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-21T15:28:31.019412Z'
+- id: bsm-bsm-cruise.teamtailor
+  name: Bernhard Schulte Shipmanagement
+  ats: teamtailor
+  ats_slug: bsm-bsm-cruise
+  sources:
+  - commoncrawl:CC-MAIN-2026-51
+  - discovered
+  - no-website
+  first_seen_at: '2026-12-23T16:44:28.593064Z'
+- id: bsm.teamtailor
+  name: Bernhard Schulte Shipmanagement
+  ats: teamtailor
+  ats_slug: bsm
+  sources:
+  - commoncrawl:CC-MAIN-2026-51
+  - discovered
+  - no-website
+  first_seen_at: '2026-12-23T16:44:28.593064Z'
 - id: btgpactual.com
   name: BTG Pactual
   website: https://btgpactual.com/
@@ -16931,6 +16959,15 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-21T15:28:31.019412Z'
+- id: carcutter.teamtailor
+  name: CarCutter
+  ats: teamtailor
+  ats_slug: carcutter
+  sources:
+  - commoncrawl:CC-MAIN-2026-51
+  - discovered
+  - no-website
+  first_seen_at: '2026-12-23T16:44:28.593064Z'
 - id: cardata.co
   name: Cardata
   website: https://cardata.co/
@@ -19878,6 +19915,16 @@
   - commoncrawl:CC-MAIN-2026-51
   - discovered
   first_seen_at: '2026-12-23T10:07:09.649269Z'
+- id: clearroute.io
+  name: ClearRoute
+  website: https://clearroute.io/
+  ats: teamtailor
+  ats_slug: clearroute
+  ats_linked: true
+  sources:
+  - commoncrawl:CC-MAIN-2026-51
+  - discovered
+  first_seen_at: '2026-12-23T16:44:28.593064Z'
 - id: clearstreet.greenhouse
   name: Clear Street
   ats: greenhouse
@@ -23107,6 +23154,16 @@
   - commoncrawl:CC-MAIN-2025-47
   - discovered
   first_seen_at: '2026-12-23T12:12:21.079845Z'
+- id: corporater.com
+  name: Corporater
+  website: https://corporater.com/
+  ats: teamtailor
+  ats_slug: corporater
+  ats_linked: true
+  sources:
+  - commoncrawl:CC-MAIN-2026-51
+  - discovered
+  first_seen_at: '2026-12-23T16:44:28.593064Z'
 - id: correlation-one.com
   name: Correlation One
   website: https://correlation-one.com/
@@ -23887,6 +23944,16 @@
   - commoncrawl:CC-MAIN-2025-47
   - discovered
   first_seen_at: '2026-12-23T12:12:21.079845Z'
+- id: creditspring.com
+  name: Creditspring
+  website: https://creditspring.com/
+  ats: teamtailor
+  ats_slug: creditspring
+  ats_linked: true
+  sources:
+  - commoncrawl:CC-MAIN-2026-51
+  - discovered
+  first_seen_at: '2026-12-23T16:44:28.593064Z'
 - id: credo.ai
   name: Credo AI
   website: https://credo.ai/
@@ -30246,6 +30313,15 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-22T05:19:26.441410Z'
+- id: elsa.teamtailor
+  name: 'ELSA '
+  ats: teamtailor
+  ats_slug: elsa
+  sources:
+  - commoncrawl:CC-MAIN-2026-51
+  - discovered
+  - no-website
+  first_seen_at: '2026-12-23T16:44:28.593064Z'
 - id: eltropyinc.greenhouse
   name: Eltropy
   ats: greenhouse
@@ -32140,6 +32216,15 @@
   - discovered
   - no-website
   first_seen_at: '2026-12-23T12:12:21.079845Z'
+- id: etraveligroup.teamtailor
+  name: Etraveli Group
+  ats: teamtailor
+  ats_slug: etraveligroup
+  sources:
+  - commoncrawl:CC-MAIN-2026-51
+  - discovered
+  - no-website
+  first_seen_at: '2026-12-23T16:44:28.593064Z'
 - id: euclidpower.com
   name: Euclid Power
   website: https://euclidpower.com/
@@ -32658,6 +32743,15 @@
   - discovered
   - no-website
   first_seen_at: '2026-12-22T18:51:38.936090Z'
+- id: eworgmbh.teamtailor
+  name: EWOR GmbH
+  ats: teamtailor
+  ats_slug: eworgmbh
+  sources:
+  - commoncrawl:CC-MAIN-2026-51
+  - discovered
+  - no-website
+  first_seen_at: '2026-12-23T16:44:28.593064Z'
 - id: exa.ai
   name: Exa
   website: https://exa.ai/
@@ -41088,6 +41182,15 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-21T15:28:31.019412Z'
+- id: gravitee.io
+  name: Gravitee
+  website: https://gravitee.io/
+  ats: teamtailor
+  ats_slug: graviteetopcoltd
+  sources:
+  - commoncrawl:CC-MAIN-2026-51
+  - discovered
+  first_seen_at: '2026-12-23T16:44:28.593064Z'
 - id: gravitics.com
   name: Gravitics
   website: https://gravitics.com/
@@ -42151,6 +42254,15 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-21T15:28:31.019412Z'
+- id: gusglobaluniversitysystems-global-university-systems.teamtailor
+  name: Global University Systems (GUS)
+  ats: teamtailor
+  ats_slug: gusglobaluniversitysystems-global-university-systems
+  sources:
+  - commoncrawl:CC-MAIN-2026-51
+  - discovered
+  - no-website
+  first_seen_at: '2026-12-23T16:44:28.593064Z'
 - id: gushwork.ai
   name: Gushwork
   website: https://gushwork.ai/
@@ -45094,6 +45206,16 @@
   - commoncrawl:CC-MAIN-2026-51
   - discovered
   first_seen_at: '2026-12-22T05:19:26.441410Z'
+- id: hugohub.com
+  name: HugoHub
+  website: https://hugohub.com/
+  ats: teamtailor
+  ats_slug: atlasconsolidatedpteltd
+  ats_linked: true
+  sources:
+  - commoncrawl:CC-MAIN-2026-51
+  - discovered
+  first_seen_at: '2026-12-23T16:44:28.593064Z'
 - id: humaans.io
   name: Humaans
   website: https://humaans.io/
@@ -57307,6 +57429,15 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-21T15:28:31.019412Z'
+- id: mcsaatchi.com
+  name: M+C Saatchi Group
+  website: https://mcsaatchi.com/
+  ats: teamtailor
+  ats_slug: mcsaatchiltd
+  sources:
+  - commoncrawl:CC-MAIN-2026-51
+  - discovered
+  first_seen_at: '2026-12-23T16:44:28.593064Z'
 - id: mdcalc.com
   name: MDCalc
   website: https://mdcalc.com/
@@ -60069,6 +60200,17 @@
   - commoncrawl:CC-MAIN-2026-51
   - discovered
   first_seen_at: '2026-12-22T05:19:26.441410Z'
+- id: moodys.com
+  name: Moody's
+  website: https://moodys.com/
+  careers_url: https://careers.moodys.com/
+  ats: careers_page
+  ats_slug: careers.moodys.com
+  ats_linked: true
+  sources:
+  - curated
+  - discovered
+  first_seen_at: '2026-12-23T12:12:21.079845Z'
 - id: moolya.com
   name: Moolya
   website: https://moolya.com/
@@ -60090,6 +60232,15 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-21T15:28:31.019412Z'
+- id: moonfroglabsbystillfront.teamtailor
+  name: Moonfrog Labs
+  ats: teamtailor
+  ats_slug: moonfroglabsbystillfront
+  sources:
+  - commoncrawl:CC-MAIN-2026-51
+  - discovered
+  - no-website
+  first_seen_at: '2026-12-23T16:44:28.593064Z'
 - id: moonlakeai.com
   name: Moonlake
   website: https://moonlakeai.com/
@@ -64079,6 +64230,17 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-21T15:28:31.019412Z'
+- id: nutanix.com
+  name: Nutanix
+  website: https://nutanix.com/
+  careers_url: https://careers.nutanix.com/en/jobs
+  ats: careers_list
+  ats_slug: careers.nutanix.com/en/jobs
+  ats_linked: true
+  sources:
+  - curated
+  - discovered
+  first_seen_at: '2026-12-23T12:12:21.079845Z'
 - id: nutrabay.keka
   name: Nutrabay
   ats: keka
@@ -78659,6 +78821,15 @@
   - discovered
   - no-website
   first_seen_at: '2026-12-23T12:12:21.079845Z'
+- id: saasglobal.teamtailor
+  name: SaaS
+  ats: teamtailor
+  ats_slug: saasglobal
+  sources:
+  - commoncrawl:CC-MAIN-2026-51
+  - discovered
+  - no-website
+  first_seen_at: '2026-12-23T16:44:28.593064Z'
 - id: saasgroup.app
   name: saas.group
   website: https://saasgroup.app/
@@ -80440,6 +80611,16 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-21T15:28:31.019412Z'
+- id: securitas.com
+  name: Securitas
+  website: https://securitas.com/
+  ats: teamtailor
+  ats_slug: securitas
+  ats_linked: true
+  sources:
+  - commoncrawl:CC-MAIN-2026-51
+  - discovered
+  first_seen_at: '2026-12-23T16:44:28.593064Z'
 - id: securitize.io
   name: Securitize
   website: https://securitize.io/
@@ -85976,6 +86157,16 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-21T15:28:31.019412Z'
+- id: statsperform.com
+  name: Stats Perform
+  website: https://statsperform.com/
+  ats: teamtailor
+  ats_slug: statsperform
+  ats_linked: true
+  sources:
+  - commoncrawl:CC-MAIN-2026-51
+  - discovered
+  first_seen_at: '2026-12-23T16:44:28.593064Z'
 - id: statsports.com
   name: STATSports
   website: https://statsports.com/
@@ -88056,6 +88247,17 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-22T05:19:26.441410Z'
+- id: synopsys.com
+  name: Synopsys
+  website: https://synopsys.com/
+  careers_url: https://careers.synopsys.com/
+  ats: careers_page
+  ats_slug: careers.synopsys.com
+  ats_linked: true
+  sources:
+  - curated
+  - discovered
+  first_seen_at: '2026-12-23T12:12:21.079845Z'
 - id: syntaxdata.com
   name: Syntax Data
   website: https://syntaxdata.com/
@@ -89254,6 +89456,16 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-22T05:19:26.441410Z'
+- id: teamviewer.com
+  name: TeamViewer Germany GmbH
+  website: https://teamviewer.com/
+  ats: teamtailor
+  ats_slug: teamviewer
+  ats_linked: true
+  sources:
+  - commoncrawl:CC-MAIN-2026-51
+  - discovered
+  first_seen_at: '2026-12-23T16:44:28.593064Z'
 - id: teamworks.com
   name: Teamworks
   website: https://teamworks.com/
@@ -91592,6 +91804,15 @@
   location: San Francisco, CA, USA; Remote
   sources:
   - yc:Winter 2021
+- id: tinubu.teamtailor
+  name: Tinubu
+  ats: teamtailor
+  ats_slug: tinubu
+  sources:
+  - commoncrawl:CC-MAIN-2026-51
+  - discovered
+  - no-website
+  first_seen_at: '2026-12-23T16:44:28.593064Z'
 - id: tinyhealth.com
   name: Tiny Health
   website: https://tinyhealth.com/
@@ -92014,6 +92235,16 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-21T15:28:31.019412Z'
+- id: toppansecurity.com
+  name: TOPPAN Security
+  website: https://toppansecurity.com/
+  ats: teamtailor
+  ats_slug: toppansecurity
+  ats_linked: true
+  sources:
+  - commoncrawl:CC-MAIN-2026-51
+  - discovered
+  first_seen_at: '2026-12-23T16:44:28.593064Z'
 - id: toprankers.com
   name: Toprankers
   website: https://toprankers.com/
