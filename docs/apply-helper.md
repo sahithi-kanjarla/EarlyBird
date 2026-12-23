@@ -1,7 +1,8 @@
 # Apply Helper: plan
 
 A Chrome extension that fills job application forms from the user's own profile. The user checks
-the form and presses Submit. Agreed with the owner on 2026-12-23.
+the form and presses Submit. Agreed with the owner on 2026-12-23. On 2026-12-24 the owner added a
+second, optional **auto mode** that submits by itself: step 2 below. Step 1 has no submit code at all.
 
 ## What other tools do, and what we take
 
@@ -48,7 +49,7 @@ A Manifest V3 extension in `extension/`, TypeScript, its own `package.json`, no 
    A saved answer that is reused is "please check", above all if it names a company.
 5. **Colours on the form:** green filled, yellow please check, red needs you.
 
-### Never
+### Never (step 1)
 
 - Press Submit, solve or touch a captcha, or create an account.
 - Guess. No profile fact means an empty field.
@@ -67,8 +68,46 @@ A Manifest V3 extension in `extension/`, TypeScript, its own `package.json`, no 
   `chrome://extensions`, Developer mode, Load unpacked). No Chrome Web Store: it charges a fee.
 - CI runs its lint, tests and build.
 
+## Step 2: auto mode (starts after step 1 works and is merged)
+
+| | Helper mode (default) | Auto mode (the user turns it on) |
+|---|---|---|
+| Choose jobs | user | user, by adding them to a list |
+| Fill | extension | extension |
+| Submit | user | extension |
+| Laptop and Chrome open | yes | yes |
+
+It submits a form only when all of this is true. Otherwise it leaves the form open, filled, and says why:
+
+- The user put this job on the list. It never picks jobs itself.
+- Every required question is answered from the profile or an answer the user saved for that same
+  question, and was read back correctly. One "please check" or "needs you" stops it.
+- No captcha asks for anything. It never solves or works around one.
+- No required consent, NDA or arbitration box, and no required personal question (gender, caste,
+  disability and similar). Those are always the user's.
+- This job was not applied to before, and today's count is under the limit (10 by default).
+
+Before each submit: a 10-second countdown with Cancel. One form at a time, and a Stop button that ends
+the run. After it: read the page to see if it was accepted, save what was sent (answers, resume name,
+time, link) in the browser, and never retry a submit whose result is unclear.
+
+Turning it on shows plainly what it does, and that companies may flag automatic applications.
+
+### Testing it, in this order
+
+1. **Practice form:** a fake application page in the repo, where it really presses Submit. Covers each
+   stop rule, a rejected form and an unclear result.
+2. **Dry run** on real jobs: everything except Submit, with a list of what it would have sent. Automated
+   tests and cloud sessions stop here: they never submit to a real company.
+3. **One real job** the owner picks and wants, run by the owner on their own laptop.
+4. **A small batch** of 3 to 5 such jobs.
+
+Done when: every stop rule has a test, the dry run's answers are right on at least 10 real forms, and
+the owner's one real application is confirmed as received. The share of forms that could finish alone
+is written here.
+
 ## Later steps (not now)
 
-2. AI drafts for open questions from the user's own projects, and the resume tailored to the job.
-3. A queue of about 10 chosen jobs opened one by one, and the tracker marked as applied.
-4. Keka and Zoho Recruit forms, then others.
+3. AI drafts for open questions from the user's own projects, and the resume tailored to the job.
+4. For helper mode too: a queue of about 10 chosen jobs opened one by one. The tracker marked as applied.
+5. Keka and Zoho Recruit forms, then others.
