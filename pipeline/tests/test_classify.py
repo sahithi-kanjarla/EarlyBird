@@ -34,6 +34,8 @@ def test_job_type_reads_description_for_freshers():
 def test_level():
     assert level("Senior Backend Engineer", "full_time") == "senior"
     assert level("Staff Engineer", "full_time") == "staff"
+    assert level("Distinguished Technologist AI", "full_time") == "staff"
+    assert level("DGM - Data Platform, AI & Analytics", "full_time") == "director"
     assert level("Software Engineer I", "full_time") == "entry"
     assert level("Software Engineer", "full_time") is None
     assert level("Data Engineer I, Translation Services", "full_time") == "entry"

@@ -181,6 +181,14 @@ learned from freehire's notes (MIT); the code is our own.
   and `/jobcart`, not `/widgets` or job pages. Many jobs stay listed for a year or more, so we read
   the last 30 days, 10 pages at most.
 
+## SuccessFactors (not read yet)
+
+Checked live 2026-12-23 on the 1,631 sites of the career-ops list: 1,611 answered, 152 list jobs in
+India at `/search/?locationsearch=India&sortColumn=referencedate&sortDirection=desc` (plain HTML, a
+different layout per company; 1,159 answered without the usual list). Their first pages had about 66
+titles near the user's roles, mostly at factories, pharma and service firms, so no reader was
+written. SAP's own site closes `?q=` in robots.txt.
+
 ## Rippling and Dover (skipped)
 
 Checked 2026-12-23. **Rippling** (`ats.rippling.com`) answers our client with a Cloudflare
