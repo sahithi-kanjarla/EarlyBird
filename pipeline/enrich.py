@@ -17,6 +17,9 @@ from pipeline.rules import Rules, load_rules
 # "20 years ago", "over the past 5 years", "a 3 year plan": company history, not a requirement.
 NOT_ASKED_AFTER = re.compile(r"\s*(?:ago|old|in a row|in business|track record|history)\b", re.I)
 NOT_ASKED_BEFORE = re.compile(r"\b(?:past|last|next|within|every|founded|for over)\s+$", re.I)
+YEARS = re.compile(r"(?:years?|yrs?)", re.I)
+OR_ELSE = re.compile(r"\bor (?:at least )?$")
+PLAUSIBLE = 12
 MAX_YEARS = 20  # bigger numbers are company history ("since 2004"), not a requirement
 
 
@@ -44,24 +47,40 @@ def domains_in(text: str, rules: Rules | None = None) -> list[str]:
 
 
 def min_years(text: str, rules: Rules | None = None) -> int | None:
-    """Smallest "N years" requirement in the text; 0 if it welcomes freshers; None if silent."""
+    """The years of experience the post asks for; 0 if it welcomes freshers; None if silent.
+
+    The overall requirement comes first and parts of it after ("4+ years building software,
+    3+ of them in Java, 1+ with React"), so the first number counts, not the smallest. A first
+    number over PLAUSIBLE is more likely the company's own history when others follow."""
     rules = rules or load_rules()
     if rules.freshers_ok.search(text):
         return 0
     label = rules.experience_label.search(text)
     if label and int(label.group(1)) <= MAX_YEARS:  # what the post itself calls the experience
         return int(label.group(1))
-    found = [
-        int(m.group(1))
-        for pat in rules.experience
-        for m in pat.finditer(text)
-        if int(m.group(1)) <= MAX_YEARS
-        and not NOT_ASKED_AFTER.match(text, m.end())
-        and not NOT_ASKED_BEFORE.search(text, max(0, m.start() - 20), m.start())
-    ]
-    if found:
-        return min(found)
-    return 0 if rules.fresher.search(text) else None
+    found: dict[int, tuple[int, int]] = {}  # where it ends -> (start, years)
+    for pat in rules.experience:
+        for m in pat.finditer(text):
+            years, at = int(m.group(1)), m.start(1)
+            if years > MAX_YEARS or NOT_ASKED_AFTER.match(text, m.end()):
+                continue
+            if NOT_ASKED_BEFORE.search(text, max(0, m.start() - 20), m.start()):
+                continue
+            # "3-6 years" is also read as "6 years": of two that end together, the first counts
+            unit = YEARS.search(text, at)
+            end = unit.end() if unit else m.end()
+            if end not in found or at < found[end][0]:
+                found[end] = (at, years)
+    asked = sorted(found.values())
+    if not asked:
+        return 0 if rules.fresher.search(text) else None
+    asked = [x for x in asked if x[1] <= PLAUSIBLE] or asked
+    years = asked[0][1]
+    for start, other in asked[1:]:
+        if not OR_ELSE.search(text, max(0, start - 14), start):
+            break
+        years = min(years, other)  # "5 years, or 2+ years in a startup": either will do
+    return years
 
 
 def read_facts(job: Job) -> None:
