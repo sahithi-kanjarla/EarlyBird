@@ -108,8 +108,8 @@ function PasteCard({ feed, saved, onSaved }: Pick<PageProps, 'feed' | 'saved'> &
                   <span className="font-semibold text-ink">{found.name}</span> is in our company list
                   {found.ats ? ` (jobs from its ${found.ats} board)` : ''}.{' '}
                   {found.jobs.length
-                    ? `${found.jobs.length} matching ${found.jobs.length === 1 ? 'role is' : 'roles are'} on its careers page in the last 7 days:`
-                    : `No matching role in our last 7 days of its careers-page jobs${found.otherJobs ? ` (${found.otherJobs} other ${found.otherJobs === 1 ? 'role' : 'roles'})` : ''}. It may be older or not posted yet: check the careers page.`}
+                    ? `${found.jobs.length} matching ${found.jobs.length === 1 ? 'role is' : 'roles are'} on its careers page in the last 30 days:`
+                    : `No matching role in our last 30 days of its careers-page jobs${found.otherJobs ? ` (${found.otherJobs} other ${found.otherJobs === 1 ? 'role' : 'roles'})` : ''}. It may be older or not posted yet: check the careers page.`}
                 </p>
               ) : (
                 <p>

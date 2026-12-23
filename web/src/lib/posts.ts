@@ -164,7 +164,7 @@ export interface Lookup {
   name: string | null
   ats: string | null
   inList: boolean // in our company list
-  jobs: Job[] // its jobs in our feed (last 7 days) that fit the role, best first
+  jobs: Job[] // its jobs in our feed (last 30 days) that fit the role, best first
   otherJobs: number // its other jobs in the feed
 }
 

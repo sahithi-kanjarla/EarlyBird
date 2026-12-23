@@ -15,7 +15,8 @@ DESCRIPTION_CHARS = 1000
 # Recent jobs the India feed shows keep (nearly) the whole posting: there are only hundreds
 # of them, and the job page and resume tailoring need the requirements at its end.
 FULL_CHARS = 8000
-RECENT = timedelta(days=7)  # as state.KEEP_DESCRIPTION
+RECENT = timedelta(days=7)  # posting text of other jobs is read and kept this long
+INDIA_RECENT = timedelta(days=30)  # and of jobs for India, which the site shows (jobs.FEED_DAYS)
 
 
 @dataclass
@@ -77,8 +78,9 @@ def build_job(
         source=ats,
     )
     if description:
-        recent = posted_at is None or now - posted_at <= RECENT
-        full = recent and region.open_to_india(job)
+        age = now - posted_at if posted_at else timedelta(0)
+        full = age <= INDIA_RECENT and region.open_to_india(job)
+        recent = full or age <= RECENT
         job.description = snippet(description, FULL_CHARS if full else DESCRIPTION_CHARS)
         job.full_text = description if recent else None  # state.merge reads the facts off it
     return job

@@ -14,13 +14,13 @@ from pathlib import Path
 from pydantic import BaseModel, Field
 
 from pipeline.enrich import read_facts
-from pipeline.fetchers.base import BoardResult
+from pipeline.fetchers.base import INDIA_RECENT, RECENT, BoardResult
 from pipeline.freshness import shown_time
 from pipeline.models import Company, Job, UtcDatetime
+from pipeline.region import open_to_india
 from pipeline.text import norm_title
 
 REPOST_WINDOW = timedelta(days=30)
-KEEP_DESCRIPTION = timedelta(days=7)  # older jobs drop their description to keep state small
 FORGET_CLOSED = timedelta(days=60)  # closed jobs are forgotten after this
 
 
@@ -153,7 +153,8 @@ def _prune(state: State, now: datetime) -> None:
         # Its real age, as the feed counts it: a job from months ago that we first saw
         # yesterday is not shown, so its text is not kept either.
         age = now - (shown_time(job) or job.first_seen_at)
-        if job.description and age > KEEP_DESCRIPTION:
+        keep = INDIA_RECENT if open_to_india(job) else RECENT
+        if job.description and age > keep:
             job.description = job.skills = job.domains = job.exp_min = None
 
 

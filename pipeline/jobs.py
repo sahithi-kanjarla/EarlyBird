@@ -15,16 +15,18 @@ from pathlib import Path
 
 from pipeline import region as region_mod
 from pipeline import state as state_mod
+from pipeline.company_facts import load_startups
 from pipeline.company_type import is_agency, named_agency
-from pipeline.enrich import company_row, job_facts
+from pipeline.enrich import company_row, hints, job_facts
 from pipeline.fetchers import FETCHERS, BoardResult
+from pipeline.fetchers.base import INDIA_RECENT
 from pipeline.freshness import age_label, is_fresh, merge_duplicates, shown_time
 from pipeline.http import PoliteClient
 from pipeline.links import board_url
 from pipeline.models import Company, Job
 from pipeline.verify import verify
 
-FEED_DAYS = 7  # jobs.json keeps open jobs new within this many days
+FEED_DAYS = INDIA_RECENT.days  # jobs.json keeps open jobs new within this many days
 DEAD_AFTER = 5  # skip boards that failed this many runs in a row
 ACTIVE_DAYS = 7  # boards with a new job this recently are checked every run
 QUIET_EVERY = timedelta(hours=12)  # other boards are checked this often
@@ -82,16 +84,25 @@ def fetch_all(
 
 def unread(st: state_mod.State, now: datetime) -> list[str]:
     """Recent open jobs for India whose skills and years were never read from the full
-    posting (first seen before we did that, or its page failed to load that time)."""
+    posting (first seen before we did that, or its page failed to load that time). Each is
+    asked for once more; `settle` then marks the ones that still have no text."""
     since = now - timedelta(days=FEED_DAYS)
     return [
         j.id
         for j in st.open_jobs()
         if j.skills is None
-        and j.description  # a posting with no text at all would be asked for every run
         and (shown_time(j) or j.first_seen_at) >= since
         and region_mod.open_to_india(j)
     ]
+
+
+def settle(st: state_mod.State, asked: list[str], now: datetime) -> None:
+    """Postings asked for again whose board answered but gave no text: they have none."""
+    for job_id in asked:
+        job = st.jobs.get(job_id)
+        board = st.boards.get(job_id.rsplit(":", 1)[0])
+        if job and job.skills is None and board and board.last_ok_at == now:
+            job.skills = []
 
 
 def unmarked(st: state_mod.State, now: datetime) -> set[str]:
@@ -194,20 +205,29 @@ def write_feed(
     companies: dict[str, Company],
     now: datetime,
     open_roles: dict[str, int] | None = None,
+    open_jobs: list[Job] | None = None,
 ) -> None:
     """Write the list (`jobs.json`, small) and the details (`details/NN.json`).
     Each list entry has `shard`: the details file holding its description, plus the
     skills, domains and years asked that matching needs (pipeline/enrich.py).
-    `open_roles`: open jobs per company id across all its boards (default: count `jobs`)."""
+    `open_roles`: open jobs per company id across all its boards (default: count `jobs`).
+    `open_jobs`: every open job we hold, for where each company hires. What the startups files
+    beside `path` say about a company is added to it."""
     used = {j.company_id for j in jobs}
     rows, shards = [], {}
     for j in jobs:
         row = j.model_dump(mode="json", exclude_none=True)
         detail = {k: row.pop(k) for k in DETAIL_FIELDS if k in row}
         row.update(job_facts(j).as_row())
+        row.update(hints(j))
         row["shard"] = shard_of(j.id)
         shards.setdefault(row["shard"], {})[j.id] = detail
         rows.append(row)
+    startups = load_startups(path.parent)
+    theirs: dict[str, list[Job]] = {}
+    for j in jobs if open_jobs is None else open_jobs:
+        if j.company_id in used:
+            theirs.setdefault(j.company_id, []).append(j)
     data = {
         "generated_at": now.isoformat(timespec="seconds"),
         "window_days": FEED_DAYS,
@@ -217,6 +237,8 @@ def write_feed(
                 companies[cid],
                 [j for j in jobs if j.company_id == cid],
                 (open_roles or Counter(j.company_id for j in jobs)).get(cid, 0),
+                startups.get(cid),
+                theirs.get(cid),
             )
             for cid in sorted(used)
         },
@@ -227,6 +249,13 @@ def write_feed(
     for n in range(DETAIL_SHARDS):
         _write_json(details / f"{n:02d}.json", shards.get(n, {}))
     _write_json(path, data)
+
+
+def _write(
+    path: Path, jobs: list[Job], companies: dict[str, Company], now: datetime, st: state_mod.State
+) -> None:
+    open_jobs = st.open_jobs()
+    write_feed(path, jobs, companies, now, Counter(j.company_id for j in open_jobs), open_jobs)
 
 
 def write_index(path: Path, companies: list[Company]) -> None:
@@ -295,7 +324,8 @@ def run(
     active = []
     # Boards whose India jobs were never read in full, and boards with recent postings that the
     # history does not call active yet: both are due now, whatever their slot.
-    owed = {i.rsplit(":", 1)[0] for i in unread(st, now)} | unmarked(st, now)
+    asked = unread(st, now)
+    owed = {i.rsplit(":", 1)[0] for i in asked} | unmarked(st, now)
     owed |= always or set()
     hot = hot_boards(st, now, region) | (always or set()) if quick else set()
     for c in companies:
@@ -322,11 +352,12 @@ def run(
             report.errors.append(f"{res.ats}:{res.slug} {res.error}")
     lap = time.monotonic()
     report.merge = state_mod.merge(st, results, now)
+    settle(st, asked, now)
     report.timings["merge"] = time.monotonic() - lap
     lap = time.monotonic()
     by_id = {c.id: c for c in companies}
     jobs = feed(st, by_id, now, region)
-    write_feed(feed_path, jobs, by_id, now, Counter(j.company_id for j in st.open_jobs()))
+    _write(feed_path, jobs, by_id, now, st)
     write_index(feed_path.parent / "companies_index.json", companies)
     write_hiring(feed_path.parent / HIRING_FILE, companies, st.open_jobs(), now, region)
     state_mod.save(st, state_path)
@@ -373,7 +404,7 @@ def rebuild(
     now = max(checked)
     by_id = {c.id: c for c in companies}
     found = feed(st, by_id, now, region)
-    write_feed(feed_path, found, by_id, now, Counter(j.company_id for j in st.open_jobs()))
+    _write(feed_path, found, by_id, now, st)
     write_index(feed_path.parent / "companies_index.json", companies)
     write_hiring(feed_path.parent / HIRING_FILE, companies, st.open_jobs(), now, region)
     return now, len(found)

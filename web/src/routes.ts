@@ -30,7 +30,7 @@ export interface Route {
 }
 
 const TYPES: TypeFilter[] = ['all', 'full_time', 'internship', 'new_grad']
-const WINDOWS: Window[] = [24, 48, 168]
+const WINDOWS: Window[] = [24, 48, 168, 720]
 
 /** Read "#/jobs?hours=48&loc=India&loc=Remote&yc=1&type=internship&q=react". "#/jobs?saved" is the old Saved link. */
 export function parseRoute(hash: string): Route {

@@ -1,10 +1,12 @@
 import { CircleAlert } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { JobDrawer } from './components/JobDrawer'
+import { UndoToast } from './components/NotForMe'
 import { MobileBar, Sidebar, type NavInfo } from './components/Sidebar'
 import { Card } from './components/ui'
 import { isFresh } from './lib/fresh'
 import { useLearned } from './lib/learn'
+import { describe, useNotForMe, type HiddenJobs, type NotForMeItem } from './lib/notForMe'
 import { useProfile } from './lib/profile'
 import { useNews } from './lib/news'
 import { useOpportunities } from './lib/opportunities'
@@ -31,7 +33,7 @@ import { Tracker } from './pages/Tracker'
 import type { Feed, Job } from './types'
 import { useFeed } from './useFeed'
 
-/** Saving teaches the matcher "more like this"; hiding teaches "less like this". */
+/** Saving teaches the matcher "more like this". */
 function learning(set: StoredSet, feed: Feed | null, record: ReturnType<typeof useLearned>['record'], delta: 1 | -1): StoredSet {
   return {
     ...set,
@@ -67,12 +69,14 @@ export default function App() {
   const hiddenSet = useStoredSet('jobscoop:hidden', 'earlybird:hidden')
   const profileStore = useProfile()
   const learned = useLearned()
+  const notForMe = useNotForMe()
   const startups = useStartups()
   const opportunities = useOpportunities()
   const news = useNews()
   const tracker = useTracker()
   const mail = useMailJobs()
   const updateTracker = tracker.update
+  const [undo, setUndo] = useState<NotForMeItem | null>(null)
   const [askApplied, setAskApplied] = useState<JobSnapshot | null>(null)
   const [now, setNow] = useState(() => new Date())
   const route = parseRoute(hash)
@@ -112,6 +116,7 @@ export default function App() {
 
   const openJob = useCallback((j: Job) => setOpenId(j.id), [])
   const closeJob = useCallback(() => setOpenId(null), [])
+  const closeUndo = useCallback(() => setUndo(null), [])
 
   // The feed, with company facts from the startups list filled in (stage, size, home, YC batch).
   const startupList = startups.status === 'ready' && !startups.sample ? startups.data.startups : null
@@ -120,12 +125,33 @@ export default function App() {
   const sample = feed.status === 'ready' && feed.sample
   const ready = useMemo(() => (readyFeed ? { feed: readyFeed, sample } : null), [readyFeed, sample])
   const saved = useMemo(() => learning(savedSet, readyFeed, learned.record, 1), [savedSet, readyFeed, learned.record])
-  const hidden = useMemo(() => learning(hiddenSet, readyFeed, learned.record, -1), [hiddenSet, readyFeed, learned.record])
+  // "Not for me": the reason is kept with the job, and moves similar jobs down (lib/notForMe.ts).
+  const hidden = useMemo<HiddenJobs>(
+    () => ({
+      items: notForMe.ids,
+      store: notForMe,
+      hide: (id, reason) => {
+        const job = readyFeed?.jobs.find((j) => j.id === id)
+        if (!job) return
+        const item = describe(job, readyFeed!.companies[job.company_id], reason, new Date())
+        notForMe.add(item)
+        setUndo(item)
+      },
+    }),
+    [notForMe, readyFeed],
+  )
+  // Jobs hidden before reasons existed: move them over once, without a reason.
+  const { items: oldHidden, clear: clearOld } = hiddenSet
+  useEffect(() => {
+    if (!readyFeed || !oldHidden.size) return
+    for (const j of readyFeed.jobs) if (oldHidden.has(j.id)) notForMe.add(describe(j, readyFeed.companies[j.company_id], null, new Date()))
+    clearOld()
+  }, [readyFeed, oldHidden, clearOld, notForMe])
   // Scores change with the profile, what was learned and the hour, not every minute.
   const hourKey = Math.floor(now.getTime() / 3_600_000)
   const scored = useMemo(
-    () => scoreAll(readyFeed?.jobs ?? [], readyFeed?.companies ?? {}, profileStore.profile, learned.weights, new Date(hourKey * 3_600_000)),
-    [readyFeed, profileStore.profile, learned.weights, hourKey],
+    () => scoreAll(readyFeed?.jobs ?? [], readyFeed?.companies ?? {}, profileStore.profile, learned.weights, new Date(hourKey * 3_600_000), notForMe.items),
+    [readyFeed, profileStore.profile, learned.weights, hourKey, notForMe.items],
   )
   // Tracker: saved jobs appear in its Saved column; it keeps a copy of each job.
   const snapshots = useMemo(() => {
@@ -274,11 +300,12 @@ export default function App() {
         now={now}
         saved={open ? saved.items.has(open.id) : false}
         onSave={() => open && saved.toggle(open.id)}
-        onHide={route.page === 'saved' || !open ? undefined : () => hidden.toggle(open.id)}
+        onHide={route.page === 'saved' || !open ? undefined : (reason) => hidden.hide(open.id, reason)}
         onClose={closeJob}
         scored={open ? scored.get(open.id) : undefined}
         skills={profileStore.profile?.skills}
       />
+      {undo && <UndoToast item={undo} onClose={closeUndo} onUndo={() => (notForMe.remove(undo.id), setUndo(null))} />}
       {askApplied && (
         <ApplyPrompt
           job={askApplied}

@@ -138,6 +138,7 @@ service:
   - ePlus
   - Growetalents
   - Remote People
+  - RemoteStar
 
 # Companies whose main business is their own product. Only ones whose posts do not say so
 # in words the rules read; the rest are recognised from their own posts.

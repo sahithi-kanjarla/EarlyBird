@@ -142,6 +142,14 @@ def test_a_single_job_page_is_not_taken_for_the_list():
         assert careers.find(c, "https://acme.com", SUPPORTED, NOW).ats is None
 
 
+def test_a_dead_link_falls_back_to_the_homepage():
+    moved = {**ACME, "/": '<a href="/work/careers">Careers</a>', "/work/careers": CARDS}
+    del moved["/careers"]
+    with site(moved) as c:
+        found = careers.find(c, "https://acme.com/careers", SUPPORTED, NOW)
+    assert found.slug == "acme.com/work/careers"
+
+
 def test_places_on_a_job_page():
     def places(html):
         return joblist.page_places(f"<h1>QA Engineer</h1>{html}", "QA Engineer")
