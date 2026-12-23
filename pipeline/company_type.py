@@ -81,7 +81,8 @@ SELF_SERVICE = re.compile(
     r" (services|solutions) (firm|company|provider|partner|organi[sz]ation)\b"
     r"|\bsystems? integrator\b"
     r"|\b(software|product|app|web) development (company|firm|partner)\b"
-    r"|\b(product|software|digital|technology)( and product)? (engineering|services) (company|firm)\b",
+    r"|\b(product|software|digital|technology)( and product)?"
+    r" (engineering|services) (company|firm)\b",
     re.I,
 )
 SELF_PRODUCT = re.compile(
