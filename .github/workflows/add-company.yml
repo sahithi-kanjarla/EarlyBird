@@ -1,0 +1,91 @@
+name: Add a company
+
+# Someone opens an "Add a company" issue (the site's box opens it filled in). `check` reads
+# the link and looks for jobs, without any write access. `answer` then replies, and adds the
+# company when the owner or a collaborator asked. For anyone else, the owner can comment
+# "/add" after reading the answer.
+#
+# The issue is untrusted text. It is never used in a `run:` line or passed through the
+# environment: pipeline/intake.py reads it from the event file and validates it.
+on:
+  issues:
+    types: [opened]
+  issue_comment:
+    types: [created]
+
+permissions: {}
+
+concurrency:
+  group: add-company # one at a time, so a burst of issues cannot start a crowd of checks
+  cancel-in-progress: false
+
+jobs:
+  check:
+    if: >
+      startsWith(github.event.issue.title, 'Add company') && !github.event.issue.pull_request &&
+      (github.event_name == 'issues' || (github.event.comment.body == '/add' &&
+      contains(fromJSON('["OWNER", "MEMBER", "COLLABORATOR"]'), github.event.comment.author_association)))
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: "3.11"
+      - run: uv sync --locked
+      - run: uv run python -m pipeline intake check --out intake.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: intake
+          path: intake.json
+          retention-days: 1
+
+  answer:
+    needs: check
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write # commit data/companies.yaml
+      issues: write # reply and close
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: "3.11"
+      - run: uv sync --locked
+      - uses: actions/download-artifact@v4
+        with:
+          name: intake
+          path: ${{ runner.temp }}/intake
+
+      - name: Add the company
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          for attempt in 1 2 3 4; do
+            git fetch --quiet origin main && git reset --quiet --hard origin/main
+            uv run python -m pipeline intake add --result "$RUNNER_TEMP/intake/intake.json"
+            git diff --quiet -- data/companies.yaml && exit 0
+            git commit -q -m "Add a company (issue #$ISSUE)" -- data/companies.yaml
+            git push --quiet origin HEAD:main && exit 0
+            sleep $((attempt * 5))
+          done
+          exit 1
+        env:
+          ISSUE: ${{ github.event.issue.number }}
+
+      - name: Reply
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ISSUE: ${{ github.event.issue.number }}
+        run: |
+          uv run python -m pipeline intake answer --result "$RUNNER_TEMP/intake/intake.json" > answer.md
+          gh issue comment "$ISSUE" --repo "$GITHUB_REPOSITORY" --body-file answer.md
+          case "$(jq -r .status "$RUNNER_TEMP/intake/intake.json")" in
+            added|known) gh issue close "$ISSUE" --repo "$GITHUB_REPOSITORY" --reason completed ;;
+            not_found|refused) gh issue close "$ISSUE" --repo "$GITHUB_REPOSITORY" --reason "not planned" ;;
+          esac
