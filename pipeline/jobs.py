@@ -27,6 +27,7 @@ from pipeline.models import Company, Job
 from pipeline.verify import verify
 
 FEED_DAYS = INDIA_RECENT.days  # jobs.json keeps open jobs new within this many days
+PROGRESS_EVERY = 1000  # boards between two progress lines in the log
 DEAD_AFTER = 5  # skip boards that failed this many runs in a row
 ACTIVE_DAYS = 7  # boards with a new job this recently are checked every run
 QUIET_EVERY = timedelta(hours=12)  # other boards are checked this often
@@ -69,6 +70,8 @@ def fetch_all(
         index[job_id.rsplit(":", 1)[0]].discard(job_id)
     timings = Counter() if timings is None else timings
     lock = threading.Lock()
+    left = Counter(c.ats for c in companies)
+    began = time.monotonic()
 
     def one(company: Company) -> tuple[Company, BoardResult]:
         key = state_mod.board_key(company.ats, company.ats_slug or "")
@@ -76,6 +79,10 @@ def fetch_all(
         res = FETCHERS[company.ats](client, company, now, index.get(key, set()))
         with lock:
             timings[f"fetch:{company.ats}"] += time.monotonic() - start
+            left[company.ats] -= 1
+            if left.total() and left.total() % PROGRESS_EVERY == 0:
+                rest = ", ".join(f"{ats} {n}" for ats, n in left.most_common() if n)
+                print(f"  {time.monotonic() - began:.0f}s: still to read: {rest}", flush=True)
         return company, res
 
     with ThreadPoolExecutor(max_workers=workers) as pool:

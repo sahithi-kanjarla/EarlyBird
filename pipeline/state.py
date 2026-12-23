@@ -75,7 +75,8 @@ def merge(state: State, results: list[tuple[Company, BoardResult]], now: datetim
         board = state.boards.setdefault(key, BoardState())
         board.last_status = res.status
         if not res.fetched:
-            board.misses += 1
+            if res.error != "HTTP 429":  # "ask later" says nothing about the board
+                board.misses += 1
             continue  # unknown current list: do not close anything
         first_fetch = board.first_ok_at is None
         present = set()

@@ -50,6 +50,22 @@ def test_missing_job_is_closed_and_failed_fetch_closes_nothing():
     assert s.boards["ashby:acme"].misses == 0
 
 
+def test_a_throttled_board_is_not_a_missed_one():
+    s = State()
+    for error, misses in (("HTTP 429", 0), ("HTTP 500", 1)):
+        merge(
+            s,
+            [
+                (
+                    Company(id="acme.com", name="Acme", ats="workable", ats_slug="acme"),
+                    BoardResult("workable", "acme", "error", error=error),
+                )
+            ],
+            T0,
+        )
+        assert s.boards["workable:acme"].misses == misses
+
+
 def test_repost_keeps_original_first_seen():
     s = State()
     run(s, [job("1"), job("9", title="Designer")], T0)

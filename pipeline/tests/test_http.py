@@ -118,6 +118,22 @@ def test_workable_429_pauses_the_whole_host():
     assert len(calls) == 2 and slept and max(slept) > 55  # waited out the 60 s cooldown
 
 
+def test_workable_is_left_alone_after_three_refused_requests():
+    asked = []
+
+    def handler(req):
+        if req.url.path == "/robots.txt":
+            return httpx.Response(404)
+        asked.append(req.url.path)
+        return httpx.Response(429 if "workable" in req.url.host else 200, text="{}")
+
+    c = PoliteClient("t", transport=httpx.MockTransport(handler), sleep=lambda s: None)
+    url = "https://apply.workable.com/api/v1/widget/accounts/{}"
+    assert [c.get(url.format(n)).status for n in range(10)] == [429] * 10
+    assert len(asked) == 3 * 4  # three boards with their retries, then no more
+    assert c.get("https://x.test/a").status == 200  # other hosts go on
+
+
 def test_unknown_host_names_are_not_retried():
     calls, slept = [], []
 
