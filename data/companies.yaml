@@ -2062,6 +2062,16 @@
   - discovered
   - no-website
   first_seen_at: '2026-12-22T18:51:38.936090Z'
+- id: aeropay.com
+  name: Aeropay
+  website: https://aeropay.com/
+  ats: gem
+  ats_slug: aeropay
+  ats_linked: true
+  sources:
+  - commoncrawl:CC-MAIN-2026-51
+  - discovered
+  first_seen_at: '2026-12-23T09:09:14.018419Z'
 - id: aerovect.com
   name: AeroVect
   website: https://aerovect.com/
@@ -2625,6 +2635,17 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-22T05:19:26.441410Z'
+- id: aignosis.in
+  name: Aignosis
+  website: https://aignosis.in/
+  careers_url: https://aignosis.in/careers
+  ats: careers_list
+  ats_slug: aignosis.in/careers
+  ats_linked: true
+  sources:
+  - india:startups
+  - discovered
+  first_seen_at: '2026-12-23T09:09:14.018419Z'
 - id: aihr.com
   name: AIHR
   website: https://aihr.com/
@@ -3264,6 +3285,16 @@
   location: San Francisco, CA, USA
   sources:
   - yc:Winter 2024
+- id: alexandani.com
+  name: Alex And Ani
+  website: https://alexandani.com/
+  ats: gem
+  ats_slug: alex-and-ani
+  ats_linked: true
+  sources:
+  - commoncrawl:CC-MAIN-2026-51
+  - discovered
+  first_seen_at: '2026-12-23T09:09:14.018419Z'
 - id: alexander-dennis.com
   name: Alexander Dennis
   website: https://alexander-dennis.com/
@@ -3356,6 +3387,15 @@
   - discovered
   - no-website
   first_seen_at: '2026-12-22T18:51:38.936090Z'
+- id: alignbuilders.com
+  name: Align Builders
+  website: https://alignbuilders.com/
+  ats: gem
+  ats_slug: align-builders
+  sources:
+  - commoncrawl:CC-MAIN-2026-51
+  - discovered
+  first_seen_at: '2026-12-23T09:09:14.018419Z'
 - id: alignedup.com
   name: Aligned
   website: https://alignedup.com/
@@ -3913,6 +3953,16 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-22T05:19:26.441410Z'
+- id: altara.ai
+  name: Altara
+  website: https://altara.ai/
+  ats: gem
+  ats_slug: altara
+  ats_linked: true
+  sources:
+  - commoncrawl:CC-MAIN-2026-51
+  - discovered
+  first_seen_at: '2026-12-23T09:09:14.018419Z'
 - id: alteonenergy.co
   name: Alteon
   website: https://alteonenergy.co/
@@ -4849,6 +4899,16 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-22T05:19:26.441410Z'
+- id: andrenam.com
+  name: Andrenam
+  website: https://andrenam.com/
+  ats: gem
+  ats_slug: andrenam
+  ats_linked: true
+  sources:
+  - commoncrawl:CC-MAIN-2026-51
+  - discovered
+  first_seen_at: '2026-12-23T09:09:14.018419Z'
 - id: androlabs.com
   name: Androlabs
   website: https://androlabs.com/
@@ -5394,6 +5454,16 @@
   location: Montreal, QC, Canada
   sources:
   - yc:Winter 2017
+- id: aoniclife.com
+  name: Aoniclife
+  website: https://aoniclife.com/
+  ats: gem
+  ats_slug: aoniclife
+  ats_linked: true
+  sources:
+  - commoncrawl:CC-MAIN-2026-51
+  - discovered
+  first_seen_at: '2026-12-23T09:09:14.018419Z'
 - id: aot-technologies.com
   name: AOT Technologies
   website: https://aot-technologies.com/
@@ -5415,6 +5485,16 @@
   - commoncrawl:CC-MAIN-2026-51
   - discovered
   first_seen_at: '2026-12-22T05:19:26.441410Z'
+- id: apartmentlist.com
+  name: Apartment List
+  website: https://apartmentlist.com/
+  ats: gem
+  ats_slug: apartment-list
+  ats_linked: true
+  sources:
+  - commoncrawl:CC-MAIN-2026-51
+  - discovered
+  first_seen_at: '2026-12-23T09:09:14.018419Z'
 - id: apartmenttherapymedia.com
   name: Apartment Therapy Media
   website: https://apartmenttherapymedia.com/
@@ -6551,6 +6631,16 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-21T15:28:31.019412Z'
+- id: arguslabs.com
+  name: Argus Labs
+  website: https://arguslabs.com/
+  ats: gem
+  ats_slug: argus-labs
+  ats_linked: true
+  sources:
+  - commoncrawl:CC-MAIN-2026-51
+  - discovered
+  first_seen_at: '2026-12-23T09:09:14.018419Z'
 - id: aries.com
   name: Aries.com
   website: https://aries.com/
@@ -6696,6 +6786,16 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-22T05:19:26.441410Z'
+- id: armory.in
+  name: Armory
+  website: https://armory.in/
+  ats: zoho_recruit
+  ats_slug: armoryshield.zohorecruit.in
+  ats_linked: true
+  sources:
+  - india:startups
+  - discovered
+  first_seen_at: '2026-12-23T09:09:14.018419Z'
 - id: armorymedical.com
   name: Armory
   website: https://armorymedical.com/
@@ -7069,6 +7169,25 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-22T05:19:26.441410Z'
+- id: ascenda.com
+  name: Ascenda Loyalty
+  website: https://ascenda.com/
+  ats: gem
+  ats_slug: ascenda-loyalty
+  sources:
+  - commoncrawl:CC-MAIN-2026-51
+  - discovered
+  first_seen_at: '2026-12-23T09:09:14.018419Z'
+- id: ascendarc.com
+  name: Ascendarc
+  website: https://ascendarc.com/
+  ats: gem
+  ats_slug: ascendarc
+  ats_linked: true
+  sources:
+  - commoncrawl:CC-MAIN-2026-51
+  - discovered
+  first_seen_at: '2026-12-23T09:09:14.018419Z'
 - id: ascendispharma.com
   name: Ascendis Pharma
   website: https://ascendispharma.com/
@@ -7239,6 +7358,16 @@
   - commoncrawl:CC-MAIN-2026-51
   - discovered
   first_seen_at: '2026-12-22T05:19:26.441410Z'
+- id: asperaindustries.com
+  name: Aspera Industries
+  website: https://asperaindustries.com/
+  ats: zoho_recruit
+  ats_slug: asperaindustries.zohorecruit.in
+  ats_linked: true
+  sources:
+  - india:startups
+  - discovered
+  first_seen_at: '2026-12-23T09:09:14.018419Z'
 - id: assalaenergy.com
   name: Assala Energy
   website: https://assalaenergy.com/
@@ -7508,6 +7637,16 @@
   location: San Francisco, CA, USA
   sources:
   - yc:Winter 2016
+- id: astreda.com
+  name: Astreda
+  website: https://astreda.com/
+  ats: gem
+  ats_slug: astreda
+  ats_linked: true
+  sources:
+  - commoncrawl:CC-MAIN-2026-51
+  - discovered
+  first_seen_at: '2026-12-23T09:09:14.018419Z'
 - id: astrekinnovations.com
   name: Astrek Innovations
   website: https://astrekinnovations.com/
@@ -8241,6 +8380,16 @@
   - yc-hiring
   - discovered
   first_seen_at: '2026-12-23T04:22:27.868148Z'
+- id: auger.com
+  name: Auger
+  website: https://auger.com/
+  ats: gem
+  ats_slug: auger
+  ats_linked: true
+  sources:
+  - commoncrawl:CC-MAIN-2026-51
+  - discovered
+  first_seen_at: '2026-12-23T09:09:14.018419Z'
 - id: augmodo.com
   name: Augmodo
   website: https://augmodo.com/
@@ -8591,6 +8740,17 @@
   - commoncrawl:CC-MAIN-2026-51
   - discovered
   first_seen_at: '2026-12-22T05:19:26.441410Z'
+- id: autoscan.co.uk
+  name: e-ppl Ltd
+  website: https://autoscan.co.uk/
+  ats: workable
+  ats_slug: epplautoscan
+  ats_linked: true
+  sources:
+  - career-ops
+  - commoncrawl:CC-MAIN-2026-51
+  - discovered
+  first_seen_at: '2026-12-23T09:09:14.018419Z'
 - id: autoscience.ai
   name: Autoscience Institute
   website: https://autoscience.ai/
@@ -9276,6 +9436,16 @@
   - discovered
   - no-website
   first_seen_at: '2026-12-22T14:04:20.700419Z'
+- id: axonify.com
+  name: Axonify
+  website: https://axonify.com/
+  ats: gem
+  ats_slug: axonify
+  ats_linked: true
+  sources:
+  - commoncrawl:CC-MAIN-2026-51
+  - discovered
+  first_seen_at: '2026-12-23T09:09:14.018419Z'
 - id: axonius.com
   name: Axonius
   website: https://axonius.com/
@@ -9819,6 +9989,16 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-21T15:28:31.019412Z'
+- id: basalt.health
+  name: Basalt Health
+  website: https://basalt.health/
+  ats: gem
+  ats_slug: basalt-health
+  ats_linked: true
+  sources:
+  - commoncrawl:CC-MAIN-2026-51
+  - discovered
+  first_seen_at: '2026-12-23T09:09:14.018419Z'
 - id: basata.ai
   name: Basata
   website: https://basata.ai/
@@ -10062,6 +10242,16 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-22T05:19:26.441410Z'
+- id: baxteraerospace.com
+  name: Baxter Aerospace
+  website: https://baxteraerospace.com/
+  ats: gem
+  ats_slug: baxter-aerospace
+  ats_linked: true
+  sources:
+  - commoncrawl:CC-MAIN-2026-51
+  - discovered
+  first_seen_at: '2026-12-23T09:09:14.018419Z'
 - id: bayada.com
   name: BAYADA
   website: https://bayada.com/
@@ -10119,6 +10309,16 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-22T05:19:26.441410Z'
+- id: bbimaging.com
+  name: Bb Imaging
+  website: https://bbimaging.com/
+  ats: gem
+  ats_slug: bb-imaging
+  ats_linked: true
+  sources:
+  - commoncrawl:CC-MAIN-2026-51
+  - discovered
+  first_seen_at: '2026-12-23T09:09:14.018419Z'
 - id: bbyo.org
   name: BBYO
   website: https://bbyo.org/
@@ -10505,6 +10705,15 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-22T05:19:26.441410Z'
+- id: belovedccs.org
+  name: BelovED Community & Empowerment Academy Charter Schools
+  website: https://belovedccs.org/
+  ats: workable
+  ats_slug: empowerment-academyand-beloved-community-charter-schools
+  sources:
+  - career-ops
+  - discovered
+  first_seen_at: '2026-12-23T09:09:14.018419Z'
 - id: belvederetrading.com
   name: Belvedere Trading
   website: https://belvederetrading.com/
@@ -11145,6 +11354,17 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-22T18:51:38.936090Z'
+- id: bikky.com
+  name: Bikky
+  website: https://bikky.com/
+  ats: gem
+  ats_slug: bikky
+  ats_linked: true
+  sources:
+  - commoncrawl:CC-MAIN-2026-51
+  - hn:november-2026
+  - discovered
+  first_seen_at: '2026-12-23T09:09:14.018419Z'
 - id: bild.ai
   name: Bild AI
   website: https://www.bild.ai/
@@ -11227,6 +11447,26 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-21T15:28:31.019412Z'
+- id: bilt.com
+  name: Bilt
+  website: https://bilt.com/
+  ats: gem
+  ats_slug: bilt
+  ats_linked: true
+  sources:
+  - commoncrawl:CC-MAIN-2026-51
+  - discovered
+  first_seen_at: '2026-12-23T09:09:14.018419Z'
+- id: bimakavach.com
+  name: Bimakavach
+  website: https://bimakavach.com/
+  ats: keka
+  ats_slug: bimakavach
+  ats_linked: true
+  sources:
+  - india:startups
+  - discovered
+  first_seen_at: '2026-12-23T09:09:14.018419Z'
 - id: binance.com
   name: Binance
   website: https://binance.com/
@@ -11297,6 +11537,16 @@
   - discovered
   - no-website
   first_seen_at: '2026-12-22T18:51:38.936090Z'
+- id: biofuelcircle.com
+  name: BioFuelCircle
+  website: https://biofuelcircle.com/
+  ats: keka
+  ats_slug: biofuelcircle
+  ats_linked: true
+  sources:
+  - india:startups
+  - discovered
+  first_seen_at: '2026-12-23T09:09:14.018419Z'
 - id: biointellisense.com
   name: BioIntelliSense
   website: https://biointellisense.com/
@@ -11768,6 +12018,16 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-22T18:51:38.936090Z'
+- id: blazetalent.com
+  name: Blazetalent
+  website: https://blazetalent.com/
+  ats: gem
+  ats_slug: blazetalent
+  ats_linked: true
+  sources:
+  - commoncrawl:CC-MAIN-2026-51
+  - discovered
+  first_seen_at: '2026-12-23T09:09:14.018419Z'
 - id: blee.com
   name: Blee
   website: https://www.blee.com/
@@ -11861,6 +12121,16 @@
   location: Denver, CO, USA
   sources:
   - yc:Summer 2020
+- id: blitznow.in
+  name: Blitz
+  website: https://blitznow.in/
+  ats: keka
+  ats_slug: blitznow
+  ats_linked: true
+  sources:
+  - india:startups
+  - discovered
+  first_seen_at: '2026-12-23T09:09:14.018419Z'
 - id: blitzy.com
   name: Blitzy
   website: https://blitzy.com/
@@ -12153,6 +12423,16 @@
   - commoncrawl:CC-MAIN-2026-51
   - discovered
   first_seen_at: '2026-12-22T05:19:26.441410Z'
+- id: bluej.com
+  name: Blue J
+  website: https://bluej.com/
+  ats: gem
+  ats_slug: blue-j
+  ats_linked: true
+  sources:
+  - commoncrawl:CC-MAIN-2026-51
+  - discovered
+  first_seen_at: '2026-12-23T09:09:14.018419Z'
 - id: bluelabs.com
   name: BlueLabs
   website: https://bluelabs.com/
@@ -12250,6 +12530,16 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-22T05:19:26.441410Z'
+- id: blueskyathomevetcare.com
+  name: Blueskyathomevetcare
+  website: https://blueskyathomevetcare.com/
+  ats: gem
+  ats_slug: blueskyathomevetcare
+  ats_linked: true
+  sources:
+  - commoncrawl:CC-MAIN-2026-51
+  - discovered
+  first_seen_at: '2026-12-23T09:09:14.018419Z'
 - id: blueskyinnovators.com
   name: Blue Sky Innovators
   website: https://blueskyinnovators.com/
@@ -12513,6 +12803,15 @@
   location: Bengaluru, KA, India
   sources:
   - yc:Fall 2025
+- id: bolna.gem
+  name: Bolna
+  ats: gem
+  ats_slug: bolna
+  sources:
+  - commoncrawl:CC-MAIN-2026-51
+  - discovered
+  - no-website
+  first_seen_at: '2026-12-23T09:09:14.018419Z'
 - id: boltfarmtreehouse.com
   name: Bolt Farm Treehouse
   website: https://boltfarmtreehouse.com/
@@ -12682,6 +12981,16 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-21T15:28:31.019412Z'
+- id: boostrobotics.ai
+  name: Boost Robotics
+  website: https://boostrobotics.ai/
+  ats: gem
+  ats_slug: boost-robotics
+  ats_linked: true
+  sources:
+  - commoncrawl:CC-MAIN-2026-51
+  - discovered
+  first_seen_at: '2026-12-23T09:09:14.018419Z'
 - id: bootloop.ai
   name: BootLoop
   website: https://bootloop.ai/
@@ -13243,6 +13552,16 @@
   - discovered
   - no-website
   first_seen_at: '2026-12-22T18:51:38.936090Z'
+- id: brewbird.com
+  name: Brewbird
+  website: https://brewbird.com/
+  ats: gem
+  ats_slug: brewbird
+  ats_linked: true
+  sources:
+  - commoncrawl:CC-MAIN-2026-51
+  - discovered
+  first_seen_at: '2026-12-23T09:09:14.018419Z'
 - id: brex.com
   name: Brex
   website: https://brex.com/
@@ -14235,6 +14554,15 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-22T05:19:26.441410Z'
+- id: caffelabs.com
+  name: Caffelabs Com
+  website: https://caffelabs.com/
+  ats: gem
+  ats_slug: caffelabs-com
+  sources:
+  - commoncrawl:CC-MAIN-2026-51
+  - discovered
+  first_seen_at: '2026-12-23T09:09:14.018419Z'
 - id: cafortune.com
   name: C.A. Fortune
   website: https://cafortune.com/
@@ -15145,6 +15473,17 @@
   - commoncrawl:CC-MAIN-2026-51
   - discovered
   first_seen_at: '2026-12-22T05:19:26.441410Z'
+- id: carpl.ai
+  name: CARPL
+  website: https://carpl.ai/
+  careers_url: https://carpl.ai/careers
+  ats: careers_list
+  ats_slug: carpl.ai/careers
+  ats_linked: true
+  sources:
+  - india:startups
+  - discovered
+  first_seen_at: '2026-12-23T09:09:14.018419Z'
 - id: carrallison.com
   name: Carr Allison
   website: https://carrallison.com/
@@ -15225,6 +15564,16 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-21T15:28:31.019412Z'
+- id: casap.ai
+  name: Casap
+  website: https://casap.ai/
+  ats: gem
+  ats_slug: casap
+  ats_linked: true
+  sources:
+  - commoncrawl:CC-MAIN-2026-51
+  - discovered
+  first_seen_at: '2026-12-23T09:09:14.018419Z'
 - id: cascadeloans.com
   name: Cascade Financial Services
   website: https://cascadeloans.com/
@@ -15712,6 +16061,16 @@
   - commoncrawl:CC-MAIN-2026-51
   - discovered
   first_seen_at: '2026-12-22T05:19:26.441410Z'
+- id: cellbyte.com
+  name: Cellbyte
+  website: https://cellbyte.com/
+  ats: gem
+  ats_slug: cellbyte
+  ats_linked: true
+  sources:
+  - commoncrawl:CC-MAIN-2026-51
+  - discovered
+  first_seen_at: '2026-12-23T09:09:14.018419Z'
 - id: cellply.com
   name: Cellply
   website: https://cellply.com/
@@ -16565,6 +16924,16 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-22T05:19:26.441410Z'
+- id: chefrobotics.ai
+  name: Chef Robotics
+  website: https://chefrobotics.ai/
+  ats: gem
+  ats_slug: chef-robotics
+  ats_linked: true
+  sources:
+  - commoncrawl:CC-MAIN-2026-51
+  - discovered
+  first_seen_at: '2026-12-23T09:09:14.018419Z'
 - id: cheiron.bio
   name: Cheiron
   website: https://cheiron.bio/
@@ -16677,6 +17046,16 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-21T15:28:31.019412Z'
+- id: chiri.ai
+  name: Chiri
+  website: https://chiri.ai/
+  ats: gem
+  ats_slug: chiri
+  ats_linked: true
+  sources:
+  - commoncrawl:CC-MAIN-2026-51
+  - discovered
+  first_seen_at: '2026-12-23T09:09:14.018419Z'
 - id: chiropractiecentraal.com
   name: Chiropractie Centraal
   website: https://chiropractiecentraal.com/
@@ -17091,6 +17470,26 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-21T15:28:31.019412Z'
+- id: citydetect.com
+  name: City Detect
+  website: https://citydetect.com/
+  ats: gem
+  ats_slug: citydetect
+  ats_linked: true
+  sources:
+  - hn:october-2026
+  - discovered
+  first_seen_at: '2026-12-23T09:09:14.018419Z'
+- id: cityflo.com
+  name: Cityflo
+  website: https://cityflo.com/
+  ats: keka
+  ats_slug: cityflo
+  ats_linked: true
+  sources:
+  - india:startups
+  - discovered
+  first_seen_at: '2026-12-23T09:09:14.018419Z'
 - id: cityfurnish.com
   name: Cityfurnish
   website: https://cityfurnish.com/
@@ -17836,6 +18235,15 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-21T15:28:31.019412Z'
+- id: cloudanix-com.gem
+  name: Cloudanix Com
+  ats: gem
+  ats_slug: cloudanix-com
+  sources:
+  - commoncrawl:CC-MAIN-2026-51
+  - discovered
+  - no-website
+  first_seen_at: '2026-12-23T09:09:14.018419Z'
 - id: cloudfactory.com
   name: CloudFactory
   website: https://cloudfactory.com/
@@ -19672,6 +20080,16 @@
   - commoncrawl:CC-MAIN-2026-51
   - discovered
   first_seen_at: '2026-12-22T05:19:26.441410Z'
+- id: constrafor.com
+  name: Constrafor
+  website: https://constrafor.com/
+  ats: gem
+  ats_slug: constrafor
+  ats_linked: true
+  sources:
+  - commoncrawl:CC-MAIN-2026-51
+  - discovered
+  first_seen_at: '2026-12-23T09:09:14.018419Z'
 - id: constructionresources.com
   name: Construction Resources
   website: https://constructionresources.com/
@@ -20636,6 +21054,15 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-21T15:28:31.019412Z'
+- id: coupa-software-inc-ats-1.gem
+  name: Coupa Software Inc Ats 1
+  ats: gem
+  ats_slug: coupa-software-inc-ats-1
+  sources:
+  - commoncrawl:CC-MAIN-2026-51
+  - discovered
+  - no-website
+  first_seen_at: '2026-12-23T09:09:14.018419Z'
 - id: coupa.lever
   name: Coupa Software
   ats: lever
@@ -20943,6 +21370,16 @@
   - commoncrawl:CC-MAIN-2026-51
   - discovered
   first_seen_at: '2026-12-22T18:51:38.936090Z'
+- id: createdbyhumans.ai
+  name: Createdbyhumans Ai
+  website: https://createdbyhumans.ai/
+  ats: gem
+  ats_slug: createdbyhumans-ai
+  ats_linked: true
+  sources:
+  - commoncrawl:CC-MAIN-2026-51
+  - discovered
+  first_seen_at: '2026-12-23T09:09:14.018419Z'
 - id: createq.com
   name: CREATEQ
   website: https://createq.com/
@@ -22667,6 +23104,15 @@
   - commoncrawl:CC-MAIN-2026-51
   - discovered
   first_seen_at: '2026-12-22T18:51:38.936090Z'
+- id: daxko.gem
+  name: Daxko
+  ats: gem
+  ats_slug: daxko
+  sources:
+  - commoncrawl:CC-MAIN-2026-51
+  - discovered
+  - no-website
+  first_seen_at: '2026-12-23T09:09:14.018419Z'
 - id: daybreaker.com
   name: DAYBREAKER
   website: https://daybreaker.com/
@@ -22954,6 +23400,16 @@
   - discovered
   - no-website
   first_seen_at: '2026-12-22T18:51:38.936090Z'
+- id: deepinfra.com
+  name: Deep Infra
+  website: https://deepinfra.com/
+  ats: gem
+  ats_slug: deep-infra
+  ats_linked: true
+  sources:
+  - commoncrawl:CC-MAIN-2026-51
+  - discovered
+  first_seen_at: '2026-12-23T09:09:14.018419Z'
 - id: deepintent.com
   name: DeepIntent
   website: https://deepintent.com/
@@ -23583,6 +24039,16 @@
   - commoncrawl:CC-MAIN-2026-51
   - discovered
   first_seen_at: '2026-12-22T18:51:38.936090Z'
+- id: despirlogistics.com
+  name: Despir Logistics
+  website: https://despirlogistics.com/
+  ats: gem
+  ats_slug: despir-logistics
+  ats_linked: true
+  sources:
+  - commoncrawl:CC-MAIN-2026-51
+  - discovered
+  first_seen_at: '2026-12-23T09:09:14.018419Z'
 - id: destinus.com
   name: Destinus
   website: https://destinus.com/
@@ -24676,6 +25142,16 @@
   - discovered
   - no-website
   first_seen_at: '2026-12-22T18:51:38.936090Z'
+- id: doowii.io
+  name: Doowii
+  website: https://doowii.io/
+  ats: gem
+  ats_slug: doowii
+  ats_linked: true
+  sources:
+  - commoncrawl:CC-MAIN-2026-51
+  - discovered
+  first_seen_at: '2026-12-23T09:09:14.018419Z'
 - id: doppel.com
   name: Doppel
   website: https://doppel.com/
@@ -25577,6 +26053,16 @@
   - discovered
   - no-website
   first_seen_at: '2026-12-22T18:51:38.936090Z'
+- id: earthcam.net
+  name: EarthCam
+  website: https://earthcam.net/
+  ats: workable
+  ats_slug: earthcam
+  sources:
+  - career-ops
+  - commoncrawl:CC-MAIN-2026-51
+  - discovered
+  first_seen_at: '2026-12-23T09:09:14.018419Z'
 - id: earthforce.io
   name: Earth Force Technologies
   website: https://earthforce.io/
@@ -25781,6 +26267,16 @@
   - discovered
   - no-website
   first_seen_at: '2026-12-22T18:51:38.936090Z'
+- id: eco-outdoor.com
+  name: Eco Outdoor
+  website: https://eco-outdoor.com/
+  ats: workable
+  ats_slug: ecooutdoor
+  ats_linked: true
+  sources:
+  - career-ops
+  - discovered
+  first_seen_at: '2026-12-23T09:09:14.018419Z'
 - id: ecochain.com
   name: Ecochain Technologies
   website: https://ecochain.com/
@@ -25860,6 +26356,17 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-22T05:19:26.441410Z'
+- id: ecp123.com
+  name: ECP
+  website: https://ecp123.com/
+  ats: workable
+  ats_slug: ecp-123
+  ats_linked: true
+  sources:
+  - career-ops
+  - commoncrawl:CC-MAIN-2026-51
+  - discovered
+  first_seen_at: '2026-12-23T09:09:14.018419Z'
 - id: edelmanfinancialenginesllc.greenhouse
   name: Edelman Financial Engines
   ats: greenhouse
@@ -25870,6 +26377,17 @@
   - discovered
   - no-website
   first_seen_at: '2026-12-22T18:51:38.936090Z'
+- id: edenconveyancing.com
+  name: Eden Conveyancing
+  website: https://edenconveyancing.com/
+  ats: workable
+  ats_slug: edenconveyancing
+  ats_linked: true
+  sources:
+  - career-ops
+  - commoncrawl:CC-MAIN-2026-51
+  - discovered
+  first_seen_at: '2026-12-23T09:09:14.018419Z'
 - id: edgeconnex.com
   name: EdgeConneX
   website: https://edgeconnex.com/
@@ -26029,6 +26547,16 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-22T05:19:26.441410Z'
+- id: educationperfect.com
+  name: Education Perfect
+  website: https://educationperfect.com/
+  ats: workable
+  ats_slug: education-perfect
+  ats_linked: true
+  sources:
+  - career-ops
+  - discovered
+  first_seen_at: '2026-12-23T09:09:14.018419Z'
 - id: educationsuperhighway.org
   name: EducationSuperHighway
   website: https://educationsuperhighway.org/
@@ -26099,6 +26627,17 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-21T15:28:31.019412Z'
+- id: egypteducationplatform.com
+  name: Egypt Education Platform
+  website: https://egypteducationplatform.com/
+  ats: workable
+  ats_slug: egypt-education-platform
+  ats_linked: true
+  sources:
+  - career-ops
+  - commoncrawl:CC-MAIN-2026-51
+  - discovered
+  first_seen_at: '2026-12-23T09:09:14.018419Z'
 - id: eh2.com
   name: Electric Hydrogen
   website: https://eh2.com/
@@ -26139,6 +26678,16 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-21T15:28:31.019412Z'
+- id: eightcap.com
+  name: Eightcap
+  website: https://eightcap.com/
+  ats: workable
+  ats_slug: eightcap
+  ats_linked: true
+  sources:
+  - career-ops
+  - discovered
+  first_seen_at: '2026-12-23T09:09:14.018419Z'
 - id: eightfold.ai
   name: Eightfold
   website: https://eightfold.ai/
@@ -26416,6 +26965,16 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-21T15:28:31.019412Z'
+- id: elevationlandsolutions.com
+  name: Elevation Land Solutions
+  website: https://elevationlandsolutions.com/
+  ats: gem
+  ats_slug: elevation-land-solutions
+  ats_linked: true
+  sources:
+  - commoncrawl:CC-MAIN-2026-51
+  - discovered
+  first_seen_at: '2026-12-23T09:09:14.018419Z'
 - id: elevenlabs.io
   name: ElevenLabs
   website: https://elevenlabs.io/
@@ -26525,6 +27084,16 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-21T15:28:31.019412Z'
+- id: ellaktor.com
+  name: Ellaktor
+  website: https://ellaktor.com/
+  ats: workable
+  ats_slug: ellaktor
+  sources:
+  - career-ops
+  - commoncrawl:CC-MAIN-2026-51
+  - discovered
+  first_seen_at: '2026-12-23T09:09:14.018419Z'
 - id: elliemd.com
   name: EllieMD
   website: https://elliemd.com/
@@ -26648,6 +27217,17 @@
   - discovered
   - no-website
   first_seen_at: '2026-12-22T18:51:38.936090Z'
+- id: elvtr.com
+  name: ELVTR
+  website: https://elvtr.com/
+  ats: workable
+  ats_slug: elvtrcom
+  ats_linked: true
+  sources:
+  - career-ops
+  - commoncrawl:CC-MAIN-2026-51
+  - discovered
+  first_seen_at: '2026-12-23T09:09:14.018419Z'
 - id: elysium-solar.com
   name: Elysium Solar GmbH
   website: https://elysium-solar.com/
@@ -26918,6 +27498,17 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-22T05:19:26.441410Z'
+- id: enabledental.com
+  name: Enable Dental
+  website: https://enabledental.com/
+  ats: workable
+  ats_slug: enable-dental
+  ats_linked: true
+  sources:
+  - career-ops
+  - commoncrawl:CC-MAIN-2026-51
+  - discovered
+  first_seen_at: '2026-12-23T09:09:14.018419Z'
 - id: enact-intelligence.com
   name: Enact Intelligence
   website: https://enact-intelligence.com/
@@ -27028,6 +27619,16 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-21T15:28:31.019412Z'
+- id: endonetworks.com
+  name: Endo Networks
+  website: https://endonetworks.com/
+  ats: workable
+  ats_slug: endo-networks
+  ats_linked: true
+  sources:
+  - commoncrawl:CC-MAIN-2026-51
+  - discovered
+  first_seen_at: '2026-12-23T09:09:14.018419Z'
 - id: endorlabs.com
   name: Endor Labs
   website: https://endorlabs.com/
@@ -27123,6 +27724,16 @@
   - commoncrawl:CC-MAIN-2026-51
   - discovered
   first_seen_at: '2026-12-22T05:19:26.441410Z'
+- id: energyinfrapartners.com
+  name: Energy Infrastructure Partners LLC
+  website: https://energyinfrapartners.com/
+  ats: workable
+  ats_slug: energy-infrastructure-partners
+  ats_linked: true
+  sources:
+  - career-ops
+  - discovered
+  first_seen_at: '2026-12-23T09:09:14.018419Z'
 - id: energyinnovation.org
   name: Energy Innovation
   website: https://energyinnovation.org/
@@ -27143,6 +27754,15 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-22T05:19:26.441410Z'
+- id: energytrust.org
+  name: Energy Trust of Oregon
+  website: https://energytrust.org/
+  ats: workable
+  ats_slug: energy-trust-of-oregon
+  sources:
+  - career-ops
+  - discovered
+  first_seen_at: '2026-12-23T09:09:14.018419Z'
 - id: energyvault.com
   name: Energy Vault
   website: https://energyvault.com/
@@ -27153,6 +27773,17 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-22T05:19:26.441410Z'
+- id: enermech.com
+  name: EnerMech
+  website: https://enermech.com/
+  ats: workable
+  ats_slug: enermech
+  ats_linked: true
+  sources:
+  - career-ops
+  - commoncrawl:CC-MAIN-2026-51
+  - discovered
+  first_seen_at: '2026-12-23T09:09:14.018419Z'
 - id: enersee.ai
   name: BV Enersee
   website: https://enersee.ai/
@@ -27174,6 +27805,17 @@
   - commoncrawl:CC-MAIN-2026-51
   - discovered
   first_seen_at: '2026-12-22T05:19:26.441410Z'
+- id: enfinityglobal.com
+  name: Enfinity Global
+  website: https://enfinityglobal.com/
+  ats: workable
+  ats_slug: enfinity-global-2
+  ats_linked: true
+  sources:
+  - career-ops
+  - commoncrawl:CC-MAIN-2026-51
+  - discovered
+  first_seen_at: '2026-12-23T09:09:14.018419Z'
 - id: engagedmd.com
   name: EngagedMD
   website: https://engagedmd.com/
@@ -27323,6 +27965,16 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-21T15:28:31.019412Z'
+- id: enrollhere.com
+  name: EnrollHere
+  website: https://enrollhere.com/
+  ats: workable
+  ats_slug: enrollhere
+  ats_linked: true
+  sources:
+  - career-ops
+  - discovered
+  first_seen_at: '2026-12-23T09:09:14.018419Z'
 - id: ensafe.com
   name: EnSafe
   website: https://ensafe.com/
@@ -27343,6 +27995,17 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-22T05:19:26.441410Z'
+- id: ensodata.com
+  name: EnsoData
+  website: https://ensodata.com/
+  ats: workable
+  ats_slug: ensodata
+  ats_linked: true
+  sources:
+  - career-ops
+  - commoncrawl:CC-MAIN-2026-51
+  - discovered
+  first_seen_at: '2026-12-23T09:09:14.018419Z'
 - id: ensono.com
   name: Ensono
   website: https://ensono.com/
@@ -27374,6 +28037,16 @@
   - commoncrawl:CC-MAIN-2026-51
   - discovered
   first_seen_at: '2026-12-22T05:19:26.441410Z'
+- id: enterprise-properties.com
+  name: Enterprise Properties
+  website: https://enterprise-properties.com/
+  ats: workable
+  ats_slug: enterprise-properties
+  ats_linked: true
+  sources:
+  - career-ops
+  - discovered
+  first_seen_at: '2026-12-23T09:09:14.018419Z'
 - id: enterprisedb.com
   name: Edb
   website: https://enterprisedb.com/
@@ -27402,6 +28075,17 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-22T05:19:26.441410Z'
+- id: entourage.io
+  name: Entourage
+  website: https://entourage.io/
+  ats: workable
+  ats_slug: entouragevc
+  ats_linked: true
+  sources:
+  - career-ops
+  - commoncrawl:CC-MAIN-2026-51
+  - discovered
+  first_seen_at: '2026-12-23T09:09:14.018419Z'
 - id: entrata.com
   name: Entrata
   website: https://entrata.com/
@@ -27432,6 +28116,27 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-21T15:28:31.019412Z'
+- id: entuitive.com
+  name: Entuitive
+  website: https://entuitive.com/
+  ats: workable
+  ats_slug: entuitive
+  ats_linked: true
+  sources:
+  - career-ops
+  - discovered
+  first_seen_at: '2026-12-23T09:09:14.018419Z'
+- id: envalior.com
+  name: Envalior
+  website: https://envalior.com/
+  ats: workable
+  ats_slug: envalior
+  ats_linked: true
+  sources:
+  - career-ops
+  - commoncrawl:CC-MAIN-2026-51
+  - discovered
+  first_seen_at: '2026-12-23T09:09:14.018419Z'
 - id: enveda.com
   name: Enveda
   website: https://enveda.com/
@@ -27453,6 +28158,37 @@
   - hn:october-2026
   - discovered
   first_seen_at: '2026-12-21T15:28:31.019412Z'
+- id: envirogen.com
+  name: Envirogen
+  website: https://envirogen.com/
+  ats: workable
+  ats_slug: envirogen-group-uk-limited
+  ats_linked: true
+  sources:
+  - career-ops
+  - commoncrawl:CC-MAIN-2026-51
+  - discovered
+  first_seen_at: '2026-12-23T09:09:14.018419Z'
+- id: enviromedica.com
+  name: Enviromedica
+  website: https://enviromedica.com/
+  ats: workable
+  ats_slug: enviromedica
+  ats_linked: true
+  sources:
+  - career-ops
+  - discovered
+  first_seen_at: '2026-12-23T09:09:14.018419Z'
+- id: environmentbank.com
+  name: Environment Bank
+  website: https://environmentbank.com/
+  ats: workable
+  ats_slug: environment-bank
+  ats_linked: true
+  sources:
+  - career-ops
+  - discovered
+  first_seen_at: '2026-12-23T09:09:14.018419Z'
 - id: envisionhorizons.com
   name: Envision Horizons
   website: https://envisionhorizons.com/
@@ -27526,6 +28262,16 @@
   - commoncrawl:CC-MAIN-2026-51
   - discovered
   first_seen_at: '2026-12-22T05:19:26.441410Z'
+- id: eos-imaging.com
+  name: EOS imaging
+  website: https://eos-imaging.com/
+  ats: workable
+  ats_slug: eos-imaging
+  ats_linked: true
+  sources:
+  - career-ops
+  - discovered
+  first_seen_at: '2026-12-23T09:09:14.018419Z'
 - id: eosfitness.com
   name: EōS Fitness
   website: https://eosfitness.com/
@@ -27686,6 +28432,16 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-22T05:19:26.441410Z'
+- id: eplane.ai
+  name: Eplane Ai
+  website: https://eplane.ai/
+  ats: zoho_recruit
+  ats_slug: eplane.zohorecruit.in
+  ats_linked: true
+  sources:
+  - india:startups
+  - discovered
+  first_seen_at: '2026-12-23T09:09:14.018419Z'
 - id: eplus.com
   name: ePlus inc.
   website: https://eplus.com/
@@ -27728,6 +28484,16 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-22T05:19:26.441410Z'
+- id: eqltech.ai
+  name: EQL Tech
+  website: https://eqltech.ai/
+  ats: workable
+  ats_slug: eqltech
+  ats_linked: true
+  sources:
+  - commoncrawl:CC-MAIN-2026-51
+  - discovered
+  first_seen_at: '2026-12-23T09:09:14.018419Z'
 - id: eqt.com
   name: EQT Corporation
   website: https://eqt.com/
@@ -27789,6 +28555,17 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-21T15:28:31.019412Z'
+- id: equalparts.ai
+  name: Equal Parts
+  website: https://equalparts.ai/
+  ats: workable
+  ats_slug: equal-parts
+  ats_linked: true
+  sources:
+  - career-ops
+  - commoncrawl:CC-MAIN-2026-51
+  - discovered
+  first_seen_at: '2026-12-23T09:09:14.018419Z'
 - id: equativ.com
   name: Equativ
   website: https://equativ.com/
@@ -27890,6 +28667,16 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-21T15:28:31.019412Z'
+- id: eramtalent.com
+  name: Eram Talent
+  website: https://eramtalent.com/
+  ats: workable
+  ats_slug: eramtalent-1
+  ats_linked: true
+  sources:
+  - commoncrawl:CC-MAIN-2026-51
+  - discovered
+  first_seen_at: '2026-12-23T09:09:14.018419Z'
 - id: erg.com
   name: Eastern Research Group (ERG)
   website: https://erg.com/
@@ -27931,6 +28718,16 @@
   - commoncrawl:CC-MAIN-2026-51
   - discovered
   first_seen_at: '2026-12-22T05:19:26.441410Z'
+- id: eriez.com
+  name: Eriez
+  website: https://eriez.com/
+  ats: workable
+  ats_slug: eriez
+  ats_linked: true
+  sources:
+  - career-ops
+  - discovered
+  first_seen_at: '2026-12-23T09:09:14.018419Z'
 - id: erp.ai
   name: ERP.AI
   website: https://erp.ai/
@@ -28008,6 +28805,16 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-21T15:28:31.019412Z'
+- id: esrmotorsystems.com
+  name: ESR Motor Systems
+  website: https://esrmotorsystems.com/
+  ats: workable
+  ats_slug: esr-motor-systems
+  ats_linked: true
+  sources:
+  - career-ops
+  - discovered
+  first_seen_at: '2026-12-23T09:09:14.018419Z'
 - id: esrtreit.com
   name: Empire State Realty Trust
   website: https://esrtreit.com/
@@ -28018,6 +28825,15 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-21T15:28:31.019412Z'
+- id: esselenvironmental.workable
+  name: Essel
+  ats: workable
+  ats_slug: esselenvironmental
+  sources:
+  - commoncrawl:CC-MAIN-2026-51
+  - discovered
+  - no-website
+  first_seen_at: '2026-12-23T09:09:14.018419Z'
 - id: essentialamg.com
   name: Essential Anesthesia Management
   website: https://essentialamg.com/
@@ -28163,6 +28979,16 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-21T15:28:31.019412Z'
+- id: eurodyn.com
+  name: EUROPEAN DYNAMICS
+  website: https://eurodyn.com/
+  ats: workable
+  ats_slug: european-dynamics
+  sources:
+  - career-ops
+  - commoncrawl:CC-MAIN-2026-51
+  - discovered
+  first_seen_at: '2026-12-23T09:09:14.018419Z'
 - id: euroeyes.de
   name: EuroEyes Deutschland Holding GmbH & Co. KG
   website: https://euroeyes.de/
@@ -28172,6 +28998,28 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-22T18:51:38.936090Z'
+- id: euromonitor.com
+  name: Euromonitor
+  website: https://euromonitor.com/
+  ats: workable
+  ats_slug: euromonitor
+  ats_linked: true
+  sources:
+  - career-ops
+  - commoncrawl:CC-MAIN-2026-51
+  - discovered
+  first_seen_at: '2026-12-23T09:09:14.018419Z'
+- id: euronetworldwide.com
+  name: Euronet Worldwide, Inc.
+  website: https://euronetworldwide.com/
+  ats: workable
+  ats_slug: euronet
+  ats_linked: true
+  sources:
+  - career-ops
+  - commoncrawl:CC-MAIN-2026-51
+  - discovered
+  first_seen_at: '2026-12-23T09:09:14.018419Z'
 - id: europizzaproductsjobs.com
   name: Euro Pizza Products
   website: https://europizzaproductsjobs.com/
@@ -28190,6 +29038,26 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-21T15:28:31.019412Z'
+- id: eventellect.com
+  name: Eventellect
+  website: https://eventellect.com/
+  ats: workable
+  ats_slug: eventellect
+  ats_linked: true
+  sources:
+  - commoncrawl:CC-MAIN-2026-51
+  - discovered
+  first_seen_at: '2026-12-23T09:09:14.018419Z'
+- id: eventogy.com
+  name: Eventogy
+  website: https://eventogy.com/
+  ats: workable
+  ats_slug: eventogy
+  ats_linked: true
+  sources:
+  - career-ops
+  - discovered
+  first_seen_at: '2026-12-23T09:09:14.018419Z'
 - id: eventsource.com
   name: Event Source
   website: https://eventsource.com/
@@ -28402,6 +29270,16 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-21T15:28:31.019412Z'
+- id: everwestgroup.net
+  name: Everwest
+  website: https://everwestgroup.net/
+  ats: workable
+  ats_slug: everwest
+  sources:
+  - career-ops
+  - commoncrawl:CC-MAIN-2026-51
+  - discovered
+  first_seen_at: '2026-12-23T09:09:14.018419Z'
 - id: every.io
   name: Every
   website: https://every.io/
@@ -28413,6 +29291,16 @@
   location: San Francisco, CA, USA; Remote
   sources:
   - yc:Summer 2023
+- id: evidence-action.workable
+  name: Evidence Action
+  ats: workable
+  ats_slug: evidence-action
+  sources:
+  - career-ops
+  - commoncrawl:CC-MAIN-2026-51
+  - discovered
+  - no-website
+  first_seen_at: '2026-12-23T09:09:14.018419Z'
 - id: evidence.dev
   name: Evidence
   website: https://evidence.dev/
@@ -28435,6 +29323,17 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-22T05:19:26.441410Z'
+- id: evisit.com
+  name: eVisit
+  website: https://evisit.com/
+  ats: workable
+  ats_slug: evisit
+  ats_linked: true
+  sources:
+  - career-ops
+  - commoncrawl:CC-MAIN-2026-51
+  - discovered
+  first_seen_at: '2026-12-23T09:09:14.018419Z'
 - id: evolutioniq.com
   name: EvolutionIQ
   website: https://evolutioniq.com/
@@ -28457,6 +29356,15 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-21T15:28:31.019412Z'
+- id: evolvedigital.com
+  name: Evolving Web
+  website: https://evolvedigital.com/
+  ats: workable
+  ats_slug: evolving-web
+  sources:
+  - commoncrawl:CC-MAIN-2026-51
+  - discovered
+  first_seen_at: '2026-12-23T09:09:14.018419Z'
 - id: evolvedmd.com
   name: evolvedMD
   website: https://evolvedmd.com/
@@ -28529,6 +29437,27 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-22T05:19:26.441410Z'
+- id: excelerate360.com
+  name: Excelerate360
+  website: https://excelerate360.com/
+  ats: workable
+  ats_slug: excelerate360
+  ats_linked: true
+  sources:
+  - career-ops
+  - commoncrawl:CC-MAIN-2026-51
+  - discovered
+  first_seen_at: '2026-12-23T09:09:14.018419Z'
+- id: excelity.io
+  name: Excelity Careers
+  website: https://excelity.io/
+  ats: gem
+  ats_slug: excelity-careers
+  ats_linked: true
+  sources:
+  - commoncrawl:CC-MAIN-2026-51
+  - discovered
+  first_seen_at: '2026-12-23T09:09:14.018419Z'
 - id: excella.com
   name: Excella
   website: https://excella.com/
@@ -28539,6 +29468,15 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-21T15:28:31.019412Z'
+- id: excelya.workable
+  name: Excelya
+  ats: workable
+  ats_slug: excelya
+  sources:
+  - commoncrawl:CC-MAIN-2026-51
+  - discovered
+  - no-website
+  first_seen_at: '2026-12-23T09:09:14.018419Z'
 - id: exclaimer.com
   name: Exclaimer
   website: https://exclaimer.com/
@@ -28549,6 +29487,17 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-22T05:19:26.441410Z'
+- id: exec.com
+  name: Exec
+  website: https://exec.com/
+  ats: workable
+  ats_slug: exec
+  ats_linked: true
+  sources:
+  - career-ops
+  - commoncrawl:CC-MAIN-2026-51
+  - discovered
+  first_seen_at: '2026-12-23T09:09:14.018419Z'
 - id: executivesentinels.com
   name: Executive Security Group dba Executive Sentinels
   website: https://executivesentinels.com/
@@ -28559,6 +29508,16 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-22T18:51:38.936090Z'
+- id: executivetitleagency.com
+  name: Executive Title Agency
+  website: https://executivetitleagency.com/
+  ats: workable
+  ats_slug: executive-title-agency
+  ats_linked: true
+  sources:
+  - career-ops
+  - discovered
+  first_seen_at: '2026-12-23T09:09:14.018419Z'
 - id: exegy.com
   name: Exegy
   website: https://exegy.com/
@@ -28599,6 +29558,15 @@
   - discovered
   - no-website
   first_seen_at: '2026-12-22T18:51:38.936090Z'
+- id: exely.com
+  name: Exely
+  website: https://exely.com/
+  ats: workable
+  ats_slug: exely
+  sources:
+  - career-ops
+  - discovered
+  first_seen_at: '2026-12-23T09:09:14.018419Z'
 - id: exeon.com
   name: Exeon Analytics
   website: https://exeon.com/
@@ -28610,6 +29578,17 @@
   - commoncrawl:CC-MAIN-2026-51
   - discovered
   first_seen_at: '2026-12-22T18:51:38.936090Z'
+- id: exerizon.com
+  name: Exerizon
+  website: https://exerizon.com/
+  ats: workable
+  ats_slug: exerizon
+  ats_linked: true
+  sources:
+  - career-ops
+  - commoncrawl:CC-MAIN-2026-51
+  - discovered
+  first_seen_at: '2026-12-23T09:09:14.018419Z'
 - id: exmyb.com
   name: Expand My Business
   website: https://exmyb.com/
@@ -28619,6 +29598,16 @@
   - commoncrawl:CC-MAIN-2026-51
   - discovered
   first_seen_at: '2026-12-22T16:56:48.748095Z'
+- id: exoticca.com
+  name: Exoticca
+  website: https://exoticca.com/
+  ats: workable
+  ats_slug: exoticca
+  ats_linked: true
+  sources:
+  - career-ops
+  - discovered
+  first_seen_at: '2026-12-23T09:09:14.018419Z'
 - id: expa.com
   name: Expa
   website: https://expa.com/
@@ -28638,6 +29627,16 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-22T05:19:26.441410Z'
+- id: expedition-technology.com
+  name: Expedition Technology
+  website: https://expedition-technology.com/
+  ats: gem
+  ats_slug: expedition-technology
+  ats_linked: true
+  sources:
+  - commoncrawl:CC-MAIN-2026-51
+  - discovered
+  first_seen_at: '2026-12-23T09:09:14.018419Z'
 - id: expel.com
   name: Expel
   website: https://expel.com/
@@ -28659,6 +29658,16 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-22T05:19:26.441410Z'
+- id: expereo.com
+  name: Expereo
+  website: https://expereo.com/
+  ats: workable
+  ats_slug: expereo
+  ats_linked: true
+  sources:
+  - career-ops
+  - discovered
+  first_seen_at: '2026-12-23T09:09:14.018419Z'
 - id: experiencenve.com
   name: NVE Experience Agency
   website: https://experiencenve.com/
@@ -28710,6 +29719,16 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-21T15:28:31.019412Z'
+- id: exponent.energy
+  name: Exponent Energy
+  website: https://exponent.energy/
+  ats: keka
+  ats_slug: exponentenergy
+  ats_linked: true
+  sources:
+  - india:startups
+  - discovered
+  first_seen_at: '2026-12-23T09:09:14.018419Z'
 - id: exponentfi.com
   name: Exponent
   website: https://exponentfi.com/
@@ -28793,6 +29812,17 @@
   - commoncrawl:CC-MAIN-2026-51
   - discovered
   first_seen_at: '2026-12-22T05:19:26.441410Z'
+- id: extremereach.com
+  name: XR Extreme Reach
+  website: https://extremereach.com/
+  ats: workable
+  ats_slug: extremereach
+  ats_linked: true
+  sources:
+  - career-ops
+  - commoncrawl:CC-MAIN-2026-51
+  - discovered
+  first_seen_at: '2026-12-23T09:09:14.018419Z'
 - id: extropic.ai
   name: Extropic
   website: https://extropic.ai/
@@ -28840,6 +29870,15 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-21T15:28:31.019412Z'
+- id: ezrecruiting.workable
+  name: Egon Zehnder
+  ats: workable
+  ats_slug: ezrecruiting
+  sources:
+  - commoncrawl:CC-MAIN-2026-51
+  - discovered
+  - no-website
+  first_seen_at: '2026-12-23T09:09:14.018419Z'
 - id: f.energy
   name: Fuse
   website: https://f.energy/
@@ -28862,6 +29901,16 @@
   location: New York City, NY, USA
   sources:
   - yc:Summer 2025
+- id: f2finance.com
+  name: F2 Finance
+  website: https://f2finance.com/
+  ats: workable
+  ats_slug: faes
+  ats_linked: true
+  sources:
+  - career-ops
+  - discovered
+  first_seen_at: '2026-12-23T09:09:14.018419Z'
 - id: fab2.com
   name: fab2
   website: https://fab2.com/
@@ -28882,6 +29931,16 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-21T15:28:31.019412Z'
+- id: fabrichealth.com
+  name: Fabrichealth
+  website: https://fabrichealth.com/
+  ats: gem
+  ats_slug: fabrichealth
+  ats_linked: true
+  sources:
+  - commoncrawl:CC-MAIN-2026-51
+  - discovered
+  first_seen_at: '2026-12-23T09:09:14.018419Z'
 - id: fabrion.ai
   name: Fabrion
   website: https://fabrion.ai/
@@ -28892,6 +29951,16 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-21T15:28:31.019412Z'
+- id: fabulousco.workable
+  name: Fabulous
+  ats: workable
+  ats_slug: fabulousco
+  sources:
+  - career-ops
+  - commoncrawl:CC-MAIN-2026-51
+  - discovered
+  - no-website
+  first_seen_at: '2026-12-23T09:09:14.018419Z'
 - id: facilityos.com
   name: FacilityOS
   website: https://facilityos.com/
@@ -29011,6 +30080,16 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-22T05:19:26.441410Z'
+- id: faircom.com
+  name: FairCom
+  website: https://faircom.com/
+  ats: workable
+  ats_slug: faircom
+  ats_linked: true
+  sources:
+  - career-ops
+  - discovered
+  first_seen_at: '2026-12-23T09:09:14.018419Z'
 - id: fairfaxanimalhospital.com
   name: Fairfax Animal Hospital
   website: https://fairfaxanimalhospital.com/
@@ -29041,6 +30120,16 @@
   - commoncrawl:CC-MAIN-2026-51
   - discovered
   first_seen_at: '2026-12-22T05:19:26.441410Z'
+- id: fairmoney.workable
+  name: FairMoney
+  ats: workable
+  ats_slug: fairmoney
+  sources:
+  - career-ops
+  - commoncrawl:CC-MAIN-2026-51
+  - discovered
+  - no-website
+  first_seen_at: '2026-12-23T09:09:14.018419Z'
 - id: faktion.com
   name: Faktion BV
   website: https://faktion.com/
@@ -29061,6 +30150,17 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-21T15:28:31.019412Z'
+- id: falcomm.com
+  name: Falcomm
+  website: https://falcomm.com/
+  ats: workable
+  ats_slug: falcomm
+  ats_linked: true
+  sources:
+  - career-ops
+  - commoncrawl:CC-MAIN-2026-51
+  - discovered
+  first_seen_at: '2026-12-23T09:09:14.018419Z'
 - id: falconer.com
   name: Falconer
   website: https://falconer.com/
@@ -29203,6 +30303,16 @@
   - commoncrawl:CC-MAIN-2026-51
   - discovered
   first_seen_at: '2026-12-22T05:19:26.441410Z'
+- id: faradaynorton.com
+  name: Faraday Norton
+  website: https://faradaynorton.com/
+  ats: workable
+  ats_slug: faradaynorton
+  ats_linked: true
+  sources:
+  - career-ops
+  - discovered
+  first_seen_at: '2026-12-23T09:09:14.018419Z'
 - id: farcast.com
   name: Farcast
   website: https://www.farcast.com/
@@ -29232,6 +30342,15 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-21T15:28:31.019412Z'
+- id: farmacybeauty.com
+  name: Farmacy Beauty
+  website: https://farmacybeauty.com/
+  ats: workable
+  ats_slug: farmacy
+  sources:
+  - career-ops
+  - discovered
+  first_seen_at: '2026-12-23T09:09:14.018419Z'
 - id: farmersd40.com
   name: Farmers District 40
   website: https://farmersd40.com/
@@ -29262,6 +30381,16 @@
   - commoncrawl:CC-MAIN-2026-51
   - discovered
   first_seen_at: '2026-12-22T05:19:26.441410Z'
+- id: fasanara.com
+  name: Fasanara
+  website: https://fasanara.com/
+  ats: workable
+  ats_slug: fasanara
+  ats_linked: true
+  sources:
+  - career-ops
+  - discovered
+  first_seen_at: '2026-12-23T09:09:14.018419Z'
 - id: fasthosts.com
   name: fasthosts
   website: https://fasthosts.com/
@@ -29303,6 +30432,16 @@
   - commoncrawl:CC-MAIN-2026-51
   - discovered
   first_seen_at: '2026-12-22T05:19:26.441410Z'
+- id: fatcatstrategies.com
+  name: FatCat Strategies
+  website: https://fatcatstrategies.com/
+  ats: workable
+  ats_slug: fatcat-strategies
+  ats_linked: true
+  sources:
+  - commoncrawl:CC-MAIN-2026-51
+  - discovered
+  first_seen_at: '2026-12-23T09:09:14.018419Z'
 - id: fatetherapeutics.com
   name: Fate Therapeutics, Inc.
   website: https://fatetherapeutics.com/
@@ -29313,6 +30452,16 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-22T05:19:26.441410Z'
+- id: fathom.org
+  name: Fathom Org
+  website: https://fathom.org/
+  ats: gem
+  ats_slug: fathom-org
+  ats_linked: true
+  sources:
+  - commoncrawl:CC-MAIN-2026-51
+  - discovered
+  first_seen_at: '2026-12-23T09:09:14.018419Z'
 - id: fathomhealth.com
   name: Fathom
   website: https://fathomhealth.com/
@@ -29406,6 +30555,28 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-21T15:28:31.019412Z'
+- id: feeld.com
+  name: Feeld
+  website: https://feeld.com/
+  ats: workable
+  ats_slug: feeldco
+  ats_linked: true
+  sources:
+  - career-ops
+  - commoncrawl:CC-MAIN-2026-51
+  - discovered
+  first_seen_at: '2026-12-23T09:09:14.018419Z'
+- id: fefundinfo.com
+  name: FE fundinfo
+  website: https://fefundinfo.com/
+  ats: workable
+  ats_slug: fe-fundinfo
+  ats_linked: true
+  sources:
+  - career-ops
+  - commoncrawl:CC-MAIN-2026-51
+  - discovered
+  first_seen_at: '2026-12-23T09:09:14.018419Z'
 - id: fehrandpeers.com
   name: Fehr & Peers
   website: https://fehrandpeers.com/
@@ -29456,6 +30627,17 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-21T15:28:31.019412Z'
+- id: fenergo.com
+  name: Fenergo
+  website: https://fenergo.com/
+  ats: workable
+  ats_slug: fenergocareers
+  ats_linked: true
+  sources:
+  - career-ops
+  - commoncrawl:CC-MAIN-2026-51
+  - discovered
+  first_seen_at: '2026-12-23T09:09:14.018419Z'
 - id: fenwaysportsmanagement.com
   name: Fenway Sports Management
   website: https://fenwaysportsmanagement.com/
@@ -29508,6 +30690,17 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-21T15:28:31.019412Z'
+- id: ferryhopper.com
+  name: Ferryhopper
+  website: https://ferryhopper.com/
+  ats: workable
+  ats_slug: ferryhopper
+  ats_linked: true
+  sources:
+  - career-ops
+  - commoncrawl:CC-MAIN-2026-51
+  - discovered
+  first_seen_at: '2026-12-23T09:09:14.018419Z'
 - id: ferryscanner.com
   name: Ferryscanner
   website: https://ferryscanner.com/
@@ -29558,6 +30751,16 @@
   - commoncrawl:CC-MAIN-2026-51
   - discovered
   first_seen_at: '2026-12-22T16:56:48.748095Z'
+- id: fhpaschen.com
+  name: F.H. Paschen
+  website: https://fhpaschen.com/
+  ats: workable
+  ats_slug: f-dot-h-paschen-1
+  ats_linked: true
+  sources:
+  - career-ops
+  - discovered
+  first_seen_at: '2026-12-23T09:09:14.018419Z'
 - id: fiberfirst.com
   name: FiberFirst
   website: https://fiberfirst.com/
@@ -29658,6 +30861,17 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-21T15:28:31.019412Z'
+- id: fifty-five.com
+  name: Fifty-Five
+  website: https://fifty-five.com/
+  ats: workable
+  ats_slug: fifty-five
+  ats_linked: true
+  sources:
+  - career-ops
+  - commoncrawl:CC-MAIN-2026-51
+  - discovered
+  first_seen_at: '2026-12-23T09:09:14.018419Z'
 - id: figma.com
   name: Figma
   website: https://figma.com/
@@ -29737,6 +30951,17 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-22T05:19:26.441410Z'
+- id: financeit.io
+  name: Financeit
+  website: https://financeit.io/
+  ats: workable
+  ats_slug: financeit
+  ats_linked: true
+  sources:
+  - career-ops
+  - commoncrawl:CC-MAIN-2026-51
+  - discovered
+  first_seen_at: '2026-12-23T09:09:14.018419Z'
 - id: financewithin.com
   name: FinanceWithin
   website: https://financewithin.com/
@@ -29777,6 +31002,17 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-21T15:28:31.019412Z'
+- id: finartix.com
+  name: FINARTIX Fintech Solutions S.A.
+  website: https://finartix.com/
+  ats: workable
+  ats_slug: finartix
+  ats_linked: true
+  sources:
+  - career-ops
+  - commoncrawl:CC-MAIN-2026-51
+  - discovered
+  first_seen_at: '2026-12-23T09:09:14.018419Z'
 - id: finary.com
   name: Finary
   website: https://finary.com/
@@ -29987,6 +31223,17 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-21T15:28:31.019412Z'
+- id: fioneer.com
+  name: SAP Fioneer
+  website: https://fioneer.com/
+  ats: workable
+  ats_slug: fioneer
+  ats_linked: true
+  sources:
+  - career-ops
+  - commoncrawl:CC-MAIN-2026-51
+  - discovered
+  first_seen_at: '2026-12-23T09:09:14.018419Z'
 - id: fireblocks.com
   name: Fireblocks
   website: https://fireblocks.com/
@@ -30009,6 +31256,27 @@
   location: San Francisco, CA, USA
   sources:
   - yc:Summer 2022
+- id: firedcannabis.com
+  name: Fired Cannabis
+  website: https://firedcannabis.com/
+  ats: workable
+  ats_slug: fired-cannabis
+  ats_linked: true
+  sources:
+  - career-ops
+  - commoncrawl:CC-MAIN-2026-51
+  - discovered
+  first_seen_at: '2026-12-23T09:09:14.018419Z'
+- id: fireflies.ai
+  name: Fireflies
+  website: https://fireflies.ai/
+  ats: gem
+  ats_slug: fireflies
+  ats_linked: true
+  sources:
+  - commoncrawl:CC-MAIN-2026-51
+  - discovered
+  first_seen_at: '2026-12-23T09:09:14.018419Z'
 - id: fireflyon.com
   name: Firefly
   website: https://fireflyon.com/
@@ -30069,6 +31337,17 @@
   - commoncrawl:CC-MAIN-2026-51
   - discovered
   first_seen_at: '2026-12-21T15:28:31.019412Z'
+- id: firstcircle.com
+  name: First Circle
+  website: https://firstcircle.com/
+  ats: workable
+  ats_slug: first-circle
+  ats_linked: true
+  sources:
+  - career-ops
+  - commoncrawl:CC-MAIN-2026-51
+  - discovered
+  first_seen_at: '2026-12-23T09:09:14.018419Z'
 - id: firstconnectinsurance.com
   name: First Connect Insurance
   website: https://firstconnectinsurance.com/
@@ -30080,6 +31359,16 @@
   - commoncrawl:CC-MAIN-2026-51
   - discovered
   first_seen_at: '2026-12-22T05:19:26.441410Z'
+- id: firstdivisionconsulting.com
+  name: First Division Consulting
+  website: https://firstdivisionconsulting.com/
+  ats: workable
+  ats_slug: first-division-consulting
+  ats_linked: true
+  sources:
+  - career-ops
+  - discovered
+  first_seen_at: '2026-12-23T09:09:14.018419Z'
 - id: firstdue.com
   name: First Due
   website: https://firstdue.com/
@@ -30091,6 +31380,16 @@
   - commoncrawl:CC-MAIN-2026-51
   - discovered
   first_seen_at: '2026-12-22T05:19:26.441410Z'
+- id: firstfocus.ai
+  name: First Focus
+  website: https://firstfocus.ai/
+  ats: workable
+  ats_slug: first-focus
+  ats_linked: true
+  sources:
+  - commoncrawl:CC-MAIN-2026-51
+  - discovered
+  first_seen_at: '2026-12-23T09:09:14.018419Z'
 - id: firsthand.ai
   name: Firsthand
   website: https://firsthand.ai/
@@ -30174,6 +31473,24 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-21T15:28:31.019412Z'
+- id: fiscal.ai
+  name: Fiscal.ai
+  website: https://fiscal.ai/
+  ats: workable
+  ats_slug: fiscal-ai
+  sources:
+  - career-ops
+  - discovered
+  first_seen_at: '2026-12-23T09:09:14.018419Z'
+- id: fisheragencies.com
+  name: Fisher Agencies
+  website: https://fisheragencies.com/
+  ats: workable
+  ats_slug: fisher-agencies-13
+  sources:
+  - commoncrawl:CC-MAIN-2026-51
+  - discovered
+  first_seen_at: '2026-12-23T09:09:14.018419Z'
 - id: fitzmark.com
   name: FitzMark
   website: https://fitzmark.com/
@@ -30326,6 +31643,26 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-21T15:28:31.019412Z'
+- id: flat6labs.com
+  name: Flat6Labs
+  website: https://flat6labs.com/
+  ats: workable
+  ats_slug: flat6labs
+  sources:
+  - career-ops
+  - commoncrawl:CC-MAIN-2026-51
+  - discovered
+  first_seen_at: '2026-12-23T09:09:14.018419Z'
+- id: flatgigs.com
+  name: Flatgigs
+  website: https://flatgigs.com/
+  ats: workable
+  ats_slug: flatgigs
+  ats_linked: true
+  sources:
+  - commoncrawl:CC-MAIN-2026-51
+  - discovered
+  first_seen_at: '2026-12-23T09:09:14.018419Z'
 - id: flatiron.com
   name: Flatiron Health
   website: https://flatiron.com/
@@ -30398,6 +31735,17 @@
   - commoncrawl:CC-MAIN-2026-51
   - discovered
   first_seen_at: '2026-12-22T05:19:26.441410Z'
+- id: flexcompute.com
+  name: Flexcompute Inc.
+  website: https://flexcompute.com/
+  ats: workable
+  ats_slug: flexcompute
+  ats_linked: true
+  sources:
+  - career-ops
+  - commoncrawl:CC-MAIN-2026-51
+  - discovered
+  first_seen_at: '2026-12-23T09:09:14.018419Z'
 - id: flexe.com
   name: Flexe
   website: https://flexe.com/
@@ -30419,6 +31767,16 @@
   - commoncrawl:CC-MAIN-2026-51
   - discovered
   first_seen_at: '2026-12-22T05:19:26.441410Z'
+- id: flexion.ai
+  name: Flexion Robotics
+  website: https://flexion.ai/
+  ats: workable
+  ats_slug: flexion-robotics
+  sources:
+  - career-ops
+  - commoncrawl:CC-MAIN-2026-51
+  - discovered
+  first_seen_at: '2026-12-23T09:09:14.018419Z'
 - id: flexiti.com
   name: Flexiti
   website: https://flexiti.com/
@@ -30440,6 +31798,17 @@
   location: San Francisco, CA, USA
   sources:
   - yc:Winter 2014
+- id: fliip.io
+  name: FLiiP
+  website: https://fliip.io/
+  ats: workable
+  ats_slug: fliip
+  ats_linked: true
+  sources:
+  - career-ops
+  - commoncrawl:CC-MAIN-2026-51
+  - discovered
+  first_seen_at: '2026-12-23T09:09:14.018419Z'
 - id: flink.so
   name: Flink Robotics
   website: https://flink.so/
@@ -30542,6 +31911,27 @@
   - commoncrawl:CC-MAIN-2026-51
   - discovered
   first_seen_at: '2026-12-22T05:19:26.441410Z'
+- id: floevcharging.com
+  name: FLO EV Charging
+  website: https://floevcharging.com/
+  ats: workable
+  ats_slug: flo-addenergie
+  ats_linked: true
+  sources:
+  - career-ops
+  - commoncrawl:CC-MAIN-2026-51
+  - discovered
+  first_seen_at: '2026-12-23T09:09:14.018419Z'
+- id: flooid.com
+  name: Flooid
+  website: https://flooid.com/
+  ats: workable
+  ats_slug: flooid
+  ats_linked: true
+  sources:
+  - career-ops
+  - discovered
+  first_seen_at: '2026-12-23T09:09:14.018419Z'
 - id: floqast.lever
   name: FloQast
   ats: lever
@@ -30600,6 +31990,16 @@
   - commoncrawl:CC-MAIN-2026-51
   - discovered
   first_seen_at: '2026-12-22T05:19:26.441410Z'
+- id: floridawindowanddoor.com
+  name: Florida Window & Door
+  website: https://floridawindowanddoor.com/
+  ats: workable
+  ats_slug: floridawindowanddoor
+  ats_linked: true
+  sources:
+  - career-ops
+  - discovered
+  first_seen_at: '2026-12-23T09:09:14.018419Z'
 - id: flosports.tv
   name: FloSports
   website: https://flosports.tv/
@@ -30619,6 +32019,16 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-21T15:28:31.019412Z'
+- id: flosum.workable
+  name: Flosum
+  ats: workable
+  ats_slug: flosum
+  sources:
+  - career-ops
+  - commoncrawl:CC-MAIN-2026-51
+  - discovered
+  - no-website
+  first_seen_at: '2026-12-23T09:09:14.018419Z'
 - id: flourish.com
   name: Flourish
   website: https://flourish.com/
@@ -30629,6 +32039,17 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-21T15:28:31.019412Z'
+- id: flourishresearch.com
+  name: Flourish Research
+  website: https://flourishresearch.com/
+  ats: workable
+  ats_slug: flourishresearch
+  ats_linked: true
+  sources:
+  - career-ops
+  - commoncrawl:CC-MAIN-2026-51
+  - discovered
+  first_seen_at: '2026-12-23T09:09:14.018419Z'
 - id: flovisionsolutions.com
   name: FloVision Solutions
   website: https://flovisionsolutions.com/
@@ -30702,6 +32123,17 @@
   - hn:october-2026
   - discovered
   first_seen_at: '2026-12-21T15:28:31.019412Z'
+- id: flowx.ai
+  name: FlowX.AI
+  website: https://flowx.ai/
+  ats: workable
+  ats_slug: flowxai
+  ats_linked: true
+  sources:
+  - career-ops
+  - commoncrawl:CC-MAIN-2026-51
+  - discovered
+  first_seen_at: '2026-12-23T09:09:14.018419Z'
 - id: flox.dev
   name: Flox
   website: https://flox.dev/
@@ -30732,6 +32164,15 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-21T15:28:31.019412Z'
+- id: fluentco.com
+  name: Fluent, LLC
+  website: https://fluentco.com/
+  ats: workable
+  ats_slug: fluent
+  sources:
+  - career-ops
+  - discovered
+  first_seen_at: '2026-12-23T09:09:14.018419Z'
 - id: fluidstack.io
   name: Fluidstack
   website: https://fluidstack.io/
@@ -30751,6 +32192,17 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-21T15:28:31.019412Z'
+- id: flussoltd.com
+  name: Flusso Ltd
+  website: https://flussoltd.com/
+  ats: workable
+  ats_slug: flusso-ltd
+  ats_linked: true
+  sources:
+  - career-ops
+  - commoncrawl:CC-MAIN-2026-51
+  - discovered
+  first_seen_at: '2026-12-23T09:09:14.018419Z'
 - id: flutterflow.io
   name: FlutterFlow
   website: https://flutterflow.io/
@@ -30792,6 +32244,16 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-21T15:28:31.019412Z'
+- id: flyability.com
+  name: Flyability
+  website: https://flyability.com/
+  ats: workable
+  ats_slug: flyability
+  ats_linked: true
+  sources:
+  - career-ops
+  - discovered
+  first_seen_at: '2026-12-23T09:09:14.018419Z'
 - id: flybeond.com
   name: BEOND
   website: https://flybeond.com/
@@ -30831,6 +32293,16 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-22T18:51:38.936090Z'
+- id: flynote.com
+  name: Flynote
+  website: https://flynote.com/
+  ats: freshteam
+  ats_slug: flynote
+  ats_linked: true
+  sources:
+  - india:startups
+  - discovered
+  first_seen_at: '2026-12-23T09:09:14.018419Z'
 - id: flyseneca.com
   name: Seneca
   website: https://flyseneca.com/
@@ -30862,6 +32334,15 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-21T15:28:31.019412Z'
+- id: focus-interpreting.workable
+  name: Focus Interpreting
+  ats: workable
+  ats_slug: focus-interpreting
+  sources:
+  - commoncrawl:CC-MAIN-2026-51
+  - discovered
+  - no-website
+  first_seen_at: '2026-12-23T09:09:14.018419Z'
 - id: focusconsulting.io
   name: Focus
   website: https://focusconsulting.io/
@@ -30893,6 +32374,17 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-22T05:19:26.441410Z'
+- id: focusrite.com
+  name: The Focusrite Group
+  website: https://focusrite.com/
+  ats: workable
+  ats_slug: focusrite
+  ats_linked: true
+  sources:
+  - career-ops
+  - commoncrawl:CC-MAIN-2026-51
+  - discovered
+  first_seen_at: '2026-12-23T09:09:14.018419Z'
 - id: foley.io
   name: Foley
   website: https://foley.io/
@@ -30994,6 +32486,17 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-21T15:28:31.019412Z'
+- id: foodics.com
+  name: Foodics
+  website: https://foodics.com/
+  ats: workable
+  ats_slug: foodics
+  ats_linked: true
+  sources:
+  - career-ops
+  - commoncrawl:CC-MAIN-2026-51
+  - discovered
+  first_seen_at: '2026-12-23T09:09:14.018419Z'
 - id: foodji.com
   name: Foodji GmbH
   website: https://foodji.com/
@@ -31144,6 +32647,17 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-21T15:28:31.019412Z'
+- id: forgottenempires.com
+  name: Forgotten Empires
+  website: https://forgottenempires.com/
+  ats: workable
+  ats_slug: forgotten-empires
+  ats_linked: true
+  sources:
+  - career-ops
+  - commoncrawl:CC-MAIN-2026-51
+  - discovered
+  first_seen_at: '2026-12-23T09:09:14.018419Z'
 - id: form3.tech
   name: Form3
   website: https://form3.tech/
@@ -31175,6 +32689,17 @@
   location: Paris, Île-de-France, France
   sources:
   - yc:Summer 2021
+- id: formassembly.com
+  name: FormAssembly Inc.
+  website: https://formassembly.com/
+  ats: workable
+  ats_slug: formassembly
+  ats_linked: true
+  sources:
+  - career-ops
+  - commoncrawl:CC-MAIN-2026-51
+  - discovered
+  first_seen_at: '2026-12-23T09:09:14.018419Z'
 - id: formativgroup.greenhouse
   name: FormativGroup
   ats: greenhouse
@@ -31247,6 +32772,16 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-22T05:19:26.441410Z'
+- id: fortanix.workable
+  name: Fortanix
+  ats: workable
+  ats_slug: fortanix
+  sources:
+  - career-ops
+  - commoncrawl:CC-MAIN-2026-51
+  - discovered
+  - no-website
+  first_seen_at: '2026-12-23T09:09:14.018419Z'
 - id: fortastra.com
   name: Fortastra
   website: https://fortastra.com/
@@ -31279,6 +32814,17 @@
   - commoncrawl:CC-MAIN-2026-51
   - discovered
   first_seen_at: '2026-12-22T05:19:26.441410Z'
+- id: fortifycompanies.com
+  name: Fortify Companies
+  website: https://fortifycompanies.com/
+  ats: workable
+  ats_slug: fortifycompanies
+  ats_linked: true
+  sources:
+  - career-ops
+  - commoncrawl:CC-MAIN-2026-51
+  - discovered
+  first_seen_at: '2026-12-23T09:09:14.018419Z'
 - id: fortitudemining.com
   name: Fortitude Mining
   website: https://fortitudemining.com/
@@ -31361,6 +32907,16 @@
   - commoncrawl:CC-MAIN-2026-51
   - discovered
   first_seen_at: '2026-12-22T05:19:26.441410Z'
+- id: foster-america.org
+  name: Foster America
+  website: https://foster-america.org/
+  ats: workable
+  ats_slug: fosteramerica
+  ats_linked: true
+  sources:
+  - commoncrawl:CC-MAIN-2026-51
+  - discovered
+  first_seen_at: '2026-12-23T09:09:14.018419Z'
 - id: foth.com
   name: Foth
   website: https://foth.com/
@@ -31411,6 +32967,17 @@
   - commoncrawl:CC-MAIN-2026-51
   - discovered
   first_seen_at: '2026-12-22T05:19:26.441410Z'
+- id: foundationselc.com
+  name: Foundations Early Learning Center
+  website: https://foundationselc.com/
+  ats: workable
+  ats_slug: foundations-early-learning-center
+  ats_linked: true
+  sources:
+  - career-ops
+  - commoncrawl:CC-MAIN-2026-51
+  - discovered
+  first_seen_at: '2026-12-23T09:09:14.018419Z'
 - id: founderscard.com
   name: FoundersCard
   website: https://founderscard.com/
@@ -31553,6 +33120,17 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-21T15:28:31.019412Z'
+- id: foxo.club
+  name: Foxo
+  website: https://foxo.club/
+  careers_url: https://foxo.club/careers
+  ats: careers_page
+  ats_slug: foxo.club/careers
+  ats_linked: true
+  sources:
+  - india:startups
+  - discovered
+  first_seen_at: '2026-12-23T09:09:14.018419Z'
 - id: foxsense.com
   name: Foxsense
   website: https://foxsense.com/
@@ -31684,6 +33262,17 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-22T18:51:38.936090Z'
+- id: freedom24.com
+  name: Freedom24
+  website: https://freedom24.com/
+  ats: workable
+  ats_slug: freedomfinanceeu
+  ats_linked: true
+  sources:
+  - career-ops
+  - commoncrawl:CC-MAIN-2026-51
+  - discovered
+  first_seen_at: '2026-12-23T09:09:14.018419Z'
 - id: freedomcare.com
   name: FreedomCare
   website: https://freedomcare.com/
@@ -31835,6 +33424,17 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-22T05:19:26.441410Z'
+- id: fromdayone.com
+  name: From Day One, Inc.
+  website: https://fromdayone.com/
+  ats: workable
+  ats_slug: fromdayone
+  ats_linked: true
+  sources:
+  - career-ops
+  - commoncrawl:CC-MAIN-2026-51
+  - discovered
+  first_seen_at: '2026-12-23T09:09:14.018419Z'
 - id: front.com
   name: Front
   website: https://front.com/
@@ -31878,6 +33478,17 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-21T15:28:31.019412Z'
+- id: frontiermedicines.com
+  name: Frontier Medicines
+  website: https://frontiermedicines.com/
+  ats: workable
+  ats_slug: frontier-medicines
+  ats_linked: true
+  sources:
+  - career-ops
+  - commoncrawl:CC-MAIN-2026-51
+  - discovered
+  first_seen_at: '2026-12-23T09:09:14.018419Z'
 - id: frontierparts.com
   name: Frontier Auto Parts
   website: https://frontierparts.com/
@@ -31888,6 +33499,17 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-22T18:51:38.936090Z'
+- id: frontiersin.org
+  name: Frontiers Media
+  website: https://frontiersin.org/
+  ats: workable
+  ats_slug: frontiersmedia
+  ats_linked: true
+  sources:
+  - career-ops
+  - commoncrawl:CC-MAIN-2026-51
+  - discovered
+  first_seen_at: '2026-12-23T09:09:14.018419Z'
 - id: frontify.com
   name: Frontify
   website: https://frontify.com/
@@ -31941,6 +33563,16 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-21T15:28:31.019412Z'
+- id: fsa1.com
+  name: Financial Services of America
+  website: https://fsa1.com/
+  ats: workable
+  ats_slug: fsa1
+  ats_linked: true
+  sources:
+  - career-ops
+  - discovered
+  first_seen_at: '2026-12-23T09:09:14.018419Z'
 - id: fschumacher.com
   name: F. Schumacher & Co.
   website: https://fschumacher.com/
@@ -31952,6 +33584,17 @@
   - commoncrawl:CC-MAIN-2026-51
   - discovered
   first_seen_at: '2026-12-22T05:19:26.441410Z'
+- id: fsnb.ai
+  name: First Southern National Bank
+  website: https://fsnb.ai/
+  ats: workable
+  ats_slug: fsnb
+  ats_linked: true
+  sources:
+  - career-ops
+  - commoncrawl:CC-MAIN-2026-51
+  - discovered
+  first_seen_at: '2026-12-23T09:09:14.018419Z'
 - id: fsstudio.com
   name: FS Studio
   website: https://fsstudio.com/
@@ -31980,6 +33623,15 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-21T15:28:31.019412Z'
+- id: fuku.ai
+  name: Fuku
+  website: https://fuku.ai/
+  ats: workable
+  ats_slug: fuku
+  sources:
+  - commoncrawl:CC-MAIN-2026-51
+  - discovered
+  first_seen_at: '2026-12-23T09:09:14.018419Z'
 - id: fulcrumpro.com
   name: Fulcrum
   website: https://fulcrumpro.com/
@@ -32001,6 +33653,17 @@
   - commoncrawl:CC-MAIN-2026-51
   - discovered
   first_seen_at: '2026-12-22T05:19:26.441410Z'
+- id: fulfillmentiq.com
+  name: Fulfillment IQ
+  website: https://fulfillmentiq.com/
+  ats: workable
+  ats_slug: fiq
+  ats_linked: true
+  sources:
+  - career-ops
+  - commoncrawl:CC-MAIN-2026-51
+  - discovered
+  first_seen_at: '2026-12-23T09:09:14.018419Z'
 - id: full-orbit.com
   name: Full Orbit
   website: https://full-orbit.com/
@@ -32032,6 +33695,36 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-21T15:28:31.019412Z'
+- id: fullmindlearning.com
+  name: Fullmind
+  website: https://fullmindlearning.com/
+  ats: workable
+  ats_slug: fullmind
+  ats_linked: true
+  sources:
+  - commoncrawl:CC-MAIN-2026-51
+  - discovered
+  first_seen_at: '2026-12-23T09:09:14.018419Z'
+- id: fullservicechimney.com
+  name: Full Service Chimney
+  website: https://fullservicechimney.com/
+  ats: workable
+  ats_slug: full-service-chimney
+  ats_linked: true
+  sources:
+  - career-ops
+  - discovered
+  first_seen_at: '2026-12-23T09:09:14.018419Z'
+- id: fullstackacademy.workable
+  name: Fullstack Academy
+  ats: workable
+  ats_slug: fullstackacademy
+  sources:
+  - career-ops
+  - commoncrawl:CC-MAIN-2026-51
+  - discovered
+  - no-website
+  first_seen_at: '2026-12-23T09:09:14.018419Z'
 - id: fullstory.com
   name: Fullstory
   website: https://fullstory.com/
@@ -32082,6 +33775,17 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-21T15:28:31.019412Z'
+- id: fundingsocieties.com
+  name: Funding Societies | Modalku Group
+  website: https://fundingsocieties.com/
+  ats: workable
+  ats_slug: fundingsocieties
+  ats_linked: true
+  sources:
+  - career-ops
+  - commoncrawl:CC-MAIN-2026-51
+  - discovered
+  first_seen_at: '2026-12-23T09:09:14.018419Z'
 - id: fundwell.com
   name: Fundwell
   website: https://fundwell.com/
@@ -32092,6 +33796,17 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-21T15:28:31.019412Z'
+- id: funnelleasing.com
+  name: Funnel Leasing
+  website: https://funnelleasing.com/
+  ats: workable
+  ats_slug: funnel-leasing
+  ats_linked: true
+  sources:
+  - career-ops
+  - commoncrawl:CC-MAIN-2026-51
+  - discovered
+  first_seen_at: '2026-12-23T09:09:14.018419Z'
 - id: furbo.com
   name: Tomofun
   website: https://furbo.com/
@@ -32142,6 +33857,17 @@
   - discovered
   - yc:Winter 2024
   first_seen_at: '2026-12-21T15:28:31.019412Z'
+- id: fuseenergy.com
+  name: Fuse Energy
+  website: https://fuseenergy.com/
+  ats: workable
+  ats_slug: fuseenergy
+  ats_linked: true
+  sources:
+  - career-ops
+  - commoncrawl:CC-MAIN-2026-51
+  - discovered
+  first_seen_at: '2026-12-23T09:09:14.018419Z'
 - id: fuseglobal.com
   name: FuseGlobal
   website: https://fuseglobal.com/
@@ -32173,6 +33899,16 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-22T05:19:26.441410Z'
+- id: fusiontek.com
+  name: FusionTek
+  website: https://fusiontek.com/
+  ats: workable
+  ats_slug: fusiontek
+  ats_linked: true
+  sources:
+  - career-ops
+  - discovered
+  first_seen_at: '2026-12-23T09:09:14.018419Z'
 - id: fusionww.com
   name: Fusion Worldwide
   website: https://fusionww.com/
@@ -32244,6 +33980,17 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-22T18:51:38.936090Z'
+- id: futureplc.com
+  name: Future Publishing
+  website: https://futureplc.com/
+  ats: workable
+  ats_slug: futureplc
+  ats_linked: true
+  sources:
+  - career-ops
+  - commoncrawl:CC-MAIN-2026-51
+  - discovered
+  first_seen_at: '2026-12-23T09:09:14.018419Z'
 - id: futuresearch.ai
   name: FutureSearch
   website: https://futuresearch.ai/
@@ -32285,6 +34032,17 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-22T18:51:38.936090Z'
+- id: futurex.com
+  name: Futurex
+  website: https://futurex.com/
+  ats: workable
+  ats_slug: futurex-1
+  ats_linked: true
+  sources:
+  - career-ops
+  - commoncrawl:CC-MAIN-2026-51
+  - discovered
+  first_seen_at: '2026-12-23T09:09:14.018419Z'
 - id: fwd.us
   name: FWD.us
   website: https://fwd.us/
@@ -32314,6 +34072,15 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-22T05:19:26.441410Z'
+- id: g-mass.workable
+  name: G MASS
+  ats: workable
+  ats_slug: g-mass
+  sources:
+  - commoncrawl:CC-MAIN-2026-51
+  - discovered
+  - no-website
+  first_seen_at: '2026-12-23T09:09:14.018419Z'
 - id: g2.com
   name: G2
   website: https://g2.com/
@@ -32334,6 +34101,27 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-21T15:28:31.019412Z'
+- id: gadgeusa.com
+  name: Gadge USA
+  website: https://gadgeusa.com/
+  ats: workable
+  ats_slug: gadge-usa
+  ats_linked: true
+  sources:
+  - career-ops
+  - discovered
+  first_seen_at: '2026-12-23T09:09:14.018419Z'
+- id: gaggleamp.com
+  name: GaggleAMP Inc.
+  website: https://gaggleamp.com/
+  ats: workable
+  ats_slug: gaggleamp
+  ats_linked: true
+  sources:
+  - career-ops
+  - commoncrawl:CC-MAIN-2026-51
+  - discovered
+  first_seen_at: '2026-12-23T09:09:14.018419Z'
 - id: gain.recruitee
   name: Gain
   ats: recruitee
@@ -32363,6 +34151,16 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-22T05:19:26.441410Z'
+- id: galahcyber.com
+  name: Galah Cyber
+  website: https://galahcyber.com/
+  ats: workable
+  ats_slug: galah-cyber
+  ats_linked: true
+  sources:
+  - commoncrawl:CC-MAIN-2026-51
+  - discovered
+  first_seen_at: '2026-12-23T09:09:14.018419Z'
 - id: galatea-associates.com
   name: Galatea Associates
   website: https://galatea-associates.com/
@@ -32424,6 +34222,17 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-21T15:28:31.019412Z'
+- id: gallomechanical.com
+  name: Gallo Mechanical
+  website: https://gallomechanical.com/
+  ats: workable
+  ats_slug: gallo-mechanical-1
+  ats_linked: true
+  sources:
+  - career-ops
+  - commoncrawl:CC-MAIN-2026-51
+  - discovered
+  first_seen_at: '2026-12-23T09:09:14.018419Z'
 - id: gallup.greenhouse
   name: Gallup
   ats: greenhouse
@@ -32463,6 +34272,17 @@
   - commoncrawl:CC-MAIN-2026-51
   - discovered
   first_seen_at: '2026-12-22T05:19:26.441410Z'
+- id: gamigo.com
+  name: gamigo group
+  website: https://gamigo.com/
+  ats: workable
+  ats_slug: gamigo
+  ats_linked: true
+  sources:
+  - career-ops
+  - commoncrawl:CC-MAIN-2026-51
+  - discovered
+  first_seen_at: '2026-12-23T09:09:14.018419Z'
 - id: gamma.app
   name: Gamma
   website: https://gamma.app/
@@ -32542,6 +34362,17 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-22T05:19:26.441410Z'
+- id: garyswine.com
+  name: Gary's Wine & Marketplace
+  website: https://garyswine.com/
+  ats: workable
+  ats_slug: garyswine
+  ats_linked: true
+  sources:
+  - career-ops
+  - commoncrawl:CC-MAIN-2026-51
+  - discovered
+  first_seen_at: '2026-12-23T09:09:14.018419Z'
 - id: gatherai.greenhouse
   name: Gather AI
   ats: greenhouse
@@ -32593,6 +34424,27 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-21T15:28:31.019412Z'
+- id: gbealliance.com
+  name: GBE Alliance
+  website: https://gbealliance.com/
+  ats: workable
+  ats_slug: gbe-alliance
+  ats_linked: true
+  sources:
+  - career-ops
+  - commoncrawl:CC-MAIN-2026-51
+  - discovered
+  first_seen_at: '2026-12-23T09:09:14.018419Z'
+- id: gbg.com
+  name: GBG
+  website: https://gbg.com/
+  ats: workable
+  ats_slug: gbg
+  ats_linked: true
+  sources:
+  - career-ops
+  - discovered
+  first_seen_at: '2026-12-23T09:09:14.018419Z'
 - id: gbmworks.com
   name: GBM Works
   website: https://gbmworks.com/
@@ -32624,6 +34476,17 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-22T05:19:26.441410Z'
+- id: gcstechnologies.com
+  name: GCS Technologies
+  website: https://gcstechnologies.com/
+  ats: workable
+  ats_slug: gcs-technologies
+  ats_linked: true
+  sources:
+  - career-ops
+  - commoncrawl:CC-MAIN-2026-51
+  - discovered
+  first_seen_at: '2026-12-23T09:09:14.018419Z'
 - id: gearset.com
   name: Gearset
   website: https://gearset.com/
@@ -32675,6 +34538,16 @@
   - commoncrawl:CC-MAIN-2026-51
   - discovered
   first_seen_at: '2026-12-22T05:19:26.441410Z'
+- id: gem.com
+  name: Gem
+  website: https://gem.com/
+  ats: gem
+  ats_slug: gem
+  ats_linked: true
+  sources:
+  - commoncrawl:CC-MAIN-2026-51
+  - discovered
+  first_seen_at: '2026-12-23T09:09:14.018419Z'
 - id: gemechanical.com
   name: GE Mechanical
   website: https://gemechanical.com/
@@ -32908,6 +34781,16 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-22T05:19:26.441410Z'
+- id: generationwestvirginia.com
+  name: Generation West Virginia
+  website: https://generationwestvirginia.com/
+  ats: workable
+  ats_slug: generation-west-virginia-1
+  ats_linked: true
+  sources:
+  - commoncrawl:CC-MAIN-2026-51
+  - discovered
+  first_seen_at: '2026-12-23T09:09:14.018419Z'
 - id: generatorhealth.ai
   name: Generator Health
   website: https://generatorhealth.ai/
@@ -32937,6 +34820,27 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-21T15:28:31.019412Z'
+- id: genesisortho.com
+  name: Genesis Orthopedics & Sports Medicine
+  website: https://genesisortho.com/
+  ats: workable
+  ats_slug: genesisortho
+  ats_linked: true
+  sources:
+  - career-ops
+  - commoncrawl:CC-MAIN-2026-51
+  - discovered
+  first_seen_at: '2026-12-23T09:09:14.018419Z'
+- id: genetec.com
+  name: Genetec
+  website: https://genetec.com/
+  ats: workable
+  ats_slug: genetec-inc
+  sources:
+  - career-ops
+  - commoncrawl:CC-MAIN-2026-51
+  - discovered
+  first_seen_at: '2026-12-23T09:09:14.018419Z'
 - id: genevatrading.com
   name: Geneva Trading
   website: https://genevatrading.com/
@@ -33058,6 +34962,25 @@
   - commoncrawl:CC-MAIN-2026-51
   - discovered
   first_seen_at: '2026-12-22T05:19:26.441410Z'
+- id: genusagencyai.workable
+  name: Global Pacific Support
+  ats: workable
+  ats_slug: genusagencyai
+  sources:
+  - commoncrawl:CC-MAIN-2026-51
+  - discovered
+  - no-website
+  first_seen_at: '2026-12-23T09:09:14.018419Z'
+- id: genzryan.com
+  name: Genz-Ryan
+  website: https://genzryan.com/
+  ats: workable
+  ats_slug: genz-ryan
+  sources:
+  - career-ops
+  - commoncrawl:CC-MAIN-2026-51
+  - discovered
+  first_seen_at: '2026-12-23T09:09:14.018419Z'
 - id: geobrowser.io
   name: Geo Browser
   website: https://geobrowser.io/
@@ -33087,6 +35010,15 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-21T15:28:31.019412Z'
+- id: geoprobe.com
+  name: Geoprobe Systems®
+  website: https://geoprobe.com/
+  ats: workable
+  ats_slug: geoprobe
+  sources:
+  - career-ops
+  - discovered
+  first_seen_at: '2026-12-23T09:09:14.018419Z'
 - id: geordie.ai
   name: Geordie AI
   website: https://geordie.ai/
@@ -33156,6 +35088,16 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-21T15:26:56.456064Z'
+- id: getaddify.com
+  name: Addify
+  website: https://getaddify.com/
+  ats: workable
+  ats_slug: getaddify
+  ats_linked: true
+  sources:
+  - career-ops
+  - discovered
+  first_seen_at: '2026-12-23T09:09:14.018419Z'
 - id: getaida.com
   name: Aida
   website: https://getaida.com/
@@ -33413,6 +35355,17 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-21T15:28:31.019412Z'
+- id: getgolfing.org
+  name: Get Golfing CIO
+  website: https://getgolfing.org/
+  ats: workable
+  ats_slug: get-golfing
+  ats_linked: true
+  sources:
+  - career-ops
+  - commoncrawl:CC-MAIN-2026-51
+  - discovered
+  first_seen_at: '2026-12-23T09:09:14.018419Z'
 - id: getground.co.uk
   name: GetGround
   website: https://getground.co.uk/
@@ -33485,6 +35438,16 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-21T15:28:31.019412Z'
+- id: getnovaapp.com
+  name: Nova Benefits
+  website: https://getnovaapp.com/
+  ats: zoho_recruit
+  ats_slug: novabenefits.zohorecruit.in
+  ats_linked: true
+  sources:
+  - india:startups
+  - discovered
+  first_seen_at: '2026-12-23T09:09:14.018419Z'
 - id: getocra.com
   name: Ocra
   website: https://getocra.com/
@@ -33495,6 +35458,17 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-21T15:28:31.019412Z'
+- id: getolo.com
+  name: getolo GmbH
+  website: https://getolo.com/
+  ats: workable
+  ats_slug: getolo
+  ats_linked: true
+  sources:
+  - career-ops
+  - commoncrawl:CC-MAIN-2026-51
+  - discovered
+  first_seen_at: '2026-12-23T09:09:14.018419Z'
 - id: getonecrew.com
   name: OneCrew
   website: https://getonecrew.com/
@@ -33537,6 +35511,17 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-21T15:28:31.019412Z'
+- id: getresponse.com
+  name: GetResponse
+  website: https://getresponse.com/
+  ats: workable
+  ats_slug: getresponse
+  ats_linked: true
+  sources:
+  - career-ops
+  - commoncrawl:CC-MAIN-2026-51
+  - discovered
+  first_seen_at: '2026-12-23T09:09:14.018419Z'
 - id: getresq.com
   name: ResQ
   website: https://getresq.com/
@@ -33884,6 +35869,17 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-21T15:28:31.019412Z'
+- id: gist-research.com
+  name: GIST Research
+  website: https://gist-research.com/
+  ats: workable
+  ats_slug: gist-research
+  ats_linked: true
+  sources:
+  - career-ops
+  - commoncrawl:CC-MAIN-2026-51
+  - discovered
+  first_seen_at: '2026-12-23T09:09:14.018419Z'
 - id: gitlab.greenhouse
   name: GitLab
   ats: greenhouse
@@ -34082,6 +36078,16 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-21T15:28:31.019412Z'
+- id: globalsecure3.com
+  name: Global Secure 3
+  website: https://globalsecure3.com/
+  ats: workable
+  ats_slug: global-secure-3
+  ats_linked: true
+  sources:
+  - career-ops
+  - discovered
+  first_seen_at: '2026-12-23T09:09:14.018419Z'
 - id: globalsupportcompany.com
   name: Global Support Company
   website: https://globalsupportcompany.com/
@@ -34282,6 +36288,16 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-21T15:28:31.019412Z'
+- id: gocadre.ai
+  name: Go Cadre
+  website: https://gocadre.ai/
+  ats: gem
+  ats_slug: go-cadre
+  ats_linked: true
+  sources:
+  - commoncrawl:CC-MAIN-2026-51
+  - discovered
+  first_seen_at: '2026-12-23T09:09:14.018419Z'
 - id: gocardless.com
   name: GoCardless
   website: https://gocardless.com/
@@ -34373,6 +36389,16 @@
   location: Munich, BY, Germany
   sources:
   - yc:Summer 2025
+- id: gofmx.com
+  name: Facilities Management Express
+  website: https://gofmx.com/
+  ats: workable
+  ats_slug: fmx
+  sources:
+  - career-ops
+  - commoncrawl:CC-MAIN-2026-51
+  - discovered
+  first_seen_at: '2026-12-23T09:09:14.018419Z'
 - id: gofundme.com
   name: GoFundMe
   website: https://gofundme.com/
@@ -34604,6 +36630,16 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-22T05:19:26.441410Z'
+- id: goodbill.com
+  name: Goodbill
+  website: https://goodbill.com/
+  ats: gem
+  ats_slug: goodbill
+  ats_linked: true
+  sources:
+  - commoncrawl:CC-MAIN-2026-51
+  - discovered
+  first_seen_at: '2026-12-23T09:09:14.018419Z'
 - id: gooddata.ai
   name: GoodData
   website: https://gooddata.ai/
@@ -35250,6 +37286,17 @@
   - commoncrawl:CC-MAIN-2026-51
   - discovered
   first_seen_at: '2026-12-22T05:19:26.441410Z'
+- id: greenaero.in
+  name: Green Aero Propulsion
+  website: https://greenaero.in/
+  careers_url: https://greenaero.in/careers
+  ats: careers_page
+  ats_slug: greenaero.in/careers
+  ats_linked: true
+  sources:
+  - india:startups
+  - discovered
+  first_seen_at: '2026-12-23T09:09:14.018419Z'
 - id: greenboard.com
   name: Greenboard
   website: https://www.greenboard.com/
@@ -35446,6 +37493,16 @@
   - hn:october-2026
   - discovered
   first_seen_at: '2026-12-22T05:19:26.441410Z'
+- id: grexa.ai
+  name: Grexa
+  website: https://grexa.ai/
+  ats: keka
+  ats_slug: grexa
+  ats_linked: true
+  sources:
+  - india:startups
+  - discovered
+  first_seen_at: '2026-12-23T09:09:14.018419Z'
 - id: greyb.com
   name: Greyb
   website: https://greyb.com/
@@ -35608,6 +37665,16 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-21T15:28:31.019412Z'
+- id: groq.com
+  name: Groq
+  website: https://groq.com/
+  ats: gem
+  ats_slug: groq
+  ats_linked: true
+  sources:
+  - commoncrawl:CC-MAIN-2026-51
+  - discovered
+  first_seen_at: '2026-12-23T09:09:14.018419Z'
 - id: grotto.ai
   name: Grotto AI
   website: https://grotto.ai/
@@ -36146,6 +38213,15 @@
   location: San Francisco, CA, USA
   sources:
   - yc:Summer 2011
+- id: hacktron.gem
+  name: Hacktron
+  ats: gem
+  ats_slug: hacktron
+  sources:
+  - commoncrawl:CC-MAIN-2026-51
+  - discovered
+  - no-website
+  first_seen_at: '2026-12-23T09:09:14.018419Z'
 - id: hadrian.co
   name: Hadrian Automation
   website: https://hadrian.co/
@@ -36188,6 +38264,16 @@
   - commoncrawl:CC-MAIN-2026-51
   - discovered
   first_seen_at: '2026-12-22T05:19:26.441410Z'
+- id: hallow.com
+  name: Hallow
+  website: https://hallow.com/
+  ats: gem
+  ats_slug: hallow
+  ats_linked: true
+  sources:
+  - commoncrawl:CC-MAIN-2026-51
+  - discovered
+  first_seen_at: '2026-12-23T09:09:14.018419Z'
 - id: halltabakwaren.de
   name: Hall Tabakwaren e.K
   website: https://halltabakwaren.de/
@@ -36559,6 +38645,16 @@
   - commoncrawl:CC-MAIN-2026-51
   - discovered
   first_seen_at: '2026-12-22T05:19:26.441410Z'
+- id: hash.ai
+  name: Hash
+  website: https://hash.ai/
+  ats: gem
+  ats_slug: hash
+  ats_linked: true
+  sources:
+  - commoncrawl:CC-MAIN-2026-51
+  - discovered
+  first_seen_at: '2026-12-23T09:09:14.018419Z'
 - id: hashgraph.com
   name: Hashgraph
   website: https://hashgraph.com/
@@ -36694,6 +38790,16 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-22T05:19:26.441410Z'
+- id: hayla.ai
+  name: Hayla
+  website: https://hayla.ai/
+  ats: gem
+  ats_slug: hayla
+  ats_linked: true
+  sources:
+  - commoncrawl:CC-MAIN-2026-51
+  - discovered
+  first_seen_at: '2026-12-23T09:09:14.018419Z'
 - id: haystack.tv
   name: Haystack News
   website: https://haystack.tv/
@@ -37116,6 +39222,16 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-21T15:28:31.019412Z'
+- id: helix.com
+  name: Helix
+  website: https://helix.com/
+  ats: gem
+  ats_slug: helix
+  ats_linked: true
+  sources:
+  - commoncrawl:CC-MAIN-2026-51
+  - discovered
+  first_seen_at: '2026-12-23T09:09:14.018419Z'
 - id: hellbender.com
   name: Hellbender
   website: https://hellbender.com/
@@ -37278,6 +39394,16 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-21T15:28:31.019412Z'
+- id: helmhealth.com
+  name: Helm Health
+  website: https://helmhealth.com/
+  ats: gem
+  ats_slug: helm-health
+  ats_linked: true
+  sources:
+  - commoncrawl:CC-MAIN-2026-51
+  - discovered
+  first_seen_at: '2026-12-23T09:09:14.018419Z'
 - id: helogen.com
   name: Helogen
   website: https://helogen.com/
@@ -37562,6 +39688,17 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-21T15:28:31.019412Z'
+- id: hify.club
+  name: hify
+  website: https://hify.club/
+  careers_url: https://hify.club/careers
+  ats: careers_page
+  ats_slug: hify.club/careers
+  ats_linked: true
+  sources:
+  - india:startups
+  - discovered
+  first_seen_at: '2026-12-23T09:09:14.018419Z'
 - id: higgsfield.ai
   name: Higgsfield
   website: https://higgsfield.ai/
@@ -37816,6 +39953,15 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-22T05:19:26.441410Z'
+- id: hirenimble.com
+  name: Nimble
+  website: https://hirenimble.com/
+  ats: gem
+  ats_slug: nimble
+  sources:
+  - commoncrawl:CC-MAIN-2026-51
+  - discovered
+  first_seen_at: '2026-12-23T09:09:14.018419Z'
 - id: hiring.cafe
   name: HiringCafe
   website: https://hiring.cafe/
@@ -39451,6 +41597,16 @@
   - commoncrawl:CC-MAIN-2026-51
   - discovered
   first_seen_at: '2026-12-22T05:19:26.441410Z'
+- id: imagentechnologies.com
+  name: Imagen Technologies
+  website: https://imagentechnologies.com/
+  ats: gem
+  ats_slug: imagen-technologies
+  ats_linked: true
+  sources:
+  - commoncrawl:CC-MAIN-2026-51
+  - discovered
+  first_seen_at: '2026-12-23T09:09:14.018419Z'
 - id: imagexmedia.com
   name: ImageX
   website: https://imagexmedia.com/
@@ -39871,6 +42027,16 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-22T18:51:38.936090Z'
+- id: indexexchange.com
+  name: Index Exchange
+  website: https://indexexchange.com/
+  ats: gem
+  ats_slug: index-exchange
+  ats_linked: true
+  sources:
+  - commoncrawl:CC-MAIN-2026-51
+  - discovered
+  first_seen_at: '2026-12-23T09:09:14.018419Z'
 - id: indexindustries.com
   name: Index Industries
   website: https://indexindustries.com/
@@ -40189,6 +42355,16 @@
   - startups
   - discovered
   first_seen_at: '2026-12-23T04:24:46.735543Z'
+- id: informedk12.com
+  name: Informed K12
+  website: https://informedk12.com/
+  ats: gem
+  ats_slug: informed-k12
+  ats_linked: true
+  sources:
+  - commoncrawl:CC-MAIN-2026-51
+  - discovered
+  first_seen_at: '2026-12-23T09:09:14.018419Z'
 - id: infosum.com
   name: InfoSum
   website: https://infosum.com/
@@ -43780,6 +45956,16 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-22T05:19:26.441410Z'
+- id: knightelectricinc.com
+  name: Knight Electric Inc
+  website: https://knightelectricinc.com/
+  ats: gem
+  ats_slug: knight-electric-inc-
+  ats_linked: true
+  sources:
+  - commoncrawl:CC-MAIN-2026-51
+  - discovered
+  first_seen_at: '2026-12-23T09:09:14.018419Z'
 - id: knightscompanies.com
   name: Knight’s Companies Inc.
   website: https://knightscompanies.com/
@@ -44917,6 +47103,15 @@
   - commoncrawl:CC-MAIN-2026-51
   - discovered
   first_seen_at: '2026-12-22T05:19:26.441410Z'
+- id: launchfirestorm.com
+  name: Firestorm
+  website: https://launchfirestorm.com/
+  ats: gem
+  ats_slug: firestorm
+  sources:
+  - commoncrawl:CC-MAIN-2026-51
+  - discovered
+  first_seen_at: '2026-12-23T09:09:14.018419Z'
 - id: launchwellgroup.com
   name: LaunchWell Group
   website: https://launchwellgroup.com/
@@ -45115,6 +47310,16 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-21T15:28:31.019412Z'
+- id: leaptools.com
+  name: Leap Tools
+  website: https://leaptools.com/
+  ats: gem
+  ats_slug: leap-tools
+  ats_linked: true
+  sources:
+  - commoncrawl:CC-MAIN-2026-51
+  - discovered
+  first_seen_at: '2026-12-23T09:09:14.018419Z'
 - id: leapwork.com
   name: Leapwork
   website: https://leapwork.com/
@@ -46396,6 +48601,16 @@
   location: San Francisco, CA, USA
   sources:
   - yc:Summer 2026
+- id: littlebird.ai
+  name: Littlebird
+  website: https://littlebird.ai/
+  ats: gem
+  ats_slug: littlebird
+  ats_linked: true
+  sources:
+  - commoncrawl:CC-MAIN-2026-51
+  - discovered
+  first_seen_at: '2026-12-23T09:09:14.018419Z'
 - id: littlepay.com
   name: Littlepay
   website: https://littlepay.com/
@@ -46547,6 +48762,16 @@
   - commoncrawl:CC-MAIN-2026-51
   - discovered
   first_seen_at: '2026-12-22T05:19:26.441410Z'
+- id: lmnl.app
+  name: Liminal
+  website: https://lmnl.app/
+  ats: keka
+  ats_slug: liminal
+  ats_linked: true
+  sources:
+  - india:startups
+  - discovered
+  first_seen_at: '2026-12-23T09:09:14.018419Z'
 - id: lmstudio.ai
   name: Element Labs
   website: https://lmstudio.ai/
@@ -47334,6 +49559,16 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-21T15:28:31.019412Z'
+- id: lunosai.com
+  name: Lunos Ai
+  website: https://lunosai.com/
+  ats: gem
+  ats_slug: lunos-ai
+  ats_linked: true
+  sources:
+  - commoncrawl:CC-MAIN-2026-51
+  - discovered
+  first_seen_at: '2026-12-23T09:09:14.018419Z'
 - id: lupapets.com
   name: Lupa Pets
   website: https://lupapets.com/
@@ -47521,6 +49756,16 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-21T15:28:31.019412Z'
+- id: lyzr.ai
+  name: Lyzr
+  website: https://lyzr.ai/
+  ats: ashby
+  ats_slug: lyzr
+  ats_linked: true
+  sources:
+  - india:startups
+  - discovered
+  first_seen_at: '2026-12-23T09:09:14.018419Z'
 - id: m-kopa.com
   name: M-KOPA
   website: https://m-kopa.com/
@@ -48771,6 +51016,16 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-21T15:28:31.019412Z'
+- id: matters.ai
+  name: Matters AI
+  website: https://matters.ai/
+  ats: keka
+  ats_slug: matters
+  ats_linked: true
+  sources:
+  - india:startups
+  - discovered
+  first_seen_at: '2026-12-23T09:09:14.018419Z'
 - id: matterworks.ai
   name: Matterworks
   website: https://matterworks.ai/
@@ -50484,6 +52739,16 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-21T15:28:31.019412Z'
+- id: mindbloom.com
+  name: Mindbloom
+  website: https://mindbloom.com/
+  ats: gem
+  ats_slug: mindbloom
+  ats_linked: true
+  sources:
+  - commoncrawl:CC-MAIN-2026-51
+  - discovered
+  first_seen_at: '2026-12-23T09:09:14.018419Z'
 - id: mindpeak.ai
   name: Mindpeak
   website: https://mindpeak.ai/
@@ -50838,6 +53103,16 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-21T15:28:31.019412Z'
+- id: mixbook.com
+  name: Mixbook
+  website: https://mixbook.com/
+  ats: gem
+  ats_slug: mixbook
+  ats_linked: true
+  sources:
+  - commoncrawl:CC-MAIN-2026-51
+  - discovered
+  first_seen_at: '2026-12-23T09:09:14.018419Z'
 - id: mixmode.ai
   name: MixMode
   website: https://mixmode.ai/
@@ -52512,6 +54787,16 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-21T15:28:31.019412Z'
+- id: narmi.com
+  name: Narmi
+  website: https://narmi.com/
+  ats: gem
+  ats_slug: narmi
+  ats_linked: true
+  sources:
+  - commoncrawl:CC-MAIN-2026-51
+  - discovered
+  first_seen_at: '2026-12-23T09:09:14.018419Z'
 - id: narvar.com
   name: Narvar
   website: https://narvar.com/
@@ -52627,6 +54912,16 @@
   - commoncrawl:CC-MAIN-2026-51
   - discovered
   first_seen_at: '2026-12-21T15:28:31.019412Z'
+- id: nclusion.com
+  name: Nclusion
+  website: https://nclusion.com/
+  ats: gem
+  ats_slug: nclusion
+  ats_linked: true
+  sources:
+  - commoncrawl:CC-MAIN-2026-51
+  - discovered
+  first_seen_at: '2026-12-23T09:09:14.018419Z'
 - id: ncontracts.com
   name: Ncontracts
   website: https://ncontracts.com/
@@ -52938,6 +55233,16 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-22T05:19:26.441410Z'
+- id: nerdery.com
+  name: Nerdery
+  website: https://nerdery.com/
+  ats: gem
+  ats_slug: nerdery
+  ats_linked: true
+  sources:
+  - commoncrawl:CC-MAIN-2026-51
+  - discovered
+  first_seen_at: '2026-12-23T09:09:14.018419Z'
 - id: nerdwallet.com
   name: NerdWallet
   website: https://nerdwallet.com/
@@ -54232,6 +56537,16 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-22T05:19:26.441410Z'
+- id: nominal.io
+  name: Nominal
+  website: https://nominal.io/
+  ats: gem
+  ats_slug: nominal
+  ats_linked: true
+  sources:
+  - commoncrawl:CC-MAIN-2026-51
+  - discovered
+  first_seen_at: '2026-12-23T09:09:14.018419Z'
 - id: nomos.energy
   name: Nomos
   website: https://nomos.energy/
@@ -54771,6 +57086,16 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-21T15:28:31.019412Z'
+- id: ntop.com
+  name: Ntop
+  website: https://ntop.com/
+  ats: gem
+  ats_slug: ntop
+  ats_linked: true
+  sources:
+  - commoncrawl:CC-MAIN-2026-51
+  - discovered
+  first_seen_at: '2026-12-23T09:09:14.018419Z'
 - id: nttdata-aivista.com
   name: NTT DATA AIVista
   website: https://nttdata-aivista.com/
@@ -55282,6 +57607,15 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-21T15:28:31.019412Z'
+- id: ocient-inc.gem
+  name: Ocient Inc
+  ats: gem
+  ats_slug: ocient-inc-
+  sources:
+  - commoncrawl:CC-MAIN-2026-51
+  - discovered
+  - no-website
+  first_seen_at: '2026-12-23T09:09:14.018419Z'
 - id: ockto.com
   name: Ockto
   website: https://ockto.com/
@@ -55682,6 +58016,15 @@
   - commoncrawl:CC-MAIN-2026-51
   - discovered
   first_seen_at: '2026-12-22T05:19:26.441410Z'
+- id: oliv-ai.gem
+  name: Oliv Ai
+  ats: gem
+  ats_slug: oliv-ai
+  sources:
+  - commoncrawl:CC-MAIN-2026-51
+  - discovered
+  - no-website
+  first_seen_at: '2026-12-23T09:09:14.018419Z'
 - id: oliverseapac.greenhouse
   name: OLIVER
   ats: greenhouse
@@ -56184,6 +58527,15 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-21T15:28:31.019412Z'
+- id: onetrust-llc-sandbox.gem
+  name: Onetrust Llc Sandbox
+  ats: gem
+  ats_slug: onetrust-llc-sandbox
+  sources:
+  - commoncrawl:CC-MAIN-2026-51
+  - discovered
+  - no-website
+  first_seen_at: '2026-12-23T09:09:14.018419Z'
 - id: onetrust.greenhouse
   name: OneTrust
   ats: greenhouse
@@ -56233,6 +58585,16 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-22T05:19:26.441410Z'
+- id: onfrontiers.com
+  name: Onfrontiers
+  website: https://onfrontiers.com/
+  ats: gem
+  ats_slug: onfrontiers
+  ats_linked: true
+  sources:
+  - commoncrawl:CC-MAIN-2026-51
+  - discovered
+  first_seen_at: '2026-12-23T09:09:14.018419Z'
 - id: onhires.com
   name: Onhires
   website: https://onhires.com/
@@ -56969,6 +59331,16 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-21T15:28:31.019412Z'
+- id: orbitshift.ai
+  name: OrbitShift
+  website: https://orbitshift.ai/
+  ats: zoho_recruit
+  ats_slug: orbitshift.zohorecruit.in
+  ats_linked: true
+  sources:
+  - india:startups
+  - discovered
+  first_seen_at: '2026-12-23T09:09:14.018419Z'
 - id: orca.security
   name: Orca Security
   website: https://orca.security/
@@ -57050,6 +59422,16 @@
   - commoncrawl:CC-MAIN-2026-51
   - discovered
   first_seen_at: '2026-12-22T05:19:26.441410Z'
+- id: origin.tech
+  name: Origin
+  website: https://origin.tech/
+  ats: workable
+  ats_slug: origin-10x
+  ats_linked: true
+  sources:
+  - india:startups
+  - discovered
+  first_seen_at: '2026-12-23T09:09:14.018419Z'
 - id: originaltriaddoor.com
   name: Original Triad Door Co.
   website: https://originaltriaddoor.com/
@@ -59027,6 +61409,17 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-21T15:28:31.019412Z'
+- id: pazcare.com
+  name: Paz Care
+  website: https://pazcare.com/
+  careers_url: https://pazcare.com/careers-sme-startup-sales-associate
+  ats: careers_page
+  ats_slug: pazcare.com/careers-sme-startup-sales-associate
+  ats_linked: true
+  sources:
+  - india:startups
+  - discovered
+  first_seen_at: '2026-12-23T09:09:14.018419Z'
 - id: pbigordon.com
   name: PBI-Gordon
   website: https://pbigordon.com/
@@ -59393,6 +61786,16 @@
   - commoncrawl:CC-MAIN-2026-51
   - discovered
   first_seen_at: '2026-12-22T18:51:38.936090Z'
+- id: perceptyx.com
+  name: Perceptyx
+  website: https://perceptyx.com/
+  ats: gem
+  ats_slug: perceptyx
+  ats_linked: true
+  sources:
+  - commoncrawl:CC-MAIN-2026-51
+  - discovered
+  first_seen_at: '2026-12-23T09:09:14.018419Z'
 - id: perchwell.com
   name: Perchwell
   website: https://perchwell.com/
@@ -59930,6 +62333,17 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-21T15:28:31.019412Z'
+- id: pibit.ai
+  name: Pibit.AI
+  website: https://pibit.ai/
+  careers_url: https://pibit.ai/career
+  ats: careers_list
+  ats_slug: pibit.ai/career
+  ats_linked: true
+  sources:
+  - india:startups
+  - discovered
+  first_seen_at: '2026-12-23T09:09:14.018419Z'
 - id: picarro.com
   name: Picarro, Inc
   website: https://picarro.com/
@@ -60212,6 +62626,16 @@
   - discovered
   - no-website
   first_seen_at: '2026-12-22T18:51:38.936090Z'
+- id: piqenergy.com
+  name: Piqenergy
+  website: https://piqenergy.com/
+  ats: gem
+  ats_slug: piqenergy
+  ats_linked: true
+  sources:
+  - commoncrawl:CC-MAIN-2026-51
+  - discovered
+  first_seen_at: '2026-12-23T09:09:14.018419Z'
 - id: piramidal.ai
   name: Piramidal
   website: https://piramidal.ai/
@@ -60598,6 +63022,16 @@
   - commoncrawl:CC-MAIN-2026-51
   - discovered
   first_seen_at: '2026-12-22T05:19:26.441410Z'
+- id: platinumrx.in
+  name: Platinumrx
+  website: https://platinumrx.in/
+  ats: keka
+  ats_slug: platinumrx
+  ats_linked: true
+  sources:
+  - india:startups
+  - discovered
+  first_seen_at: '2026-12-23T09:09:14.018419Z'
 - id: plative.greenhouse
   name: Plative
   ats: greenhouse
@@ -61595,6 +64029,15 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-21T15:28:31.019412Z'
+- id: practice-by-numbers.gem
+  name: Practice By Numbers
+  ats: gem
+  ats_slug: practice-by-numbers
+  sources:
+  - commoncrawl:CC-MAIN-2026-51
+  - discovered
+  - no-website
+  first_seen_at: '2026-12-23T09:09:14.018419Z'
 - id: practicebetter.com
   name: Practice Better
   website: https://practicebetter.com/
@@ -61645,6 +64088,17 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-21T15:28:31.019412Z'
+- id: praja.buzz
+  name: Praja
+  website: https://praja.buzz/
+  careers_url: https://praja.buzz/jobs
+  ats: careers_page
+  ats_slug: praja.buzz/jobs
+  ats_linked: true
+  sources:
+  - india:startups
+  - discovered
+  first_seen_at: '2026-12-23T09:09:14.018419Z'
 - id: pramaanalabs.ai
   name: Pramaana Labs
   website: https://pramaanalabs.ai/
@@ -62464,6 +64918,16 @@
   - yc-hiring
   - discovered
   first_seen_at: '2026-12-22T23:54:43.011453Z'
+- id: promptql.io
+  name: Promptql
+  website: https://promptql.io/
+  ats: gem
+  ats_slug: promptql
+  ats_linked: true
+  sources:
+  - commoncrawl:CC-MAIN-2026-51
+  - discovered
+  first_seen_at: '2026-12-23T09:09:14.018419Z'
 - id: prontous.com
   name: Pronto Fulfillment LLC
   website: https://prontous.com/
@@ -63100,6 +65564,16 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-22T05:19:26.441410Z'
+- id: purespectrum.com
+  name: Purespectrum
+  website: https://purespectrum.com/
+  ats: gem
+  ats_slug: purespectrum
+  ats_linked: true
+  sources:
+  - commoncrawl:CC-MAIN-2026-51
+  - discovered
+  first_seen_at: '2026-12-23T09:09:14.018419Z'
 - id: puretechhealth.com
   name: PureTech Health
   website: https://puretechhealth.com/
@@ -64267,6 +66741,17 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-22T05:19:26.441410Z'
+- id: rapidclaims.ai
+  name: RapidClaims
+  website: https://rapidclaims.ai/
+  careers_url: https://rapidclaims.ai/careers
+  ats: careers_page
+  ats_slug: rapidclaims.ai/careers
+  ats_linked: true
+  sources:
+  - india:startups
+  - discovered
+  first_seen_at: '2026-12-23T09:09:14.018419Z'
 - id: rapidsos.com
   name: RapidSOS
   website: https://rapidsos.com/
@@ -64419,6 +66904,15 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-22T05:19:26.441410Z'
+- id: rctsglobal-com.gem
+  name: Rctsglobal Com
+  ats: gem
+  ats_slug: rctsglobal-com
+  sources:
+  - commoncrawl:CC-MAIN-2026-51
+  - discovered
+  - no-website
+  first_seen_at: '2026-12-23T09:09:14.018419Z'
 - id: rcxsports.com
   name: RCX Sports
   website: https://rcxsports.com/
@@ -64595,6 +67089,16 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-21T15:28:31.019412Z'
+- id: realmlabs.ai
+  name: Realm Labs
+  website: https://realmlabs.ai/
+  ats: gem
+  ats_slug: realm-labs
+  ats_linked: true
+  sources:
+  - commoncrawl:CC-MAIN-2026-51
+  - discovered
+  first_seen_at: '2026-12-23T09:09:14.018419Z'
 - id: realself.com
   name: RealSelf
   website: https://realself.com/
@@ -65854,6 +68358,26 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-21T15:28:31.019412Z'
+- id: responsiv.ai
+  name: Responsiv
+  website: https://responsiv.ai/
+  ats: gem
+  ats_slug: responsiv
+  ats_linked: true
+  sources:
+  - commoncrawl:CC-MAIN-2026-51
+  - discovered
+  first_seen_at: '2026-12-23T09:09:14.018419Z'
+- id: resprop.com
+  name: Resprop
+  website: https://resprop.com/
+  ats: gem
+  ats_slug: resprop
+  ats_linked: true
+  sources:
+  - commoncrawl:CC-MAIN-2026-51
+  - discovered
+  first_seen_at: '2026-12-23T09:09:14.018419Z'
 - id: restate.dev
   name: Restate
   website: https://restate.dev/
@@ -66059,6 +68583,16 @@
   location: San Francisco, CA, USA; Remote
   sources:
   - yc:Summer 2018
+- id: revenuehero.io
+  name: Revenue Hero
+  website: https://revenuehero.io/
+  ats: zoho_recruit
+  ats_slug: revenuehero.zohorecruit.in
+  ats_linked: true
+  sources:
+  - india:startups
+  - discovered
+  first_seen_at: '2026-12-23T09:09:14.018419Z'
 - id: revenuevessel.com
   name: Revenue Vessel
   website: https://revenuevessel.com/
@@ -66135,6 +68669,15 @@
   - yc-hiring
   - discovered
   first_seen_at: '2026-12-23T04:22:27.868148Z'
+- id: revolutionparts.com
+  name: Revolutionparts
+  website: https://revolutionparts.com/
+  ats: gem
+  ats_slug: revolutionparts
+  sources:
+  - commoncrawl:CC-MAIN-2026-51
+  - discovered
+  first_seen_at: '2026-12-23T09:09:14.018419Z'
 - id: revvhq.com
   name: Revv
   website: https://revvhq.com/
@@ -66165,6 +68708,16 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-21T15:28:31.019412Z'
+- id: rex.com
+  name: Rex
+  website: https://rex.com/
+  ats: gem
+  ats_slug: rex
+  ats_linked: true
+  sources:
+  - commoncrawl:CC-MAIN-2026-51
+  - discovered
+  first_seen_at: '2026-12-23T09:09:14.018419Z'
 - id: rexfordindustrial.com
   name: Rexford Industrial
   website: https://rexfordindustrial.com/
@@ -66215,6 +68768,16 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-22T05:19:26.441410Z'
+- id: rforrabbit.com
+  name: R For Rabbit
+  website: https://rforrabbit.com/
+  ats: keka
+  ats_slug: rforrabbit
+  ats_linked: true
+  sources:
+  - india:startups
+  - discovered
+  first_seen_at: '2026-12-23T09:09:14.018419Z'
 - id: rfsmart.com
   name: RF-SMART
   website: https://rfsmart.com/
@@ -66532,6 +69095,16 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-21T15:28:31.019412Z'
+- id: rinsed.com
+  name: Rinsed
+  website: https://rinsed.com/
+  ats: gem
+  ats_slug: rinsed
+  ats_linked: true
+  sources:
+  - commoncrawl:CC-MAIN-2026-51
+  - discovered
+  first_seen_at: '2026-12-23T09:09:14.018419Z'
 - id: riocan.com
   name: RioCan
   website: https://riocan.com/
@@ -66582,6 +69155,17 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-21T15:28:31.019412Z'
+- id: ripplr.in
+  name: Ripplr
+  website: https://ripplr.in/
+  careers_url: https://ripplr.in/careers
+  ats: careers_list
+  ats_slug: ripplr.in/careers
+  ats_linked: true
+  sources:
+  - india:startups
+  - discovered
+  first_seen_at: '2026-12-23T09:09:14.018419Z'
 - id: risalabs.ai
   name: Risa Labs
   website: https://risalabs.ai/
@@ -66896,6 +69480,16 @@
   - commoncrawl:CC-MAIN-2026-51
   - discovered
   first_seen_at: '2026-12-22T18:51:38.936090Z'
+- id: roamless.com
+  name: Roamless
+  website: https://roamless.com/
+  ats: gem
+  ats_slug: roamless
+  ats_linked: true
+  sources:
+  - commoncrawl:CC-MAIN-2026-51
+  - discovered
+  first_seen_at: '2026-12-23T09:09:14.018419Z'
 - id: roarkcapital.com
   name: Roark Capital
   website: https://roarkcapital.com/
@@ -67317,6 +69911,16 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-22T05:19:26.441410Z'
+- id: rozana.in
+  name: Rozana
+  website: https://rozana.in/
+  ats: keka
+  ats_slug: rozana
+  ats_linked: true
+  sources:
+  - india:startups
+  - discovered
+  first_seen_at: '2026-12-23T09:09:14.018419Z'
 - id: rpa.com
   name: RPA
   website: https://rpa.com/
@@ -68187,6 +70791,16 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-22T05:19:26.441410Z'
+- id: samba.com
+  name: Samba
+  website: https://samba.com/
+  ats: gem
+  ats_slug: samba
+  ats_linked: true
+  sources:
+  - commoncrawl:CC-MAIN-2026-51
+  - discovered
+  first_seen_at: '2026-12-23T09:09:14.018419Z'
 - id: sambanova.ai
   name: SambaNova
   website: https://sambanova.ai/
@@ -68206,6 +70820,15 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-21T15:28:31.019412Z'
+- id: samora-ai.gem
+  name: Samora Ai
+  ats: gem
+  ats_slug: samora-ai
+  sources:
+  - commoncrawl:CC-MAIN-2026-51
+  - discovered
+  - no-website
+  first_seen_at: '2026-12-23T09:09:14.018419Z'
 - id: sampura.org
   name: Sampura Research
   website: https://sampura.org/
@@ -69170,6 +71793,15 @@
   - commoncrawl:CC-MAIN-2026-51
   - discovered
   first_seen_at: '2026-12-22T18:51:38.936090Z'
+- id: scud-networks.gem
+  name: Scud Networks
+  ats: gem
+  ats_slug: scud-networks
+  sources:
+  - commoncrawl:CC-MAIN-2026-51
+  - discovered
+  - no-website
+  first_seen_at: '2026-12-23T09:09:14.018419Z'
 - id: sdatasystems.com
   name: Strategic Data Systems
   website: https://sdatasystems.com/
@@ -69587,6 +72219,15 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-21T15:28:31.019412Z'
+- id: sennder.com
+  name: Senndertechnologies Gmbh
+  website: https://sennder.com/
+  ats: gem
+  ats_slug: senndertechnologies-gmbh
+  sources:
+  - commoncrawl:CC-MAIN-2026-51
+  - discovered
+  first_seen_at: '2026-12-23T09:09:14.018419Z'
 - id: sensei.com
   name: Sensei
   website: https://sensei.com/
@@ -69638,6 +72279,16 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-21T15:28:31.019412Z'
+- id: sensorum.ai
+  name: Sensorum Health
+  website: https://sensorum.ai/
+  ats: gem
+  ats_slug: sensorum-health
+  ats_linked: true
+  sources:
+  - commoncrawl:CC-MAIN-2026-51
+  - discovered
+  first_seen_at: '2026-12-23T09:09:14.018419Z'
 - id: sent.dm
   name: Sent
   website: https://sent.dm/
@@ -70587,6 +73238,16 @@
   - commoncrawl:CC-MAIN-2026-51
   - discovered
   first_seen_at: '2026-12-22T18:51:38.936090Z'
+- id: shorr.com
+  name: Shorr Careers
+  website: https://shorr.com/
+  ats: gem
+  ats_slug: shorr-careers
+  ats_linked: true
+  sources:
+  - commoncrawl:CC-MAIN-2026-51
+  - discovered
+  first_seen_at: '2026-12-23T09:09:14.018419Z'
 - id: shortstorybox.com
   name: Short Story
   website: https://shortstorybox.com/
@@ -70912,6 +73573,16 @@
   location: San Francisco, CA, USA; Remote
   sources:
   - yc:Winter 2021
+- id: signzy.com
+  name: Signzy
+  website: https://signzy.com/
+  ats: keka
+  ats_slug: signzy
+  ats_linked: true
+  sources:
+  - india:startups
+  - discovered
+  first_seen_at: '2026-12-23T09:09:14.018419Z'
 - id: sigp.io
   name: Sigma Prime
   website: https://sigp.io/
@@ -70933,6 +73604,18 @@
   - commoncrawl:CC-MAIN-2026-51
   - discovered
   first_seen_at: '2026-12-22T05:19:26.441410Z'
+- id: silkline.ai
+  name: Silkline
+  website: https://silkline.ai/
+  ats: gem
+  ats_slug: silkline
+  ats_linked: true
+  sources:
+  - commoncrawl:CC-MAIN-2026-51
+  - hn:december-2026
+  - hn:november-2026
+  - discovered
+  first_seen_at: '2026-12-23T09:09:14.018419Z'
 - id: silmaril.security
   name: Silmaril
   website: https://silmaril.security/
@@ -71114,6 +73797,16 @@
   - discovered
   - no-website
   first_seen_at: '2026-12-22T18:51:38.936090Z'
+- id: simplismart.ai
+  name: Simplismart
+  website: https://simplismart.ai/
+  ats: keka
+  ats_slug: simplismarttech
+  ats_linked: true
+  sources:
+  - india:startups
+  - discovered
+  first_seen_at: '2026-12-23T09:09:14.018419Z'
 - id: simplistic.com
   name: Simplistic, LLC
   website: https://simplistic.com/
@@ -72199,6 +74892,17 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-22T05:19:26.441410Z'
+- id: snout.com
+  name: Snout  https://snout.com/
+  website: https://snout.com/
+  ats: gem
+  ats_slug: snout
+  ats_linked: true
+  sources:
+  - commoncrawl:CC-MAIN-2026-51
+  - hn:october-2026
+  - discovered
+  first_seen_at: '2026-12-23T09:09:14.018419Z'
 - id: snowball.agency
   name: Snowball
   website: https://snowball.agency/
@@ -72911,6 +75615,15 @@
   - yc-hiring
   - discovered
   first_seen_at: '2026-12-22T23:54:43.011453Z'
+- id: soundhound.com
+  name: Soundhound
+  website: https://soundhound.com/
+  ats: gem
+  ats_slug: soundhound
+  sources:
+  - commoncrawl:CC-MAIN-2026-51
+  - discovered
+  first_seen_at: '2026-12-23T09:09:14.018419Z'
 - id: source.ai
   name: Source
   website: https://source.ai/
@@ -73413,6 +76126,16 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-21T15:28:31.019412Z'
+- id: spheresemi.com
+  name: Sphere Semi
+  website: https://spheresemi.com/
+  ats: gem
+  ats_slug: sphere-semi
+  ats_linked: true
+  sources:
+  - commoncrawl:CC-MAIN-2026-51
+  - discovered
+  first_seen_at: '2026-12-23T09:09:14.018419Z'
 - id: sphinxdefense.com
   name: Sphinx Defense
   website: https://sphinxdefense.com/
@@ -73608,6 +76331,15 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-21T15:28:31.019412Z'
+- id: spotnana.com
+  name: Spotnana
+  website: https://spotnana.com/
+  ats: gem
+  ats_slug: spotnana
+  sources:
+  - commoncrawl:CC-MAIN-2026-51
+  - discovered
+  first_seen_at: '2026-12-23T09:09:14.018419Z'
 - id: spoton.com
   name: SpotOn
   website: https://spoton.com/
@@ -74012,6 +76744,16 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-21T15:28:31.019412Z'
+- id: stage.in
+  name: STAGE
+  website: https://stage.in/
+  ats: zoho_recruit
+  ats_slug: stage.zohorecruit.in
+  ats_linked: true
+  sources:
+  - india:startups
+  - discovered
+  first_seen_at: '2026-12-23T09:09:14.018419Z'
 - id: standardbots.com
   name: Standard Bots
   website: https://standardbots.com/
@@ -75393,6 +78135,16 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-22T05:19:26.441410Z'
+- id: supio.com
+  name: Supio
+  website: https://supio.com/
+  ats: gem
+  ats_slug: supio
+  ats_linked: true
+  sources:
+  - commoncrawl:CC-MAIN-2026-51
+  - discovered
+  first_seen_at: '2026-12-23T09:09:14.018419Z'
 - id: supplyhouse.com
   name: SupplyHouse
   website: https://supplyhouse.com/
@@ -76106,6 +78858,15 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-21T15:28:31.019412Z'
+- id: synthio-labs.gem
+  name: Synthio Labs
+  ats: gem
+  ats_slug: synthio-labs
+  sources:
+  - commoncrawl:CC-MAIN-2026-51
+  - discovered
+  - no-website
+  first_seen_at: '2026-12-23T09:09:14.018419Z'
 - id: syrve.com
   name: Syrve
   website: https://syrve.com/
@@ -76125,6 +78886,15 @@
   - discovered
   - no-website
   first_seen_at: '2026-12-22T18:51:38.936090Z'
+- id: system-two-security.gem
+  name: System Two Security
+  ats: gem
+  ats_slug: system-two-security
+  sources:
+  - commoncrawl:CC-MAIN-2026-51
+  - discovered
+  - no-website
+  first_seen_at: '2026-12-23T09:09:14.018419Z'
 - id: system1.com
   name: System1
   website: https://system1.com/
@@ -76971,6 +79741,16 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-22T18:51:38.936090Z'
+- id: teachmint.com
+  name: Teachmint
+  website: https://teachmint.com/
+  ats: keka
+  ats_slug: teachmint
+  ats_linked: true
+  sources:
+  - india:startups
+  - discovered
+  first_seen_at: '2026-12-23T09:09:14.018419Z'
 - id: teachstone.com
   name: Teachstone
   website: https://teachstone.com/
@@ -78621,6 +81401,16 @@
   - discovered
   - no-website
   first_seen_at: '2026-12-22T18:51:38.936090Z'
+- id: thinkcompany.com
+  name: Think Company
+  website: https://thinkcompany.com/
+  ats: gem
+  ats_slug: think-company
+  ats_linked: true
+  sources:
+  - commoncrawl:CC-MAIN-2026-51
+  - discovered
+  first_seen_at: '2026-12-23T09:09:14.018419Z'
 - id: thinkific.com
   name: Thinkific
   website: https://thinkific.com/
@@ -78872,6 +81662,16 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-21T15:28:31.019412Z'
+- id: thrivory.com
+  name: Thrivory
+  website: https://thrivory.com/
+  ats: gem
+  ats_slug: thrivory
+  ats_linked: true
+  sources:
+  - commoncrawl:CC-MAIN-2026-51
+  - discovered
+  first_seen_at: '2026-12-23T09:09:14.018419Z'
 - id: thuma.co
   name: Thuma
   website: https://thuma.co/
@@ -79089,6 +81889,15 @@
   - commoncrawl:CC-MAIN-2026-51
   - discovered
   first_seen_at: '2026-12-22T18:51:38.936090Z'
+- id: timetoperform.com
+  name: Timetoperform
+  website: https://timetoperform.com/
+  ats: gem
+  ats_slug: timetoperform
+  sources:
+  - commoncrawl:CC-MAIN-2026-51
+  - discovered
+  first_seen_at: '2026-12-23T09:09:14.018419Z'
 - id: timos.com
   name: Timo's Air Conditioning & Heating
   website: https://timos.com/
@@ -80003,6 +82812,16 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-21T15:28:31.019412Z'
+- id: transluce.com
+  name: Transluce
+  website: https://transluce.com/
+  ats: gem
+  ats_slug: transluce
+  ats_linked: true
+  sources:
+  - commoncrawl:CC-MAIN-2026-51
+  - discovered
+  first_seen_at: '2026-12-23T09:09:14.018419Z'
 - id: translucent.ai
   name: Translucent
   website: https://translucent.ai/
@@ -80074,6 +82893,16 @@
   - commoncrawl:CC-MAIN-2026-51
   - discovered
   first_seen_at: '2026-12-22T05:19:26.441410Z'
+- id: trashlab.com
+  name: Trashlab
+  website: https://trashlab.com/
+  ats: gem
+  ats_slug: trashlab
+  ats_linked: true
+  sources:
+  - commoncrawl:CC-MAIN-2026-51
+  - discovered
+  first_seen_at: '2026-12-23T09:09:14.018419Z'
 - id: traversal.com
   name: Traversal
   website: https://traversal.com/
@@ -80814,6 +83643,16 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-21T15:28:31.019412Z'
+- id: tryopine.com
+  name: Opine
+  website: https://tryopine.com/
+  ats: gem
+  ats_slug: opine
+  ats_linked: true
+  sources:
+  - commoncrawl:CC-MAIN-2026-51
+  - discovered
+  first_seen_at: '2026-12-23T09:09:14.018419Z'
 - id: trypencil.com
   name: Pencil
   website: https://trypencil.com/
@@ -82766,6 +85605,15 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-21T15:28:31.019412Z'
+- id: value-creed.gem
+  name: Value Creed
+  ats: gem
+  ats_slug: value-creed
+  sources:
+  - commoncrawl:CC-MAIN-2026-51
+  - discovered
+  - no-website
+  first_seen_at: '2026-12-23T09:09:14.018419Z'
 - id: vandenboomassociates.com
   name: van den Boom & Associates
   website: https://vandenboomassociates.com/
@@ -82879,6 +85727,16 @@
   location: San Francisco, CA, USA
   sources:
   - yc:Winter 2018
+- id: vantaca.com
+  name: Vantaca
+  website: https://vantaca.com/
+  ats: gem
+  ats_slug: vantaca
+  ats_linked: true
+  sources:
+  - commoncrawl:CC-MAIN-2026-51
+  - discovered
+  first_seen_at: '2026-12-23T09:09:14.018419Z'
 - id: vantage.sh
   name: Vantage
   website: https://vantage.sh/
@@ -82908,6 +85766,16 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-21T15:28:31.019412Z'
+- id: vantora.com
+  name: Vantora
+  website: https://vantora.com/
+  ats: gem
+  ats_slug: vantora
+  ats_linked: true
+  sources:
+  - commoncrawl:CC-MAIN-2026-51
+  - discovered
+  first_seen_at: '2026-12-23T09:09:14.018419Z'
 - id: vapi.ai
   name: Vapi
   website: https://vapi.ai/
@@ -84053,6 +86921,15 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-21T15:28:31.019412Z'
+- id: vilambo-com.gem
+  name: Vilambo Com
+  ats: gem
+  ats_slug: vilambo-com
+  sources:
+  - commoncrawl:CC-MAIN-2026-51
+  - discovered
+  - no-website
+  first_seen_at: '2026-12-23T09:09:14.018419Z'
 - id: villageelc.com
   name: The Village Early Learning Center
   website: https://villageelc.com/
@@ -84650,6 +87527,16 @@
   location: San Francisco, CA, USA; East Palo Alto, CA, USA
   sources:
   - yc:Winter 2020
+- id: vorsystems.com
+  name: Vorsystems
+  website: https://vorsystems.com/
+  ats: gem
+  ats_slug: vorsystems
+  ats_linked: true
+  sources:
+  - commoncrawl:CC-MAIN-2026-51
+  - discovered
+  first_seen_at: '2026-12-23T09:09:14.018419Z'
 - id: vorto.ai
   name: Vorto
   website: https://vorto.ai/
@@ -85871,6 +88758,16 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-21T15:28:31.019412Z'
+- id: whatconverts.com
+  name: Whatconverts
+  website: https://whatconverts.com/
+  ats: gem
+  ats_slug: whatconverts
+  ats_linked: true
+  sources:
+  - commoncrawl:CC-MAIN-2026-51
+  - discovered
+  first_seen_at: '2026-12-23T09:09:14.018419Z'
 - id: whatnot.com
   name: Whatnot
   website: https://www.whatnot.com/careers/discover
@@ -86720,6 +89617,16 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-21T15:28:31.019412Z'
+- id: wonolo.com
+  name: Wonolo
+  website: https://wonolo.com/
+  ats: gem
+  ats_slug: wonolo
+  ats_linked: true
+  sources:
+  - commoncrawl:CC-MAIN-2026-51
+  - discovered
+  first_seen_at: '2026-12-23T09:09:14.018419Z'
 - id: woodmontcabinetry.com
   name: 'Woodmont & Grandview Cabinetry  '
   website: https://woodmontcabinetry.com/
@@ -87166,6 +90073,16 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-22T05:19:26.441410Z'
+- id: wyllo.ai
+  name: Wyllo
+  website: https://wyllo.ai/
+  ats: gem
+  ats_slug: wyllo
+  ats_linked: true
+  sources:
+  - commoncrawl:CC-MAIN-2026-51
+  - discovered
+  first_seen_at: '2026-12-23T09:09:14.018419Z'
 - id: wyndlabs.ai
   name: Wynd Labs
   website: https://wyndlabs.ai/
@@ -87176,6 +90093,16 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-21T15:28:31.019412Z'
+- id: wyze.com
+  name: Wyzecam Com
+  website: https://wyze.com/
+  ats: gem
+  ats_slug: wyzecam-com
+  ats_linked: true
+  sources:
+  - commoncrawl:CC-MAIN-2026-51
+  - discovered
+  first_seen_at: '2026-12-23T09:09:14.018419Z'
 - id: xalution.com
   name: xalution
   website: https://xalution.com/
@@ -87726,6 +90653,17 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-21T15:28:31.019412Z'
+- id: yourstory.com
+  name: Yourstory
+  website: https://yourstory.com/
+  careers_url: https://yourstory.com/jobs
+  ats: careers_page
+  ats_slug: yourstory.com/jobs
+  ats_linked: true
+  sources:
+  - india:startups
+  - discovered
+  first_seen_at: '2026-12-23T09:09:14.018419Z'
 - id: yousician.com
   name: Yousician
   website: https://yousician.com/
