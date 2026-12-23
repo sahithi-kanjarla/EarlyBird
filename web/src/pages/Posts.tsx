@@ -1,5 +1,5 @@
 import { ArrowUpRight, Bookmark, Check, ChevronRight, ClipboardPaste, Megaphone, Trash2 } from 'lucide-react'
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { CompanyLogo } from '../components/CompanyLogo'
 import { EmptyState } from '../components/Page'
 import { Badge, Card, CardHeader, Segmented } from '../components/ui'
@@ -16,8 +16,8 @@ function SearchCard({ profile }: Pick<PageProps, 'profile'>) {
   const links = searchLinks(profile)
   return (
     <Card>
-      <CardHeader title="Search LinkedIn and X yourself" sub="One-click searches for your roles and places, newest first. They open in your own browser, where you are logged in." />
-      <ul className="grid gap-2 px-5 pb-5 sm:grid-cols-2">
+      <CardHeader title="Newest on LinkedIn, last 24 hours" sub="One click opens LinkedIn or X with a search for people hiring your roles, newest first. This is the freshest way: the list below can run a few days behind." />
+      <ul className="grid gap-2 px-5 pb-5 sm:grid-cols-2 xl:grid-cols-4">
         {links.map((l) => (
           <li key={l.url}>
             <a href={l.url} target="_blank" rel="noreferrer" className="flex h-11 items-center gap-2.5 rounded-lg border border-line px-3 text-sm text-ink-2 hover:border-ink hover:text-ink">
@@ -221,7 +221,7 @@ export function LivePostRow({ post, now }: { post: LivePost; now: Date }) {
   )
 }
 
-function LivePosts({ profile, now }: Pick<PageProps, 'profile' | 'now'>) {
+function LivePosts({ profile, now, children }: Pick<PageProps, 'profile' | 'now'> & { children: ReactNode }) {
   const state = useLivePosts()
   const [mine, setMine] = useState<'mine' | 'all'>('mine')
   const [by, setBy] = useState<'hirer' | 'all'>('hirer')
@@ -245,6 +245,7 @@ function LivePosts({ profile, now }: Pick<PageProps, 'profile' | 'now'>) {
           {state.data.generated_at && ` Checked ${sinceLabel(state.data.generated_at, now)}.`}
         </p>
       </div>
+      {children}
       {posts.length > 0 && (
         <div className="flex flex-wrap items-center gap-3">
           <Segmented
@@ -289,7 +290,7 @@ function LivePosts({ profile, now }: Pick<PageProps, 'profile' | 'now'>) {
           </>
         ) : (
           <EmptyState icon={<Megaphone className="size-5" />} title={posts.length ? 'No post fits these filters' : 'No posts yet'}>
-            {posts.length ? 'Choose "All roles" or "Also shared by others", or clear the search.' : 'The hourly run collects them. Until then, use the searches below.'}
+            {posts.length ? 'Choose "All roles" or "Also shared by others", or clear the search.' : 'The hourly run collects them. Until then, use the searches above.'}
           </EmptyState>
         )}
       </Card>
@@ -301,11 +302,10 @@ export function Posts({ feed, saved, profile, now }: PageProps) {
   const { posts, add, remove } = usePosts()
   return (
     <div className="space-y-10">
-      <LivePosts profile={profile} now={now} />
-      <div className="grid gap-6 xl:grid-cols-2">
+      <LivePosts profile={profile} now={now}>
         <SearchCard profile={profile} />
-        <PasteCard feed={feed} saved={saved} onSaved={add} />
-      </div>
+      </LivePosts>
+      <PasteCard feed={feed} saved={saved} onSaved={add} />
       {posts.length > 0 && (
         <Card className="overflow-hidden">
           <CardHeader title="Saved posts" sub="Also listed on the Saved page." />

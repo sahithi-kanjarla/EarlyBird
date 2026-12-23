@@ -34,18 +34,22 @@ function places(p: Profile): string[] {
   return out.length ? out : ['India']
 }
 
+/** How the person hiring words it; "X is hiring" is mostly people passing jobs on. */
+const FIRST_PERSON = `(${quote("we're hiring")} OR ${quote("I'm hiring")})`
+
 /** One-click searches built from the profile's roles and places. */
 export function searchLinks(p: Profile | null): SearchLink[] {
   const roles = p ? [...p.roles.primary, ...p.roles.also_fine].slice(0, 4) : ['Software Engineer']
   const where = p ? places(p) : ['India']
+  const near = `(${where.join(' OR ')})`
   const links: SearchLink[] = []
   for (const role of roles) {
-    const q = `${quote('hiring')} ${quote(role)} ${where.join(' OR ')}`
-    links.push({ site: 'linkedin', label: `Hiring: ${role}`, url: linkedinUrl(q) })
+    const q = `${FIRST_PERSON} ${quote(role)} ${near}`
+    links.push({ site: 'linkedin', label: role, url: linkedinUrl(q) })
   }
   const extra = [
-    { label: "We're hiring, founding engineer", q: `${quote("we're hiring")} ${quote('founding engineer')} ${where.join(' OR ')}` },
-    { label: 'Interns and freshers', q: `${quote('hiring')} (intern OR fresher OR ${quote('new grad')}) ${where.join(' OR ')}` },
+    { label: 'Founding engineer', q: `${FIRST_PERSON} ${quote('founding engineer')} ${near}` },
+    { label: 'Interns and freshers', q: `${FIRST_PERSON} (intern OR fresher) ${near}` },
   ]
   for (const e of extra) links.push({ site: 'linkedin', label: e.label, url: linkedinUrl(e.q) })
   const roleOr = roles
