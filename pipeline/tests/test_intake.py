@@ -85,6 +85,14 @@ def test_a_stranger_gets_an_answer_but_only_the_owner_adds(tmp_path):
         assert intake.run_check(c, asked, NOW, []).status == "needs_owner"
 
 
+def test_a_run_started_by_hand_uses_its_inputs():
+    with client() as c:
+        by_hand = {"inputs": {"link": "https://acme.com/careers", "company": "Acme"}}
+        assert intake.run_check(c, by_hand, NOW, []).status == "added"
+        bad = {"inputs": {"link": "https://127.0.0.1/", "company": ""}}
+        assert intake.run_check(c, bad, NOW, []).status == "refused"
+
+
 def test_known_companies_and_pages_without_jobs():
     acme = Company(id="acme.com", name="Acme", ats="ashby", ats_slug="acme")
     with client() as c:
@@ -153,4 +161,4 @@ def test_the_workflow_never_uses_issue_text_and_checks_without_write_access():
         for step in job["steps"]:
             assert "${{" not in step.get("run", "")
             for value in step.get("env", {}).values():
-                assert "issue.body" not in value and "issue.title" not in value
+                assert not any(x in value for x in ("issue.body", "issue.title", "inputs."))

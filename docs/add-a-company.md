@@ -14,4 +14,7 @@ Anyone can open a request, so its text is treated as hostile (`.github/workflows
 - The text is never put in a shell command or an environment variable. Python reads it from the event file and rebuilds one https link from its checked parts. Ports, logins, IP addresses, local names, quotes and shell characters are refused, and so are job boards and social sites.
 - The check runs in a job with no write access. Every request it makes, redirects included, must go to a public internet address.
 - A second job, with write access, sees only the small result file and validates it again. Text from websites loses its links, markup and @mentions before it goes in a comment.
-- One request is checked at a time, for 10 minutes at most.
+- A check stops after 10 minutes.
+
+You can also run it by hand: Actions → Add a company → Run workflow, and paste the link. The
+answer is in the run's summary.

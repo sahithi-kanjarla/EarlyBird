@@ -33,6 +33,7 @@ from pipeline.models import Company
 
 TRUSTED = {"OWNER", "MEMBER", "COLLABORATOR"}
 MAX_LINK = 300
+LINK, NAME = "company or careers link", "company name"  # the form's labels, in lower case
 HOST = re.compile(r"^(?=.{4,253}$)([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z][a-z0-9-]{1,62}$")
 SECTION = re.compile(r"^###[ \t]+(.+?)[ \t]*$", re.M)
 WHY = {
@@ -159,12 +160,16 @@ def check(client: PoliteClient, link: str, name: str | None, now: datetime, know
 
 
 def run_check(client: PoliteClient, event: dict, now: datetime, known: list[Company]) -> Result:
-    fields = form_fields(str((event.get("issue") or {}).get("body") or "")[:5000])
+    inputs = event.get("inputs")  # a run started by hand from the Actions tab
+    if inputs:
+        fields = {LINK: str(inputs.get("link") or ""), NAME: str(inputs.get("company") or "")}
+    else:
+        fields = form_fields(str((event.get("issue") or {}).get("body") or "")[:5000])
     try:
-        link = clean_link(fields.get("company or careers link", ""))
+        link = clean_link(fields.get(LINK, ""))
     except Refused as why:
         return Result("refused", f"Not checked: {why}")
-    result = check(guarded(client), link, clean_name(fields.get("company name", "")), now, known)
+    result = check(guarded(client), link, clean_name(fields.get(NAME, "")), now, known)
     if result.status == "added" and not trusted(event):
         result.status = "needs_owner"
     return result
@@ -172,6 +177,8 @@ def run_check(client: PoliteClient, event: dict, now: datetime, known: list[Comp
 
 def trusted(event: dict) -> bool:
     """Who asked: the commenter for a `/add` comment, else the author of the issue."""
+    if event.get("inputs"):
+        return True  # only people with write access can start a run by hand
     actor = event.get("comment") or event.get("issue") or {}
     return actor.get("author_association") in TRUSTED
 
