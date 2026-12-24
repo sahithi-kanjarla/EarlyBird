@@ -902,6 +902,16 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-21T15:28:31.019412Z'
+- id: abmiro.com
+  name: Abmiro
+  website: https://abmiro.com/
+  ats: zoho_recruit
+  ats_slug: abmiro.zohorecruit.eu
+  ats_linked: true
+  sources:
+  - briansjobsearch
+  - discovered
+  first_seen_at: '2026-12-24T19:45:30.646066Z'
 - id: aboon.com
   name: Aboon
   website: https://aboon.com/
@@ -1348,6 +1358,15 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-22T05:19:26.441410Z'
+- id: acetmigration.zohorecruit.in.zoho_recruit
+  name: Acet Migration Services
+  ats: zoho_recruit
+  ats_slug: acetmigration.zohorecruit.in
+  sources:
+  - briansjobsearch
+  - discovered
+  - no-website
+  first_seen_at: '2026-12-24T19:45:30.646066Z'
 - id: aceve.com
   name: Aceve
   website: https://aceve.com/
@@ -1643,6 +1662,16 @@
   - commoncrawl:CC-MAIN-2026-51
   - discovered
   first_seen_at: '2026-12-22T18:51:38.936090Z'
+- id: actlogicaus.zohorecruit.in.zoho_recruit
+  name: Actlogica Solutions
+  ats: zoho_recruit
+  ats_slug: actlogicaus.zohorecruit.in
+  sources:
+  - briansjobsearch
+  - india:catalog
+  - discovered
+  - no-website
+  first_seen_at: '2026-12-24T19:45:30.646066Z'
 - id: actowiz.co.in
   name: Actowiz
   website: https://actowiz.co.in/
@@ -1909,6 +1938,15 @@
   - commoncrawl:CC-MAIN-2026-39
   - discovered
   first_seen_at: '2026-12-23T12:12:21.079845Z'
+- id: addwebsolution.zohorecruit.in.zoho_recruit
+  name: AddWeb Solution
+  ats: zoho_recruit
+  ats_slug: addwebsolution.zohorecruit.in
+  sources:
+  - briansjobsearch
+  - discovered
+  - no-website
+  first_seen_at: '2026-12-24T19:45:30.646066Z'
 - id: adeedo.com
   name: Adeedo!
   website: https://adeedo.com/
@@ -1930,6 +1968,15 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-21T15:26:56.456064Z'
+- id: adequatebookkeeping.zohorecruit.com.zoho_recruit
+  name: Aurnex
+  ats: zoho_recruit
+  ats_slug: adequatebookkeeping.zohorecruit.com
+  sources:
+  - briansjobsearch
+  - discovered
+  - no-website
+  first_seen_at: '2026-12-24T19:45:30.646066Z'
 - id: adesa.com
   name: ADESA
   website: https://adesa.com/
@@ -2126,6 +2173,17 @@
   - commoncrawl:CC-MAIN-2026-51
   - discovered
   first_seen_at: '2026-12-22T18:51:38.936090Z'
+- id: adrosonic.com
+  name: Adrosonic
+  website: https://adrosonic.com/
+  ats: zoho_recruit
+  ats_slug: adrosonic.zohorecruit.in
+  ats_linked: true
+  sources:
+  - briansjobsearch
+  - india:catalog
+  - discovered
+  first_seen_at: '2026-12-24T19:45:30.646066Z'
 - id: adscholars.com
   name: Adscholars
   website: https://adscholars.com/
@@ -2931,6 +2989,16 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-22T18:51:38.936090Z'
+- id: agivant.com
+  name: Agivant
+  website: https://agivant.com/
+  ats: zoho_recruit
+  ats_slug: agivant.zohorecruit.in
+  ats_linked: true
+  sources:
+  - briansjobsearch
+  - discovered
+  first_seen_at: '2026-12-24T19:45:30.646066Z'
 - id: agon.com
   name: Agon
   website: https://agon.com/
@@ -2942,6 +3010,16 @@
   - commoncrawl:CC-MAIN-2026-51
   - discovered
   first_seen_at: '2026-12-22T05:19:26.441410Z'
+- id: agsuitetech.zohorecruit.in.zoho_recruit
+  name: AGSuite Technologies
+  ats: zoho_recruit
+  ats_slug: agsuitetech.zohorecruit.in
+  sources:
+  - briansjobsearch
+  - india:catalog
+  - discovered
+  - no-website
+  first_seen_at: '2026-12-24T19:45:30.646066Z'
 - id: agtonomy.com
   name: Agtonomy
   website: https://agtonomy.com/
@@ -3015,6 +3093,16 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-21T15:28:31.019412Z'
+- id: aicl.zohorecruit.in.zoho_recruit
+  name: Stirrup
+  ats: zoho_recruit
+  ats_slug: aicl.zohorecruit.in
+  sources:
+  - briansjobsearch
+  - india:catalog
+  - discovered
+  - no-website
+  first_seen_at: '2026-12-24T19:45:30.646066Z'
 - id: aidash.com
   name: AiDASH
   website: https://aidash.com/
@@ -5895,6 +5983,16 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-22T05:19:26.441410Z'
+- id: anscer.zohorecruit.com.zoho_recruit
+  name: ANSCER Robotics
+  ats: zoho_recruit
+  ats_slug: anscer.zohorecruit.com
+  sources:
+  - briansjobsearch
+  - india:catalog
+  - discovered
+  - no-website
+  first_seen_at: '2026-12-24T19:45:30.646066Z'
 - id: ansibytecode.com
   name: Ansibytecode
   website: https://ansibytecode.com/
@@ -6281,6 +6379,16 @@
   - commoncrawl:CC-MAIN-2026-51
   - discovered
   first_seen_at: '2026-12-22T05:19:26.441410Z'
+- id: aparajitha.zohorecruit.in.zoho_recruit
+  name: Aparajitha Corporate Services
+  ats: zoho_recruit
+  ats_slug: aparajitha.zohorecruit.in
+  sources:
+  - briansjobsearch
+  - india:catalog
+  - discovered
+  - no-website
+  first_seen_at: '2026-12-24T19:45:30.646066Z'
 - id: apartmentlist.com
   name: Apartment List
   website: https://apartmentlist.com/
@@ -7137,6 +7245,17 @@
   - yc-hiring
   - discovered
   first_seen_at: '2026-12-23T04:22:27.868148Z'
+- id: arbhuenterprises.com
+  name: Arbhu Enterprises
+  website: https://arbhuenterprises.com/
+  ats: zoho_recruit
+  ats_slug: arbhuenterprises.zohorecruit.com
+  ats_linked: true
+  sources:
+  - briansjobsearch
+  - india:catalog
+  - discovered
+  first_seen_at: '2026-12-24T19:45:30.646066Z'
 - id: arbinteractive.com
   name: ARB Interactive
   website: https://arbinteractive.com/
@@ -7593,6 +7712,15 @@
   location: San Francisco, CA, USA
   sources:
   - yc:Winter 2024
+- id: arintra.zohorecruit.in.zoho_recruit
+  name: Arintra
+  ats: zoho_recruit
+  ats_slug: arintra.zohorecruit.in
+  sources:
+  - briansjobsearch
+  - discovered
+  - no-website
+  first_seen_at: '2026-12-24T19:45:30.646066Z'
 - id: arisinfra.com
   name: Arisinfra
   website: https://arisinfra.com/
@@ -7606,6 +7734,15 @@
   - commoncrawl:CC-MAIN-2025-43
   - discovered
   first_seen_at: '2026-12-23T12:12:21.079845Z'
+- id: arithaconsulting.zohorecruit.in.zoho_recruit
+  name: Aritha Consulting
+  ats: zoho_recruit
+  ats_slug: arithaconsulting.zohorecruit.in
+  sources:
+  - briansjobsearch
+  - discovered
+  - no-website
+  first_seen_at: '2026-12-24T19:45:30.646066Z'
 - id: arive.com
   name: ARIVE
   website: https://arive.com/
@@ -7617,6 +7754,17 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-21T15:28:31.019412Z'
+- id: arivupro.com
+  name: ArivuPro
+  website: https://arivupro.com/
+  ats: zoho_recruit
+  ats_slug: arivuproacademy.zohorecruit.in
+  ats_linked: true
+  sources:
+  - briansjobsearch
+  - india:catalog
+  - discovered
+  first_seen_at: '2026-12-24T19:45:30.646066Z'
 - id: arize.com
   name: Arize AI
   website: https://arize.com/
@@ -7920,6 +8068,16 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-22T05:19:26.441410Z'
+- id: art-x.zohorecruit.in.zoho_recruit
+  name: ASIGN
+  ats: zoho_recruit
+  ats_slug: art-x.zohorecruit.in
+  sources:
+  - briansjobsearch
+  - india:catalog
+  - discovered
+  - no-website
+  first_seen_at: '2026-12-24T19:45:30.646066Z'
 - id: artafinance.com
   name: Arta Finance
   website: https://artafinance.com/
@@ -10539,6 +10697,16 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-21T15:28:31.019412Z'
+- id: axiamatic.com
+  name: Axiamatic
+  website: https://axiamatic.com/
+  ats: zoho_recruit
+  ats_slug: axiamatic.zohorecruit.in
+  ats_linked: true
+  sources:
+  - briansjobsearch
+  - discovered
+  first_seen_at: '2026-12-24T19:45:30.646066Z'
 - id: axio.keka
   name: Axio
   ats: keka
@@ -10724,6 +10892,17 @@
   - commoncrawl:CC-MAIN-2026-51
   - discovered
   first_seen_at: '2026-12-22T18:51:38.936090Z'
+- id: ayanworks.com
+  name: AyanWorks
+  website: https://ayanworks.com/
+  ats: zoho_recruit
+  ats_slug: ayanworks.zohorecruit.in
+  ats_linked: true
+  sources:
+  - briansjobsearch
+  - india:catalog
+  - discovered
+  first_seen_at: '2026-12-24T19:45:30.646066Z'
 - id: ayblehealth.com
   name: Ayble Health
   website: https://ayblehealth.com/
@@ -10892,6 +11071,16 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-21T15:28:31.019412Z'
+- id: baabte.zohorecruit.in.zoho_recruit
+  name: Baabte System Technologies
+  ats: zoho_recruit
+  ats_slug: baabte.zohorecruit.in
+  sources:
+  - briansjobsearch
+  - india:catalog
+  - discovered
+  - no-website
+  first_seen_at: '2026-12-24T19:45:30.646066Z'
 - id: baba.com
   name: Baba
   website: https://baba.com/
@@ -11551,6 +11740,15 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-21T15:28:31.019412Z'
+- id: bayappsinc.zohorecruit.com.zoho_recruit
+  name: BayApps, Inc.
+  ats: zoho_recruit
+  ats_slug: bayappsinc.zohorecruit.com
+  sources:
+  - briansjobsearch
+  - discovered
+  - no-website
+  first_seen_at: '2026-12-24T19:45:30.646066Z'
 - id: bayasystems.greenhouse
   name: Baya Systems
   ats: greenhouse
@@ -11618,6 +11816,15 @@
   - commoncrawl:CC-MAIN-2026-51
   - discovered
   first_seen_at: '2026-12-23T09:09:14.018419Z'
+- id: bbinsight.zohorecruit.in.zoho_recruit
+  name: Blackbuck Insights
+  ats: zoho_recruit
+  ats_slug: bbinsight.zohorecruit.in
+  sources:
+  - briansjobsearch
+  - discovered
+  - no-website
+  first_seen_at: '2026-12-24T19:45:30.646066Z'
 - id: bbyo.org
   name: BBYO
   website: https://bbyo.org/
@@ -13397,6 +13604,16 @@
   - commoncrawl:CC-MAIN-2026-51
   - discovered
   first_seen_at: '2026-12-22T05:19:26.441410Z'
+- id: blacklightsw.zohorecruit.in.zoho_recruit
+  name: BlackLight Games
+  ats: zoho_recruit
+  ats_slug: blacklightsw.zohorecruit.in
+  sources:
+  - briansjobsearch
+  - india:catalog
+  - discovered
+  - no-website
+  first_seen_at: '2026-12-24T19:45:30.646066Z'
 - id: blacksemi.com
   name: Black Semiconductor
   website: https://blacksemi.com/
@@ -14659,6 +14876,25 @@
   - commoncrawl:CC-MAIN-2026-51
   - discovered
   first_seen_at: '2026-12-22T18:51:38.936090Z'
+- id: bosonmotors.zohorecruit.com.zoho_recruit
+  name: Boson Motors
+  ats: zoho_recruit
+  ats_slug: bosonmotors.zohorecruit.com
+  sources:
+  - briansjobsearch
+  - india:catalog
+  - discovered
+  - no-website
+  first_seen_at: '2026-12-24T19:45:30.646066Z'
+- id: bostonindia.zohorecruit.in.zoho_recruit
+  name: Boston Limited
+  ats: zoho_recruit
+  ats_slug: bostonindia.zohorecruit.in
+  sources:
+  - briansjobsearch
+  - discovered
+  - no-website
+  first_seen_at: '2026-12-24T19:45:30.646066Z'
 - id: bostonmaterials.co
   name: Boston Materials
   website: https://bostonmaterials.co/
@@ -14690,6 +14926,16 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-22T05:19:26.441410Z'
+- id: botmakerstech.zohorecruit.in.zoho_recruit
+  name: Botmakers
+  ats: zoho_recruit
+  ats_slug: botmakerstech.zohorecruit.in
+  sources:
+  - briansjobsearch
+  - india:catalog
+  - discovered
+  - no-website
+  first_seen_at: '2026-12-24T19:45:30.646066Z'
 - id: botsync-1.workable
   name: Botsync
   ats: workable
@@ -17481,6 +17727,15 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-22T05:19:26.441410Z'
+- id: carnationit.zohorecruit.in.zoho_recruit
+  name: Carnation Infotech Pvt Ltd
+  ats: zoho_recruit
+  ats_slug: carnationit.zohorecruit.in
+  sources:
+  - briansjobsearch
+  - discovered
+  - no-website
+  first_seen_at: '2026-12-24T19:45:30.646066Z'
 - id: caronsale.com
   name: CarOnSale
   website: https://caronsale.com/
@@ -18030,6 +18285,16 @@
   - discovered
   - no-website
   first_seen_at: '2026-12-23T12:12:21.079845Z'
+- id: cctech.zohorecruit.in.zoho_recruit
+  name: Center for Computational Technologies
+  ats: zoho_recruit
+  ats_slug: cctech.zohorecruit.in
+  sources:
+  - briansjobsearch
+  - india:catalog
+  - discovered
+  - no-website
+  first_seen_at: '2026-12-24T19:45:30.646066Z'
 - id: cedar.com
   name: Cedar
   website: https://cedar.com/
@@ -18060,6 +18325,16 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-22T18:51:38.936090Z'
+- id: ceew.zohorecruit.in.zoho_recruit
+  name: Council on Energy, Environment and Water
+  ats: zoho_recruit
+  ats_slug: ceew.zohorecruit.in
+  sources:
+  - briansjobsearch
+  - india:catalog
+  - discovered
+  - no-website
+  first_seen_at: '2026-12-24T19:45:30.646066Z'
 - id: ceezer.earth
   name: CEEZER
   website: https://ceezer.earth/
@@ -18130,6 +18405,16 @@
   - commoncrawl:CC-MAIN-2026-51
   - discovered
   first_seen_at: '2026-12-22T18:51:38.936090Z'
+- id: cellpropulsion.zohorecruit.in.zoho_recruit
+  name: Cell Propulsion
+  ats: zoho_recruit
+  ats_slug: cellpropulsion.zohorecruit.in
+  sources:
+  - briansjobsearch
+  - india:catalog
+  - discovered
+  - no-website
+  first_seen_at: '2026-12-24T19:45:30.646066Z'
 - id: cellularintelligence.com
   name: Cellular Intelligence
   website: https://cellularintelligence.com/
@@ -19183,6 +19468,16 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-22T05:19:26.441410Z'
+- id: chistats.zohorecruit.in.zoho_recruit
+  name: ChiStats
+  ats: zoho_recruit
+  ats_slug: chistats.zohorecruit.in
+  sources:
+  - briansjobsearch
+  - india:catalog
+  - discovered
+  - no-website
+  first_seen_at: '2026-12-24T19:45:30.646066Z'
 - id: chomps.com
   name: Chomps
   website: https://chomps.com/
@@ -20299,6 +20594,16 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-21T15:28:31.019412Z'
+- id: cleverinsight.zohorecruit.com.zoho_recruit
+  name: CleverInsight
+  ats: zoho_recruit
+  ats_slug: cleverinsight.zohorecruit.com
+  sources:
+  - briansjobsearch
+  - india:catalog
+  - discovered
+  - no-website
+  first_seen_at: '2026-12-24T19:45:30.646066Z'
 - id: clevertap.com
   name: CleverTap
   website: https://clevertap.com/
@@ -20569,6 +20874,15 @@
   - discovered
   - no-website
   first_seen_at: '2026-12-23T12:12:21.079845Z'
+- id: cloudangles.zohorecruit.com.zoho_recruit
+  name: CloudAngles
+  ats: zoho_recruit
+  ats_slug: cloudangles.zohorecruit.com
+  sources:
+  - briansjobsearch
+  - discovered
+  - no-website
+  first_seen_at: '2026-12-24T19:45:30.646066Z'
 - id: cloudanix-com.gem
   name: Cloudanix Com
   ats: gem
@@ -20662,6 +20976,15 @@
   - commoncrawl:CC-MAIN-2026-51
   - discovered
   first_seen_at: '2026-12-22T18:51:38.936090Z'
+- id: cloudnowtech.zohorecruit.com.zoho_recruit
+  name: CloudNow Technologies
+  ats: zoho_recruit
+  ats_slug: cloudnowtech.zohorecruit.com
+  sources:
+  - briansjobsearch
+  - discovered
+  - no-website
+  first_seen_at: '2026-12-24T19:45:30.646066Z'
 - id: cloudscaler.com
   name: Cloudscaler
   website: https://cloudscaler.com/
@@ -20693,6 +21016,16 @@
   - commoncrawl:CC-MAIN-2026-51
   - discovered
   first_seen_at: '2026-12-22T18:51:38.936090Z'
+- id: cloudwick.com
+  name: Cloudwick
+  website: https://cloudwick.com/
+  ats: zoho_recruit
+  ats_slug: cloudwick.zohorecruit.in
+  ats_linked: true
+  sources:
+  - briansjobsearch
+  - discovered
+  first_seen_at: '2026-12-24T19:45:30.646066Z'
 - id: cloudzero.com
   name: CloudZero
   website: https://cloudzero.com/
@@ -20856,6 +21189,17 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-21T15:28:31.019412Z'
+- id: cmss.in
+  name: CMSS
+  website: https://cmss.in/
+  ats: zoho_recruit
+  ats_slug: cmss-org60031353858.zohorecruit.in
+  ats_linked: true
+  sources:
+  - briansjobsearch
+  - india:catalog
+  - discovered
+  first_seen_at: '2026-12-24T19:45:30.646066Z'
 - id: cmt.ai
   name: Cambridge Mobile Telematics
   website: https://cmt.ai/
@@ -21243,6 +21587,16 @@
   - commoncrawl:CC-MAIN-2026-51
   - discovered
   first_seen_at: '2026-12-22T05:19:26.441410Z'
+- id: coditas.zohorecruit.in.zoho_recruit
+  name: Coditas
+  ats: zoho_recruit
+  ats_slug: coditas.zohorecruit.in
+  sources:
+  - briansjobsearch
+  - india:catalog
+  - discovered
+  - no-website
+  first_seen_at: '2026-12-24T19:45:30.646066Z'
 - id: coditude.keka
   name: Coditude
   ats: keka
@@ -21738,6 +22092,15 @@
   - commoncrawl:CC-MAIN-2026-51
   - discovered
   first_seen_at: '2026-12-22T05:19:26.441410Z'
+- id: colruytgroup.zohorecruit.in.zoho_recruit
+  name: Colruyt Group
+  ats: zoho_recruit
+  ats_slug: colruytgroup.zohorecruit.in
+  sources:
+  - briansjobsearch
+  - discovered
+  - no-website
+  first_seen_at: '2026-12-24T19:45:30.646066Z'
 - id: column.com
   name: Column
   website: https://column.com/
@@ -22388,6 +22751,17 @@
   - commoncrawl:CC-MAIN-2026-51
   - discovered
   first_seen_at: '2026-12-22T05:19:26.441410Z'
+- id: confluencr.com
+  name: Confluencr
+  website: https://confluencr.com/
+  ats: zoho_recruit
+  ats_slug: confluencr.zohorecruit.in
+  ats_linked: true
+  sources:
+  - briansjobsearch
+  - india:catalog
+  - discovered
+  first_seen_at: '2026-12-24T19:45:30.646066Z'
 - id: confotherapeutics.com
   name: Confo Therapeutics
   website: https://confotherapeutics.com/
@@ -22750,6 +23124,16 @@
   - commoncrawl:CC-MAIN-2025-47
   - discovered
   first_seen_at: '2026-12-23T12:12:21.079845Z'
+- id: contenterra.zohorecruit.com.zoho_recruit
+  name: Contenterra Software
+  ats: zoho_recruit
+  ats_slug: contenterra.zohorecruit.com
+  sources:
+  - briansjobsearch
+  - india:catalog
+  - discovered
+  - no-website
+  first_seen_at: '2026-12-24T19:45:30.646066Z'
 - id: contentsquare.com
   name: Contentsquare
   website: https://contentsquare.com/
@@ -24076,6 +24460,15 @@
   - discovered
   - no-website
   first_seen_at: '2026-12-23T12:12:21.079845Z'
+- id: crayondata.zohorecruit.com.zoho_recruit
+  name: Crayon Data
+  ats: zoho_recruit
+  ats_slug: crayondata.zohorecruit.com
+  sources:
+  - briansjobsearch
+  - discovered
+  - no-website
+  first_seen_at: '2026-12-24T19:45:30.646066Z'
 - id: crazymaplestudio.com
   name: Crazy Maple Studio
   website: https://crazymaplestudio.com/
@@ -24254,6 +24647,16 @@
   - commoncrawl:CC-MAIN-2026-51
   - discovered
   first_seen_at: '2026-12-23T16:44:28.593064Z'
+- id: creditvidya.zohorecruit.com.zoho_recruit
+  name: CreditVidya
+  ats: zoho_recruit
+  ats_slug: creditvidya.zohorecruit.com
+  sources:
+  - briansjobsearch
+  - india:catalog
+  - discovered
+  - no-website
+  first_seen_at: '2026-12-24T19:45:30.646066Z'
 - id: credo.ai
   name: Credo AI
   website: https://credo.ai/
@@ -25581,6 +25984,16 @@
   - commoncrawl:CC-MAIN-2026-51
   - discovered
   first_seen_at: '2026-12-22T18:51:38.936090Z'
+- id: daffodilhealth.zohorecruit.com.zoho_recruit
+  name: Daffodil Health
+  ats: zoho_recruit
+  ats_slug: daffodilhealth.zohorecruit.com
+  sources:
+  - briansjobsearch
+  - india:catalog
+  - discovered
+  - no-website
+  first_seen_at: '2026-12-24T19:45:30.646066Z'
 - id: daft.ai
   name: Eventual
   website: https://www.daft.ai/
@@ -26865,6 +27278,15 @@
   - commoncrawl:CC-MAIN-2026-51
   - discovered
   first_seen_at: '2026-12-22T05:19:26.441410Z'
+- id: dendrite.zohorecruit.in.zoho_recruit
+  name: Dendrite.ai
+  ats: zoho_recruit
+  ats_slug: dendrite.zohorecruit.in
+  sources:
+  - briansjobsearch
+  - discovered
+  - no-website
+  first_seen_at: '2026-12-24T19:45:30.646066Z'
 - id: denkensolutions.com
   name: Denken
   website: https://denkensolutions.com/
@@ -27492,6 +27914,16 @@
   - discovered
   - no-website
   first_seen_at: '2026-12-24T09:35:53.576178Z'
+- id: diggibyte.zohorecruit.in.zoho_recruit
+  name: Diggibyte Technologies
+  ats: zoho_recruit
+  ats_slug: diggibyte.zohorecruit.in
+  sources:
+  - briansjobsearch
+  - india:catalog
+  - discovered
+  - no-website
+  first_seen_at: '2026-12-24T19:45:30.646066Z'
 - id: digicert.com
   name: DigiCert
   website: https://digicert.com/
@@ -27956,6 +28388,16 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-22T18:51:38.936090Z'
+- id: distinction.zohorecruit.in.zoho_recruit
+  name: Distinction Dev
+  ats: zoho_recruit
+  ats_slug: distinction.zohorecruit.in
+  sources:
+  - briansjobsearch
+  - india:catalog
+  - discovered
+  - no-website
+  first_seen_at: '2026-12-24T19:45:30.646066Z'
 - id: distributedspectrum.com
   name: Distributed Spectrum
   website: https://distributedspectrum.com/
@@ -28489,6 +28931,15 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-21T15:28:31.019412Z'
+- id: dotsolved.zohorecruit.in.zoho_recruit
+  name: dotSolved
+  ats: zoho_recruit
+  ats_slug: dotsolved.zohorecruit.in
+  sources:
+  - briansjobsearch
+  - discovered
+  - no-website
+  first_seen_at: '2026-12-24T19:45:30.646066Z'
 - id: dottxt.co
   name: dottxt
   website: https://dottxt.co/
@@ -29562,6 +30013,16 @@
   - commoncrawl:CC-MAIN-2026-51
   - discovered
   first_seen_at: '2026-12-22T05:19:26.441410Z'
+- id: easyslotbooking.zohorecruit.in.zoho_recruit
+  name: StackAdroit
+  ats: zoho_recruit
+  ats_slug: easyslotbooking.zohorecruit.in
+  sources:
+  - briansjobsearch
+  - india:catalog
+  - discovered
+  - no-website
+  first_seen_at: '2026-12-24T19:45:30.646066Z'
 - id: easystreetcap.com
   name: Easy Street Capital
   website: https://easystreetcap.com/
@@ -29908,6 +30369,16 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-21T15:28:31.019412Z'
+- id: edifice.zohorecruit.com.zoho_recruit
+  name: Edifice Consultants
+  ats: zoho_recruit
+  ats_slug: edifice.zohorecruit.com
+  sources:
+  - briansjobsearch
+  - india:catalog
+  - discovered
+  - no-website
+  first_seen_at: '2026-12-24T19:45:30.646066Z'
 - id: edinburghanimalhospital.com
   name: Edinburgh Animal Hospital
   website: https://edinburghanimalhospital.com/
@@ -31550,6 +32021,15 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-21T15:28:31.019412Z'
+- id: enhisecure.zohorecruit.in.zoho_recruit
+  name: ENH iSecure
+  ats: zoho_recruit
+  ats_slug: enhisecure.zohorecruit.in
+  sources:
+  - briansjobsearch
+  - discovered
+  - no-website
+  first_seen_at: '2026-12-24T19:45:30.646066Z'
 - id: enigma-tech.io
   name: Enigma
   website: https://enigma-tech.io/
@@ -32208,6 +32688,15 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-22T05:19:26.441410Z'
+- id: epropelled.zohorecruit.in.zoho_recruit
+  name: ePropelled
+  ats: zoho_recruit
+  ats_slug: epropelled.zohorecruit.in
+  sources:
+  - briansjobsearch
+  - discovered
+  - no-website
+  first_seen_at: '2026-12-24T19:45:30.646066Z'
 - id: epsilon3.io
   name: Epsilon3
   website: https://www.epsilon3.io/
@@ -32542,6 +33031,16 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-21T15:28:31.019412Z'
+- id: esparkinfo.zohorecruit.in.zoho_recruit
+  name: eSparkBiz
+  ats: zoho_recruit
+  ats_slug: esparkinfo.zohorecruit.in
+  sources:
+  - briansjobsearch
+  - india:catalog
+  - discovered
+  - no-website
+  first_seen_at: '2026-12-24T19:45:30.646066Z'
 - id: esper.com
   name: Esper
   website: https://esper.com/
@@ -32601,6 +33100,15 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-21T15:28:31.019412Z'
+- id: esyasoft.zohorecruit.in.zoho_recruit
+  name: Esyasoft
+  ats: zoho_recruit
+  ats_slug: esyasoft.zohorecruit.in
+  sources:
+  - briansjobsearch
+  - discovered
+  - no-website
+  first_seen_at: '2026-12-24T19:45:30.646066Z'
 - id: etched.com
   name: Etched
   website: https://etched.com/
@@ -32621,6 +33129,15 @@
   - discovered
   - no-website
   first_seen_at: '2026-12-22T18:51:38.936090Z'
+- id: etech.zohorecruit.com.zoho_recruit
+  name: Everest Technologies
+  ats: zoho_recruit
+  ats_slug: etech.zohorecruit.com
+  sources:
+  - briansjobsearch
+  - discovered
+  - no-website
+  first_seen_at: '2026-12-24T19:45:30.646066Z'
 - id: ether.fi
   name: ether.fi
   website: https://ether.fi/
@@ -33136,6 +33653,16 @@
   - commoncrawl:CC-MAIN-2026-51
   - discovered
   first_seen_at: '2026-12-23T09:09:14.018419Z'
+- id: evnek.zohorecruit.in.zoho_recruit
+  name: Evnek Technologies
+  ats: zoho_recruit
+  ats_slug: evnek.zohorecruit.in
+  sources:
+  - briansjobsearch
+  - india:catalog
+  - discovered
+  - no-website
+  first_seen_at: '2026-12-24T19:45:30.646066Z'
 - id: evolutioniq.com
   name: EvolutionIQ
   website: https://evolutioniq.com/
@@ -33289,6 +33816,16 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-21T15:28:31.019412Z'
+- id: excelsoftcorp.zohorecruit.com.zoho_recruit
+  name: Excelsoft Technologies
+  ats: zoho_recruit
+  ats_slug: excelsoftcorp.zohorecruit.com
+  sources:
+  - briansjobsearch
+  - india:catalog
+  - discovered
+  - no-website
+  first_seen_at: '2026-12-24T19:45:30.646066Z'
 - id: excelya.workable
   name: Excelya
   ats: workable
@@ -34344,6 +34881,17 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-21T15:28:31.019412Z'
+- id: farmersforforests.com
+  name: Farmers for Forests
+  website: https://farmersforforests.com/
+  ats: zoho_recruit
+  ats_slug: farmersforforests.zohorecruit.in
+  ats_linked: true
+  sources:
+  - briansjobsearch
+  - india:catalog
+  - discovered
+  first_seen_at: '2026-12-24T19:45:30.646066Z'
 - id: farmraise.com
   name: FarmRaise
   website: https://farmraise.com/
@@ -34578,6 +35126,16 @@
   - commoncrawl:CC-MAIN-2026-51
   - discovered
   first_seen_at: '2026-12-23T09:09:14.018419Z'
+- id: feetport.zohorecruit.in.zoho_recruit
+  name: URVA
+  ats: zoho_recruit
+  ats_slug: feetport.zohorecruit.in
+  sources:
+  - briansjobsearch
+  - india:catalog
+  - discovered
+  - no-website
+  first_seen_at: '2026-12-24T19:45:30.646066Z'
 - id: fefundinfo.com
   name: FE fundinfo
   website: https://fefundinfo.com/
@@ -36520,6 +37078,15 @@
   - commoncrawl:CC-MAIN-2026-51
   - discovered
   first_seen_at: '2026-12-23T09:09:14.018419Z'
+- id: fold.zohorecruit.com.zoho_recruit
+  name: Fold Health
+  ats: zoho_recruit
+  ats_slug: fold.zohorecruit.com
+  sources:
+  - briansjobsearch
+  - discovered
+  - no-website
+  first_seen_at: '2026-12-24T19:45:30.646066Z'
 - id: foley.io
   name: Foley
   website: https://foley.io/
@@ -36621,6 +37188,15 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-21T15:28:31.019412Z'
+- id: foodhubcareers.zohorecruit.com.zoho_recruit
+  name: Foodhub
+  ats: zoho_recruit
+  ats_slug: foodhubcareers.zohorecruit.com
+  sources:
+  - briansjobsearch
+  - discovered
+  - no-website
+  first_seen_at: '2026-12-24T19:45:30.646066Z'
 - id: foodics.com
   name: Foodics
   website: https://foodics.com/
@@ -36704,6 +37280,16 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-21T15:28:31.019412Z'
+- id: forceintellect.zohorecruit.in.zoho_recruit
+  name: Force Intellect
+  ats: zoho_recruit
+  ats_slug: forceintellect.zohorecruit.in
+  sources:
+  - briansjobsearch
+  - india:catalog
+  - discovered
+  - no-website
+  first_seen_at: '2026-12-24T19:45:30.646066Z'
 - id: forcyd.com
   name: Forcyd
   website: https://forcyd.com/
@@ -37865,6 +38451,15 @@
   - commoncrawl:CC-MAIN-2026-51
   - discovered
   first_seen_at: '2026-12-23T09:09:14.018419Z'
+- id: fulcrumdigital.zohorecruit.com.zoho_recruit
+  name: Fulcrum Digital
+  ats: zoho_recruit
+  ats_slug: fulcrumdigital.zohorecruit.com
+  sources:
+  - briansjobsearch
+  - discovered
+  - no-website
+  first_seen_at: '2026-12-24T19:45:30.646066Z'
 - id: fulcrumpro.com
   name: Fulcrum
   website: https://fulcrumpro.com/
@@ -38461,6 +39056,16 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-22T05:19:26.441410Z'
+- id: galaxeye-pranitgalaxeyespace.zohorecruit.in.zoho_recruit
+  name: GalaxEye
+  ats: zoho_recruit
+  ats_slug: galaxeye-pranitgalaxeyespace.zohorecruit.in
+  sources:
+  - briansjobsearch
+  - india:catalog
+  - discovered
+  - no-website
+  first_seen_at: '2026-12-24T19:45:30.646066Z'
 - id: galaxy.com
   name: Galaxy
   website: https://galaxy.com/
@@ -38750,6 +39355,16 @@
   location: San Francisco, CA, USA
   sources:
   - yc:Fall 2026
+- id: gatoes.zohorecruit.in.zoho_recruit
+  name: Gatoes
+  ats: zoho_recruit
+  ats_slug: gatoes.zohorecruit.in
+  sources:
+  - briansjobsearch
+  - india:catalog
+  - discovered
+  - no-website
+  first_seen_at: '2026-12-24T19:45:30.646066Z'
 - id: gatorbio.com
   name: Gator Bio
   website: https://gatorbio.com/
@@ -38854,6 +39469,16 @@
   - discovered
   - no-website
   first_seen_at: '2026-12-23T12:12:21.079845Z'
+- id: gdx.zohorecruit.com.zoho_recruit
+  name: Grad-Dreams Education Consulting
+  ats: zoho_recruit
+  ats_slug: gdx.zohorecruit.com
+  sources:
+  - briansjobsearch
+  - india:catalog
+  - discovered
+  - no-website
+  first_seen_at: '2026-12-24T19:45:30.646066Z'
 - id: geaerospace.com
   name: GE Aerospace
   website: https://geaerospace.com/
@@ -39543,6 +40168,15 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-21T15:28:31.019412Z'
+- id: getastraus.zohorecruit.in.zoho_recruit
+  name: Astra Security
+  ats: zoho_recruit
+  ats_slug: getastraus.zohorecruit.in
+  sources:
+  - briansjobsearch
+  - discovered
+  - no-website
+  first_seen_at: '2026-12-24T19:45:30.646066Z'
 - id: getauctor.com
   name: Auctor
   website: https://getauctor.com/
@@ -40310,6 +40944,16 @@
   - commoncrawl:CC-MAIN-2026-51
   - discovered
   first_seen_at: '2026-12-23T09:09:14.018419Z'
+- id: gistimpact.com
+  name: GIST Impact
+  website: https://gistimpact.com/
+  ats: zoho_recruit
+  ats_slug: gistimpact.zohorecruit.in
+  ats_linked: true
+  sources:
+  - briansjobsearch
+  - discovered
+  first_seen_at: '2026-12-24T19:45:30.646066Z'
 - id: gitlab.greenhouse
   name: GitLab
   ats: greenhouse
@@ -41944,6 +42588,16 @@
   - india:startups
   - discovered
   first_seen_at: '2026-12-23T09:09:14.018419Z'
+- id: greenapplesolutions.zohorecruit.in.zoho_recruit
+  name: Green Apple Solutions
+  ats: zoho_recruit
+  ats_slug: greenapplesolutions.zohorecruit.in
+  sources:
+  - briansjobsearch
+  - india:catalog
+  - discovered
+  - no-website
+  first_seen_at: '2026-12-24T19:45:30.646066Z'
 - id: greenboard.com
   name: Greenboard
   website: https://www.greenboard.com/
@@ -43910,6 +44564,16 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-21T15:28:31.019412Z'
+- id: healthminds.zohorecruit.in.zoho_recruit
+  name: HealthMinds Consulting
+  ats: zoho_recruit
+  ats_slug: healthminds.zohorecruit.in
+  sources:
+  - briansjobsearch
+  - india:catalog
+  - discovered
+  - no-website
+  first_seen_at: '2026-12-24T19:45:30.646066Z'
 - id: healthsherpa.com
   name: HealthSherpa
   website: https://healthsherpa.com/
@@ -44416,6 +45080,16 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-22T05:19:26.441410Z'
+- id: heroic.com
+  name: HEROIC
+  website: https://heroic.com/
+  ats: zoho_recruit
+  ats_slug: heroic.zohorecruit.com
+  ats_linked: true
+  sources:
+  - briansjobsearch
+  - discovered
+  first_seen_at: '2026-12-24T19:45:30.646066Z'
 - id: herondata.io
   name: Heron
   website: https://www.herondata.io/
@@ -44772,6 +45446,16 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-21T15:28:31.019412Z'
+- id: hilifeai.zohorecruit.in.zoho_recruit
+  name: HiLife AI
+  ats: zoho_recruit
+  ats_slug: hilifeai.zohorecruit.in
+  sources:
+  - briansjobsearch
+  - india:catalog
+  - discovered
+  - no-website
+  first_seen_at: '2026-12-24T19:45:30.646066Z'
 - id: hillendalehomecare.com
   name: Hillendale Home Care
   website: https://hillendalehomecare.com/
@@ -46344,6 +47028,26 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-21T15:28:31.019412Z'
+- id: hyprix.zohorecruit.in.zoho_recruit
+  name: Hyprix Aviation
+  ats: zoho_recruit
+  ats_slug: hyprix.zohorecruit.in
+  sources:
+  - briansjobsearch
+  - discovered
+  - no-website
+  first_seen_at: '2026-12-24T19:45:30.646066Z'
+- id: hytechpro.com
+  name: HyTechPro
+  website: https://hytechpro.com/
+  ats: zoho_recruit
+  ats_slug: hytechprous.zohorecruit.com
+  ats_linked: true
+  sources:
+  - briansjobsearch
+  - india:catalog
+  - discovered
+  first_seen_at: '2026-12-24T19:45:30.646066Z'
 - id: hyundaisantamonica.com
   name: Hyundai Santa Monica
   website: https://hyundaisantamonica.com/
@@ -46588,6 +47292,16 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-22T18:51:38.936090Z'
+- id: icomplylifesciences.zohorecruit.com.zoho_recruit
+  name: iComply Lifescience Solutions
+  ats: zoho_recruit
+  ats_slug: icomplylifesciences.zohorecruit.com
+  sources:
+  - briansjobsearch
+  - india:catalog
+  - discovered
+  - no-website
+  first_seen_at: '2026-12-24T19:45:30.646066Z'
 - id: icon.me
   name: Icon
   website: https://icon.me/
@@ -46775,6 +47489,16 @@
   - commoncrawl:CC-MAIN-2026-34
   - discovered
   first_seen_at: '2026-12-23T12:12:21.079845Z'
+- id: idsolutionsindia.zohorecruit.in.zoho_recruit
+  name: ID Tech Solutions
+  ats: zoho_recruit
+  ats_slug: idsolutionsindia.zohorecruit.in
+  sources:
+  - briansjobsearch
+  - india:catalog
+  - discovered
+  - no-website
+  first_seen_at: '2026-12-24T19:45:30.646066Z'
 - id: idt.net
   name: IDT
   website: https://idt.net/
@@ -47427,6 +48151,17 @@
   - commoncrawl:CC-MAIN-2026-43
   - discovered
   first_seen_at: '2026-12-23T12:12:21.079845Z'
+- id: indeadesignsystems.com
+  name: Indea Design Systems
+  website: https://indeadesignsystems.com/
+  ats: zoho_recruit
+  ats_slug: indeadesignsystems.zohorecruit.com
+  ats_linked: true
+  sources:
+  - briansjobsearch
+  - india:catalog
+  - discovered
+  first_seen_at: '2026-12-24T19:45:30.646066Z'
 - id: indeedflex.com
   name: Indeed Flex
   website: https://indeedflex.com/
@@ -47468,6 +48203,16 @@
   - commoncrawl:CC-MAIN-2026-51
   - discovered
   first_seen_at: '2026-12-22T05:19:26.441410Z'
+- id: indexinfotech.com
+  name: Index InfoTech
+  website: https://indexinfotech.com/
+  ats: zoho_recruit
+  ats_slug: indexinfotech.zohorecruit.com
+  ats_linked: true
+  sources:
+  - briansjobsearch
+  - discovered
+  first_seen_at: '2026-12-24T19:45:30.646066Z'
 - id: india.greenhouse
   name: AQR India
   ats: greenhouse
@@ -47477,6 +48222,16 @@
   - discovered
   - no-website
   first_seen_at: '2026-12-22T18:51:38.936090Z'
+- id: indian-designs.zohorecruit.in.zoho_recruit
+  name: Indian Designs
+  ats: zoho_recruit
+  ats_slug: indian-designs.zohorecruit.in
+  sources:
+  - briansjobsearch
+  - india:catalog
+  - discovered
+  - no-website
+  first_seen_at: '2026-12-24T19:45:30.646066Z'
 - id: indianaprofessionalmanagementgroup.com
   name: Indiana Professional Management Group
   website: https://indianaprofessionalmanagementgroup.com/
@@ -47850,6 +48605,15 @@
   - startups
   - discovered
   first_seen_at: '2026-12-23T04:24:46.735543Z'
+- id: infomazeelite.zohorecruit.com.zoho_recruit
+  name: Infomaze Elite
+  ats: zoho_recruit
+  ats_slug: infomazeelite.zohorecruit.com
+  sources:
+  - briansjobsearch
+  - discovered
+  - no-website
+  first_seen_at: '2026-12-24T19:45:30.646066Z'
 - id: infoprolearning.recruitee
   name: Infopro Learning
   ats: recruitee
@@ -47881,6 +48645,16 @@
   - discovered
   - no-website
   first_seen_at: '2026-12-23T12:12:21.079845Z'
+- id: infospoke.zohorecruit.in.zoho_recruit
+  name: Infospoke
+  ats: zoho_recruit
+  ats_slug: infospoke.zohorecruit.in
+  sources:
+  - briansjobsearch
+  - india:catalog
+  - discovered
+  - no-website
+  first_seen_at: '2026-12-24T19:45:30.646066Z'
 - id: infosum.com
   name: InfoSum
   website: https://infosum.com/
@@ -47933,6 +48707,15 @@
   - discovered
   - no-website
   first_seen_at: '2026-12-23T12:01:37.746920Z'
+- id: infusory.zohorecruit.com.zoho_recruit
+  name: Infusory
+  ats: zoho_recruit
+  ats_slug: infusory.zohorecruit.com
+  sources:
+  - briansjobsearch
+  - discovered
+  - no-website
+  first_seen_at: '2026-12-24T19:45:30.646066Z'
 - id: infynd.com
   name: InFynd
   website: https://infynd.com/
@@ -48076,6 +48859,15 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-22T05:19:26.441410Z'
+- id: inkle.zohorecruit.in.zoho_recruit
+  name: Inkle
+  ats: zoho_recruit
+  ats_slug: inkle.zohorecruit.in
+  sources:
+  - briansjobsearch
+  - discovered
+  - no-website
+  first_seen_at: '2026-12-24T19:45:30.646066Z'
 - id: inmarket.com
   name: InMarket
   website: https://inmarket.com/
@@ -48215,6 +49007,16 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-22T18:51:38.936090Z'
+- id: innoverdigital.com
+  name: Innover Digital
+  website: https://innoverdigital.com/
+  ats: zoho_recruit
+  ats_slug: innoverdigital.zohorecruit.in
+  ats_linked: true
+  sources:
+  - briansjobsearch
+  - discovered
+  first_seen_at: '2026-12-24T19:45:30.646066Z'
 - id: inovalon.ashby
   name: Inovalon
   ats: ashby
@@ -48366,6 +49168,16 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-21T15:28:31.019412Z'
+- id: inspiria.zohorecruit.com.zoho_recruit
+  name: Inspiria Knowledge Campus
+  ats: zoho_recruit
+  ats_slug: inspiria.zohorecruit.com
+  sources:
+  - briansjobsearch
+  - india:catalog
+  - discovered
+  - no-website
+  first_seen_at: '2026-12-24T19:45:30.646066Z'
 - id: instalily.ai
   name: INSTALILY.AI
   website: https://instalily.ai/
@@ -48778,6 +49590,15 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-21T15:28:31.019412Z'
+- id: interscriptsus.zohorecruit.com.zoho_recruit
+  name: Interscripts
+  ats: zoho_recruit
+  ats_slug: interscriptsus.zohorecruit.com
+  sources:
+  - briansjobsearch
+  - discovered
+  - no-website
+  first_seen_at: '2026-12-24T19:45:30.646066Z'
 - id: intersnack-it.com
   name: Intersnack IT KG
   website: https://intersnack-it.com/
@@ -49068,6 +49889,16 @@
   - commoncrawl:CC-MAIN-2026-51
   - discovered
   first_seen_at: '2026-12-22T05:19:26.441410Z'
+- id: inviz.zohorecruit.in.zoho_recruit
+  name: Inviz AI
+  ats: zoho_recruit
+  ats_slug: inviz.zohorecruit.in
+  sources:
+  - briansjobsearch
+  - india:catalog
+  - discovered
+  - no-website
+  first_seen_at: '2026-12-24T19:45:30.646066Z'
 - id: invoicecloud.net
   name: InvoiceCloud
   website: https://invoicecloud.net/
@@ -50787,6 +51618,16 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-21T15:28:31.019412Z'
+- id: kadellabs.zohorecruit.in.zoho_recruit
+  name: Kadel Labs
+  ats: zoho_recruit
+  ats_slug: kadellabs.zohorecruit.in
+  sources:
+  - briansjobsearch
+  - india:catalog
+  - discovered
+  - no-website
+  first_seen_at: '2026-12-24T19:45:30.646066Z'
 - id: kafene.com
   name: Kafene
   website: https://kafene.com/
@@ -51003,6 +51844,16 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-21T15:28:31.019412Z'
+- id: kanerika.com
+  name: Kanerika
+  website: https://kanerika.com/
+  ats: zoho_recruit
+  ats_slug: kanerika.zohorecruit.com
+  ats_linked: true
+  sources:
+  - briansjobsearch
+  - discovered
+  first_seen_at: '2026-12-24T19:45:30.646066Z'
 - id: kantiv.com
   name: Kantiv
   website: https://kantiv.com/
@@ -51210,6 +52061,16 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-23T12:01:37.746868Z'
+- id: kaviglobal.zohorecruit.in.zoho_recruit
+  name: Kavi Global
+  ats: zoho_recruit
+  ats_slug: kaviglobal.zohorecruit.in
+  sources:
+  - briansjobsearch
+  - india:catalog
+  - discovered
+  - no-website
+  first_seen_at: '2026-12-24T19:45:30.646066Z'
 - id: kayak.com
   name: KAYAK
   website: https://kayak.com/
@@ -52787,6 +53648,15 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-21T15:28:31.019412Z'
+- id: kozmaandkozma.zohorecruit.com.zoho_recruit
+  name: Kozma & Kozma
+  ats: zoho_recruit
+  ats_slug: kozmaandkozma.zohorecruit.com
+  sources:
+  - briansjobsearch
+  - discovered
+  - no-website
+  first_seen_at: '2026-12-24T19:45:30.646066Z'
 - id: kpgroup.keka
   name: Kpgroup
   ats: keka
@@ -52977,6 +53847,16 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-22T05:19:26.441410Z'
+- id: kumaran.com
+  name: Kumaran Systems
+  website: https://kumaran.com/
+  ats: zoho_recruit
+  ats_slug: kumaran.zohorecruit.in
+  sources:
+  - briansjobsearch
+  - india:catalog
+  - discovered
+  first_seen_at: '2026-12-24T19:45:30.646066Z'
 - id: kunin.com
   name: Kunin Technologies
   website: https://kunin.com/
@@ -53954,6 +54834,16 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-21T15:28:31.019412Z'
+- id: leegality.zohorecruit.in.zoho_recruit
+  name: Leegality
+  ats: zoho_recruit
+  ats_slug: leegality.zohorecruit.in
+  sources:
+  - briansjobsearch
+  - india:catalog
+  - discovered
+  - no-website
+  first_seen_at: '2026-12-24T19:45:30.646066Z'
 - id: leena-ai.workable
   name: Leena AI
   ats: workable
@@ -55606,6 +56496,15 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-22T05:19:26.441410Z'
+- id: loginradius.zohorecruit.in.zoho_recruit
+  name: LoginRadius
+  ats: zoho_recruit
+  ats_slug: loginradius.zohorecruit.in
+  sources:
+  - briansjobsearch
+  - discovered
+  - no-website
+  first_seen_at: '2026-12-24T19:45:30.646066Z'
 - id: logiqal.com
   name: Logiqal
   website: https://logiqal.com/
@@ -58026,6 +58925,16 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-22T05:19:26.441410Z'
+- id: maverickedutech.zohorecruit.com.zoho_recruit
+  name: MAI Labs
+  ats: zoho_recruit
+  ats_slug: maverickedutech.zohorecruit.com
+  sources:
+  - briansjobsearch
+  - india:catalog
+  - discovered
+  - no-website
+  first_seen_at: '2026-12-24T19:45:30.646066Z'
 - id: maverickx.com
   name: MaverickX
   website: https://maverickx.com/
@@ -58778,6 +59687,16 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-21T15:28:31.019412Z'
+- id: melss.zohorecruit.in.zoho_recruit
+  name: MEL Systems and Services
+  ats: zoho_recruit
+  ats_slug: melss.zohorecruit.in
+  sources:
+  - briansjobsearch
+  - india:catalog
+  - discovered
+  - no-website
+  first_seen_at: '2026-12-24T19:45:30.646066Z'
 - id: meltandmarble.com
   name: Melt&Marble AB
   website: https://meltandmarble.com/
@@ -59982,6 +60901,16 @@
   - discovered
   - no-website
   first_seen_at: '2026-12-23T12:12:21.079845Z'
+- id: minfytech.zohorecruit.com.zoho_recruit
+  name: Minfy
+  ats: zoho_recruit
+  ats_slug: minfytech.zohorecruit.com
+  sources:
+  - briansjobsearch
+  - india:catalog
+  - discovered
+  - no-website
+  first_seen_at: '2026-12-24T19:45:30.646066Z'
 - id: minio.io
   name: MinIO
   website: https://minio.io/
@@ -60400,6 +61329,17 @@
   - discovered
   - no-website
   first_seen_at: '2026-12-23T12:12:21.079845Z'
+- id: mnrtechnologies.com
+  name: MNR Technologies
+  website: https://mnrtechnologies.com/
+  ats: zoho_recruit
+  ats_slug: mnrtechnologies.zohorecruit.in
+  ats_linked: true
+  sources:
+  - briansjobsearch
+  - india:catalog
+  - discovered
+  first_seen_at: '2026-12-24T19:45:30.646066Z'
 - id: mntn.com
   name: MNTN
   website: https://mntn.com/
@@ -60472,6 +61412,16 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-22T05:19:26.441410Z'
+- id: mobilewaretech.zohorecruit.in.zoho_recruit
+  name: Mobileware Technologies
+  ats: zoho_recruit
+  ats_slug: mobilewaretech.zohorecruit.in
+  sources:
+  - briansjobsearch
+  - india:catalog
+  - discovered
+  - no-website
+  first_seen_at: '2026-12-24T19:45:30.646066Z'
 - id: mobileye.lever
   name: Mobileye
   ats: lever
@@ -60842,6 +61792,17 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-21T15:28:31.019412Z'
+- id: monarch-innovation.com
+  name: Monarch Innovation
+  website: https://monarch-innovation.com/
+  ats: zoho_recruit
+  ats_slug: monarch-innovation.zohorecruit.in
+  ats_linked: true
+  sources:
+  - briansjobsearch
+  - india:catalog
+  - discovered
+  first_seen_at: '2026-12-24T19:45:30.646066Z'
 - id: monarchlabs.org
   name: Monarch
   website: https://monarchlabs.org/
@@ -61629,6 +62590,16 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-21T15:28:31.019412Z'
+- id: mudunuru.zohorecruit.in.zoho_recruit
+  name: Mudunuru Limited
+  ats: zoho_recruit
+  ats_slug: mudunuru.zohorecruit.in
+  sources:
+  - briansjobsearch
+  - india:catalog
+  - discovered
+  - no-website
+  first_seen_at: '2026-12-24T19:45:30.646066Z'
 - id: mui.com
   name: MUI
   website: https://mui.com/
@@ -61679,6 +62650,16 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-21T15:28:31.019412Z'
+- id: multicoreware.co
+  name: MulticoreWare
+  website: https://multicoreware.co/
+  ats: zoho_recruit
+  ats_slug: multicorewareinc.zohorecruit.in
+  ats_linked: true
+  sources:
+  - briansjobsearch
+  - discovered
+  first_seen_at: '2026-12-24T19:45:30.646066Z'
 - id: multiplylabs.com
   name: Multiply Labs
   website: http://multiplylabs.com/
@@ -61883,6 +62864,15 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-22T05:19:26.441410Z'
+- id: myfindoc.zohorecruit.com.zoho_recruit
+  name: Findoc
+  ats: zoho_recruit
+  ats_slug: myfindoc.zohorecruit.com
+  sources:
+  - briansjobsearch
+  - discovered
+  - no-website
+  first_seen_at: '2026-12-24T19:45:30.646066Z'
 - id: myfitnesspal.com
   name: MyFitnessPal
   website: https://myfitnesspal.com/
@@ -61915,6 +62905,15 @@
   - discovered
   - no-website
   first_seen_at: '2026-12-23T12:12:21.079845Z'
+- id: mygreathost.zohorecruit.eu.zoho_recruit
+  name: MyGreatHost
+  ats: zoho_recruit
+  ats_slug: mygreathost.zohorecruit.eu
+  sources:
+  - briansjobsearch
+  - discovered
+  - no-website
+  first_seen_at: '2026-12-24T19:45:30.646066Z'
 - id: myheritage.com
   name: MyHeritage
   website: https://myheritage.com/
@@ -63908,6 +64907,16 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-21T15:28:31.019412Z'
+- id: nimblechapps.zohorecruit.in.zoho_recruit
+  name: Nimblechapps
+  ats: zoho_recruit
+  ats_slug: nimblechapps.zohorecruit.in
+  sources:
+  - briansjobsearch
+  - india:catalog
+  - discovered
+  - no-website
+  first_seen_at: '2026-12-24T19:45:30.646066Z'
 - id: nimblegravity.com
   name: Nimble Gravity
   website: https://nimblegravity.com/
@@ -65775,6 +66784,16 @@
   - commoncrawl:CC-MAIN-2026-51
   - discovered
   first_seen_at: '2026-12-22T05:19:26.441410Z'
+- id: offineeds.zohorecruit.com.zoho_recruit
+  name: Offineeds
+  ats: zoho_recruit
+  ats_slug: offineeds.zohorecruit.com
+  sources:
+  - briansjobsearch
+  - india:catalog
+  - discovered
+  - no-website
+  first_seen_at: '2026-12-24T19:45:30.646066Z'
 - id: ogilvy.com
   name: Ogilvy
   website: https://ogilvy.com/
@@ -66244,6 +67263,15 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-21T15:28:31.019412Z'
+- id: omni-reach.zohorecruit.in.zoho_recruit
+  name: Omni Reach
+  ats: zoho_recruit
+  ats_slug: omni-reach.zohorecruit.in
+  sources:
+  - briansjobsearch
+  - discovered
+  - no-website
+  first_seen_at: '2026-12-24T19:45:30.646066Z'
 - id: omni.co
   name: Omni
   website: https://omni.co/
@@ -66660,6 +67688,16 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-22T05:19:26.441410Z'
+- id: onivart.zohorecruit.in.zoho_recruit
+  name: Onivart Design Studio
+  ats: zoho_recruit
+  ats_slug: onivart.zohorecruit.in
+  sources:
+  - briansjobsearch
+  - india:catalog
+  - discovered
+  - no-website
+  first_seen_at: '2026-12-24T19:45:30.646066Z'
 - id: onkernel.com
   name: Kernel
   website: https://onkernel.com/
@@ -67405,6 +68443,15 @@
   - commoncrawl:CC-MAIN-2026-51
   - discovered
   first_seen_at: '2026-12-22T05:19:26.441410Z'
+- id: orangewood.zohorecruit.in.zoho_recruit
+  name: Orangewood Labs
+  ats: zoho_recruit
+  ats_slug: orangewood.zohorecruit.in
+  sources:
+  - briansjobsearch
+  - discovered
+  - no-website
+  first_seen_at: '2026-12-24T19:45:30.646066Z'
 - id: oratomic.com
   name: Oratomic
   website: https://oratomic.com/
@@ -67793,6 +68840,15 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-22T05:19:26.441410Z'
+- id: osf-global.zohorecruit.com.zoho_recruit
+  name: OSF Digital
+  ats: zoho_recruit
+  ats_slug: osf-global.zohorecruit.com
+  sources:
+  - briansjobsearch
+  - discovered
+  - no-website
+  first_seen_at: '2026-12-24T19:45:30.646066Z'
 - id: oshihealth.com
   name: Oshi Health
   website: https://oshihealth.com/
@@ -68626,6 +69682,16 @@
   location: San Francisco, CA, USA; Remote
   sources:
   - yc:Summer 2019
+- id: pakka.zohorecruit.in.zoho_recruit
+  name: Pakka
+  ats: zoho_recruit
+  ats_slug: pakka.zohorecruit.in
+  sources:
+  - briansjobsearch
+  - india:catalog
+  - discovered
+  - no-website
+  first_seen_at: '2026-12-24T19:45:30.646066Z'
 - id: palantir.com
   name: Palantir
   website: https://palantir.com/
@@ -69009,6 +70075,16 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-21T15:28:31.019412Z'
+- id: parakh.zohorecruit.com.zoho_recruit
+  name: Parakh Online
+  ats: zoho_recruit
+  ats_slug: parakh.zohorecruit.com
+  sources:
+  - briansjobsearch
+  - india:catalog
+  - discovered
+  - no-website
+  first_seen_at: '2026-12-24T19:45:30.646066Z'
 - id: parallel.ai
   name: Parallel Web Systems
   website: https://parallel.ai/
@@ -69837,6 +70913,25 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-22T05:19:26.441410Z'
+- id: pbltransport.zohorecruit.in.zoho_recruit
+  name: PBL Transport
+  ats: zoho_recruit
+  ats_slug: pbltransport.zohorecruit.in
+  sources:
+  - briansjobsearch
+  - india:catalog
+  - discovered
+  - no-website
+  first_seen_at: '2026-12-24T19:45:30.646066Z'
+- id: pcbapps.zohorecruit.com.zoho_recruit
+  name: PCB Apps
+  ats: zoho_recruit
+  ats_slug: pcbapps.zohorecruit.com
+  sources:
+  - briansjobsearch
+  - discovered
+  - no-website
+  first_seen_at: '2026-12-24T19:45:30.646066Z'
 - id: pcbpower.com
   name: Pcbpower
   website: https://pcbpower.com/
@@ -70022,6 +71117,15 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-21T15:28:31.019412Z'
+- id: peerxp.zohorecruit.in.zoho_recruit
+  name: PeerXP
+  ats: zoho_recruit
+  ats_slug: peerxp.zohorecruit.in
+  sources:
+  - briansjobsearch
+  - discovered
+  - no-website
+  first_seen_at: '2026-12-24T19:45:30.646066Z'
 - id: pegasuslaboratories.com
   name: Pegasus Laboratories
   website: https://pegasuslaboratories.com/
@@ -70152,6 +71256,15 @@
   location: San Francisco, CA, USA
   sources:
   - yc:Summer 2016
+- id: peoplecentral.zohorecruit.com.zoho_recruit
+  name: PeopleCentral
+  ats: zoho_recruit
+  ats_slug: peoplecentral.zohorecruit.com
+  sources:
+  - briansjobsearch
+  - discovered
+  - no-website
+  first_seen_at: '2026-12-24T19:45:30.646066Z'
 - id: peoplecert.org
   name: PEOPLECERT
   website: https://peoplecert.org/
@@ -70897,6 +72010,16 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-22T05:19:26.441410Z'
+- id: pickyourtrail.zohorecruit.in.zoho_recruit
+  name: Pickyourtrail
+  ats: zoho_recruit
+  ats_slug: pickyourtrail.zohorecruit.in
+  sources:
+  - briansjobsearch
+  - india:catalog
+  - discovered
+  - no-website
+  first_seen_at: '2026-12-24T19:45:30.646066Z'
 - id: picnic.ai
   name: PicnicAI
   website: https://picnic.ai/
@@ -70976,6 +72099,16 @@
   - commoncrawl:CC-MAIN-2026-51
   - discovered
   first_seen_at: '2026-12-22T05:19:26.441410Z'
+- id: pigeonis.zohorecruit.in.zoho_recruit
+  name: Pigeon Innovative Solutions
+  ats: zoho_recruit
+  ats_slug: pigeonis.zohorecruit.in
+  sources:
+  - briansjobsearch
+  - india:catalog
+  - discovered
+  - no-website
+  first_seen_at: '2026-12-24T19:45:30.646066Z'
 - id: pigment.com
   name: Pigment
   website: https://pigment.com/
@@ -72405,6 +73538,16 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-21T15:28:31.019412Z'
+- id: poornatha.zohorecruit.in.zoho_recruit
+  name: Poornatha
+  ats: zoho_recruit
+  ats_slug: poornatha.zohorecruit.in
+  sources:
+  - briansjobsearch
+  - india:catalog
+  - discovered
+  - no-website
+  first_seen_at: '2026-12-24T19:45:30.646066Z'
 - id: popl.co
   name: Popl
   website: https://popl.co/
@@ -72759,6 +73902,15 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-22T18:51:38.936090Z'
+- id: pragmaticleaders.zohorecruit.com.zoho_recruit
+  name: Pragmatic Leaders
+  ats: zoho_recruit
+  ats_slug: pragmaticleaders.zohorecruit.com
+  sources:
+  - briansjobsearch
+  - discovered
+  - no-website
+  first_seen_at: '2026-12-24T19:45:30.646066Z'
 - id: pragmatike.com
   name: Pragmatike
   website: https://pragmatike.com/
@@ -72918,6 +74070,16 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-22T05:19:26.441410Z'
+- id: predera.zohorecruit.in.zoho_recruit
+  name: Predera
+  ats: zoho_recruit
+  ats_slug: predera.zohorecruit.in
+  sources:
+  - briansjobsearch
+  - india:catalog
+  - discovered
+  - no-website
+  first_seen_at: '2026-12-24T19:45:30.646066Z'
 - id: predictx.com
   name: PredictX
   website: https://predictx.com/
@@ -73429,6 +74591,16 @@
   - yc-hiring
   - discovered
   first_seen_at: '2026-12-22T23:54:43.011453Z'
+- id: proclime.zohorecruit.in.zoho_recruit
+  name: ProClime
+  ats: zoho_recruit
+  ats_slug: proclime.zohorecruit.in
+  sources:
+  - briansjobsearch
+  - india:catalog
+  - discovered
+  - no-website
+  first_seen_at: '2026-12-24T19:45:30.646066Z'
 - id: proclink.com
   name: Proclinkconsulting
   website: https://proclink.com/
@@ -73587,6 +74759,16 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-21T15:28:31.019412Z'
+- id: project-lithium.zohorecruit.in.zoho_recruit
+  name: Lithium Urban Technologies
+  ats: zoho_recruit
+  ats_slug: project-lithium.zohorecruit.in
+  sources:
+  - briansjobsearch
+  - india:catalog
+  - discovered
+  - no-website
+  first_seen_at: '2026-12-24T19:45:30.646066Z'
 - id: project44.greenhouse
   name: project44
   ats: greenhouse
@@ -74694,6 +75876,15 @@
   - commoncrawl:CC-MAIN-2026-51
   - discovered
   first_seen_at: '2026-12-22T18:51:38.936090Z'
+- id: qbrainx.zohorecruit.com.zoho_recruit
+  name: QBrainX
+  ats: zoho_recruit
+  ats_slug: qbrainx.zohorecruit.com
+  sources:
+  - briansjobsearch
+  - discovered
+  - no-website
+  first_seen_at: '2026-12-24T19:45:30.646066Z'
 - id: qdrant.tech
   name: Qdrant
   website: https://qdrant.tech/
@@ -75489,6 +76680,15 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-21T15:28:31.019412Z'
+- id: qure.ai
+  name: Qure.ai
+  website: https://qure.ai/
+  ats: zoho_recruit
+  ats_slug: qure.zohorecruit.in
+  sources:
+  - briansjobsearch
+  - discovered
+  first_seen_at: '2026-12-24T19:45:30.646066Z'
 - id: qventus.com
   name: Qventus
   website: http://qventus.com/
@@ -75519,6 +76719,16 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-21T15:28:31.019412Z'
+- id: raaz.zohorecruit.in.zoho_recruit
+  name: Raaz
+  ats: zoho_recruit
+  ats_slug: raaz.zohorecruit.in
+  sources:
+  - briansjobsearch
+  - india:catalog
+  - discovered
+  - no-website
+  first_seen_at: '2026-12-24T19:45:30.646066Z'
 - id: rabinmartin.com
   name: Rabin Martin
   website: https://rabinmartin.com/
@@ -75570,6 +76780,15 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-21T15:28:31.019412Z'
+- id: radcube.zohorecruit.in.zoho_recruit
+  name: Radcube
+  ats: zoho_recruit
+  ats_slug: radcube.zohorecruit.in
+  sources:
+  - briansjobsearch
+  - discovered
+  - no-website
+  first_seen_at: '2026-12-24T19:45:30.646066Z'
 - id: radiant.co
   name: Radiant
   website: https://radiant.co/
@@ -75622,6 +76841,16 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-22T05:19:26.441410Z'
+- id: rahisystems.zohorecruit.com.zoho_recruit
+  name: Rahi Systems
+  ats: zoho_recruit
+  ats_slug: rahisystems.zohorecruit.com
+  sources:
+  - briansjobsearch
+  - india:catalog
+  - discovered
+  - no-website
+  first_seen_at: '2026-12-24T19:45:30.646066Z'
 - id: raiku.com
   name: Raiku
   website: https://raiku.com/
@@ -76590,6 +77819,16 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-22T05:19:26.441410Z'
+- id: redinent.zohorecruit.in.zoho_recruit
+  name: Redinent
+  ats: zoho_recruit
+  ats_slug: redinent.zohorecruit.in
+  sources:
+  - briansjobsearch
+  - india:catalog
+  - discovered
+  - no-website
+  first_seen_at: '2026-12-24T19:45:30.646066Z'
 - id: redis.io
   name: Redis
   website: https://redis.io/
@@ -78283,6 +79522,15 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-22T05:19:26.441410Z'
+- id: rigelnetworks.zohorecruit.com.zoho_recruit
+  name: Rigel Networks
+  ats: zoho_recruit
+  ats_slug: rigelnetworks.zohorecruit.com
+  sources:
+  - briansjobsearch
+  - discovered
+  - no-website
+  first_seen_at: '2026-12-24T19:45:30.646066Z'
 - id: rigetti.com
   name: Rigetti Computing
   website: https://rigetti.com/
@@ -78516,6 +79764,16 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-22T05:19:26.441410Z'
+- id: riseagroinfra.zohorecruit.com.zoho_recruit
+  name: Rise Agro Infra
+  ats: zoho_recruit
+  ats_slug: riseagroinfra.zohorecruit.com
+  sources:
+  - briansjobsearch
+  - india:catalog
+  - discovered
+  - no-website
+  first_seen_at: '2026-12-24T19:45:30.646066Z'
 - id: riseamg.com
   name: Rise Association Management Group
   website: https://riseamg.com/
@@ -78536,6 +79794,16 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-21T15:28:31.019412Z'
+- id: riskcovry.zohorecruit.in.zoho_recruit
+  name: Riskcovry
+  ats: zoho_recruit
+  ats_slug: riskcovry.zohorecruit.in
+  sources:
+  - briansjobsearch
+  - india:catalog
+  - discovered
+  - no-website
+  first_seen_at: '2026-12-24T19:45:30.646066Z'
 - id: riskified.com
   name: Riskified
   website: https://riskified.com/
@@ -78776,6 +80044,16 @@
   - yc-hiring
   - discovered
   first_seen_at: '2026-12-22T23:54:43.011453Z'
+- id: rmsi.zohorecruit.com.zoho_recruit
+  name: RMSI
+  ats: zoho_recruit
+  ats_slug: rmsi.zohorecruit.com
+  sources:
+  - briansjobsearch
+  - india:catalog
+  - discovered
+  - no-website
+  first_seen_at: '2026-12-24T19:45:30.646066Z'
 - id: rnc.keka
   name: Rnc
   ats: keka
@@ -79374,6 +80652,15 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-22T05:19:26.441410Z'
+- id: royalcyber.zohorecruit.com.zoho_recruit
+  name: Royal Cyber
+  ats: zoho_recruit
+  ats_slug: royalcyber.zohorecruit.com
+  sources:
+  - briansjobsearch
+  - discovered
+  - no-website
+  first_seen_at: '2026-12-24T19:45:30.646066Z'
 - id: rozana.in
   name: Rozana
   website: https://rozana.in/
@@ -80760,6 +82047,27 @@
   - commoncrawl:CC-MAIN-2026-51
   - discovered
   first_seen_at: '2026-12-22T05:19:26.441410Z'
+- id: sarvadhi.zohorecruit.in.zoho_recruit
+  name: Sarvadhi
+  ats: zoho_recruit
+  ats_slug: sarvadhi.zohorecruit.in
+  sources:
+  - briansjobsearch
+  - india:catalog
+  - discovered
+  - no-website
+  first_seen_at: '2026-12-24T19:45:30.646066Z'
+- id: sarvagram.com
+  name: SarvaGram
+  website: https://sarvagram.com/
+  ats: zoho_recruit
+  ats_slug: sarvagram.zohorecruit.in
+  ats_linked: true
+  sources:
+  - briansjobsearch
+  - india:catalog
+  - discovered
+  first_seen_at: '2026-12-24T19:45:30.646066Z'
 - id: sarvam.ai
   name: Sarvam AI
   website: https://www.sarvam.ai/
@@ -81656,6 +82964,16 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-21T15:28:31.019412Z'
+- id: seccom.zohorecruit.in.zoho_recruit
+  name: SEC Communications
+  ats: zoho_recruit
+  ats_slug: seccom.zohorecruit.in
+  sources:
+  - briansjobsearch
+  - india:catalog
+  - discovered
+  - no-website
+  first_seen_at: '2026-12-24T19:45:30.646066Z'
 - id: secfix.com
   name: Secfix
   website: https://secfix.com/
@@ -81758,6 +83076,15 @@
   - commoncrawl:CC-MAIN-2026-51
   - discovered
   first_seen_at: '2026-12-22T05:19:26.441410Z'
+- id: securityquotient.zohorecruit.in.zoho_recruit
+  name: Security Quotient
+  ats: zoho_recruit
+  ats_slug: securityquotient.zohorecruit.in
+  sources:
+  - briansjobsearch
+  - discovered
+  - no-website
+  first_seen_at: '2026-12-24T19:45:30.646066Z'
 - id: securityscorecard.com
   name: SecurityScorecard
   website: https://securityscorecard.com/
@@ -81914,6 +83241,16 @@
   - commoncrawl:CC-MAIN-2025-43
   - discovered
   first_seen_at: '2026-12-23T12:12:21.079845Z'
+- id: sellergize.zohorecruit.in.zoho_recruit
+  name: Sellergize
+  ats: zoho_recruit
+  ats_slug: sellergize.zohorecruit.in
+  sources:
+  - briansjobsearch
+  - india:catalog
+  - discovered
+  - no-website
+  first_seen_at: '2026-12-24T19:45:30.646066Z'
 - id: sellfire.com
   name: Sellfire
   website: https://sellfire.com/
@@ -82752,6 +84089,17 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-22T18:51:38.936090Z'
+- id: sgurrenergy.com
+  name: SgurrEnergy
+  website: https://sgurrenergy.com/
+  ats: zoho_recruit
+  ats_slug: sgurrenergy.zohorecruit.com
+  ats_linked: true
+  sources:
+  - briansjobsearch
+  - india:catalog
+  - discovered
+  first_seen_at: '2026-12-24T19:45:30.646066Z'
 - id: shade.inc
   name: Shade
   website: https://shade.inc/
@@ -82860,6 +84208,16 @@
   - commoncrawl:CC-MAIN-2026-51
   - discovered
   first_seen_at: '2026-12-22T05:19:26.441410Z'
+- id: sharepal.zohorecruit.com.zoho_recruit
+  name: SharePal
+  ats: zoho_recruit
+  ats_slug: sharepal.zohorecruit.com
+  sources:
+  - briansjobsearch
+  - india:catalog
+  - discovered
+  - no-website
+  first_seen_at: '2026-12-24T19:45:30.646066Z'
 - id: sharkninja.com
   name: SharkNinja
   website: https://sharkninja.com/
@@ -83092,6 +84450,15 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-22T18:51:38.936090Z'
+- id: shopalyst.zohorecruit.in.zoho_recruit
+  name: Shopalyst
+  ats: zoho_recruit
+  ats_slug: shopalyst.zohorecruit.in
+  sources:
+  - briansjobsearch
+  - discovered
+  - no-website
+  first_seen_at: '2026-12-24T19:45:30.646066Z'
 - id: shopgarage.com
   name: Garage
   website: https://www.shopgarage.com/
@@ -83762,6 +85129,16 @@
   - commoncrawl:CC-MAIN-2026-51
   - discovered
   first_seen_at: '2026-12-22T05:19:26.441410Z'
+- id: simplify360.zohorecruit.com.zoho_recruit
+  name: Simplify360
+  ats: zoho_recruit
+  ats_slug: simplify360.zohorecruit.com
+  sources:
+  - briansjobsearch
+  - india:catalog
+  - discovered
+  - no-website
+  first_seen_at: '2026-12-24T19:45:30.646066Z'
 - id: simplifynext.com
   name: SimplifyNext
   website: https://simplifynext.com/
@@ -84334,6 +85711,15 @@
   - commoncrawl:CC-MAIN-2025-47
   - discovered
   first_seen_at: '2026-12-23T12:12:21.079845Z'
+- id: skosystems.zohorecruit.in.zoho_recruit
+  name: SKO Systems
+  ats: zoho_recruit
+  ats_slug: skosystems.zohorecruit.in
+  sources:
+  - briansjobsearch
+  - discovered
+  - no-website
+  first_seen_at: '2026-12-24T19:45:30.646066Z'
 - id: skr.keka
   name: Skr
   ats: keka
@@ -86390,6 +87776,15 @@
   - hn:october-2026
   - discovered
   first_seen_at: '2026-12-21T15:28:31.019412Z'
+- id: spikewell.zohorecruit.in.zoho_recruit
+  name: Spikewell
+  ats: zoho_recruit
+  ats_slug: spikewell.zohorecruit.in
+  sources:
+  - briansjobsearch
+  - discovered
+  - no-website
+  first_seen_at: '2026-12-24T19:45:30.646066Z'
 - id: spin.co
   name: Spin
   website: https://spin.co/
@@ -86947,6 +88342,16 @@
   - discovered
   - no-website
   first_seen_at: '2026-12-23T12:12:21.079845Z'
+- id: srmtech.zohorecruit.com.zoho_recruit
+  name: SRM Technologies
+  ats: zoho_recruit
+  ats_slug: srmtech.zohorecruit.com
+  sources:
+  - briansjobsearch
+  - india:catalog
+  - discovered
+  - no-website
+  first_seen_at: '2026-12-24T19:45:30.646066Z'
 - id: sspet.com
   name: South Shores Pet Clinic
   website: https://sspet.com/
@@ -87172,6 +88577,15 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-22T05:19:26.441410Z'
+- id: staples.com
+  name: Staples
+  website: https://staples.com/
+  ats: zoho_recruit
+  ats_slug: staples.zohorecruit.in
+  sources:
+  - briansjobsearch
+  - discovered
+  first_seen_at: '2026-12-24T19:45:30.646066Z'
 - id: starbridge.ai
   name: Starbridge
   website: https://starbridge.ai/
@@ -88093,6 +89507,16 @@
   - discovered
   - no-website
   first_seen_at: '2026-12-23T12:12:21.079845Z'
+- id: studioimageworks.com
+  name: Studio Image Works
+  website: https://studioimageworks.com/
+  ats: zoho_recruit
+  ats_slug: studioimageworks.zohorecruit.com
+  ats_linked: true
+  sources:
+  - briansjobsearch
+  - discovered
+  first_seen_at: '2026-12-24T19:45:30.646066Z'
 - id: studiothree.com
   name: Studio Three
   website: https://studiothree.com/
@@ -88400,6 +89824,17 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-21T15:28:31.019412Z'
+- id: sun360.co.in
+  name: Sun360
+  website: https://sun360.co.in/
+  ats: zoho_recruit
+  ats_slug: sun360.zohorecruit.com
+  ats_linked: true
+  sources:
+  - briansjobsearch
+  - india:catalog
+  - discovered
+  first_seen_at: '2026-12-24T19:45:30.646066Z'
 - id: suncoastskinsolutions.com
   name: Suncoast Skin Solutions
   website: https://suncoastskinsolutions.com/
@@ -89452,6 +90887,17 @@
   - curated
   - discovered
   first_seen_at: '2026-12-23T12:12:21.079845Z'
+- id: synoriq.com
+  name: Synoriq
+  website: https://synoriq.com/
+  ats: zoho_recruit
+  ats_slug: synoriq.zohorecruit.com
+  ats_linked: true
+  sources:
+  - briansjobsearch
+  - india:catalog
+  - discovered
+  first_seen_at: '2026-12-24T19:45:30.646066Z'
 - id: syntaxdata.com
   name: Syntax Data
   website: https://syntaxdata.com/
@@ -90020,6 +91466,17 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-21T15:28:31.019412Z'
+- id: talkinglands.com
+  name: Talking Lands
+  website: https://talkinglands.com/
+  ats: zoho_recruit
+  ats_slug: talkinglands.zohorecruit.in
+  ats_linked: true
+  sources:
+  - briansjobsearch
+  - india:catalog
+  - discovered
+  first_seen_at: '2026-12-24T19:45:30.646066Z'
 - id: talkspace.com
   name: Talkspace
   website: https://talkspace.com/
@@ -90144,6 +91601,15 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-22T05:19:26.441410Z'
+- id: taoarchitecture.zohorecruit.in.zoho_recruit
+  name: TAO Architecture
+  ats: zoho_recruit
+  ats_slug: taoarchitecture.zohorecruit.in
+  sources:
+  - briansjobsearch
+  - discovered
+  - no-website
+  first_seen_at: '2026-12-24T19:45:30.646066Z'
 - id: tap.keka
   name: Tap
   ats: keka
@@ -90756,6 +92222,15 @@
   - discovered
   - no-website
   first_seen_at: '2026-12-22T18:51:38.936090Z'
+- id: techcarrot.zohorecruit.com.zoho_recruit
+  name: techcarrot FZ LLC
+  ats: zoho_recruit
+  ats_slug: techcarrot.zohorecruit.com
+  sources:
+  - briansjobsearch
+  - discovered
+  - no-website
+  first_seen_at: '2026-12-24T19:45:30.646066Z'
 - id: techdefencelabs.com
   name: Techdefencelabs
   website: https://techdefencelabs.com/
@@ -90877,6 +92352,15 @@
   - commoncrawl:CC-MAIN-2026-12
   - discovered
   first_seen_at: '2026-12-23T12:12:21.079845Z'
+- id: techsolutions.zohorecruit.in.zoho_recruit
+  name: Cleanomatics Solutions
+  ats: zoho_recruit
+  ats_slug: techsolutions.zohorecruit.in
+  sources:
+  - briansjobsearch
+  - discovered
+  - no-website
+  first_seen_at: '2026-12-24T19:45:30.646066Z'
 - id: techtorch.io
   name: TechTorch
   website: https://techtorch.io/
@@ -90985,6 +92469,15 @@
   - curated
   - discovered
   first_seen_at: '2026-12-23T12:12:21.079845Z'
+- id: tekfriday.zohorecruit.in.zoho_recruit
+  name: TekFriday
+  ats: zoho_recruit
+  ats_slug: tekfriday.zohorecruit.in
+  sources:
+  - briansjobsearch
+  - discovered
+  - no-website
+  first_seen_at: '2026-12-24T19:45:30.646066Z'
 - id: tekion.com
   name: Tekion
   website: https://tekion.com/
@@ -91358,6 +92851,16 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-22T18:51:38.936090Z'
+- id: tequity.zohorecruit.in.zoho_recruit
+  name: Tequity
+  ats: zoho_recruit
+  ats_slug: tequity.zohorecruit.in
+  sources:
+  - briansjobsearch
+  - india:catalog
+  - discovered
+  - no-website
+  first_seen_at: '2026-12-24T19:45:30.646066Z'
 - id: terabase.energy
   name: Terabase Energy
   website: https://terabase.energy/
@@ -92143,6 +93646,15 @@
   - commoncrawl:CC-MAIN-2026-51
   - discovered
   first_seen_at: '2026-12-22T05:19:26.441410Z'
+- id: thenavsoft.zohorecruit.in.zoho_recruit
+  name: Navsoft
+  ats: zoho_recruit
+  ats_slug: thenavsoft.zohorecruit.in
+  sources:
+  - briansjobsearch
+  - discovered
+  - no-website
+  first_seen_at: '2026-12-24T19:45:30.646066Z'
 - id: thenuclearcompany.com
   name: The Nuclear Company
   website: https://thenuclearcompany.com/
@@ -92225,6 +93737,16 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-22T05:19:26.441410Z'
+- id: thepetnest.zohorecruit.in.zoho_recruit
+  name: ThePetNest
+  ats: zoho_recruit
+  ats_slug: thepetnest.zohorecruit.in
+  sources:
+  - briansjobsearch
+  - india:catalog
+  - discovered
+  - no-website
+  first_seen_at: '2026-12-24T19:45:30.646066Z'
 - id: thepinnacleschool.org
   name: The Pinnacle School
   website: https://thepinnacleschool.org/
@@ -93075,6 +94597,17 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-21T15:28:31.019412Z'
+- id: tislabs.in
+  name: TIS Labs
+  website: https://tislabs.in/
+  ats: zoho_recruit
+  ats_slug: tislabs.zohorecruit.com
+  ats_linked: true
+  sources:
+  - briansjobsearch
+  - india:catalog
+  - discovered
+  first_seen_at: '2026-12-24T19:45:30.646066Z'
 - id: titan.com
   name: Titan
   website: http://www.titan.com/
@@ -94468,6 +96001,16 @@
   - commoncrawl:CC-MAIN-2026-51
   - discovered
   first_seen_at: '2026-12-22T05:19:26.441410Z'
+- id: tristone-partners.zohorecruit.in.zoho_recruit
+  name: Tristone Strategic Partners
+  ats: zoho_recruit
+  ats_slug: tristone-partners.zohorecruit.in
+  sources:
+  - briansjobsearch
+  - india:catalog
+  - discovered
+  - no-website
+  first_seen_at: '2026-12-24T19:45:30.646066Z'
 - id: triumphaba.com
   name: Triumph ABA
   website: https://triumphaba.com/
@@ -94860,6 +96403,16 @@
   - commoncrawl:CC-MAIN-2026-51
   - discovered
   first_seen_at: '2026-12-22T05:19:26.441410Z'
+- id: truviqsystems.zohorecruit.in.zoho_recruit
+  name: Truviq Systems
+  ats: zoho_recruit
+  ats_slug: truviqsystems.zohorecruit.in
+  sources:
+  - briansjobsearch
+  - india:catalog
+  - discovered
+  - no-website
+  first_seen_at: '2026-12-24T19:45:30.646066Z'
 - id: truvo.com
   name: Truvo
   website: https://truvo.com/
@@ -95546,6 +97099,16 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-21T15:28:31.019412Z'
+- id: uavmarketplace.zohorecruit.in.zoho_recruit
+  name: UAV Marketplace
+  ats: zoho_recruit
+  ats_slug: uavmarketplace.zohorecruit.in
+  sources:
+  - briansjobsearch
+  - india:catalog
+  - discovered
+  - no-website
+  first_seen_at: '2026-12-24T19:45:30.646066Z'
 - id: uberall.com
   name: Uberall
   website: https://uberall.com/
@@ -95985,6 +97548,17 @@
   - discovered
   - no-website
   first_seen_at: '2026-12-23T12:12:21.079845Z'
+- id: uniclouditservices.com
+  name: UniCloud IT Services
+  website: https://uniclouditservices.com/
+  ats: zoho_recruit
+  ats_slug: uniclouditservices.zohorecruit.com
+  ats_linked: true
+  sources:
+  - briansjobsearch
+  - india:catalog
+  - discovered
+  first_seen_at: '2026-12-24T19:45:30.646066Z'
 - id: unicorn.pro
   name: Unicorn Pro
   website: https://unicorn.pro/
@@ -96706,6 +98280,15 @@
   location: San Francisco, CA, USA
   sources:
   - yc:Winter 2022
+- id: usebruno.zohorecruit.in.zoho_recruit
+  name: Bruno
+  ats: zoho_recruit
+  ats_slug: usebruno.zohorecruit.in
+  sources:
+  - briansjobsearch
+  - discovered
+  - no-website
+  first_seen_at: '2026-12-24T19:45:30.646066Z'
 - id: useflai.com
   name: Flai
   website: https://www.useflai.com/
@@ -96874,6 +98457,15 @@
   location: San Francisco, CA, USA
   sources:
   - yc:Summer 2024
+- id: utegration.zohorecruit.com.zoho_recruit
+  name: Utegration
+  ats: zoho_recruit
+  ats_slug: utegration.zohorecruit.com
+  sources:
+  - briansjobsearch
+  - discovered
+  - no-website
+  first_seen_at: '2026-12-24T19:45:30.646066Z'
 - id: util-assist.com
   name: Util-Assist Inc.
   website: https://util-assist.com/
@@ -97055,6 +98647,16 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-21T15:28:31.019412Z'
+- id: valenta.io
+  name: Valenta
+  website: https://valenta.io/
+  ats: zoho_recruit
+  ats_slug: valentabpo.zohorecruit.com
+  ats_linked: true
+  sources:
+  - briansjobsearch
+  - discovered
+  first_seen_at: '2026-12-24T19:45:30.646066Z'
 - id: valeohealth.keka
   name: Valeohealth
   ats: keka
@@ -97795,6 +99397,16 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-22T18:51:38.936090Z'
+- id: veltris.com
+  name: Veltris
+  website: https://veltris.com/
+  ats: zoho_recruit
+  ats_slug: veltris.zohorecruit.com
+  ats_linked: true
+  sources:
+  - briansjobsearch
+  - discovered
+  first_seen_at: '2026-12-24T19:45:30.646066Z'
 - id: vendavo.com
   name: Vendavo
   website: https://vendavo.com/
@@ -97855,6 +99467,15 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-21T15:28:31.019412Z'
+- id: venture7.zohorecruit.in.zoho_recruit
+  name: Venture7
+  ats: zoho_recruit
+  ats_slug: venture7.zohorecruit.in
+  sources:
+  - briansjobsearch
+  - discovered
+  - no-website
+  first_seen_at: '2026-12-24T19:45:30.646066Z'
 - id: ventureinformatrix.com
   name: Venture Informatrix
   website: https://ventureinformatrix.com/
@@ -98703,6 +100324,15 @@
   - discovered
   - no-website
   first_seen_at: '2026-12-23T12:12:21.079845Z'
+- id: viewmoreinfotech.zohorecruit.com.zoho_recruit
+  name: Viewmore Infotech
+  ats: zoho_recruit
+  ats_slug: viewmoreinfotech.zohorecruit.com
+  sources:
+  - briansjobsearch
+  - discovered
+  - no-website
+  first_seen_at: '2026-12-24T19:45:30.646066Z'
 - id: vigaet.zohorecruit.in.zoho_recruit
   name: Viga Entertainment Technology Private Limited
   ats: zoho_recruit
@@ -99141,6 +100771,17 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-21T15:28:31.019412Z'
+- id: vivusoft.com
+  name: Vivusoft
+  website: https://vivusoft.com/
+  ats: zoho_recruit
+  ats_slug: vivusoft.zohorecruit.in
+  ats_linked: true
+  sources:
+  - briansjobsearch
+  - india:catalog
+  - discovered
+  first_seen_at: '2026-12-24T19:45:30.646066Z'
 - id: vivvi.com
   name: Vivvi Early Learning
   website: https://vivvi.com/
@@ -100396,6 +102037,16 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-21T15:28:31.019412Z'
+- id: webbeeglobal.zohorecruit.in.zoho_recruit
+  name: WebBee Global
+  ats: zoho_recruit
+  ats_slug: webbeeglobal.zohorecruit.in
+  sources:
+  - briansjobsearch
+  - india:catalog
+  - discovered
+  - no-website
+  first_seen_at: '2026-12-24T19:45:30.646066Z'
 - id: webchartnow.com
   name: WebChart
   website: https://webchartnow.com/
@@ -100466,6 +102117,16 @@
   - discovered
   - no-website
   first_seen_at: '2026-12-23T12:12:21.079845Z'
+- id: weblineindia.zohorecruit.in.zoho_recruit
+  name: WeblineIndia
+  ats: zoho_recruit
+  ats_slug: weblineindia.zohorecruit.in
+  sources:
+  - briansjobsearch
+  - india:catalog
+  - discovered
+  - no-website
+  first_seen_at: '2026-12-24T19:45:30.646066Z'
 - id: webmasteratelyon.freshteam
   name: Elyon International
   ats: freshteam
@@ -101326,6 +102987,17 @@
   - discovered
   - no-website
   first_seen_at: '2026-12-22T18:51:38.936090Z'
+- id: winni.in
+  name: Winni
+  website: https://winni.in/
+  ats: zoho_recruit
+  ats_slug: winni.zohorecruit.com
+  ats_linked: true
+  sources:
+  - briansjobsearch
+  - india:catalog
+  - discovered
+  first_seen_at: '2026-12-24T19:45:30.646066Z'
 - id: winrock.org
   name: Winrock International
   website: https://winrock.org/
@@ -102601,6 +104273,15 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-21T15:28:31.019412Z'
+- id: xenonstack.zohorecruit.in.zoho_recruit
+  name: XenonStack
+  ats: zoho_recruit
+  ats_slug: xenonstack.zohorecruit.in
+  sources:
+  - briansjobsearch
+  - discovered
+  - no-website
+  first_seen_at: '2026-12-24T19:45:30.646066Z'
 - id: xentegra.com
   name: XenTegra
   website: https://xentegra.com/
@@ -102808,6 +104489,16 @@
   - commoncrawl:CC-MAIN-2025-47
   - discovered
   first_seen_at: '2026-12-23T12:12:21.079845Z'
+- id: xtglobal.com
+  name: XTGlobal
+  website: https://xtglobal.com/
+  ats: zoho_recruit
+  ats_slug: xtglobal.zohorecruit.in
+  ats_linked: true
+  sources:
+  - briansjobsearch
+  - discovered
+  first_seen_at: '2026-12-24T19:45:30.646066Z'
 - id: xtxmarkets.com
   name: XTX Markets
   website: https://xtxmarkets.com/
@@ -103007,6 +104698,15 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-21T15:28:31.019412Z'
+- id: yoginitradex.zohorecruit.in.zoho_recruit
+  name: Yogini Tradex
+  ats: zoho_recruit
+  ats_slug: yoginitradex.zohorecruit.in
+  sources:
+  - briansjobsearch
+  - discovered
+  - no-website
+  first_seen_at: '2026-12-24T19:45:30.646066Z'
 - id: yondrgroup.co
   name: Yondr Group
   website: https://yondrgroup.co/
@@ -103530,6 +105230,15 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-22T05:19:26.441410Z'
+- id: zengatv.zohorecruit.com.zoho_recruit
+  name: Zenga TV
+  ats: zoho_recruit
+  ats_slug: zengatv.zohorecruit.com
+  sources:
+  - briansjobsearch
+  - discovered
+  - no-website
+  first_seen_at: '2026-12-24T19:45:30.646066Z'
 - id: zenjob.com
   name: Zenjob SE
   website: https://zenjob.com/
@@ -103761,6 +105470,16 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-22T05:19:26.441410Z'
+- id: zevo360.zohorecruit.in.zoho_recruit
+  name: Zevo360 Technologies
+  ats: zoho_recruit
+  ats_slug: zevo360.zohorecruit.in
+  sources:
+  - briansjobsearch
+  - india:catalog
+  - discovered
+  - no-website
+  first_seen_at: '2026-12-24T19:45:30.646066Z'
 - id: ziaconsulting.com
   name: Zia Consulting
   website: https://ziaconsulting.com/
