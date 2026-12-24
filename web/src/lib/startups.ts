@@ -2,7 +2,9 @@ import type { Profile } from './profile'
 import type { Feed, Job } from '../types'
 import { useEffect, useState } from 'react'
 import { dataUrl, load, useDataFile, type DataState } from './datafile'
+import { wantedDomains } from './match'
 import { namesPlace } from './places'
+import { RULES } from './rules'
 
 export interface StartupSource {
   kind: 'news' | 'sec' | 'portfolio' | 'producthunt' | 'discovery'
@@ -213,10 +215,20 @@ export function prefersIndia(profile: Profile | null): boolean {
 
 export function rankStartups(list: Startup[], profile: Profile | null): Startup[] {
   const india = prefersIndia(profile)
+  const fields = profile ? wantedDomains(profile).map((k) => RULES.domains[k].pattern) : []
+  const cities = profile?.locations.preferred.filter((c) => !/^(remote|india)$/i.test(c.trim())) ?? []
+  // The fields the reader likes count twice, their cities once.
+  const fits = new Map(
+    list.map((s) => {
+      const about = `${s.name} ${s.one_liner ?? ''} ${(s.tags ?? []).join(' ')}`
+      return [s, (fields.some((re) => re.test(about)) ? 2 : 0) + (cities.some((c) => namesPlace(s.location ?? '', c)) ? 1 : 0)]
+    }),
+  )
   return [...list].sort(
     (a, b) =>
       Number(b.hidden) - Number(a.hidden) ||
       (india ? Number(b.region === 'india') - Number(a.region === 'india') : 0) ||
+      fits.get(b)! - fits.get(a)! ||
       b.hidden_score - a.hidden_score ||
       Number(isHiring(b)) - Number(isHiring(a)) ||
       a.name.localeCompare(b.name),
@@ -235,6 +247,15 @@ export function money(usd?: number): string {
   if (usd >= 1e9) return `$${(usd / 1e9).toFixed(1)}B`
   if (usd >= 1e6) return `$${(usd / 1e6).toFixed(usd >= 1e7 ? 0 : 1)}M`
   return `$${Math.round(usd / 1e3)}K`
+}
+
+/** "Rs 20 Cr" -> "₹20 crore", "$27 Mn" -> "$27 million". */
+export function plainAmount(text: string): string {
+  return text
+    .replace(/^(?:Rs\.?|INR)\s*/i, '₹')
+    .replace(/\s*\b(?:cr|crores?)\b\.?/i, ' crore')
+    .replace(/\s*(?:\bmn\b|(?<=\d)m\b|\bmillion\b)/i, ' million')
+    .replace(/\s*(?:\bbn\b|(?<=\d)b\b|\bbillion\b)/i, ' billion')
 }
 
 export const STAGE_LABEL: Record<string, string> = {

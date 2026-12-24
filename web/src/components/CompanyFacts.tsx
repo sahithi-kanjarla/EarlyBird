@@ -4,10 +4,11 @@ import { STAGE_LABEL } from '../lib/startups'
 const TYPE_TEXT = { product: 'Product company', service: 'Service company', unknown: null }
 
 function Row({ label, children }: { label: string; children?: React.ReactNode }) {
+  if (!children) return null
   return (
     <div className="grid grid-cols-[92px_minmax(0,1fr)] gap-3 py-2">
       <dt className="text-[13px] text-muted">{label}</dt>
-      <dd className="text-sm break-words text-ink-2">{children || <span className="text-faint">Not known</span>}</dd>
+      <dd className="text-sm break-words text-ink-2">{children}</dd>
     </div>
   )
 }
@@ -36,12 +37,14 @@ function Sourced({ f }: { f?: Fact }) {
   )
 }
 
-/** What we know about the company, each line with its source. Nothing is guessed. */
+/** What we know about the company, each line with its source. Nothing is guessed: what nobody
+ *  says is named in one line at the end. */
 export function CompanyFacts({ name, company }: { name: string; company: CompanyInfo }) {
   const f = company.facts ?? {}
   const type = company.type && TYPE_TEXT[company.type]
   const stage = company.stage && (STAGE_LABEL[company.stage.toLowerCase()] ?? company.stage)
   const hires = f.hires
+  const unknown = [!f.about && 'what it does', !type && 'product or service', !f.funding && 'funding', !f.team && !company.team_size && 'team size'].filter(Boolean)
   return (
     <section className="mt-6">
       <h3 className="text-sm font-semibold text-ink">About {name}</h3>
@@ -65,7 +68,7 @@ export function CompanyFacts({ name, company }: { name: string; company: Company
           )}
         </Row>
         <Row label="Funding">{f.funding && <Sourced f={f.funding} />}</Row>
-        <Row label="Investors">{f.investors?.join(', ') ?? (/\b(backed|funded) by|investors/i.test(f.funding?.text ?? '') ? 'Named under Funding' : null)}</Row>
+        <Row label="Investors">{f.investors?.join(', ')}</Row>
         <Row label="Team size">{f.team ? <Sourced f={f.team} /> : company.team_size ? `${company.team_size} people` : null}</Row>
         <Row label="Hires in">
           {!!hires?.places.length && (
@@ -80,6 +83,7 @@ export function CompanyFacts({ name, company }: { name: string; company: Company
           )}
         </Row>
       </dl>
+      {unknown.length > 0 && <p className="mt-2 text-[13px] text-muted">We don't know: {unknown.join(', ')}.</p>}
     </section>
   )
 }

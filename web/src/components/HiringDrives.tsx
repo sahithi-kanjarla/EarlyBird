@@ -5,7 +5,7 @@ import { Card, CardHeader } from './ui'
 function dateText(o: Opportunity, now: Date): string {
   if (statusAt(o, now) === 'closed') return 'Closed for now'
   const next = nextDate(o, now)
-  if (!next) return 'No date read, check the page'
+  if (!next) return 'Look on its page for the dates'
   const left = o.deadline === next.at ? daysLeft(o, now) : null
   return `${next.label} ${shortDate(next.at)}${left !== null && left <= 30 ? `, ${left} ${left === 1 ? 'day' : 'days'} left` : ''}`
 }
@@ -19,7 +19,7 @@ export function HiringDrives({ opportunities, now }: { opportunities: Opportunit
   return (
     <Card>
       <div className="border-b border-line">
-        <CardHeader title={`Mass fresher hiring (${drives.length})`} sub="Official pages of the big IT companies. Their jobs are not all in the list below, so open these too." />
+        <CardHeader title={`Big IT companies hiring freshers (${drives.length})`} sub="Their official pages. We can't read all of them, so look there too." />
       </div>
       <ul className="grid gap-x-6 px-5 py-2 sm:grid-cols-2">
         {drives.map((o) => (

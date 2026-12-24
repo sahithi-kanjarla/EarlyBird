@@ -47,6 +47,7 @@ WORDS: list[tuple[re.Pattern[str], str]] = [
         (r"maiden", "first"),
         (r"mints", "creates"),
         (r"year[- ]on[- ]year(?: \(yoy\))?|yoy", "in a year"),
+        (r"NCLT(?! \()", "NCLT (India's company court)"),
         (r"(?<!\()GCCs", "global company offices (GCCs)"),
         (r"(?<!\()GCC", "global company office (GCC)"),
     )

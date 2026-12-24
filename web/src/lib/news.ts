@@ -1,6 +1,10 @@
 import { useDataFile, type DataState } from './datafile'
 import { interests, roleFor } from './interests'
+import { namesPlace } from './places'
 import type { Profile } from './profile'
+import { hasPhrase } from './rules'
+import { nameKey } from './startups'
+import type { Feed } from '../types'
 
 export type NewsKind = 'hiring' | 'layoffs' | 'office' | 'funding' | 'launch' | 'skills'
 
@@ -56,14 +60,40 @@ export interface NewsDay {
 
 const dayKey = (d: Date) => `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`
 
-/** Stories about the reader's roles first: 15 points is about one step of usefulness. */
-const FIT = 15
-export function newsFit(it: NewsItem, profile: Profile | null): string | null {
-  return roleFor([it.title, it.headline, it.summary].join(' '), interests(profile))
+/** Points for a story that fits: 15 is about one step of usefulness. */
+const FIT = { role: 15, startups: 8, city: 10, skill: 8 }
+const textOf = (it: NewsItem) => [it.title, it.headline, it.summary, it.why].join(' ')
+
+/** What a story has to do with the reader: a role of theirs, a city, a skill. */
+export function newsFit(it: NewsItem, profile: Profile | null): { field: string | null; city: string | null; skill: string | null; points: number } {
+  const text = textOf(it)
+  const list = interests(profile)
+  // Every raise is startup news, so that alone says less than the reader's own field.
+  const field = roleFor(text, list.map((i) => ({ ...i, topics: i.topics.filter((t) => t !== 'startups') })))
+  const startup = !field && !!roleFor(text, list)
+  const city = profile?.locations.preferred.find((c) => !/^(remote|india)$/i.test(c.trim()) && namesPlace(text, c)) ?? null
+  const skill = profile?.skills.find((s) => s.length > 1 && hasPhrase(text, s)) ?? null
+  return { field, city, skill, points: (field ? FIT.role : startup ? FIT.startups : 0) + (city ? FIT.city : 0) + (skill ? FIT.skill : 0) }
 }
+
+/** "AI Engineer, Bengaluru", or null when nothing fits. */
+export function fitText(it: NewsItem, profile: Profile | null): string | null {
+  const { field, city, skill } = newsFit(it, profile)
+  return [field, skill, city].filter((x, i, all) => x && all.indexOf(x) === i).join(', ') || null
+}
+
 function ranked(items: NewsItem[], profile: Profile | null): NewsItem[] {
-  const points = new Map(items.map((i) => [i, i.score + (newsFit(i, profile) ? FIT : 0)]))
+  const points = new Map(items.map((i) => [i, i.score + newsFit(i, profile).points]))
   return [...items].sort((a, b) => points.get(b)! - points.get(a)!)
+}
+
+/** The jobs in the feed at the company a story is about: the shortest way from news to applying. */
+export function jobsAt(it: NewsItem, feed: Feed): { name: string; count: number } | null {
+  const key = nameKey(it.company ?? '')
+  if (key.length < 3) return null
+  const id = Object.keys(feed.companies).find((k) => nameKey(feed.companies[k].name) === key)
+  const count = id ? feed.jobs.filter((j) => j.company_id === id).length : 0
+  return id && count ? { name: feed.companies[id].name, count } : null
 }
 
 /** Stories by the reader's own day. Today always comes first, even when it is empty; then the

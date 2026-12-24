@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import sample from '../../sample-data/startups.json'
 import { EMPTY_PROFILE, type Profile } from './profile'
-import { applyProfile, byAge, DEFAULT_STARTUP_FILTERS, filterStartups, jobsOf, money, nameKey, newSince, prefersIndia, rankStartups, type Startup, type StartupsFile } from './startups'
+import { applyProfile, byAge, DEFAULT_STARTUP_FILTERS, filterStartups, jobsOf, money, nameKey, newSince, prefersIndia, rankStartups, type Startup, type StartupsFile, plainAmount } from './startups'
 import type { Feed } from '../types'
 
 const data = sample as StartupsFile
@@ -86,4 +86,8 @@ describe('sections by age', () => {
   it('treats a missing date as older', () => {
     expect(byAge([{ added: null }], now, (x) => x.added).older).toHaveLength(1)
   })
+})
+
+it('writes amounts out in plain words', () => {
+  expect(['Rs 20 Cr', '₹81.99 crore', '$27 Mn', '$45M', '$1.2 bn'].map(plainAmount)).toEqual(['₹20 crore', '₹81.99 crore', '$27 million', '$45 million', '$1.2 billion'])
 })

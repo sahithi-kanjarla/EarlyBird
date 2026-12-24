@@ -1,8 +1,6 @@
-import { Inbox } from 'lucide-react'
 import { useState } from 'react'
 import { acceptPending, ignorePending, MAIL_LABEL } from '../lib/inbox'
 import type { Pending, TrackerStore } from '../lib/tracker'
-import { Card, CardHeader } from './ui'
 
 const WHY: Record<Pending['why'], string> = {
   unclear: 'Not sure which company this is from',
@@ -64,22 +62,20 @@ function Row({ p, tracker }: { p: Pending; tracker: TrackerStore }) {
   )
 }
 
-/** Gmail events the rules weren't sure about. */
+/** Hiring emails the rules weren't sure about, at the top of "To do today". */
 export function InboxCard({ tracker }: { tracker: TrackerStore }) {
   const pending = tracker.data.inbox ?? []
   if (!pending.length) return null
   return (
-    <Card className="min-w-0 overflow-hidden">
-      <CardHeader
-        title="From your inbox"
-        sub={`${pending.length} hiring email${pending.length > 1 ? 's' : ''} to check`}
-        action={<Inbox className="size-4 text-muted" aria-hidden />}
-      />
-      <ul className="px-2 pb-3">
-        {pending.slice(0, 5).map((p) => (
+    <div className="border-b border-line pb-3">
+      <p className="px-5 pb-1 text-[13px] font-semibold text-ink-2">
+        {pending.length} hiring {pending.length > 1 ? 'emails' : 'email'} to check
+      </p>
+      <ul className="px-2">
+        {pending.slice(0, 3).map((p) => (
           <Row key={p.event.id} p={p} tracker={tracker} />
         ))}
       </ul>
-    </Card>
+    </div>
   )
 }

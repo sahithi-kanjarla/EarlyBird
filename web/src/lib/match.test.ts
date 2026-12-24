@@ -3,7 +3,7 @@ import cases from '../../../pipeline/tests/fixtures/match_cases.json'
 import type { CompanyInfo, Job } from '../types'
 import { competition } from './competition'
 import { features, learnFrom, nudge } from './learn'
-import { matchJob, nearMiss, roleKeys, titleKeys } from './match'
+import { matchJob, nearMiss, roleKeys, titleKeys, titleMatches } from './match'
 import { asList, normalizeProfile, parsePay, parseProfileYaml, profileToYaml } from './profile'
 import { chancesKey, keepMatches, scoreAll, sortJobs } from './rank'
 
@@ -31,7 +31,7 @@ describe('roles', () => {
   it('treats exclusive roles alone', () => {
     expect(titleKeys('Product Manager, AI')).toEqual(['product_manager'])
     expect(titleKeys('Software Engineer, Growth')).not.toContain('gtm')
-    expect(titleKeys('Growth Marketing Manager')).toEqual(['gtm'])
+    expect(titleKeys('Growth Marketing Manager')).toEqual(['marketing'])
   })
   it("knows Founder's Office however it is written", () => {
     for (const role of ["Founder's Office", 'Founder’s Office', 'Founders Office', "Founders' Office", 'Founder Office', "CEO's Office"]) {
@@ -44,6 +44,24 @@ describe('roles', () => {
     expect(m.ok).toBe(true)
     expect(m.reasons).toContain('Founders Office role')
   })
+})
+
+describe('roles beyond software, and other people (shared with the pipeline)', () => {
+  for (const r of cases.roles) {
+    it(r.role, () => {
+      for (const t of r.yes) expect(titleMatches(t, r.role), t).toBe(true)
+      for (const t of r.no) expect(titleMatches(t, r.role), t).toBe(false)
+    })
+  }
+  for (const c of cases.people as { name: string; profile: object; job: object; ok: boolean; why_not_starts?: string; reasons_include?: string[]; gaps_include?: string[] }[]) {
+    it(c.name, () => {
+      const m = matchJob(asJob({ id: 'a:p:1', company_id: 'x.ai', ...c.job }), undefined, normalizeProfile(c.profile).profile, NOW)
+      expect(m.ok, JSON.stringify(m)).toBe(c.ok)
+      expect(m.whyNot ?? '').toMatch(new RegExp(`^${c.why_not_starts ?? ''}`))
+      for (const r of c.reasons_include ?? []) expect(m.reasons).toContain(r)
+      for (const g of c.gaps_include ?? []) expect(m.gaps).toContain(g)
+    })
+  }
 })
 
 describe('worth a look', () => {

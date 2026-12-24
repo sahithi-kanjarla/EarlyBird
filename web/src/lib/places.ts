@@ -21,6 +21,14 @@ const SAME: string[][] = [
 
 const escape = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 
+/** Every name of a place, the given one first: "Bengaluru" -> Bengaluru, Bangalore. */
+export function namesOf(place: string): string[] {
+  const q = place.trim()
+  const same = SAME.find((s) => s.includes(q.toLowerCase())) ?? []
+  const cap = (n: string) => n.replace(/\b[a-z]/g, (c) => c.toUpperCase()).replace(/\bNcr\b/, 'NCR')
+  return [q, ...same.filter((n) => n !== q.toLowerCase()).map(cap)]
+}
+
 /** Does one location text name this place? Whole words, so "Goa" is not found in "Goalpara". */
 export function namesPlace(location: string, place: string): boolean {
   const q = place.trim().toLowerCase()

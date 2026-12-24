@@ -1,4 +1,4 @@
-import { ArrowUpRight, Check, MailSearch, Plus, Search, X } from 'lucide-react'
+import { ArrowUpRight, Check, ChevronDown, MailSearch, Plus, Search, X } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
 import { AddCompany } from '../components/AddCompany'
 import { JobRow } from '../components/JobRow'
@@ -27,20 +27,25 @@ const STEPS: { site: string; url: string; how: string }[] = [
 function Steps() {
   return (
     <Card>
-      <CardHeader title="Turn on alerts that help" sub="One alert per role and place works better than one wide alert. Use your Gmail address." />
+      <CardHeader title="Turn on job emails" sub="On each site, make one alert per job and city, and use your Gmail address. Press a site to see how." />
       <ul className="divide-y divide-line border-t border-line">
         {STEPS.map((s) => (
-          <li key={s.site} className="px-5 py-3 text-sm text-ink-2">
-            <a href={s.url} target="_blank" rel="noreferrer" className="font-semibold text-ink hover:underline">
-              {s.site}
-            </a>
-            <p className="mt-0.5 text-muted">{s.how}</p>
+          <li key={s.site}>
+            <details className="group/step">
+              <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 px-5 py-3 text-sm font-semibold text-ink hover:bg-subtle/60 [&::-webkit-details-marker]:hidden">
+                {s.site} <ChevronDown className="size-4 shrink-0 text-muted transition-transform group-open/step:rotate-180" aria-hidden />
+              </summary>
+              <div className="px-5 pb-4 text-sm text-ink-2">
+                <p>{s.how}</p>
+                <a href={s.url} target="_blank" rel="noreferrer" className="mt-2 inline-flex items-center gap-1 font-semibold text-ink underline underline-offset-2">
+                  Open the site <ArrowUpRight className="size-3.5" aria-hidden />
+                </a>
+              </div>
+            </details>
           </li>
         ))}
       </ul>
-      <p className="border-t border-line px-5 py-3 text-[13px] text-muted">
-        We could not check these signed-in pages, so a step may be named a little differently. JobScoop never signs in to or reads these sites; it only reads the emails they send you.
-      </p>
+      <p className="border-t border-line px-5 py-3 text-[13px] text-muted">Names on those sites may differ a little. We never sign in to them: we only read the emails they send you.</p>
     </Card>
   )
 }
@@ -62,7 +67,7 @@ function AlertRow({ m, note, tracked, onApplied, onDismiss, below, children }: {
             {m.place && ` · ${m.place}`}
           </p>
           <div className="mt-2 flex flex-wrap items-center gap-1.5">
-            <Badge tone="outline">Unverified</Badge>
+            <Badge tone="outline">Not checked</Badge>
             <span className="text-xs text-muted">
               from {m.site}’s email{note ? ` · ${note}` : ''}
             </span>
@@ -172,15 +177,15 @@ export function MailAlerts({ feed, now, saved, hidden, openJob, profile, scored,
   return (
     <div className="space-y-6">
       <PageHeader
-        title="From your alerts"
-        sub="Jobs from the alert emails LinkedIn, Naukri, Wellfound and others send you, read by your own Gmail script. Only you see this list: it stays in this browser."
+        title="Jobs from email"
+        sub="Jobs from the alert emails that LinkedIn, Naukri and other sites send you, in one list. Only you can see it."
       />
       {!link ? (
         <Card>
-          <EmptyState icon={<MailSearch className="size-5" />} title="Connect your Gmail script first">
-            <p>The script runs in your Google account and passes only title, company, place, link, site and date to this page.</p>
+          <EmptyState icon={<MailSearch className="size-5" />} title="Connect your Gmail to start">
+            <p>It takes about 10 minutes, once. A small script in your own Google account reads only job emails. Nothing is sent to us.</p>
             <a href="#/profile" className="mt-4 inline-flex h-9 items-center rounded-lg bg-brand px-3.5 text-[13px] font-semibold text-white hover:bg-[#27272a]">
-              Set it up on Profile
+              Connect Gmail
             </a>
           </EmptyState>
         </Card>
@@ -194,7 +199,7 @@ export function MailAlerts({ feed, now, saved, hidden, openJob, profile, scored,
           <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-line px-5 py-3 text-sm text-muted">
             <p aria-live="polite">
               <span className="font-semibold text-ink">{fit.length}</span> {fit.length === 1 ? 'job' : 'jobs'} from the last 14 days
-              {verified > 0 && `, ${verified} found on the company’s own careers page and shown from there`}
+              {verified > 0 && `, ${verified} also on the company’s own careers page`}
             </p>
             <span className="flex gap-3 text-[13px]">
               {mail.dismissed.size > 0 && (
@@ -204,7 +209,7 @@ export function MailAlerts({ feed, now, saved, hidden, openJob, profile, scored,
               )}
               {out.length > 0 && (
                 <button type="button" onClick={() => setShowOut((v) => !v)} aria-pressed={showOut} className="font-semibold text-brand hover:underline">
-                  {showOut ? 'Only jobs that fit' : `Show ${out.length} that don’t fit your profile`}
+                  {showOut ? 'Only jobs that fit' : `Also show ${out.length} that don’t fit you`}
                 </button>
               )}
             </span>
@@ -216,7 +221,7 @@ export function MailAlerts({ feed, now, saved, hidden, openJob, profile, scored,
             </ul>
           ) : (
             <EmptyState icon={<MailSearch className="size-5" />} title="No alert jobs yet">
-              <p>Turn on the alerts below. The script looks for new alert emails every 2 hours.</p>
+              <p>Turn on the alerts below. We look for new emails every 2 hours.</p>
             </EmptyState>
           )}
           {fit.length > limit && (
@@ -225,7 +230,7 @@ export function MailAlerts({ feed, now, saved, hidden, openJob, profile, scored,
             </button>
           )}
           <p className="border-t border-line px-5 py-3 text-[13px] text-muted">
-            Unverified means we know only what the email said. The job may be closed, a repost or a scam: check the company, and never pay to apply.
+            Not checked means we know only what the email said. The job may be closed or fake: check the company, and never pay to apply.
           </p>
         </Card>
       )}

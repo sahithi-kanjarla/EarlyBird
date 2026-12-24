@@ -565,7 +565,7 @@ def about(it: NewsItem, common: frozenset[str] = frozenset()) -> str:
         return text
     if it.kind == "office" and (text := headlines.first_sentence(it.summary, title)):
         return text
-    title = headlines.sentence_case(title, common, it.company, it.summary)
+    title = headlines.sentence_case(headlines.PREFIX.sub("", title), common, it.company, it.summary)
     text = headlines.plain_headline(title)
     if it.kind == "funding":
         return headlines.deal(text)

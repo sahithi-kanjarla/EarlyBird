@@ -80,3 +80,33 @@ export function nearMisses(jobs: Job[], scored: Map<string, Scored>): Job[] {
 export function keepMatches(jobs: Job[], scored: Map<string, Scored>, showAll: boolean): Job[] {
   return showAll ? jobs : jobs.filter((j) => scored.get(j.id)?.match?.ok !== false)
 }
+
+const FRESH_HOURS = 72
+const GOOD = 50 // a weak match is not worth more for being new
+
+/** The jobs to look at first on the Overview: the good matches of the last three days, then
+ *  the rest that are still open. Without a profile, new jobs that take beginners. */
+export function bestNew(jobs: Job[], scored: Map<string, Scored>, hasProfile: boolean, skip: (id: string) => boolean, now: Date): Job[] {
+  const open = jobs.filter((j) => !j.is_repost && !skip(j.id))
+  const recent = (j: Job) => now.getTime() - time(j) < FRESH_HOURS * 3_600_000
+  if (!hasProfile) return sortJobs(open.filter((j) => recent(j) && noExperience(j) && !SENIOR_TITLE.test(j.title)), scored, 'newest')
+  const sorted = sortJobs(keepMatches(open, scored, false), scored, 'match')
+  const first = (j: Job) => recent(j) && (scored.get(j.id)?.match?.score ?? 0) >= GOOD
+  return [...sorted.filter(first), ...sorted.filter((j) => !first(j))]
+}
+/** The post itself says so, or it is an internship or a graduate job. A junior-sounding title is not enough. */
+const noExperience = (j: Job) => j.exp_min === 0 || j.type === 'internship' || j.type === 'new_grad'
+
+/** At most `each` jobs per company, so one big employer does not fill a short list. The rest follow. */
+export function spread(jobs: Job[], each: number): Job[] {
+  const seen = new Map<string, number>()
+  const first: Job[] = []
+  const rest: Job[] = []
+  for (const j of jobs) {
+    const n = (seen.get(j.company_id) ?? 0) + 1
+    seen.set(j.company_id, n)
+    ;(n <= each ? first : rest).push(j)
+  }
+  return [...first, ...rest]
+}
+const SENIOR_TITLE = /\b(senior|sr|lead|principal|director|head|manager)\b/i

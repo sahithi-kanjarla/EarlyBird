@@ -19,8 +19,11 @@ const SENIOR_LEVELS = new Set(['senior', 'staff', 'director'])
 const SENIOR_NUMERAL = /\b(iii|iv|v|vi)\s*$|\b(iii|iv)\b|\bsnr\b|\bl[4-7]\b|\b(engineer|developer|sdet|sde|sre)\s*-?\s*[3-6]\b/i
 const MID_NUMERAL = /\bii\b|\b(engineer|developer|sdet|sde|sre)\s*-?\s*2\b|\b2\s*$/i
 const TITLE_END = /,|\s[-–—|]\s|\(/
+const OTHER_ROLE = 'not one of your roles'
 const MID_LEVEL = 'level II, usually 2+ years'
 const SEASONED = 'the post asks for an experienced person'
+const MANAGER = /\b(manager|mgr|head|lead)\b/i
+const MANAGES = 'a manager or lead title, which often needs experience'
 const US_PLACE = /\b(usa|united states|us)\b|,\s*[a-z]{2}\s*,\s*usa/i
 const INDIA =
   /\b(india|bengaluru|bangalore|hyderabad|mumbai|pune|gurugram|gurgaon|delhi|noida|chennai|kolkata|ahmedabad|jaipur|kochi|coimbatore|indore|chandigarh)\b/i
@@ -33,7 +36,7 @@ const GENERIC = new Set(['engineer', 'engineering', 'developer', 'role', 'roles'
 export const roleKeys = remember((phrase: string): string[] => {
   const text = norm(phrase)
   const role = RULES.roles.find((r) => r.triggers.some((t) => hasPhrase(text, t)))
-  return role ? [role.key] : []
+  return role ? [role.key, ...role.also] : []
 })
 
 /** Role keys a title is. A title whose first match is an exclusive role is only that role.
@@ -78,7 +81,9 @@ export function roleFit(title: string, p: Profile): [Tier | null, string | null]
 // ---------- small facts ----------
 
 export function fresherFriendly(job: Job): boolean {
-  return job.exp_min === 0 || job.type === 'new_grad' || job.type === 'internship' || job.level === 'entry' || job.level === 'intern'
+  if (job.exp_min === 0 || job.type === 'new_grad' || job.type === 'internship' || job.level === 'intern') return true
+  // "Associate" in a title says little when the post itself asks for years, or it is a manager.
+  return job.level === 'entry' && job.exp_min === undefined && !MANAGER.test(job.title)
 }
 
 export function inIndia(job: Job): boolean {
@@ -160,7 +165,8 @@ function locationBlock(job: Job, company: CompanyInfo | undefined, p: Profile, g
     return null
   }
   const places = p.locations.preferred.filter((x) => norm(x) !== 'remote')
-  if (!places.length) return null
+  const willMove = p.locations.open_to_relocate === true || (Array.isArray(p.locations.open_to_relocate) && p.locations.open_to_relocate.length > 0)
+  if (!places.length) return p.locations.preferred.length && !willMove ? 'an office job, and you want remote' : null
   if (!job.locations.length) {
     gaps.push('location not stated')
     return null
@@ -192,10 +198,11 @@ export function hardFilter(job: Job, company: CompanyInfo | undefined, p: Profil
     if (MID_NUMERAL.test(title)) gaps.push(MID_LEVEL)
     if (exp !== undefined && exp >= 3) return [`asks ${exp}+ years`, gaps]
     if (job.seasoned && exp === undefined) gaps.push(SEASONED)
+    if (MANAGER.test(title) && exp === undefined && !fresherFriendly(job) && !MANAGER.test(roleFit(title, p)[1] ?? '')) gaps.push(MANAGES)
   }
   if (job.mba && p.degree && !/mba/i.test(p.degree)) return ['asks for an MBA', gaps]
   const [tier] = roleFit(title, p)
-  if (tier === null && p.roles.primary.length + p.roles.also_fine.length > 0) return ['not one of your roles', gaps]
+  if (tier === null && p.roles.primary.length + p.roles.also_fine.length > 0) return [OTHER_ROLE, gaps]
   if (tier === null || tier === 'fresher_only') {
     if (p.dealbreakers.experience_required_for.some((r) => titleMatches(title, r))) {
       if (exp !== undefined && exp >= 1) return [`asks ${exp}+ years for a role you take only as a fresher`, gaps]
@@ -228,7 +235,9 @@ const toolsIn = remember((title: string): string[] =>
 
 function skillPart(job: Job, p: Profile): [number, string[], string[]] {
   const mine = new Set(p.skills.map((s) => canonSkill(s)))
-  const theirs = [...new Set(job.skills ?? [])]
+  // A skill the rules don't know counts when the title itself names it.
+  const inTitle = [...mine].filter((s) => !RULES.skills[s] && hasPhrase(job.title, s))
+  const theirs = [...new Set([...(job.skills ?? []), ...inTitle])]
   if (!theirs.length) return [10, [], []]
   const hit = theirs.filter((s) => mine.has(s))
   const missing = theirs.filter((s) => !mine.has(s))
@@ -252,10 +261,11 @@ function stackPart(job: Job, p: Profile, gaps: string[]): number {
 function levelPart(job: Job, p: Profile, reasons: string[], gaps: string[]): number {
   if (!isFresher(p)) return 7
   if (fresherFriendly(job)) {
-    reasons.push('fresher friendly')
-    return 10
+    const said = job.level !== 'entry' || job.exp_min === 0 || job.type === 'new_grad'
+    reasons.push(said ? 'fresher friendly' : 'junior title')
+    return said ? 10 : 8
   }
-  if (job.exp_min === undefined) return gaps.includes(MID_LEVEL) || gaps.includes(SEASONED) ? -8 : 5
+  if (job.exp_min === undefined) return [MID_LEVEL, SEASONED, MANAGES].some((g) => gaps.includes(g)) ? -8 : 5
   gaps.push(`asks ${job.exp_min}+ years`)
   return job.exp_min === 1 ? 7 : 2
 }
@@ -356,6 +366,12 @@ export function addStartupFacts(companies: Feed['companies'], startups: StartupF
 /** Hard filters, score 0-100, reasons and gaps. `learned` is a -8..8 nudge from save/hide. */
 export function matchJob(job: Job, company: CompanyInfo | undefined, p: Profile, now: Date, learned = 0): Match {
   const [whyNot, gaps] = hardFilter(job, company, p)
+  // Most jobs are another kind of work altogether. A score would mean nothing, and leaving it
+  // out halves the time a phone needs for the whole list.
+  if (whyNot === OTHER_ROLE) {
+    const near = nearMiss(job, company, p, whyNot)
+    if (!near) return { ok: false, score: 0, whyNot, reasons: [], gaps: [] }
+  }
   const reasons: string[] = []
   const [tier, phrase] = roleFit(job.title, p)
   let score = tier === 'primary' ? 35 : tier === 'also_fine' ? 22 : tier === 'fresher_only' ? 18 : 0
@@ -394,7 +410,7 @@ export function nearMiss(job: Job, company: CompanyInfo | undefined, p: Profile,
   const passes = (j: Job, c: CompanyInfo | undefined, q: Profile) => hardFilter(j, c, q)[0] === null
   if (whyNot === 'asks 3+ years') return passes({ ...job, exp_min: 2 }, company, p) ? 'asks 3 years, one more than usual for you' : null
   if (whyNot === 'service company') return fresherFriendly(job) && company && passes(job, { ...company, type: 'unknown' }, p) ? 'a service company, but it takes freshers' : null
-  if (whyNot === 'not one of your roles') {
+  if (whyNot === OTHER_ROLE) {
     const mine = [...p.roles.primary, ...p.roles.also_fine].flatMap(roleKeys)
     const junior = fresherFriendly(job) || (job.exp_min !== undefined && job.exp_min <= 2)
     if (!junior || !mine.some((k) => TECH.has(k))) return null

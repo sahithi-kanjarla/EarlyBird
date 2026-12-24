@@ -7,6 +7,7 @@ export interface Role {
   triggers: string[]
   title: RegExp
   exclusive: boolean
+  also: string[] // roles someone asking for this one also means: HR, recruiting
   team: boolean // after the role it only names a team: "Data Engineer, Marketing"
 }
 
@@ -33,7 +34,7 @@ function build(): Rules {
     domains: Object.fromEntries(
       Object.entries(raw.domains).map(([k, d]) => [k, { label: d.label, triggers: d.triggers, pattern: re(d.pattern) }]),
     ),
-    roles: raw.roles.map((r) => ({ key: r.key, label: r.label, triggers: r.triggers, title: re(r.title), exclusive: 'exclusive' in r && !!r.exclusive, team: 'team' in r && !!r.team })),
+    roles: raw.roles.map((r) => ({ key: r.key, label: r.label, triggers: r.triggers, title: re(r.title), exclusive: 'exclusive' in r && !!r.exclusive, also: 'also' in r ? (r.also as string[]) : [], team: 'team' in r && !!r.team })),
     dealbreakers: raw.dealbreaker_expansions.map((d) => ({ triggers: d.triggers, title: re(d.title) })),
     serviceTypes: new Set(raw.service_types),
     remoteRegions: re(raw.remote_regions),

@@ -1,11 +1,14 @@
-import { ArrowUpRight, Briefcase, Rocket, SearchX, ShieldCheck, Users } from 'lucide-react'
+import { ArrowUpRight, SearchX } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { EmptyState, PageHeader } from '../components/Page'
 import { AddCompany } from '../components/AddCompany'
 import { Badge, Card, CardHeader, Segmented } from '../components/ui'
 import { PlacePicker } from '../components/PlacePicker'
+import { Select } from '../components/Select'
+import { LoadError, Waiting } from '../components/Widget'
 import { cx } from '../lib/cx'
 import { sinceLabel } from '../lib/fresh'
+import { shortPlace } from '../lib/labels'
 import type { ProfileStore } from '../lib/profile'
 import {
   applyProfile,
@@ -16,6 +19,7 @@ import {
   jobsOf,
   money,
   newSince,
+  plainAmount,
   rankStartups,
   STAGE_LABEL,
   ycPage,
@@ -32,14 +36,14 @@ import type { PageProps } from './types'
 
 const PLACES = ['India', 'Bengaluru', 'Hyderabad', 'Mumbai', 'Delhi', 'Pune', 'US', 'Europe', 'Remote']
 const STAGES: { id: StageFilter; label: string }[] = [
-  { id: 'all', label: 'Any stage' },
+  { id: 'all', label: 'any' },
   { id: 'early', label: 'Early' },
   { id: 'seed', label: 'Seed' },
   { id: 'series_a_b', label: 'Series A–B' },
 ]
 const TABS: { id: Tab; label: string }[] = [
   { id: 'startups', label: 'Startups' },
-  { id: 'hiring', label: 'Companies hiring' },
+  { id: 'hiring', label: 'All companies we check' },
 ]
 type Tab = 'startups' | 'hiring'
 const PAGE = 40
@@ -138,7 +142,7 @@ function Hiring({ now, profileStore }: { now: Date; profileStore: ProfileStore }
       <Card className="p-4">
         <SearchBox value={query} onChange={setQuery} placeholder="Search companies" />
       </Card>
-      <Section key={`t${q}`} title="New today" note="added in the last 24 hours" items={parts.today} first={FIRST} row={row} empty="No company added in the last 24 hours." />
+      <Section key={`t${q}`} title="New today" items={parts.today} first={FIRST} row={row} empty="No company added in the last 24 hours." />
       <Section key={`w${q}`} title="This week" items={parts.week} first={FIRST} row={row} empty="Nothing else this week." />
       <Section key={`o${q}`} title="Older" items={parts.older} first={PAGE} auto row={row} empty="Nothing older yet." />
     </>
@@ -153,7 +157,7 @@ function SearchBox({ value, onChange, placeholder }: { value: string; onChange: 
       onChange={(e) => onChange(e.target.value)}
       placeholder={placeholder}
       aria-label={placeholder}
-      className="h-9 w-full min-w-0 rounded-lg border border-line bg-surface px-3 text-sm focus:border-brand focus:ring-2 focus:ring-brand/15 focus:outline-none sm:max-w-xs"
+      className="h-10 w-full min-w-0 rounded-lg border border-line-strong bg-surface px-3 text-sm focus:border-brand focus:ring-2 focus:ring-brand/15 focus:outline-none sm:max-w-xs"
     />
   )
 }
@@ -164,120 +168,110 @@ function Toggle({ on, onChange, children }: { on: boolean; onChange: (v: boolean
       type="button"
       onClick={() => onChange(!on)}
       aria-pressed={on}
-      className={cx('h-9 rounded-lg border px-3 text-[13px] font-medium whitespace-nowrap', on ? 'border-ink bg-ink text-white' : 'border-line text-ink-2 hover:bg-subtle')}
+      className={cx('h-10 rounded-lg border px-3 text-[13px] font-medium whitespace-nowrap', on ? 'border-ink bg-ink text-white' : 'border-line-strong text-ink-2 hover:border-ink')}
     >
       {children}
     </button>
   )
 }
 
-function Facts({ s }: { s: Startup }) {
+/** "Seed stage · $4.5M raised · 10 people": what is known, in one line. */
+function factLine(s: Startup): string {
   const latest = s.rounds?.[0]
-  return (
-    <div className="flex flex-wrap gap-1.5">
-      {s.hidden && <Badge tone="fresh">Hidden · {s.hidden_score}</Badge>}
-      {s.stage && <Badge>{STAGE_LABEL[s.stage] ?? s.stage}</Badge>}
-      {latest?.amount_text ? <Badge>{latest.amount_text}</Badge> : s.total_raised_usd ? <Badge>{money(s.total_raised_usd)} raised</Badge> : null}
-      {s.team_size ? <Badge tone="outline">{s.team_size} people</Badge> : null}
-      {s.batch && <Badge tone="outline">{s.batch}</Badge>}
-      <span title={VERIFY_TEXT[s.verification]}>
-        <Badge tone={s.verification === 'verified' ? 'leaf' : 'outline'}>
-          {s.verification === 'verified' && <ShieldCheck className="size-3" aria-hidden />}
-          {s.verification}
-        </Badge>
-      </span>
-    </div>
-  )
+  const raised = latest?.amount_text ? `raised ${plainAmount(latest.amount_text)}` : s.total_raised_usd ? `raised ${money(s.total_raised_usd)}` : null
+  const line = [s.stage && s.stage !== 'round' && (STAGE_LABEL[s.stage] ?? s.stage), raised, s.team_size && `${s.team_size} ${s.team_size === 1 ? 'person' : 'people'}`, s.batch && s.batch.replace(/^YC /, 'Y Combinator ')].filter(Boolean).join(' · ')
+  return line && line[0].toUpperCase() + line.slice(1)
 }
 
 function StartupCard({ s, feed, now, openJob }: { s: Startup } & Pick<PageProps, 'feed' | 'now' | 'openJob'>) {
   const jobs = jobsOf(s, feed)
   const latest = s.rounds?.[0]
+  const facts = factLine(s)
+  const careers = s.board?.url
+    ? { url: s.board.url, text: s.board.matched_by === 'name' ? 'Maybe its jobs page (same name, check it)' : s.open_roles ? `${s.open_roles} open ${s.open_roles === 1 ? 'job' : 'jobs'}` : 'Careers page' }
+    : isHiring(s) && ycPage(s)
+      ? { url: `${ycPage(s)}/jobs`, text: 'Hiring: jobs on Y Combinator' }
+      : null
   return (
     <li className="border-b border-line px-5 py-4 last:border-b-0">
-      <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between sm:gap-4">
-        <div className="min-w-0 flex-1">
-          <div className="flex flex-wrap items-baseline gap-x-2">
-            <h3 className="text-[15px] font-semibold text-ink">{s.name}</h3>
-            {s.website && (
-              <a href={s.website} target="_blank" rel="noreferrer" className="inline-flex items-center gap-0.5 text-[13px] text-muted hover:text-ink">
-                {s.website.replace(/^https?:\/\//, '')}
-                <ArrowUpRight className="size-3" aria-hidden />
-              </a>
-            )}
-            {(s.location || s.region !== 'unknown') && <span className="text-[13px] text-muted">· {s.location || REGION_NAME[s.region] || s.region}</span>}
-          </div>
-          {s.one_liner && <p className="mt-1 text-sm text-ink-2">{s.one_liner}</p>}
-        </div>
-        <Facts s={s} />
+      <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
+        <h3 className="text-[15px] font-semibold text-ink">
+          {s.website ? (
+            <a href={s.website} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 hover:underline">
+              {s.name} <ArrowUpRight className="size-3.5 text-muted" aria-hidden />
+            </a>
+          ) : (
+            s.name
+          )}
+        </h3>
+        {(s.location || s.region !== 'unknown') && <span className="text-[13px] text-muted">{s.location ? shortPlace(s.location) : (REGION_NAME[s.region] ?? s.region)}</span>}
+        {s.hidden && <Badge>Little known</Badge>}
       </div>
-
-      {!!s.hidden_reasons?.length && <p className="mt-2 text-[13px] text-muted">{s.hidden_reasons.join(' · ')}</p>}
-
-      {latest && (
-        <p className="mt-2 text-[13px] text-ink-2">
-          {STAGE_LABEL[latest.round] ?? latest.round}
-          {latest.amount_text && ` of ${latest.amount_text}`}
-          {latest.investors?.length ? ` from ${latest.investors.join(', ')}` : ''}
-          {latest.announced_at && <span className="text-muted"> · {sinceLabel(latest.announced_at, now)}</span>}
-        </p>
-      )}
-
-      <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 text-[13px]">
-        {s.board?.url ? (
-          <a href={s.board.url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 font-semibold text-brand hover:underline">
-            <Briefcase className="size-3.5" aria-hidden />
-            {s.board.matched_by === 'name' ? 'Possible job board (same name, check it)' : `Careers page${s.open_roles ? ` · ${s.open_roles} open` : ''}`}
-          </a>
-        ) : isHiring(s) && ycPage(s) ? (
-          <a href={`${ycPage(s)}/jobs`} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 font-semibold text-brand hover:underline">
-            <Briefcase className="size-3.5" aria-hidden />
-            Hiring: see its jobs on Y Combinator
-          </a>
-        ) : isHiring(s) ? (
-          <span className="text-ink-2">Hiring, per its accelerator profile (no careers page we check yet)</span>
-        ) : null}
-        {!!s.founders?.length && (
-          <span className="inline-flex flex-wrap items-center gap-x-1.5 text-ink-2">
-            <Users className="size-3.5 text-muted" aria-hidden />
-            {s.founders.map((f, i) => (
-              <span key={f.name}>
-                {f.url ? (
-                  <a href={f.url} target="_blank" rel="noreferrer" className="hover:underline">
-                    {f.name}
-                  </a>
-                ) : (
-                  f.name
-                )}
-                {i < s.founders!.length - 1 && ','}
-              </span>
-            ))}
-          </span>
-        )}
-        <span className="text-muted">
-          {s.first_seen_at && `Found ${dayLabel(s.first_seen_at)} · `}Source:{' '}
-          {s.sources.slice(0, 3).map((src, i) => (
-            <span key={src.url}>
-              <a href={src.url} target="_blank" rel="noreferrer" className="hover:text-ink hover:underline">
-                {src.publisher}
-              </a>
-              {i < Math.min(3, s.sources.length) - 1 && ', '}
+      {s.one_liner && <p className="mt-1 text-sm text-ink-2">{s.one_liner}</p>}
+      {facts && <p className="mt-1 text-[13px] text-muted">{facts}</p>}
+      {(careers || !!s.founders?.length) && (
+        <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-[13px]">
+          {careers && (
+            <a href={careers.url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 py-1 font-semibold text-ink underline underline-offset-2 hover:no-underline">
+              {careers.text} <ArrowUpRight className="size-3.5" aria-hidden />
+            </a>
+          )}
+          {!!s.founders?.length && (
+            <span className="text-ink-2">
+              Founders:{' '}
+              {s.founders.map((f, i) => (
+                <span key={f.name}>
+                  {f.url ? (
+                    <a href={f.url} target="_blank" rel="noreferrer" className="underline underline-offset-2 hover:no-underline">
+                      {f.name}
+                    </a>
+                  ) : (
+                    f.name
+                  )}
+                  {i < s.founders!.length - 1 && ', '}
+                </span>
+              ))}
             </span>
-          ))}
-        </span>
-      </div>
-
+          )}
+        </div>
+      )}
       {jobs.length > 0 && (
-        <ul className="mt-3 flex flex-wrap gap-2">
+        <ul className="mt-2 flex flex-wrap gap-2" aria-label={`Jobs at ${s.name}`}>
           {jobs.slice(0, 4).map((j) => (
-            <li key={j.id}>
-              <button type="button" onClick={() => openJob(j)} className="h-8 max-w-72 truncate rounded-lg border border-line px-3 text-[13px] text-ink-2 hover:border-ink hover:text-ink">
+            <li key={j.id} className="max-w-full">
+              <button type="button" onClick={() => openJob(j)} className="h-9 max-w-full truncate rounded-lg border border-line-strong px-3 text-[13px] text-ink-2 hover:border-ink hover:text-ink sm:max-w-72">
                 {j.title}
               </button>
             </li>
           ))}
         </ul>
       )}
+      <details className="mt-1.5 text-[13px] text-muted">
+        <summary className="inline-block cursor-pointer py-1 hover:text-ink">How we know</summary>
+        <ul className="mt-1 space-y-1">
+          <li>{VERIFY_TEXT[s.verification]}.</li>
+          {latest && (
+            <li>
+              Last funding: {STAGE_LABEL[latest.round] ?? latest.round}
+              {latest.amount_text && ` of ${plainAmount(latest.amount_text)}`}
+              {latest.investors?.length ? ` from ${latest.investors.join(', ')}` : ''}
+              {latest.announced_at && `, ${sinceLabel(latest.announced_at, now)}`}.
+            </li>
+          )}
+          {!!s.hidden_reasons?.length && <li>{s.hidden_reasons.join(', ')}.</li>}
+          <li>
+            {s.first_seen_at && `Found ${dayLabel(s.first_seen_at)}. `}Source:{' '}
+            {s.sources.slice(0, 3).map((src, i) => (
+              <span key={src.url}>
+                <a href={src.url} target="_blank" rel="noreferrer" className="underline underline-offset-2 hover:text-ink">
+                  {src.publisher}
+                </a>
+                {i < Math.min(3, s.sources.length) - 1 && ', '}
+              </span>
+            ))}
+          </li>
+        </ul>
+      </details>
     </li>
   )
 }
@@ -302,7 +296,7 @@ export function Startups({ feed, now, openJob, profile, startups, profileStore }
   if (tab === 'hiring') {
     return (
       <div className="space-y-6">
-        <PageHeader title="Companies hiring" sub="Companies we check that have open jobs in India, or remote and open to India, by the day we added them." actions={tabs} />
+        <PageHeader title="Companies we check" sub="Every company on our list with an open job in India, or a remote one open to India. Newest first." actions={tabs} />
         <Hiring now={now} profileStore={profileStore} />
       </div>
     )
@@ -311,38 +305,32 @@ export function Startups({ feed, now, openJob, profile, startups, profileStore }
     return (
       <div className="space-y-6">
         <PageHeader title="Startups" actions={tabs} />
-        <Card className="p-6 text-sm text-muted">{startups.status === 'loading' ? 'Loading startups…' : `Couldn't load startups: ${startups.message}`}</Card>
+        <Card className="pt-4">{startups.status === 'loading' ? <Waiting rows={6} label="Loading startups" /> : <LoadError what="the startups" />}</Card>
       </div>
     )
   }
   const { data, sample } = startups
-  const hiddenCount = all.filter((s) => s.hidden).length
   const total = Math.max(data.count, all.length)
   const key = JSON.stringify(filters) // new filters start each section from its first rows
   const row = (s: Startup) => <StartupCard key={s.id} s={s} feed={feed} now={now} openJob={openJob} />
   return (
     <div className="space-y-6">
-      <PageHeader
-        eyebrow={sample ? 'Sample data: run `python -m pipeline startups` for real startups' : `Updated ${sinceLabel(data.generated_at, now)}`}
-        title="Startups"
-        sub="Young companies from funding news, SEC filings and accelerator portfolios. New ones arrive every day, and none is ever removed. Hidden ones are small, quiet and real."
-        actions={tabs}
-      />
+      <PageHeader title="Startups" sub={`Young companies you can write to, from funding news and investor lists. ${sample ? 'Sample data.' : `Updated ${sinceLabel(data.generated_at, now)}.`}`} actions={tabs} />
       <Card className="flex flex-col gap-3 p-4">
         <div className="flex flex-wrap items-center gap-2">
-          <SearchBox value={filters.query} onChange={(query) => set({ query })} placeholder="Search name, domain, city" />
-          <Toggle on={filters.hiddenOnly} onChange={(v) => set({ hiddenOnly: v })}>{`Hidden only (${hiddenCount})`}</Toggle>
+          <SearchBox value={filters.query} onChange={(query) => set({ query })} placeholder="Name, field or city" />
           <Toggle on={filters.hiringOnly} onChange={(v) => set({ hiringOnly: v })}>
-            Hiring
+            Hiring now
+          </Toggle>
+          <Toggle on={filters.hiddenOnly} onChange={(v) => set({ hiddenOnly: v })}>
+            Little known
           </Toggle>
           <Toggle on={filters.yc} onChange={(v) => set({ yc: v })}>
             Y Combinator
           </Toggle>
+          <Select label="Stage" value={filters.stage} options={STAGES} onChange={(stage) => set({ stage })} />
         </div>
         <PlacePicker inline value={filters.places} onChange={(places) => set({ places })} common={PLACES} />
-        <div className="flex flex-wrap gap-2 overflow-x-auto">
-          <Segmented label="Stage" value={filters.stage} options={STAGES} onChange={(stage) => set({ stage })} />
-        </div>
         <p className="text-sm text-muted" aria-live="polite">
           <span className="font-semibold text-ink">{list.length}</span> of {total} startups
           {older.status === 'loading' && ' · loading older ones…'}
@@ -351,32 +339,27 @@ export function Startups({ feed, now, openJob, profile, startups, profileStore }
       </Card>
       {list.length || older.status === 'loading' ? (
         <>
-          <Section key={`t${key}`} title="New today" note="found in the last 24 hours" items={parts.today} first={FIRST} row={row} empty="No new startup in the last 24 hours that matches." />
+          <Section key={`t${key}`} title="New today" items={parts.today} first={FIRST} row={row} empty="No new startup in the last 24 hours that matches." />
           <Section key={`w${key}`} title="This week" items={parts.week} first={FIRST} row={row} empty="Nothing else this week that matches." />
-          <Section key={`o${key}`} title="Older" note="everything found before, newest first" items={parts.older} first={PAGE} auto row={row} empty="Nothing older that matches." />
+          <Section key={`o${key}`} title="Older" items={parts.older} first={PAGE} auto row={row} empty="Nothing older that matches." />
         </>
       ) : (
         <Card>
           <EmptyState icon={<SearchX className="size-5" />} title="No startups match">
-            <p>Try another word, other places or stage, or turn off “Hidden only”.</p>
+            <p>Try another word, other places or stage, or turn off a filter.</p>
           </EmptyState>
         </Card>
       )}
-      <Card className="p-5 text-[13px] text-muted">
-        <h2 className="flex items-center gap-1.5 text-sm font-semibold text-ink">
-          <Rocket className="size-4" aria-hidden /> Where these come from
-        </h2>
-        <p className="mt-1.5">
+      <details className="rounded-xl border border-line bg-surface p-5 text-[13px] text-muted">
+        <summary className="cursor-pointer text-sm font-semibold text-ink">Where these come from</summary>
+        <p className="mt-2">"Little known" means a small team with little news about it, so fewer people write to them. Founders are shown only when an investor's page or a filing names them. We never guess emails.</p>
+        <p className="mt-2">
           {Object.entries(data.sources)
             .map(([k, v]) => `${k} ${v}`)
             .join(' · ')}
         </p>
-        <p className="mt-1.5">
-          Founders are shown only when a portfolio page or filing names them, with the link it gives. We never guess emails. Funding: verified = a filing or the investor’s own page; likely = two or more news sites;
-          unconfirmed = one report.
-        </p>
-        {!!data.problems?.length && <p className="mt-1.5">Not read this time: {data.problems.join('; ')}</p>}
-      </Card>
+        {!!data.problems?.length && <p className="mt-2">Not read this time: {data.problems.join('; ')}</p>}
+      </details>
     </div>
   )
 }

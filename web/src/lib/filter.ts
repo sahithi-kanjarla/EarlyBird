@@ -79,7 +79,7 @@ export function filterJobs(
     .sort((a, b) => (shownTime(b)?.getTime() ?? 0) - (shownTime(a)?.getTime() ?? 0))
 }
 
-/** Number of panel filters that differ from the defaults (search and time window are shown elsewhere). */
+/** Number of panel filters that differ from the defaults (search and time are shown elsewhere). */
 export function activeFilters(f: Filters): number {
-  return [f.type !== 'all', f.places.length > 0, f.remoteOnly, f.yc].filter(Boolean).length
+  return [f.type !== 'all', f.section !== 'all', f.places.length > 0, f.remoteOnly, f.yc].filter(Boolean).length
 }

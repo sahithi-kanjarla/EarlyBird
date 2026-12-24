@@ -2,7 +2,8 @@
 // people wrote, not verified jobs, and are shown only on the Hiring posts page.
 import { useDataFile, type DataState } from './datafile'
 import { roleKeys, titleMatches } from './match'
-import type { Profile } from './profile'
+import { namesPlace } from './places'
+import { isFresher, type Profile } from './profile'
 
 export type PostSite = 'hn' | 'reddit' | 'linkedin' | 'x'
 
@@ -39,7 +40,7 @@ const NONE: PostsFile = { generated_at: '', count: 0, sources: {}, posts: [] }
 export const useLivePosts = () => useDataFile<PostsFile>('posts.json', null, NONE)
 
 export interface PostFilter {
-  mine: boolean // only my roles, and nothing marked senior
+  mine: boolean // only my roles, places and level
   site: PostSite | 'all'
   shared?: boolean // also posts passed on by people who are not hiring
   query: string
@@ -54,13 +55,28 @@ function forRoles(p: Profile | null): (post: LivePost) => boolean {
   return (post) => !post.keys?.length || post.keys.some((k) => keys.has(k)) || roles.some((r) => titleMatches(post.role, r))
 }
 
+/** Could the reader take it? A post that names no place, or is remote, is kept. */
+function inReach(post: LivePost, p: Profile | null): boolean {
+  if (!p?.locations.preferred.length || post.remote || !post.place) return true
+  const move = p.locations.open_to_relocate
+  if (move === true || post.place === 'India') return true
+  return [...p.locations.preferred, ...(Array.isArray(move) ? move : [])].some((c) => namesPlace(post.place!, c))
+}
+
+/** Interns only want internships; someone with experience can also take senior posts. */
+function rightLevel(post: LivePost, p: Profile | null): boolean {
+  const types = p?.types_wanted ?? []
+  if (types.length && types.every((t) => t === 'internship')) return post.level === 'fresher' || /intern/i.test(post.role)
+  return post.level !== 'senior' || (!!p && !isFresher(p))
+}
+
 export function filterPosts(posts: LivePost[], f: PostFilter, profile: Profile | null): LivePost[] {
   const mine = forRoles(profile)
   const words = f.query.toLowerCase().split(/\s+/).filter(Boolean)
   return posts.filter((p) => {
     if (!f.shared && p.by === 'shared') return false
     if (f.site !== 'all' && p.site !== f.site) return false
-    if (f.mine && (p.level === 'senior' || !mine(p))) return false
+    if (f.mine && !(mine(p) && rightLevel(p, profile) && inReach(p, profile))) return false
     const text = [p.role, p.company, p.place, p.remote ? 'remote' : '', SITE_NAME[p.site], ...(p.skills ?? [])].join(' ').toLowerCase()
     return words.every((w) => text.includes(w))
   })
