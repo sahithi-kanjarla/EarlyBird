@@ -130,13 +130,24 @@ def _agent(url: str) -> bool:
 
 def is_ad(url: str, text: str = "") -> bool:
     """A repost of a job ad by a page or person that collects followers, not a hiring post."""
-    return bool(_AD_PAGE.search(_author(url)) or PASSED_ON.search(text))
+    words = _SLUG.search(url)
+    ad_words = (
+        re.search(r"job-?(?:updates?|alerts?)|off-?campus", words.group(1)) if words else None
+    )
+    hirer = words and _SLUG_FIRST.search(f"-{words.group(1).lower()}-")
+    by_words = bool(ad_words) and not hirer
+    return bool(_AD_PAGE.search(_author(url)) or by_words or PASSED_ON.search(text))
 
 
 def _own_page(url: str, company: str | None) -> bool:
     """A company's own LinkedIn page posting its own job: "/posts/paypayindia_paypay-..."."""
     page, name = _plain(_author(url)), _plain(company or "")
     return len(name) >= 4 and page.startswith(name)
+
+
+def author_of(url: str) -> str:
+    """Whose LinkedIn post it is, as the address says, or "" (only used to count, never kept)."""
+    return _author(url).lower()
 
 
 def _plain(name: str) -> str:
@@ -186,6 +197,24 @@ REGION_ONLY = re.compile(
     r"(?i:\b(?:must|need to) (?:be |live |reside )+(?:\w+ )?in the )(?:US|U\.S\.|UK|EU)\b|"
     r"(?i:authorized to work in the )(?:US|U\.S\.|United States|UK)"
 )
+# "Worldwide: US / Canada / Europe": a list of places after the word is the real limit.
+WORLD_LIST = re.compile(r"\bworld-?wide\s*:([^|)\n]{4,80})", re.I)
+# "GMT-8 to GMT+2": India is at GMT+5:30.
+HOURS = re.compile(
+    r"\b(?:GMT|UTC)\s*[+-]\s*\d{1,2}(?::\d\d)?\s*(?:to|and|through|-|–)\s*(?:GMT|UTC)?\s*([+-]\s*\d{1,2})",
+    re.I,
+)
+
+
+def shuts_out_india(text: str) -> bool:
+    """The post gives a list of places or a range of time zones that leaves India out."""
+    places = WORLD_LIST.search(text)
+    if places and not re.search(r"india|asia|apac|anywhere", places.group(1), re.I):
+        return True
+    hours = HOURS.search(text)
+    return bool(hours) and int(hours.group(1).replace(" ", "")) < 5
+
+
 FOREIGN = re.compile(
     rf"\b{_REGION}|\b(?:San Francisco|Bay Area|New York|Seattle|Austin|Boston|London|Berlin|"
     r"Paris|Amsterdam|Toronto|Vancouver|Dublin|Sydney|Melbourne|Dubai|Tel Aviv|Los Angeles|"
@@ -329,6 +358,13 @@ NOT_NAMES = {
 }  # fmt: skip
 
 
+def tidy_company(name: str) -> str | None:
+    """ "Hyderabad. RIDDHI" -> "RIDDHI", "Cisco Position" -> "Cisco"; None: not a name."""
+    name = re.sub(r"^.*\.\s+|\s+(?:Position|Role|Team|Careers)$", "", name).strip()
+    bad = name.lower() in NOT_NAMES or re.search(r"whats\s?app|telegram|channel", name, re.I)
+    return None if len(name) < 2 or bad else name
+
+
 def company_in(text: str) -> str | None:
     for pattern in COMPANY:
         for m in pattern.finditer(text):
@@ -345,7 +381,7 @@ def company_in(text: str) -> str | None:
                 "for",
             }:
                 words.pop()
-            name = re.sub(r"^.*\.\s+|\s+(?:Position|Role|Team|Careers)$", "", " ".join(words))
+            name = tidy_company(" ".join(words)) or ""
             if len(name) > 1 and name.lower() not in NOT_NAMES and not ROLE.search(name):
                 return name[:60]
     return None
@@ -464,7 +500,7 @@ def read(raw: RawPost, now: datetime) -> tuple[Post | None, str]:
     remote = bool(REMOTE.search(where)) and not NOT_REMOTE.search(where)
     # "Remote (US or India)" is open to India, so India wins over a region limit.
     wide = bool(WORLDWIDE.search(where))
-    if not india and not wide and REGION_ONLY.search(where):
+    if not india and (shuts_out_india(where) or (not wide and REGION_ONLY.search(where))):
         return None, "another region only"
     # "London | hybrid, partly remote" and "SF | onsite (remote for the right person)".
     if remote and not wide and OFFICE.search(where) and FOREIGN.search(where):
@@ -473,7 +509,9 @@ def read(raw: RawPost, now: datetime) -> tuple[Post | None, str]:
         return None, "outside India"
 
     years = min_years(whole)
-    if not open_roles or (years is not None and years >= 3):
+    if thread and FRESHER.search(head):  # "New grads who have shipped AI features"
+        level = "fresher"
+    elif not open_roles or (years is not None and years >= 3):
         level = "senior"
     elif FRESHER.search(whole) or years == 0:
         level = "fresher"

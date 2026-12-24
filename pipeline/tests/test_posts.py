@@ -97,6 +97,8 @@ def test_hacker_news_header():
         (li("We're hiring a software engineer, India", hours=24 * 20), "too old"),
         (hn("Acme | Software Engineer | London, UK | ONSITE"), "outside India"),
         (hn("Acme | Software Engineer | Remote (US/Canada)"), "another region only"),
+        (hn("Acme | AI Engineer | REMOTE | Hiring GMT-8 to GMT+2 | pay"), "another region only"),
+        (hn("Acme | AI Engineer | REMOTE (Worldwide: US / Europe / UK)"), "another region only"),
     ],
 )
 def test_dropped(raw, why):
@@ -117,7 +119,7 @@ def test_recorded_thread():
     assert got["InterviewSparrow"] == ("Staff Software Engineer", "senior", True)
     assert got["Enveritas"] == ("Backend Software Engineer", "open", True)
     assert got["Oscilar.com"][2] is True  # "... UK/India"
-    assert got["PostHog"][2] is False  # remote, from where is not said
+    assert got["PostHog"] == "another region only"  # "Hiring GMT-8 to GMT+2"
     assert got["OpenRent"] == got["Hand"] == "outside India"  # part remote, "potentially"
     assert got["Clio"] == "another region only"
 
@@ -344,9 +346,9 @@ def test_exa_stays_off_until_display_is_allowed(tmp_path):
 
 @pytest.mark.parametrize(
     ("utc", "searches"),
-    [("02:29", 0), ("02:30", 2), ("12:00", 2), ("17:29", 2), ("17:30", 0), ("21:00", 0)],
+    [("02:29", 0), ("02:30", 8), ("12:00", 8), ("17:29", 8), ("17:30", 0), ("21:00", 0)],
 )
-def test_searches_are_spent_only_from_8_to_23_india_time(tmp_path, utc, searches):
+def test_searches_are_spent_only_in_the_hours_set(tmp_path, utc, searches):
     now = datetime.fromisoformat(f"2026-12-22T{utc}:00+00:00")
     client = PoliteClient("t", transport=httpx.MockTransport(hn_api), sleep=lambda _: None)
     asked = []
@@ -355,7 +357,7 @@ def test_searches_are_spent_only_from_8_to_23_india_time(tmp_path, utc, searches
         asked.append(req.url.host)
         return httpx.Response(200, json={"results": []})
 
-    config = load_config()
+    config = load_config() | {"search_hours": {"from": 8, "until": 23}}
     budget = Budget.load(tmp_path / "none", config["budget"])
     _, report = run.collect(client, answer(tavily), run.Keys(tavily="k"), config, budget, now)
     assert len(asked) == searches
@@ -364,10 +366,11 @@ def test_searches_are_spent_only_from_8_to_23_india_time(tmp_path, utc, searches
     assert bool(budget.used) == bool(searches)
 
 
-def test_daily_searches_cover_every_hourly_run_in_the_window():
+def test_four_runs_a_day_use_the_daily_searches():
+    """GitHub starts about 4 runs a day (docs/deploy.md), at any hour."""
     c = load_config()
-    runs = c["search_hours"]["until"] - c["search_hours"]["from"]
-    assert runs * c["budget"]["tavily"]["run"] == c["budget"]["tavily"]["day"]
+    assert 4 * c["budget"]["tavily"]["run"] >= c["budget"]["tavily"]["day"]
+    assert run.search_time(c, NOW.replace(hour=22))
 
 
 def test_search_finds_are_carried_over_and_deduped():
@@ -499,3 +502,24 @@ def test_a_company_page_posting_its_own_job_is_the_hirer():
     text = "Kitepay is hiring a Data Analyst, Pune"
     raw = RawPost(site="linkedin", via="tavily", url=url, text=text)
     assert read(raw, NOW)[0].by == "hirer"
+
+
+def test_serial_sharers_leave_and_old_names_are_tidied():
+    rows = []
+    for n, slug in enumerate(["ravi-k_acme-is-hiring"] * 3 + ["mina_kitepay-careers-update"]):
+        text = f"Company{n} is hiring a Data Analyst in Pune {n}"
+        raw = li(text, hours=n + 1)
+        post, fp = read(
+            raw.model_copy(update={"url": li_url(NOW - timedelta(hours=n + 1), slug)}), NOW
+        )
+        rows.append((post, fp))
+    rows[-1][0].company = "Hyderabad. RIDDHI"
+    got = run.assemble([], rows, NOW, run.Report(status={"hn": "ok"}))
+    assert [p.company for p, _ in got] == ["RIDDHI"]
+
+
+def test_a_wide_range_of_hours_and_new_grads_are_kept():
+    post, _ = read(hn("Acme | AI Engineer | REMOTE | UTC-3 to UTC+8"), NOW)
+    assert post and post.remote
+    post, _ = read(hn("Acme | REMOTE (Worldwide) | New grads + Principal Engineers"), NOW)
+    assert post.level == "fresher"

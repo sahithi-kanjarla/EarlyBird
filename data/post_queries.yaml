@@ -55,9 +55,9 @@ subreddits:
   - remotejs
   - startups_india
 
-# When Tavily and Exa may search, in India time: from 8:00 until 23:00. People there post
-# in the day, and searches are limited. The free sources (Hacker News, Reddit) run all day.
-search_hours: {from: 8, until: 23}
+# When Tavily and Exa may search, in India time. All day: GitHub starts only about 4 runs a day, at
+# times nobody can choose, and a search covers the whole last day anyway.
+search_hours: {from: 0, until: 24}
 
 # `run` is high because GitHub starts this workflow only about 4 times a day (docs/deploy.md).
 # Free limits, enforced in code (pipeline/posts/budget.py). Both are kept below the free

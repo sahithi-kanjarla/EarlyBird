@@ -20,11 +20,13 @@ from pipeline.posts.queries import build
 from pipeline.posts.read import (
     DEFAULT_AGE,
     MAX_AGE,
+    author_of,
     company_in_link,
     is_ad,
     is_service,
     posted_by_link,
     read,
+    tidy_company,
 )
 
 KEEP = 400
@@ -153,7 +155,10 @@ def assemble(
     if sites is not None:  # a site no longer searched: its old finds go too
         rows = [(p, fp) for p, fp in rows if p.via not in CARRIED or p.site in sites]
     for p, _fp in rows:
-        p.company = p.company or company_in_link(p.url)
+        if p.via in CARRIED:
+            p.company = tidy_company(p.company or "") or company_in_link(p.url)
+            if posted_by_link(p.url, p.company) == "hirer":
+                p.by = "hirer"
     rows = [(p, fp) for p, fp in rows if not (p.company and is_service(p.company))]
     for raw in raws:
         post, note = read(raw, now)
@@ -164,6 +169,7 @@ def assemble(
             continue
         post.found_at = first_found.get(post.id, now)
         rows.append((post, note))
+    rows = _without_serial_sharers(rows, report)
     rows.sort(key=lambda r: r[0].posted_at, reverse=True)
     out, ids, prints = [], set(), set()
     for post, fp in rows:
@@ -174,6 +180,22 @@ def assemble(
         prints.add(fp)
         out.append((post, fp))
     return out[:KEEP]
+
+
+SERIAL = 3  # someone who passed on this many posts in two weeks collects followers
+
+
+def _without_serial_sharers(rows: list[tuple[Post, str]], report: Report):
+    """Drop posts passed on by people who do it again and again, for one company after another."""
+    ids: dict[str, set[str]] = {}
+    for p, _fp in rows:
+        if p.by == "shared" and (who := author_of(p.url)):
+            ids.setdefault(who, set()).add(p.id)
+    serial = {who for who, posts in ids.items() if len(posts) >= SERIAL}
+    keep = [(p, fp) for p, fp in rows if p.by != "shared" or author_of(p.url) not in serial]
+    if len(keep) < len(rows):
+        report.dropped["serial sharer"] += len(rows) - len(keep)
+    return keep
 
 
 def load(path: Path) -> list[tuple[Post, str]]:
