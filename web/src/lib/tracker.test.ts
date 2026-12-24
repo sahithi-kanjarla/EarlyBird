@@ -77,7 +77,7 @@ describe('tracker', () => {
 
   it('exports and imports, and refuses a broken file', () => {
     const t = move(emptyTracker(), 'a', 'applied', NOW, snap('a'))
-    expect(importTracker(exportTracker(t))).toEqual({ ...t, inbox: [], seenMail: [] })
+    expect(importTracker(exportTracker(t))).toEqual({ ...t, inbox: [], seenMail: [], applications: [] })
     expect(() => importTracker('{"items": {"x": {"id": "x", "title": "T", "stage": "hired"}}}')).toThrow(/valid stage/)
     expect(() => importTracker('[]')).toThrow(/Not a JobScoop/)
   })

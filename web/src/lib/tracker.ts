@@ -1,6 +1,7 @@
 // Application tracker (PRD Phase 8): saved -> applied -> screening -> interview -> offer /
 // rejected. Kept in this browser. Each item keeps a copy of the job's title, company and
 // link, so it stays after the job leaves the feed.
+import { checkSaved, type Saved } from './vault'
 import { useCallback, useEffect, useState } from 'react'
 
 export const STAGES = ['saved', 'applied', 'screening', 'interview', 'offer', 'rejected'] as const
@@ -216,11 +217,12 @@ export function byStage(t: TrackerData): Record<Stage, Tracked[]> {
   return out
 }
 
-export function exportTracker(t: TrackerData): string {
-  return JSON.stringify({ jobscoop_tracker: 1, ...t }, null, 1)
+/** The Tracker and what was sent for each job. Never holds an AI key or the profile. */
+export function exportTracker(t: TrackerData, applications: Saved[] = []): string {
+  return JSON.stringify({ jobscoop_tracker: 1, ...t, applications }, null, 1)
 }
 
-export function importTracker(text: string): TrackerData {
+export function importTracker(text: string): TrackerData & { applications: Saved[] } {
   const d = JSON.parse(text)
   if (!d || typeof d.items !== 'object') throw new Error('Not a JobScoop tracker file.')
   for (const it of Object.values(d.items) as Tracked[]) {
@@ -231,6 +233,7 @@ export function importTracker(text: string): TrackerData {
     followUpDays: Number(d.followUpDays) || DEFAULT_FOLLOW_UP_DAYS,
     inbox: d.inbox ?? [],
     seenMail: d.seenMail ?? [],
+    applications: Array.isArray(d.applications) ? d.applications.map(checkSaved) : [],
   }
 }
 
@@ -240,10 +243,12 @@ export function rememberApplyClick(s: JobSnapshot, now: Date) {
   sessionStorage.setItem(PENDING, JSON.stringify({ ...s, at: now.toISOString() }))
 }
 
-export function takePendingApply(now: Date, minSeconds = 5): JobSnapshot | null {
+/** The job to ask about, once. `only`: take it only when it is this job. */
+export function takePendingApply(now: Date, minSeconds = 5, only?: string): JobSnapshot | null {
   const raw = sessionStorage.getItem(PENDING)
   if (!raw) return null
   const p = JSON.parse(raw)
+  if (only && p.id !== only) return null
   if (now.getTime() - new Date(p.at).getTime() < minSeconds * 1000) return null // still on the click
   sessionStorage.removeItem(PENDING)
   return p

@@ -37,3 +37,8 @@ export function togglePlace(places: string[], place: string): string[] {
   const same = (p: string) => p.toLowerCase() === place.toLowerCase()
   return places.some(same) ? places.filter((p) => !same(p)) : [...places, place]
 }
+
+/** The one country a job is in, only when every place it lists is there. */
+export function jobCountry(locations: string[]): 'India' | '' {
+  return locations.length > 0 && locations.every((l) => INDIA.test(l) && !/\b(pakistan|sindh?|usa|canada|ontario)\b/i.test(l)) ? 'India' : ''
+}

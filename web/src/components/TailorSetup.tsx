@@ -36,11 +36,11 @@ export function TailorSetup() {
 
   return (
     <Card>
-      <CardHeader title="Resume tailoring" sub="The Tailor button on any job uses these. Import the files above." />
+      <CardHeader title="Resume tailoring" sub="Tailor and apply uses these on any job. Import the files above." />
       <div className="space-y-4 px-5 pb-5 text-sm">
         <ul className="space-y-1.5">
-          <Added ok={!!bank} label={bank ? `projects.yaml: ${entries} entries` : 'projects.yaml: not added yet'} onRemove={() => (clearBank(), setBank(null))} />
-          <Added ok={!!template} label={template ? 'resume-template.tex: saved' : 'resume-template.tex: not added yet'} onRemove={() => (saveTemplate(null), setTemplate(null))} />
+          <Added ok={!!bank} label={bank ? `projects.yaml: ${entries} entries` : 'projects.yaml: not added yet (needed)'} onRemove={() => (clearBank(), setBank(null))} />
+          <Added ok={!!template} label={template ? 'resume-template.tex: saved' : 'resume-template.tex: optional, for the LaTeX look'} onRemove={() => (saveTemplate(null), setTemplate(null))} />
         </ul>
         <div className="grid gap-3 sm:grid-cols-2">
           <div className="rounded-lg border border-line p-3">
