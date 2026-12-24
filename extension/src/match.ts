@@ -3,7 +3,7 @@ import type { DetailKey, Details, Question, SavedAnswers, Store } from './types.
 
 /** What to do with a question. `sure` answers are shown green, the others "please check". */
 export type Answer =
-  | { do: 'fill'; value: string; sure: boolean; note: string; /** Other true ways to say it, for lists. */ also?: string[] }
+  | { do: 'fill'; value: string; sure: boolean; note: string; /** Other true ways to say it, for lists. */ also?: string[]; /** True for this job only. */ once?: boolean }
   | { do: 'letter' }
   | { do: 'resume' }
   | { do: 'yours'; note: string }
@@ -94,7 +94,7 @@ function workPermission(label: string, details: Details, jobCountry = ''): Answe
   // "Can you work in India without sponsorship?" asks about permission, not about needing a visa.
   const asksPermission = !sponsor || (allowed && /\bwithout\b/i.test(label))
   if (allowed && sponsor && !asksPermission) return { do: 'leave', note: 'Asks two things at once: please answer it yourself' }
-  return { do: 'fill', value: can === asksPermission ? 'Yes' : 'No', sure: false, note: fromJob ? `This job is in ${jobCountry}: from “${NAMES.workCountries}” in Settings` : `From “${NAMES.workCountries}” in Settings` }
+  return { do: 'fill', value: can === asksPermission ? 'Yes' : 'No', sure: false, once: fromJob, note: fromJob ? `This job is in ${jobCountry}: from “${NAMES.workCountries}” in Settings` : `From “${NAMES.workCountries}” in Settings` }
 }
 
 const list = (s: string): string[] => s.split(/[,;\n]/).map((x) => x.trim()).filter(Boolean)
@@ -189,8 +189,8 @@ export function answerFor(q: Question, store: Pick<Store, 'details' | 'answers' 
   if (approved) return { do: 'fill', value: approved, sure: true, note: 'You approved this answer for this job' }
   const mine = store.answers[key]
   if (mine) {
-    const check = namesCompany(mine, store.company)
-    return { do: 'fill', value: mine.answer, sure: !check, note: check ? 'Your saved answer: check it fits this company' : 'Your saved answer' }
+    const check = !mine.always && namesCompany(mine, store.company)
+    return { do: 'fill', value: mine.answer, sure: !check, once: check, note: check ? 'Your saved answer: check it fits this company' : 'Your saved answer' }
   }
   const known = workPermission(q.label, details, store.jobCountry) ?? experience(q, details) ?? livesIn(q, details)
   if (known) return known

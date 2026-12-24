@@ -1,7 +1,7 @@
 /** Runs in the page only after the user clicks the extension there. The side panel calls these
  *  functions; the page itself cannot reach them. */
 import { isPageOf, keyFromUrl } from '../../shared/job.ts'
-import { fillAccount } from './account.ts'
+import { fillAccount, findAccount } from './account.ts'
 import { fillForm, find, read } from './fill.ts'
 import { findForm, scan } from './scan.ts'
 import type { Row, Status, Store } from './types.ts'
@@ -26,6 +26,8 @@ const helper = {
 
   /** Where this page or frame is, and which job its address names. */
   where: (): { url: string; key: string | null; title: string } => ({ url: location.href, key: keyFromUrl(location.href), title: document.title }),
+
+  wantsLogin: (): boolean => !!findAccount(document),
 
   /** A login or sign-up page: name, email and phone only. */
   account: (store: Store): Promise<string[] | null> => fillAccount(document, store),

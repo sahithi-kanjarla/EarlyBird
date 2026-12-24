@@ -53,3 +53,12 @@ small { color: var(--muted); }
 .check { display: flex; gap: 10px; align-items: flex-start; font-weight: 550; }
 .check input { width: 18px; height: 18px; margin: 2px 0 0; accent-color: var(--ink); flex: none; }
 #packs li { display: flex; justify-content: space-between; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--line); }
+.stack { display: grid; gap: 4px; flex: none; }
+.run main { max-width: 640px; margin: 0 auto; padding: 20px 18px 40px; display: grid; gap: 16px; }
+.run ul.jobs li { padding: 10px 0; border-bottom: 1px solid var(--line); display: grid; gap: 4px; }
+.run .title { font-weight: 600; }
+#countdown { border-color: var(--ink); }
+#countdown p { font-size: 16px; font-weight: 600; color: var(--ink); }
+.run .limits { display: flex; flex-wrap: wrap; gap: 14px; }
+.run .limits input { width: 90px; }
+.run ul.plain { list-style: disc; padding-left: 20px; display: grid; gap: 4px; color: var(--ink-2); }

@@ -164,9 +164,9 @@ export async function write(q: Question, wanted: string, near = ''): Promise<boo
   }
 }
 
-const row = (q: Question, status: Row['status'], note: string, value = ''): Row => ({
+const row = (q: Question, status: Row['status'], note: string, value = '', reusable = false): Row => ({
   id: q.id, label: q.label || 'Question without a title', kind: q.kind, required: q.required, status, note, value,
-  canSave: maySave(q), open: isWritten(q) && !value,
+  canSave: maySave(q), open: isWritten(q) && !value, reusable: reusable && maySave(q),
 })
 
 /** Tries the answer, then other true ways to say it when the page has a fixed list. */
@@ -216,7 +216,7 @@ export async function fillForm(doc: Document, store: Store, rightPage: () => boo
     if (!q || rows.has(id)) continue
     const found = answerFor(q, store, has)
     const a = found.do === 'letter' && letter
-      ? { do: 'fill' as const, value: letter.text, sure: true, note: 'The letter you chose for this job', also: undefined } : found
+      ? { do: 'fill' as const, value: letter.text, sure: true, note: 'The letter you chose for this job', also: undefined, once: true } : found
     if (!rightPage()) return null
     const old = before.get(id) ?? ''
     if (old && a.do === 'yours') rows.set(id, row(q, 'yours', 'You answered this', old))
@@ -233,7 +233,7 @@ export async function fillForm(doc: Document, store: Store, rightPage: () => boo
       const now = ok ? read(find(form, id) ?? q) : ''
       // A place list can hold the same city twice, under another state.
       const place = (q.kind === 'combo' || q.kind === 'lookup') && now.includes(',')
-      if (ok) rows.set(id, row(q, a.sure && !place ? 'filled' : 'check', a.note || (place ? 'Check the state and country' : ''), now))
+      if (ok) rows.set(id, row(q, a.sure && !place ? 'filled' : 'check', a.note || (place ? 'Check the state and country' : ''), now, a.do === 'fill' && !a.once))
       else rows.set(id, row(q, q.required ? 'needs' : 'optional', `Could not enter "${a.value}" here`))
     } else if (a.do === 'yours' || a.do === 'leave') {
       rows.set(id, row(q, a.do === 'yours' ? 'yours' : q.required ? 'needs' : 'optional', a.note))

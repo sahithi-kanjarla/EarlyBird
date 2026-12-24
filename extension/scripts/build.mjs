@@ -14,6 +14,6 @@ const manifest = JSON.parse(readFileSync(at('static/manifest.json'), 'utf8'))
 manifest.externally_connectable.matches = [`${site.href}*`]
 writeFileSync(at('dist/manifest.json'), JSON.stringify(manifest, null, 2))
 const common = { bundle: true, target: 'chrome120', outdir: at('dist'), logLevel: 'warning', legalComments: 'none', define: { __JOBSCOOP_SITE__: JSON.stringify(site.href) } }
-await build({ ...common, format: 'esm', entryPoints: ['background', 'panel', 'settings'].map((n) => at(`src/${n}.ts`)) })
-await build({ ...common, format: 'iife', entryPoints: [at('src/content.ts')] })
+await build({ ...common, format: 'esm', entryPoints: ['background', 'panel', 'run', 'settings'].map((n) => at(`src/${n}.ts`)) })
+await build({ ...common, format: 'iife', entryPoints: ['content', 'submit'].map((n) => at(`src/${n}.ts`)) })
 console.log('Built extension/dist')

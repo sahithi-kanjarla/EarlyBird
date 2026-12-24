@@ -3,7 +3,7 @@ import type { JobPack } from '../../shared/messages.ts'
 import { byId, el } from './dom.ts'
 import { packFor, storeFor } from './forJob.ts'
 import { sentFrom, slugOf, toRecord, type Sent } from './record.ts'
-import { formFrame, run } from './run.ts'
+import { formFrame, run } from './page.ts'
 import { questionKey } from './scan.ts'
 import { SITE } from './site.ts'
 import { addRecord, approvedKey, getPack, load, putOpen, save, settings } from './store.ts'
@@ -136,9 +136,9 @@ async function writeAnswers(at: Filled, rows: Row[]): Promise<void> {
   await chrome.tabs.create({ url: `${SITE}#/tracker?answers=${encodeURIComponent(id)}` })
 }
 
-async function keepAnswer(r: Row): Promise<void> {
+async function keepAnswer(r: Row, always = false): Promise<void> {
   const { answers } = await load()
-  await save({ answers: { ...answers, [questionKey(r.label)]: { question: r.label, answer: r.value, company: current?.pack?.company ?? slugOf(current?.where.key ?? '') } } })
+  await save({ answers: { ...answers, [questionKey(r.label)]: { question: r.label, answer: r.value, company: current?.pack?.company ?? slugOf(current?.where.key ?? ''), ...(always && { always }) } } })
   savedNow.add(r.id)
   render()
 }
@@ -149,8 +149,10 @@ function line(r: Row, at: Filled): HTMLElement {
     r.value ? el('span', { class: 'value', text: r.value }) : null,
     r.note ? el('span', { class: 'note', text: r.note }) : null)
   const mine = r.canSave && r.value !== '' && r.status === 'kept'
+  const looksRight = (): void => { r.status = 'filled'; r.note = 'You checked this'; void run(at, 'mark', at.rows); render() }
   const action = r.status === 'check'
-    ? el('button', { type: 'button', class: 'small', text: 'Looks right', on: () => { r.status = 'filled'; r.note = 'You checked this'; void run(at, 'mark', at.rows); render() } })
+    ? el('span', { class: 'stack' }, el('button', { type: 'button', class: 'small', text: 'Looks right', on: looksRight }),
+      r.reusable ? el('button', { type: 'button', class: 'small', text: 'Always right', title: 'Use this answer every time this same question is asked', on: () => void keepAnswer(r, true).then(looksRight) }) : null)
     : savedNow.has(r.id) ? el('span', { class: 'note', text: 'Saved' })
       : mine ? el('button', { type: 'button', class: 'small', text: 'Save answer', title: 'Use this answer next time', on: () => void keepAnswer(r) }) : null
   return el('li', {}, go, action)

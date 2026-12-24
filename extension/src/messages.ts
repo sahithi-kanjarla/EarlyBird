@@ -1,7 +1,7 @@
 import { jobKey } from '../../shared/job.ts'
 import { checkRequest, isSite, type Reply } from '../../shared/messages.ts'
 import { SITE } from './site.ts'
-import { approve, clearRecords, getOpen, load, putPack, records } from './store.ts'
+import { approve, clearRecords, getOpen, getPack, load, putGroup, putPack, records } from './store.ts'
 
 /** Who sent a message, as Chrome reports it. A page cannot fake these. */
 export type From = Pick<chrome.runtime.MessageSender, 'id' | 'url' | 'origin' | 'frameId' | 'tab'>
@@ -10,8 +10,17 @@ export type From = Pick<chrome.runtime.MessageSender, 'id' | 'url' | 'origin' | 
 export const trusted = (s: From, site = SITE): boolean =>
   s.id === undefined && !!s.tab && s.frameId === 0 && isSite(s.url, site) && (s.origin === undefined || s.origin === new URL(site).origin)
 
+/** Shows the helper's own window with the group. The user turns auto apply on and presses Start
+ *  there; no message can do either. */
+async function openRun(): Promise<void> {
+  const url = chrome.runtime.getURL('run.html')
+  const [open] = await chrome.runtime.getContexts({ contextTypes: ['TAB' as chrome.runtime.ContextType], documentUrls: [url] })
+  if (open) await chrome.windows.update(open.windowId, { focused: true })
+  else await chrome.windows.create({ url, type: 'popup', width: 480, height: 820 })
+}
+
 /** Answers one message from the web app. It can give this helper a resume or approved answers for
- *  one job, and collect applications the user marked. It can never read the user's details, common
+ *  one job, show a group in this helper's window, and collect applications the user marked. It can never read the user's details, common
  *  resume or saved answers, fill a form, or change a setting. */
 export async function answer(message: unknown, from: From): Promise<Reply> {
   if (!trusted(from)) return { ok: false, error: 'This page may not talk to the Apply Helper.' }
@@ -38,6 +47,12 @@ export async function answer(message: unknown, from: From): Promise<Reply> {
         const known = m.answers.filter((a) => asked.includes(a.question) && a.answer.trim())
         if (known.length !== m.answers.length) return { ok: false, error: 'These are not the questions of this form.' }
         await approve(jobKey(m.id), known)
+        return { ok: true }
+      }
+      case 'group': {
+        for (const j of m.group.jobs) if (!(await getPack(j.id))) return { ok: false, error: 'A job in the group has no resume yet.' }
+        await putGroup(m.group)
+        await openRun()
         return { ok: true }
       }
     }

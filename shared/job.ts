@@ -66,3 +66,11 @@ export function formUrl(job: { id: string; applyUrl: string }): string {
   if (system === 'ashby' && !base.endsWith('/application')) return `${base}/application`
   return job.applyUrl
 }
+
+/** The form on the hiring system's own address. A company may show its Greenhouse form inside its
+ *  own site, which the helper may not open without a click; Greenhouse also serves it alone. */
+export function ownFormUrl(job: { id: string; applyUrl: string }): string {
+  if (keyFromUrl(job.applyUrl) || systemOf(job.id) !== 'greenhouse') return formUrl(job)
+  const [, slug, id] = job.id.split(':')
+  return `https://boards.greenhouse.io/embed/job_app?for=${encodeURIComponent(slug)}&token=${encodeURIComponent(id)}`
+}
