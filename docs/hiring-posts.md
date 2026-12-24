@@ -1,7 +1,8 @@
 # Hiring posts
 
 `python -m pipeline posts` writes `data/posts.json`: posts by people who say they are hiring.
-`.github/workflows/posts.yml` runs it every hour and saves the file to the `data` branch.
+`.github/workflows/posts.yml` asks for a run every hour (GitHub starts about 4 a day) and saves the
+file to the `data` branch.
 The Hiring posts page shows them. They are **posts, not verified jobs**, so they never enter
 the jobs feed.
 
@@ -13,12 +14,12 @@ search APIs, and the page links to the original.
 | Source | Key | What it gives | Free limit | Our cap (in code) |
 | --- | --- | --- | --- | --- |
 | Hacker News | none | the newest "Who is hiring?" thread and YC job ads, through the free HN search API | none stated | 3 requests an hour |
-| Tavily | `TAVILY_API_KEY` | public LinkedIn and X posts | 1,000 credits a month, no card; 1 per basic search | 900 a month, 30 a day, 2 a run |
+| Tavily | `TAVILY_API_KEY` | public LinkedIn and X posts | 1,000 credits a month, no card; 1 per basic search | 900 a month, 30 a day, 8 a run |
 | Reddit | `REDDIT_CLIENT_ID`, `REDDIT_CLIENT_SECRET` | new posts in 6 hiring subreddits, official API | 100 requests a minute | 7 requests an hour |
-| Exa | `EXA_API_KEY` and `EXA_DISPLAY_ALLOWED=true` | public LinkedIn and X posts | $10 of credit a month, about 1,400 searches | 600 a month, 24 a day, 1 a run |
+| Exa | `EXA_API_KEY` and `EXA_DISPLAY_ALLOWED=true` | public LinkedIn and X posts | $10 of credit a month, about 1,400 searches | 600 a month, 24 a day, 6 a run |
 
-Tavily and Exa search only from 8:00 to 23:00 India time (`search_hours`), when people there
-post. Hacker News and Reddit run all day.
+Searches run at any hour (`search_hours`): only 2 of GitHub's 4 runs a day fell between 8:00 and
+23:00 India time, so half the searches were never made.
 
 A source without its key is skipped. A failing source never stops the others. Caps are in
 `data/post_queries.yaml`; counts are kept in `data/state/posts_state.json` on the `data`
@@ -62,9 +63,10 @@ small sample, not a study.
 
 Tavily and Exa search by meaning and don't take LinkedIn's or X's operators. So each search is
 a short line in a poster's own words ("we're hiring founding engineer Bengaluru") with a site
-filter, limited to the last day; when that finds nothing, the run's next search covers the last week. X is off (`sites`): it gave almost only accounts that repost job ads. The run takes the next one or two searches from a list of
-phrases, roles and places each hour. With the profile saved as the `JOBSCOOP_PROFILE` secret,
-your own roles and cities replace the defaults.
+filter, limited to the last day; when that finds nothing, the run's next search covers the last week. X is off (`sites`): it gave almost only accounts that repost job ads. Each run takes the next searches from a list of phrases, roles and
+places. Half the roles are software, data and AI; the others are Founder's Office, product, design,
+marketing, sales, operations, HR, finance, writing and customer success. With the profile saved as the
+`JOBSCOOP_PROFILE` secret, your own roles and cities are searched too, first.
 
 ## Rules
 
@@ -73,7 +75,9 @@ your own roles and cities replace the defaults.
 - **Age.** 14 days; the Hacker News thread counts for its whole month.
 - **Dropped:** job seekers, staffing agencies, service companies and "for our client" posts,
   closed roles, unpaid work, Hacker News comments with no company line, posts
-  that ask for a fee, roles we don't cover, and posts tied to a place outside India. A remote
+  that ask for a fee, posts that name no role, job ads passed on by pages and people who collect
+  followers ("follow for more", off-campus and jobs pages, anyone who passed on 3 or more posts in two
+  weeks), and posts tied to a place or to hours that leave out India. A remote
   post stays unless it names another region ("Remote (US)"); "Remote (US or India)" stays.
 - **Duplicates.** The same company and role is one row, wherever it was posted. With no
   company name, the same opening words count as the same post.
@@ -82,4 +86,21 @@ your own roles and cities replace the defaults.
   team", "DM me"). `by: shared` when they only pass a job on: "X is hiring" from outside,
   "follow for more", a WhatsApp or Telegram group, or a very well-known company with no "my
   team". The page shows hirers and hides the rest until you choose "Also shared by others".
+  A company's own page posting its own job counts as the hirer.
   Posts found before this rule are judged by the first words in their LinkedIn address.
+
+## Hand check (2026-12-24)
+
+The new rules were run on the live file of that day and on the live December thread: 90 posts, down
+from 126. Of those, 35 are shown by default, as written by the person hiring.
+
+- **Hacker News, 30 read in full: 25 good.** Two were closed to India (hours "GMT-8 to GMT+2", and
+  "Worldwide: US / Canada / Europe") and are now dropped; three do not say clearly where, or name a
+  US city beside "Remote".
+- **LinkedIn, 20 judged by their address only**, because we never open LinkedIn: 7 shown by default, 5
+  of them good, one with the wrong role and one from a recruiter. The other 13 come from the group hidden by
+  default: real openings, but passed on by someone else.
+- So 30 of 50 were real posts by the person hiring; among the 37 a reader saw first, 30.
+
+The new searches themselves could not be tried before the merge: the search key is only given to runs
+on main. Check the "Searches" and "Dropped" lines of the first runs after it.

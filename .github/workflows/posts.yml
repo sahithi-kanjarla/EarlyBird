@@ -1,10 +1,10 @@
 name: Hiring posts
 
-# Every hour: collect hiring posts (Hacker News, Reddit, and LinkedIn and X posts found by
+# Collect hiring posts (Hacker News, Reddit, and LinkedIn and X posts found by
 # Tavily or Exa) into data/posts.json on the `data` branch. The hourly Pages build
 # (pages.yml) picks the file up from there. Each source without its key is skipped.
 #
-# Tavily and Exa search only from 8:00 to 23:00 India time (data/post_queries.yaml).
+# GitHub starts about 4 of these runs a day; each may make up to 8 searches.
 # Free limits are enforced in code: the counts live in data/state/posts_state.json.
 # Only runs on main write anything. A manual run on another branch is a dry run, without
 # the search keys, because its searches could not be counted.

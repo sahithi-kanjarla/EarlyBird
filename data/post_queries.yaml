@@ -1,5 +1,5 @@
 # Searches for hiring posts (pipeline/posts, docs/hiring-posts.md).
-# When profile/profile.yaml exists, its roles and cities replace `roles` and `cities`.
+# When profile/profile.yaml exists, its roles and cities are searched too, before these.
 
 # How people word it. One phrase per search, taken in turn.
 # All in the first person, the way founders and hiring managers write: "X is hiring" brings

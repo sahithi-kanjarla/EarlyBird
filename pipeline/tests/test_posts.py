@@ -290,7 +290,8 @@ def test_queries_cover_every_role_and_both_sites():
     p = Profile(roles={"primary": ["Rust Engineer"]}, locations={"preferred": ["Chennai"]})
     mine = with_profile(config, p)
     assert mine["roles"][0] == "Rust Engineer" and "founding engineer" in mine["roles"]
-    assert mine["cities"] == ["India", "Chennai"]
+    assert mine["cities"][:2] == ["India", "Chennai"] and "Pune" in mine["cities"]
+    assert "product designer" in mine["roles"]  # the other readers' roles stay
 
 
 def hn_api(req: httpx.Request) -> httpx.Response:
