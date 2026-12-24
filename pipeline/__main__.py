@@ -604,7 +604,7 @@ def cmd_check(args: argparse.Namespace) -> int:
             guesses_path=GUESSES_FILE,
             guess=not args.no_guess,
             only=args.system,
-            source=args.source,
+            source=d.source_tag(args.source),
         )
     for ats, counts in sorted(report.results.items()):
         print(f"{ats}: {dict(counts.most_common())}")

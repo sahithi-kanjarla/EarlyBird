@@ -269,6 +269,15 @@ def catalog_leads(client: PoliteClient) -> list[Lead]:
     return out
 
 
+# `discover --source` names whose leads carry another tag.
+SOURCE_TAGS = {"registry": "career-ops", "catalog": CATALOG_SOURCE}
+
+
+def source_tag(name: str | None) -> str | None:
+    """What a source writes on its leads, so `check --source catalog` finds them."""
+    return SOURCE_TAGS.get(name or "", name)
+
+
 # ---- source: Common Crawl URL index --------------------------------------------------
 
 CC_INFO = "https://index.commoncrawl.org/collinfo.json"
@@ -1156,7 +1165,7 @@ def run_check(
     for lead in sorted(leads.values(), key=_priority):
         if not due(lead, now) or (only and lead.ats != only):
             continue
-        if source and not any(s.startswith(source) for s in lead.sources):
+        if source and not any(s.removeprefix("india:").startswith(source) for s in lead.sources):
             continue
         if (lead.ats, lead.slug.lower()) in have_boards or (
             lead.ats == "site" and lead.slug in have_ids

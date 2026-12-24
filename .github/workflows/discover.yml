@@ -38,8 +38,9 @@ permissions:
   contents: write # commit data/companies.yaml and push the leads to the `data` branch
 
 concurrency:
-  # One queue per branch: a dry run on a branch never holds up main.
-  group: discover-${{ github.ref }}
+  # One queue per branch: a dry run on a branch never holds up main. Dry runs for different
+  # hiring systems may run side by side, because they ask different hosts.
+  group: discover-${{ github.ref }}${{ github.ref != 'refs/heads/main' && inputs.system && format('-{0}', inputs.system) || '' }}
   cancel-in-progress: false
 
 env:
