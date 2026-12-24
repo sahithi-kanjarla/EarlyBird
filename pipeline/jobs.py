@@ -11,6 +11,7 @@ from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta
+from itertools import combinations
 from pathlib import Path
 
 from pipeline import region as region_mod
@@ -24,6 +25,7 @@ from pipeline.freshness import age_label, is_fresh, merge_duplicates, shown_time
 from pipeline.http import PoliteClient
 from pipeline.links import board_url
 from pipeline.models import Company, Job
+from pipeline.text import norm_title
 from pipeline.verify import verify
 
 FEED_DAYS = INDIA_RECENT.days  # jobs.json keeps open jobs new within this many days
@@ -207,9 +209,35 @@ def feed(
         recent.append(verify(job, companies[job.company_id]))
     out = agencies(st.open_jobs(), [companies[i] for i in {j.company_id for j in recent}])
     recent = [j for j in recent if j.company_id not in out]
+    recent = without_twins(recent, companies)
     merged = merge_duplicates(recent)
     merged.sort(key=lambda j: shown_time(j) or j.first_seen_at, reverse=True)
     return merged
+
+
+def without_twins(jobs: list[Job], companies: dict[str, Company]) -> list[Job]:
+    """One employer listed twice ("coupang.com", "coupang.jobs") shows each job once. Two companies
+    are twins when at least two jobs, and half of what the smaller one has, share their title and
+    places. The copy stays with the company whose website links its board, then the bigger one."""
+    size = Counter(j.company_id for j in jobs)
+    where: dict[tuple[str, tuple[str, ...]], set[str]] = {}
+    for j in jobs:
+        where.setdefault((norm_title(j.title), tuple(sorted(j.locations))), set()).add(j.company_id)
+    shared: Counter[tuple[str, str]] = Counter()
+    for ids in where.values():
+        if len(ids) <= 4:  # more: a common title in a big city, not one employer
+            shared.update(combinations(sorted(ids), 2))
+    better: dict[str, set[str]] = {}
+    for (a, b), n in shared.items():
+        if n >= 2 and 2 * n >= min(size[a], size[b]):
+            first, second = sorted((a, b), key=lambda i: (not companies[i].ats_linked, -size[i], i))
+            better.setdefault(second, set()).add(first)
+    return [
+        j
+        for j in jobs
+        if not better.get(j.company_id, set())
+        & where[(norm_title(j.title), tuple(sorted(j.locations)))]
+    ]
 
 
 def shard_of(job_id: str) -> int:

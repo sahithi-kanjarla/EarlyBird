@@ -9,7 +9,7 @@ from pipeline import jobs
 from pipeline.companies import add_new, load_watchlist, merge_lists, resolve_watchlist
 from pipeline.http import PoliteClient
 from pipeline.links import board_from_url, boards_in, find_board
-from pipeline.models import Company
+from pipeline.models import Company, Job
 from pipeline.state import load, save
 from pipeline.verify import verify
 
@@ -366,3 +366,27 @@ def test_a_quick_run_also_checks_a_company_added_since(client, tmp_path):
     later = NOW + timedelta(minutes=5)
     report, _ = jobs.run(client, COMPANIES[:2], state, feed_file, later, quick=True)
     assert sum(report.boards.values()) == 1  # only the new one
+
+
+def test_an_employer_listed_twice_shows_each_job_once():
+    def job(company, n, title):
+        return Job(
+            id=f"lever:{company}:{n}",
+            company_id=company,
+            title=title,
+            locations=["Pune, India"],
+            apply_url="https://jobs.lever.co/x",
+            first_seen_at=NOW,
+            last_seen_at=NOW,
+            source="lever",
+        )
+
+    names = ("coupang.com", "coupang.jobs", "other.com")
+    listed = {n: Company(id=n, name=n, ats="lever", ats_slug=n) for n in names}
+    listed["coupang.com"].ats_linked = True
+    found = [job("coupang.com", n, t) for n, t in enumerate(("Data Engineer", "SDE", "Buyer"))]
+    found += [job("coupang.jobs", n, t) for n, t in enumerate(("Data Engineer", "SDE", "Cook"))]
+    found += [job("other.com", n, t) for n, t in enumerate(("SDE", "Nurse", "Driver"))]
+    got = [(j.company_id, j.title) for j in jobs.without_twins(found, listed)]
+    assert len(got) == 7 and ("coupang.jobs", "Cook") in got and ("other.com", "SDE") in got
+    assert ("coupang.jobs", "SDE") not in got
