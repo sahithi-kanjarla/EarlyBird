@@ -51,7 +51,7 @@ const RULES: Rule[] = [
   { key: 'noticePeriod', part: /\bnotice period\b|^(when|what) (can|could|are|is|would) (you|your|the)( be able to| available to)? ?(earliest )?(start|join|starting|joining|possible start)|^(what is )?(your |the )?(earliest|available|possible)( possible| available)? (start|joining)( date)?|^(date )?available to (start|join)|^date available|^when (can|could|would) you (be able to |be available to )?(start|join)|^how (soon|quickly) (can|could|would) you (be able to )?(join|start)\b/, check: 'Check the notice period fits this form' },
   { key: 'expectedPay', part: /\b(expected|desired|target|ectc)\b.*\b(salary|compensation|ctc|pay|remuneration)\b|\b(salary|compensation|pay|ctc) expectations?\b|^(your )?ectc\b/, check: 'Check the amount, currency and period' },
   { key: 'currentPay', part: /\b(current|present|last drawn)\b.*\b(salary|compensation|ctc|pay|remuneration)\b|^(your )?cctc\b/, check: 'Check the amount, currency and period' },
-  { key: 'yearsExperience', whole: /(what is )?(the |your )*total (years|number of years)( of)?( work| professional| relevant)? experience( in years)?|total( work)? experience( in years)?|how many (total )?years of (total |work |professional )*experience do you have( in total)?/, check: 'Check the years' },
+  { key: 'yearsExperience', whole: /(what is )?(the |your )*total (years|number of years)( of)?( work| professional| relevant)? experience( in years)?|total( work)? experience( in years)?|experience in years|how many (total )?years of (total |work |professional )*experience do you have( in total)?/, check: 'Check the years' },
   { key: 'relocate', part: /\b(willing|open|able|ready)\b.*\brelocat/, check: 'Check the place this job is in' },
 ]
 export const NAMES: Record<DetailKey | 'fullName', string> = {
@@ -198,6 +198,7 @@ export function answerFor(q: Question, store: Pick<Store, 'details' | 'answers' 
     if (!/\b(resume|résumé|cv|curriculum)\b/i.test(q.label)) return { do: 'leave', note: 'Attach this yourself if you want to' }
     return has.resume ? { do: 'resume' } : { do: 'leave', note: 'Add your resume in Settings' }
   }
+  if (q.kind === 'other') return { do: 'leave', note: 'Choose this one on the page' }
   if (q.kind === 'checks') return { do: 'leave', note: 'Tick the ones that are true for you' }
   const approved = store.approved?.[exactKey(q.label)]
   if (approved) return { do: 'fill', value: approved, sure: true, mine: true, note: 'You approved this answer for this job' }
@@ -229,7 +230,7 @@ export function answerFor(q: Question, store: Pick<Store, 'details' | 'answers' 
 
 /** Never offered for saving: personal, legal, files and lists of tick boxes. */
 export const maySave = (q: Question): boolean =>
-  !['file', 'tick', 'checks'].includes(q.kind) && !!q.label && !isPersonal(q) && ![LEGAL, CONSENT].some((re) => re.test(q.label))
+  !['file', 'tick', 'checks', 'other'].includes(q.kind) && !!q.label && !isPersonal(q) && ![LEGAL, CONSENT].some((re) => re.test(q.label))
 
 /** A question that wants sentences, which the user can write or draft in the web app. */
 export const isWritten = (q: Question): boolean =>

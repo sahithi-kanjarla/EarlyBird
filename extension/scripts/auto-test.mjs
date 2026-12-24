@@ -50,10 +50,11 @@ async function browser(name) {
     for (const a of done) await chrome.storage.local.set({ [`applied:${a.id}`]: a })
     await chrome.storage.local.set({ settings: { autoStart: false, auto: { on: isOn, perDay: 10, perCompany: 2, minScore: 60 } }, group: { jobs, paused: [] } })
   }, [modes, on, applied, score])
-  const start = async () => {
+  const start = async (how = 'submit') => {
     const run = await b.context.newPage()
     await run.setViewportSize({ width: 480, height: 820 })
     await run.goto(`chrome-extension://${b.id}/run.html`)
+    if (how) await run.locator(`input[name="mode"][value="${how}"]`).check()
     return run
   }
   const list = (run) => run.$$eval('#lists section', (ss) => Object.fromEntries(ss.flatMap((s) => [...s.querySelectorAll('ul.jobs > li')].map((li) => [li.querySelector('.title').textContent.split(' ')[1], { in: s.querySelector('h2').textContent.replace(/ \(.*/, ''), why: [...li.querySelectorAll(':scope > .note')].map((n) => n.textContent).join(' | ') }]))))
@@ -165,6 +166,51 @@ const parts = {
     assert.deepEqual(b.received, [], 'nothing was sent')
   },
 
+  /** "I'll review and submit": every form is filled and left open, and nothing is ever sent by the
+   *  helper, even with "Submit for me" turned on. Only the user's own press sends one. */
+  async review(b) {
+    await b.group(['ok', 'consent', 'personal', 'login', 'closed'])
+    // Anything that would put the submit code into a page fails this test.
+    const run = await b.start(null)
+    await run.evaluate(() => {
+      window.files = []
+      const real = chrome.scripting.executeScript.bind(chrome.scripting)
+      chrome.scripting.executeScript = (o) => { if (o.files) window.files.push(...o.files); return real(o) }
+    })
+    await b.shot(run, 'choice', true)
+    await run.locator('#start').click()
+    await run.getByText(/Nothing was submitted\./).waitFor({ timeout: 60_000 })
+    await b.shot(run, 'ready', true)
+    let l = await b.list(run)
+    for (const m of ['ok', 'consent', 'personal', 'login']) assert.equal(l[m].in, 'Ready for you', m)
+    assert.equal(l.closed.in, 'Needs you')
+    assert.match(l.consent.why, /1 question needs your answer/)
+    await run.waitForTimeout(3000)
+    assert.deepEqual(b.received, [], 'the helper sent nothing')
+    assert.deepEqual([...new Set(await run.evaluate(() => window.files))], ['content.js'])
+    const page = (m) => b.context.pages().find((p) => p.url().includes(`jobs.lever.co/${m}/`))
+    // After the user logs in, that form is filled too, and still not sent.
+    await page('login').click('#account button')
+    await run.locator('li', { hasText: 'Job login' }).getByText(/then press Submit/).waitFor()
+    assert.equal(await page('login').inputValue('#first'), 'Asha')
+    assert.equal(b.received.length, 0)
+    // The user changes an answer, submits, and says so: the record has what was really there.
+    await page('ok').fill('#linkedin', 'https://www.linkedin.com/in/changed-by-me')
+    await run.waitForTimeout(2500)
+    await page('ok').click('button[type="submit"]')
+    await page('ok').getByText('Thank you for applying!').waitFor()
+    assert.equal(b.received.length, 1)
+    assert.ok(!Object.keys(await b.store()).some((k) => /^(record|applied):/.test(k)), 'nothing is marked before the user says so')
+    await run.locator('li', { hasText: 'Job ok' }).getByRole('button', { name: 'I submitted it' }).click()
+    await run.getByText('You submitted this one').waitFor()
+    const s = await b.store()
+    const [r] = Object.entries(s).filter(([k]) => k.startsWith('record:')).map(([, x]) => x)
+    assert.deepEqual([r.id, r.resume.name, r.answers.find((a) => /LinkedIn/.test(a.question)).answer], ['lever:ok:1', 'for-ok.pdf', 'https://www.linkedin.com/in/changed-by-me'])
+    assert.equal(s['applied:lever:ok:1'].how, 'you')
+    l = await b.list(run)
+    assert.equal(l.ok.in, 'Sent')
+  },
+
   /** From the web app: a favourite company, a look at the resume, then the helper's own window. */
   async site(b) {
     const site = await b.context.newPage()
@@ -186,7 +232,10 @@ const parts = {
     const [run] = await Promise.all([b.context.waitForEvent('page'), open_.click()])
     await run.getByText('1 job from JobScoop. Nothing is sent until you press Start.').waitFor()
     await site.getByText(/Ready in the Auto apply window/).waitFor()
-    assert.ok(await run.locator('#off').isVisible(), 'auto apply is off until the user turns it on')
+    assert.ok(await run.locator('input[value="review"]').isChecked(), 'reviewing is the first choice')
+    assert.ok(await run.locator('#off').isHidden())
+    await run.locator('input[value="submit"]').check()
+    assert.ok(await run.locator('#off').isVisible() && await run.locator('#start').isHidden(), 'submitting is off until the user turns it on')
     // No message can turn it on or start it.
     for (const m of [{ v: 1, type: 'start' }, { v: 1, type: 'settings', auto: { on: true } }]) {
       const r = await site.evaluate(([id, msg]) => new Promise((ok) => chrome.runtime.sendMessage(id, msg, ok)), [b.id, m])
@@ -195,6 +244,7 @@ const parts = {
     assert.ok(!(await b.store()).settings?.auto?.on)
     await b.worker.evaluate(() => chrome.storage.local.set({ settings: { autoStart: false, auto: { on: true, perDay: 10, perCompany: 2, minScore: 0 } } }))
     await run.reload()
+    await run.locator('input[value="submit"]').check()
     await run.locator('#start').click()
     await b.done(run)
     // The practice page knows no such kind of page, so it accepts the form.

@@ -9,6 +9,8 @@ const shown = (e: HTMLElement): boolean => (e.checkVisibility ? e.checkVisibilit
 
 /** A captcha that asks for something. The small badge of an invisible one does not count. */
 export function captchaAsks(doc: Document): boolean {
+  // Keka and Zoho: letters in a picture, and a box for them.
+  if ([...doc.querySelectorAll<HTMLElement>('input[name*="captcha" i], img[src*="captcha" i], rec-captcha-component')].some(shown)) return true
   const found = doc.querySelectorAll<HTMLElement>('iframe[src*="captcha" i], iframe[title*="captcha" i], iframe[src*="challenges.cloudflare.com"], .g-recaptcha, .h-captcha, .cf-turnstile')
   return [...found].some((e) => {
     if (e.closest('.grecaptcha-badge') || e.dataset.size === 'invisible' || !shown(e)) return false

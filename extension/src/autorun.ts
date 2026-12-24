@@ -1,25 +1,12 @@
-import { jobKey, ownFormUrl } from '../../shared/job.ts'
+/** "Submit for me": the only part of the helper that uses the code that can press Submit. */
+import { jobKey } from '../../shared/job.ts'
 import type { Group, JobPack } from '../../shared/messages.ts'
 import { whyNotThisForm, whyNotThisJob, type PageFacts } from './auto.ts'
-import { storeFor } from './forJob.ts'
-import { formFrame, run, runSubmitter } from './page.ts'
-import { sentFrom, toRecord } from './record.ts'
-import { addRecord, applied, dropApplied, getPack, load, putApplied, settings } from './store.ts'
+import { openAndFill, wait, type Item, type State } from './openform.ts'
+import { runSubmitter } from './pressing.ts'
+import { toRecord } from './record.ts'
+import { addRecord, applied, dropApplied, getPack, putApplied, settings } from './store.ts'
 import type { Before, Outcome, Pressed } from './submit.ts'
-import type { Row } from './types.ts'
-
-export type State = 'waiting' | 'working' | 'sent' | 'needs' | 'unclear' | 'not started'
-export interface Item {
-  id: string
-  title: string
-  company: string
-  state: State
-  /** Why it needs the user, or what is happening. */
-  why: string[]
-  resume: string
-  answers: { question: string; answer: string }[]
-  tabId?: number
-}
 
 /** What the window shows and lets the user do while a run goes on. */
 export interface Screen {
@@ -30,18 +17,7 @@ export interface Screen {
   cancelled(): boolean
 }
 
-const wait = (ms: number): Promise<void> => new Promise((r) => setTimeout(r, ms))
 export const SECONDS = 10
-
-async function findFrame(tabId: number, ms: number, stopped: () => boolean): Promise<number | null> {
-  for (const end = Date.now() + ms; Date.now() < end && !stopped(); await wait(700)) {
-    const frame = await formFrame(tabId).catch(() => null)
-    if (frame !== null) return frame
-    // A login page will not turn into a form by itself.
-    if (end - Date.now() < ms - 6000 && (await run<boolean>({ tabId, frameId: 0 }, 'wantsLogin').catch(() => false))) return null
-  }
-  return null
-}
 
 /** One job, from opening its form to a clear result. Returns the state and the reasons. */
 async function one(item: Item, group: Group, screen: Screen): Promise<{ state: State; why: string[] }> {
@@ -52,27 +28,15 @@ async function one(item: Item, group: Group, screen: Screen): Promise<{ state: S
   if (no) return needs(no)
   const pack = (await getPack(item.id)) as JobPack
 
-  const tab = await chrome.tabs.create({ url: ownFormUrl(pack), active: true })
-  if (tab.id === undefined) return needs('Chrome did not open the form')
-  const tabId = (item.tabId = tab.id)
-  const frameId = await findFrame(tabId, 20_000, screen.stopped)
-  if (screen.stopped()) return { state: 'not started', why: ['You pressed Stop'] }
-  if (frameId === null) {
-    const login = await run<string[]>({ tabId, frameId: 0 }, 'account', { details: (await load()).details }).catch(() => null)
-    return needs(login ? 'It wants you to log in first' : 'No application form showed. The job may be closed')
-  }
-  const at = { tabId, frameId }
-  const where = await run<{ url: string; key: string | null; title: string }>(at, 'where')
-  const { store, pack: found } = await storeFor(where?.url ?? '')
-  if (!where || !found || jobKey(found.id) !== jobKey(item.id)) return needs('The page is not about this job')
-  const rows = await run<Row[]>(at, 'fill', store)
-  if (!rows) return needs('The form went away while filling')
-  const sent = sentFrom(where, pack, null, rows)
-  item.answers = sent?.answers ?? []
+  const opened = await openAndFill(item, pack, screen.stopped)
+  if (!('form' in opened)) return opened.stopped ? { state: 'not started', why: [opened.why] } : needs(opened.why)
+  const { at, rows, sent } = opened.form
+  const { tabId } = at
+  item.answers = sent.answers
 
   const job = { id: pack.id, applyUrl: pack.applyUrl }
   const page = await runSubmitter<PageFacts>(at, 'facts', job)
-  if (!page || !sent) return needs('The form could not be read')
+  if (!page) return needs('The form could not be read')
   const why = whyNotThisForm(rows, page, pack)
   if (why.length) return needs(...why)
 
@@ -126,13 +90,6 @@ async function readOutcome(at: { tabId: number; frameId: number }, before: Befor
     if (last && last.state !== 'waiting') return last
   }
   return last
-}
-
-export async function itemsOf(group: Group): Promise<Item[]> {
-  return Promise.all(group.jobs.map(async ({ id }) => {
-    const p = await getPack(id)
-    return { id, title: p?.title ?? id, company: p?.company ?? '', state: 'waiting' as const, why: [], resume: p?.resume.name ?? '', answers: [] }
-  }))
 }
 
 /** Go through the group, one form at a time. */

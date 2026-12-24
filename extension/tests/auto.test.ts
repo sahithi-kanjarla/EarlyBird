@@ -190,7 +190,7 @@ describe('the group message', () => {
     expect(group(Array.from({ length: 11 }, (_, i) => j(`lever:a:${i}`)))).toThrow()
     expect(group([j('lever:a:1'), j('lever:A:1')])).toThrow()
     for (const s of [101, -1, Number.NaN, '80', null]) expect(group([j('lever:a:1', s)])).toThrow()
-    expect(group([j('keka:a:1')])).toThrow()
+    expect(group([j('workday:a:1')])).toThrow()
     expect(() => checkRequest({ v: 1, type: 'group', group: { jobs: [j('lever:a:1')], paused: [], start: true } })).toThrow()
   })
   it('opens a company\'s Greenhouse form on Greenhouse', () => {

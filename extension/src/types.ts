@@ -50,9 +50,10 @@ export interface Store {
   jobCountry?: string
 }
 
-/** combo = a search box with a list; lookup = Lever's place search; yesno = Ashby's two buttons. */
+/** combo = a search box with a list; lookup = Lever's place search; yesno = Ashby's two buttons;
+ *  other = a control the helper can show to the user but not fill. */
 export type Kind =
-  | 'text' | 'long' | 'select' | 'combo' | 'lookup' | 'radio' | 'checks' | 'tick' | 'yesno' | 'file'
+  | 'text' | 'long' | 'select' | 'combo' | 'lookup' | 'radio' | 'checks' | 'tick' | 'yesno' | 'file' | 'other'
 
 export interface Question {
   id: string

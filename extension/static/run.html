@@ -3,14 +3,19 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width" />
-    <title>Auto apply | JobScoop Apply Helper</title>
+    <title>Apply to a group | JobScoop Apply Helper</title>
     <link rel="stylesheet" href="style.css" />
   </head>
   <body class="run">
     <main>
-      <h1><img src="icon48.png" alt="" /> Auto apply</h1>
+      <h1><img src="icon48.png" alt="" /> Apply to a group</h1>
+      <fieldset id="mode" class="card">
+        <legend>Who presses Submit?</legend>
+        <label class="check"><input type="radio" name="mode" value="review" checked /> <span>I’ll review and submit <small>The helper fills each form and leaves it open. It never presses Submit.</small></span></label>
+        <label class="check"><input type="radio" name="mode" value="submit" /> <span>Submit for me <small>The helper submits the forms it is sure about. The rest waits for you.</small></span></label>
+      </fieldset>
       <section id="off" class="card" hidden>
-        <h2>Auto apply is off</h2>
+        <h2>“Submit for me” is off</h2>
         <p>If you turn it on, the helper fills the forms of the jobs you ticked, one at a time, and <b>presses Submit for you</b>.</p>
         <ul class="plain">
           <li>It sends a form only when every required answer comes from your details or an answer you approved.</li>
@@ -20,13 +25,13 @@
           <li>Companies may flag applications sent by a tool, and may turn them down for it.</li>
         </ul>
         <label class="check"><input id="understood" type="checkbox" /> <span>I understand, and I looked at the resumes for these jobs</span></label>
-        <button id="turnOn" type="button" class="main" disabled>Turn on auto apply</button>
+        <button id="turnOn" type="button" class="main" disabled>Turn on “Submit for me”</button>
       </section>
       <section id="limits" class="limits" hidden>
         <div><label for="perDay">Most per day</label><input id="perDay" type="number" min="1" max="10" /></div>
         <div><label for="perCompany">Most per company</label><input id="perCompany" type="number" min="1" max="3" /></div>
         <div><label for="minScore">Lowest match</label><input id="minScore" type="number" min="0" max="100" /></div>
-        <button id="turnOff" type="button" class="small">Turn off auto apply</button>
+        <button id="turnOff" type="button" class="small">Turn off “Submit for me”</button>
       </section>
       <p id="message" role="status"></p>
       <div id="countdown" class="card" hidden>
