@@ -94185,6 +94185,15 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-21T15:28:31.019412Z'
+- id: truefoundry.com
+  name: TrueFoundry
+  website: https://truefoundry.com/
+  ats: greenhouse
+  ats_slug: truefoundry
+  sources:
+  - curated
+  - discovered
+  first_seen_at: '2026-12-24T11:43:07.440435Z'
 - id: truelinkfinancial.com
   name: True Link Financial
   website: https://truelinkfinancial.com/
