@@ -156,23 +156,28 @@ interface Answer {
   error?: string
 }
 
-let n = 0
-/** Apps Script answers JSONP when given ?callback= (documented for browser use). */
-function jsonp(url: string, timeoutMs = 20_000): Promise<Answer> {
+/** The script can also answer as code (JSONP). That code runs in gmail-bridge.html, in a frame that
+ *  cannot see this page or its storage; only the data comes back. */
+function viaBridge(url: string, timeoutMs = 20_000): Promise<Answer> {
   return new Promise((resolve, reject) => {
-    const name = `__jobscoopMail${++n}`
-    const s = document.createElement('script')
-    const w = window as unknown as Record<string, unknown>
+    const frame = document.createElement('iframe')
     const done = () => {
-      delete w[name]
-      s.remove()
+      window.removeEventListener('message', onMessage)
       clearTimeout(timer)
+      frame.remove()
+    }
+    const onMessage = (e: MessageEvent) => {
+      if (e.source !== frame.contentWindow) return
+      done()
+      if (e.data?.answer && typeof e.data.answer === 'object') resolve(e.data.answer as Answer)
+      else reject(new Error('Could not reach the Gmail script. Check the link.'))
     }
     const timer = setTimeout(() => (done(), reject(new Error('No answer from the Gmail script.'))), timeoutMs)
-    w[name] = (data: Answer) => (done(), resolve(data))
-    s.onerror = () => (done(), reject(new Error('Could not reach the Gmail script. Check the link.')))
-    s.src = `${url}${url.includes('?') ? '&' : '?'}callback=${name}`
-    document.head.appendChild(s)
+    window.addEventListener('message', onMessage)
+    frame.setAttribute('sandbox', 'allow-scripts')
+    frame.hidden = true
+    frame.src = `./gmail-bridge.html#${encodeURIComponent(url)}`
+    document.body.appendChild(frame)
   })
 }
 
@@ -183,14 +188,14 @@ export function checkLink(url: string): string | null {
   return null
 }
 
-/** Fetch events: plain fetch first, JSONP if the browser blocks reading the answer. */
+/** Fetch events: plain fetch first, the bridge if the browser blocks reading the answer. */
 export async function fetchEvents(url: string): Promise<Answer & { events: MailEvent[] }> {
   let data: Answer
   try {
     const r = await fetch(url, { redirect: 'follow' })
     data = await r.json()
   } catch {
-    data = await jsonp(url)
+    data = await viaBridge(url)
   }
   if (data.error) throw new Error(`The Gmail script said: ${data.error}.`)
   return { ...data, events: data.events ?? [] }

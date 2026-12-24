@@ -79,7 +79,7 @@ export function AnswerQuestions({ id, onClose }: { id: string; onClose: () => vo
           {state === 'sent' && <p role="status" className="text-sm font-medium text-ink">Sent. Go back to the application form and press Fill this form again.</p>}
           {state === 'ready' && (
             <>
-              {!settings && <p className="text-sm text-muted">Write your answers here. With an AI key on the Profile page you can also ask for a draft.</p>}
+              {!settings && <p className="text-sm text-muted">Write your answers here. With AI turned on (Profile page, AI help) you can also ask for a draft.</p>}
               {items.map((x, i) => (
                 <div key={x.question} className="space-y-1.5">
                   <label htmlFor={`q${i}`} className="block text-sm font-semibold text-ink">

@@ -1,6 +1,7 @@
 import { CircleAlert } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { JobDrawer } from './components/JobDrawer'
+import { Notices } from './components/Notices'
 import { UndoToast } from './components/NotForMe'
 import { MobileBar, Sidebar, type NavInfo } from './components/Sidebar'
 import { Card } from './components/ui'
@@ -15,7 +16,9 @@ import { addStartupFacts } from './lib/match'
 import { scoreAll } from './lib/rank'
 import { useStoredSet, type StoredSet } from './lib/store'
 import { Jobs } from './pages/Jobs'
+import { Guide } from './pages/Guide'
 import { Posts } from './pages/Posts'
+import { Privacy } from './pages/Privacy'
 import { Profile } from './pages/Profile'
 import { News } from './pages/News'
 import { Programs } from './pages/Programs'
@@ -33,6 +36,7 @@ import { notifyMail, notifyNew } from './lib/notify'
 import { move, rememberApplyClick, syncSaved, takePendingApply, useTracker, type JobSnapshot } from './lib/tracker'
 import { MailAlerts } from './pages/MailAlerts'
 import { Tracker } from './pages/Tracker'
+import { useSync } from './lib/useSync'
 import type { Feed, Job } from './types'
 import { useFeed } from './useFeed'
 
@@ -275,6 +279,9 @@ export default function App() {
     if (ready && !ready.sample) notifyNew(ready.feed.jobs, scored, new Date(), (j) => ready.feed.companies[j.company_id]?.name ?? j.company_id)
   }, [ready, scored])
 
+  // Optional: the user's own Google Drive. After the effects above, so it sees the tracker in step.
+  const sync = useSync({ profile: profileStore, saved: savedSet, tracker, ready: feedReady })
+
   const nav: NavInfo = {
     page: route.page,
     now,
@@ -287,7 +294,11 @@ export default function App() {
   }
 
   let body: React.ReactNode
-  if (feed.status === 'loading') {
+  // These pages need no jobs, so they also work when the feed does not load.
+  if (route.page === 'help') body = <Guide />
+  else if (route.page === 'privacy') body = <Privacy sync={sync} />
+  else if (route.page === 'profile') body = <Profile store={profileStore} learned={learned} sync={sync} />
+  else if (feed.status === 'loading') {
     body = <Loading />
   } else if (feed.status === 'error') {
     body = (
@@ -316,7 +327,6 @@ export default function App() {
     }
     if (route.page === 'today') body = <Today {...props} />
     else if (route.page === 'posts') body = <Posts {...props} />
-    else if (route.page === 'profile') body = <Profile store={profileStore} learned={learned} />
     else if (route.page === 'alerts') body = <MailAlerts {...props} mail={mail} profileStore={profileStore} />
     else if (route.page === 'jobs') body = <Jobs key={hash} {...props} initial={route.filters} />
     else if (route.page === 'startups') body = <Startups {...props} profileStore={profileStore} />
@@ -346,6 +356,7 @@ export default function App() {
         skills={profileStore.profile?.skills}
       />
       {route.answersFor && <AnswerQuestions key={route.answersFor} id={route.answersFor} onClose={() => (window.location.hash = '#/tracker')} />}
+      <Notices sync={sync} onProfile={route.page === 'profile'} />
       {undo && <UndoToast item={undo} onClose={closeUndo} onUndo={() => (notForMe.remove(undo.id), setUndo(null))} />}
       {askApplied && (
         <ApplyPrompt

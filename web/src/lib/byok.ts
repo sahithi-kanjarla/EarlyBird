@@ -1,6 +1,9 @@
-// "Bring your own key" tailoring for the public site. The key, project bank and template
-// stay in this browser (localStorage). One LLM call picks and rewords; every line is then
+// AI tailoring for the public site, and the project bank and template it works from, which stay in
+// this browser (the key: see aiKey.ts). One LLM call picks and rewords; every line is then
 // checked against the bank here, and anything that fails falls back to the bank's words.
+import { BROWSER_AI, type ByokSettings } from './aiKey'
+import { askBrowserAi } from './browserAi'
+import { AI_PROVIDERS } from './config'
 import { RULES } from './rules'
 import { fitPage, pageSize } from './onePage'
 import { escapeTex, invented, noDashes, splitTemplate, unsupported, type TailorResult } from './tailor'
@@ -33,23 +36,10 @@ export interface Bank {
   achievements?: { text: string; include?: string; tags?: string[] }[]
 }
 
-export interface ByokSettings {
-  baseUrl: string
-  model: string
-  apiKey: string
-}
+export { loadSettings, type ByokSettings } from './aiKey'
 
-/** Free tiers that accept calls from a browser (CORS checked 2026-12-22). */
-export const PROVIDERS: { label: string; baseUrl: string; model: string }[] = [
-  { label: 'Groq', baseUrl: 'https://api.groq.com/openai/v1', model: 'llama-3.3-70b-versatile' },
-  { label: 'Google Gemini', baseUrl: 'https://generativelanguage.googleapis.com/v1beta/openai', model: 'gemini-2.5-flash' },
-  { label: 'OpenRouter', baseUrl: 'https://openrouter.ai/api/v1', model: 'meta-llama/llama-3.3-70b-instruct:free' },
-]
+const KEYS = { bank: 'jobscoop.bank', template: 'jobscoop.template' }
 
-const KEYS = { settings: 'jobscoop.byok', bank: 'jobscoop.bank', template: 'jobscoop.template' }
-
-export const loadSettings = (): ByokSettings | null => JSON.parse(localStorage.getItem(KEYS.settings) ?? 'null')
-export const saveSettings = (s: ByokSettings | null) => (s ? localStorage.setItem(KEYS.settings, JSON.stringify(s)) : localStorage.removeItem(KEYS.settings))
 export const loadBank = (): Bank | null => JSON.parse(localStorage.getItem(KEYS.bank) ?? 'null')
 export const loadTemplate = (): string | null => localStorage.getItem(KEYS.template)
 export const saveTemplate = (tex: string | null) => (tex ? localStorage.setItem(KEYS.template, tex) : localStorage.removeItem(KEYS.template))
@@ -60,9 +50,10 @@ export async function importBank(text: string): Promise<Bank> {
   const bank = parse(text) as Bank
   const entries = [...(bank?.experience ?? []), ...(bank?.projects ?? [])]
   if (!entries.length || entries.some((e) => !e.id || !Array.isArray(e.bullets))) throw new Error('projects.yaml needs experience or projects, each with an id and bullets.')
-  localStorage.setItem(KEYS.bank, JSON.stringify(bank))
+  saveBank(bank)
   return bank
 }
+export const saveBank = (bank: Bank) => localStorage.setItem(KEYS.bank, JSON.stringify(bank))
 export const clearBank = () => localStorage.removeItem(KEYS.bank)
 
 export function bankFacts(bank: Bank): string {
@@ -105,6 +96,16 @@ interface Answer {
   linkedin?: string
 }
 
+const list = (items: object) => ({ type: 'array', items })
+const TEXT = { type: 'string' }
+const PICKS = list({ type: 'object', properties: { id: TEXT, bullets: list({ type: 'object', properties: { from: { type: 'integer' }, text: TEXT }, required: ['from', 'text'] }) }, required: ['id', 'bullets'] })
+/** The same shape as `Answer`, for an AI that can be held to one. */
+const ANSWER_SCHEMA = {
+  type: 'object',
+  properties: { summary: TEXT, skills: list({ type: 'object', properties: { group: TEXT, items: list(TEXT) }, required: ['group', 'items'] }), experience: PICKS, projects: PICKS, achievements: list({ type: 'integer' }), why: TEXT, gaps: list(TEXT), cover_letter: TEXT, email: TEXT, linkedin: TEXT },
+  required: ['summary', 'skills', 'experience', 'projects', 'cover_letter', 'email', 'linkedin'],
+}
+
 export function prompt(bank: Bank, job: { title: string; company: string; text: string }): string {
   const entry = (e: BankEntry) => ({ id: e.id, name: e.title ?? `${e.role} at ${e.org}`, include: e.include ?? 'auto', note: e.note, tech: e.tech, fits: e.fits, bullets: e.bullets.map((text, from) => ({ from, text })) })
   return JSON.stringify({
@@ -120,16 +121,39 @@ export function prompt(bank: Bank, job: { title: string; company: string; text: 
   })
 }
 
-export async function callLlm<T = Answer>(s: ByokSettings, user: string, fetcher: typeof fetch = fetch, system = SYSTEM): Promise<T> {
-  const r = await fetcher(`${s.baseUrl.replace(/\/$/, '')}/chat/completions`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${s.apiKey}` },
-    body: JSON.stringify({ model: s.model, temperature: 0.2, response_format: { type: 'json_object' }, messages: [{ role: 'system', content: system }, { role: 'user', content: user }] }),
-  })
-  if (!r.ok) throw new Error(`The AI provider answered HTTP ${r.status}. Check the key and model.`)
-  const text: string = (await r.json()).choices?.[0]?.message?.content ?? ''
-  const json = text.replace(/^```(?:json)?\s*|\s*```$/g, '')
-  return JSON.parse(json) as T
+/** The JSON object in an answer, also when the model wrote something around it. */
+export function jsonIn(text: string): unknown {
+  const from = text.indexOf('{')
+  const to = text.lastIndexOf('}')
+  try {
+    return JSON.parse(text.slice(from, to + 1))
+  } catch {
+    throw new Error('The AI gave an answer we cannot read. Try again, or use the version without AI.')
+  }
+}
+
+const REFUSED: Record<number, string> = {
+  401: 'The AI service did not accept the key. Connect again on the Profile page.',
+  402: 'The AI service wants payment for this. Pick a free model.',
+  403: 'The AI service did not accept the key. Connect again on the Profile page.',
+  429: 'The free limit is used up for now. Try again later, or use the version without AI.',
+}
+
+/** The one place that talks to an AI: the browser's own, or any OpenAI-compatible service. */
+export async function callLlm<T = Answer>(s: ByokSettings, user: string, fetcher: typeof fetch = fetch, system = SYSTEM, schema: object = ANSWER_SCHEMA): Promise<T> {
+  if (s.baseUrl === BROWSER_AI) return jsonIn(await askBrowserAi(system, user, schema)) as T
+  let r: Response
+  try {
+    r = await fetcher(`${s.baseUrl.replace(/\/$/, '')}/chat/completions`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${s.apiKey}` },
+      body: JSON.stringify({ model: s.model, temperature: 0.2, response_format: { type: 'json_object' }, messages: [{ role: 'system', content: system }, { role: 'user', content: user }] }),
+    })
+  } catch (e) {
+    throw new Error(`Could not reach the AI service. This site may only call: ${AI_PROVIDERS.map((p) => p.label).join(', ')}.`, { cause: e })
+  }
+  if (!r.ok) throw new Error(REFUSED[r.status] ?? `The AI service answered HTTP ${r.status}. Check the key and model.`)
+  return jsonIn(String((await r.json()).choices?.[0]?.message?.content ?? '')) as T
 }
 
 export interface Chosen {

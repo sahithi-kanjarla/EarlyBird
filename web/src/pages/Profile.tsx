@@ -1,8 +1,11 @@
+import { AiSetup } from '../components/AiSetup'
 import { AlertsSetup } from '../components/AlertsSetup'
 import { GmailSetup } from '../components/GmailSetup'
 import { ChevronDown, Circle, CircleCheck, ClipboardPaste, Download, FileUp, RotateCcw, Trash2, Upload } from 'lucide-react'
-import { useRef, useState, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { DriveSync } from '../components/DriveSync'
 import { PageHeader } from '../components/Page'
+import { ResumeSetup } from '../components/ResumeSetup'
 import { TagInput } from '../components/TagInput'
 import { TailorSetup } from '../components/TailorSetup'
 import { Card, Segmented } from '../components/ui'
@@ -14,6 +17,7 @@ import type { Learned } from '../lib/learn'
 import { wantedDomains, wantsServiceOut } from '../lib/match'
 import { EMPTY_PROFILE, lakh, parsePay, profileToYaml, type Profile as P, type ProfileStore, type WatchItem } from '../lib/profile'
 import { RULES } from '../lib/rules'
+import type { Sync } from '../lib/useSync'
 
 const field = 'h-10 w-full rounded-lg border border-line bg-surface px-3 text-sm placeholder:text-faint focus:border-brand focus:ring-2 focus:ring-brand/15 focus:outline-none'
 
@@ -101,10 +105,10 @@ const PLACE_IDEAS = ['Remote', 'Bengaluru', 'Hyderabad', 'Pune', 'Mumbai', 'Guru
 const SKILL_IDEAS = ['Python', 'Java', 'JavaScript', 'React', 'SQL', 'Excel']
 
 /** A section that stays closed until you want it. */
-function Fold({ title, sub, children }: { title: string; sub: string; children: ReactNode }) {
+function Fold({ title, sub, open, children }: { title: string; sub: string; open?: boolean; children: ReactNode }) {
   return (
     <Card>
-      <details className="group/fold">
+      <details open={open} className="group/fold">
         <summary className="flex cursor-pointer list-none items-center justify-between gap-3 rounded-xl px-5 py-4 hover:bg-subtle/60 [&::-webkit-details-marker]:hidden">
           <span>
             <span className="block text-[15px] font-semibold text-ink">{title}</span>
@@ -126,6 +130,11 @@ function ImportFiles({ onImport, profile }: { onImport: (p: P, notes: string[]) 
   const file = useRef<HTMLInputElement>(null)
 
   const [have, setHave] = useState(() => ({ bank: !!loadBank(), template: !!loadTemplate() }))
+  useEffect(() => {
+    const reload = () => setHave({ bank: !!loadBank(), template: !!loadTemplate() })
+    window.addEventListener('jobscoop:tailor-files', reload)
+    return () => window.removeEventListener('jobscoop:tailor-files', reload)
+  }, [])
 
   const load = async (files: { name: string; text: () => Promise<string> }[]) => {
     const { got, errors } = await importFiles(files)
@@ -167,17 +176,10 @@ function ImportFiles({ onImport, profile }: { onImport: (p: P, notes: string[]) 
         ))}
       </ul>
       <p className="px-5 pb-4 text-[13px] text-muted">
-        {have.bank && have.template ? (
-          'All set. Open any job and press Tailor.'
-        ) : (
-          <>
-            Tailoring needs projects.yaml and resume-template.tex.{' '}
-            <a href={`https://github.com/${REPO}/tree/main/profile.example`} target="_blank" rel="noreferrer" className="font-semibold text-ink underline underline-offset-2">
-              Copy these examples
-            </a>{' '}
-            and put your own details in.
-          </>
-        )}
+        For people who keep their facts in files. You do not need them: the resume form above does the same.{' '}
+        <a href={`https://github.com/${REPO}/tree/main/profile.example`} target="_blank" rel="noreferrer" className="font-semibold text-ink underline underline-offset-2">
+          Example files
+        </a>
       </p>
       <div className="flex flex-wrap gap-2 px-5 pb-4">
         <button type="button" onClick={() => file.current?.click()} className={cx(btn, 'border-ink bg-ink text-white hover:bg-[#27272a]')}>
@@ -247,7 +249,7 @@ function Watchlist({ value, onChange }: { value: WatchItem[]; onChange: (v: Watc
   )
 }
 
-export function Profile({ store, learned }: { store: ProfileStore; learned: Learned }) {
+export function Profile({ store, learned, sync }: { store: ProfileStore; learned: Learned; sync: Sync }) {
   const p = store.profile ?? EMPTY_PROFILE
   const [notes, setNotes] = useState<string[]>([])
   const save = (patch: Partial<P>) => store.save({ ...p, ...patch })
@@ -256,10 +258,16 @@ export function Profile({ store, learned }: { store: ProfileStore; learned: Lear
   const domains = wantedDomains(p)
   const learnedCount = Object.keys(learned.weights).length
   const left = missing(p)
+  const showAi = window.location.hash.endsWith('?ai')
+  useEffect(() => {
+    if (showAi) document.getElementById('ai-help')?.scrollIntoView()
+  }, [showAi])
 
   return (
     <div className="mx-auto max-w-3xl space-y-5">
-      <PageHeader title="Profile" sub="Five quick questions. We use them to pick your jobs, news and searches. Saved in this browser only." />
+      <PageHeader title="Profile" sub={sync.state === 'off' ? 'Your resume and five quick questions. Saved in this browser only.' : 'Your resume and five quick questions. Saved in this browser and your Google Drive.'} />
+
+      <ResumeSetup store={store} />
 
       <Card className="divide-y divide-line">
         <Question n={1} title="What jobs do you want?" hint="Tap one, or type your own and press Enter.">
@@ -293,20 +301,9 @@ export function Profile({ store, learned }: { store: ProfileStore; learned: Lear
         </div>
       </Card>
 
+      <DriveSync sync={sync} />
+
       <h2 className="pt-2 text-[13px] font-semibold text-muted">Optional</h2>
-      <Fold title="Resume and files" sub="Add your files once to tailor your resume to any job.">
-        <ImportFiles
-          profile={store.profile}
-          onImport={(np, n) => {
-            store.save(np)
-            setNotes(n)
-          }}
-        />
-        {notes.length > 0 && <p className="px-5 pb-4 text-[13px] text-muted">{notes.join(' · ')}</p>}
-        <div className="border-t border-line pt-4 [&>section]:-mt-4 [&>section]:border-0 [&>section]:shadow-none">
-          <TailorSetup />
-        </div>
-      </Fold>
       <Fold title="Pay, moving and remote" sub="Lowest pay, moving to another city, kinds of remote work.">
         <div className="grid gap-x-6 gap-y-5 px-5 pb-5 sm:grid-cols-2">
           <Field label="Lowest pay you'd take" hint={<PayHint text={p.pay_floor} />}>
@@ -381,16 +378,38 @@ export function Profile({ store, learned }: { store: ProfileStore; learned: Lear
           <GmailSetup onLinked={() => window.dispatchEvent(new Event('jobscoop:gmail'))} />
         </div>
       </Fold>
+      <div id="ai-help" className="scroll-mt-20">
+        <Fold title="AI help" sub="Rewords your resume for a job. Everything works without it." open={showAi}>
+          <AiSetup />
+        </Fold>
+      </div>
+      <Fold title="Import or export files" sub="profile.yaml, projects.yaml and a LaTeX layout.">
+        <ImportFiles
+          profile={store.profile}
+          onImport={(np, n) => {
+            store.save(np)
+            setNotes(n)
+          }}
+        />
+        {notes.length > 0 && <p className="px-5 pb-4 text-[13px] text-muted">{notes.join(' · ')}</p>}
+        <TailorSetup />
+      </Fold>
 
       <div className="flex flex-wrap items-center gap-x-5 gap-y-2 px-1 text-[13px] text-muted">
+        <a href="#/help" className="font-semibold hover:text-ink">
+          How it works
+        </a>
+        <a href="#/privacy" className="font-semibold hover:text-ink">
+          Privacy and deleting my data
+        </a>
         {learnedCount > 0 && (
           <button type="button" onClick={learned.reset} title={`${learnedCount} signals from jobs you saved and hid`} className="inline-flex items-center gap-1.5 font-semibold hover:text-ink">
             <RotateCcw className="size-3.5" aria-hidden /> Forget what it learned from my saves
           </button>
         )}
         {store.profile && (
-          <button type="button" onClick={() => confirm('Clear your profile from this browser?') && store.clear()} className="inline-flex items-center gap-1.5 font-semibold hover:text-ink">
-            <Trash2 className="size-3.5" aria-hidden /> Clear my profile
+          <button type="button" onClick={() => confirm(sync.state === 'off' ? 'Clear your five answers and other preferences?' : 'Clear your five answers and other preferences, here and on your other devices?') && store.clear()} className="inline-flex items-center gap-1.5 font-semibold hover:text-ink">
+            <Trash2 className="size-3.5" aria-hidden /> Clear my answers
           </button>
         )}
       </div>
