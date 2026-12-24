@@ -36,3 +36,9 @@ When something is added, list it as:
 - **From:** project and URL
 - **License:** SPDX id (only MIT, Apache-2.0 or similar permissive licenses; never AGPL)
 - **Changes:** what we changed
+
+## Libraries in the web app
+
+Used as published packages, not copied into the repo.
+
+- **pdf-lib** 1.17.1, https://github.com/Hopding/pdf-lib, MIT: makes the resume PDF in the browser.

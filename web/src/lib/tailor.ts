@@ -3,14 +3,19 @@
 // Public mode, no key: tailorRules.ts picks, orders and trims the user's own bullets.
 // Public mode, "bring your own key" (byok.ts): the browser calls an OpenAI-compatible provider
 // with the user's key, then checks every line against the project bank (no new numbers
-// or skills) and writes the .tex here. No PDF in this mode: open it in Overleaf.
+// or skills) and writes the .tex here.
+// The site makes its own PDF for both public modes (resumePdf.ts).
 import { useEffect, useState } from 'react'
+import type { Content } from './byok'
 import { RULES } from './rules'
 
 export const LOCAL_API = 'http://127.0.0.1:8765'
 
 export interface TailorResult {
+  /** Empty when the user has no LaTeX template. */
   tex: string
+  /** What was chosen, for the PDF and the review. Not given by the local API. */
+  content?: Content
   pdf_base64?: string | null
   pages?: number | null
   engine?: string | null
