@@ -32,7 +32,8 @@ def with_profile(config: dict, profile: Profile | None) -> dict:
     if not profile:
         return config
     out = dict(config)
-    mine = [*profile.roles.primary, *profile.roles.also_fine]
+    roles = profile.roles
+    mine = [*roles.primary, *roles.also_fine, *roles.only_if_fresher_friendly]
     always = [r for r in config["roles"] if any(w in r for w in ("found", "fresher", "intern"))]
     if mine:
         out["roles"] = list(dict.fromkeys([*mine, *always]))

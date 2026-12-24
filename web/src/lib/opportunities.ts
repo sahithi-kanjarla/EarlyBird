@@ -1,4 +1,5 @@
 import { useDataFile, type DataState } from './datafile'
+import { interests, roleFor, type Interest } from './interests'
 import { canonSkill, wantedDomains } from './match'
 import type { Profile } from './profile'
 import { hasPhrase, norm } from './rules'
@@ -52,10 +53,12 @@ export interface Opportunity {
   grad_ok?: boolean // can a 2026 graduate enter? missing: not stated
   india_ok?: boolean
   first_seen_at?: string
-  deadline_text?: string // the official page's own sentence
+  deadline_text?: string // the official page's own sentence behind the deadline or status
   note?: string
   source?: string
-  checked_at?: string
+  checked_at?: string // when the official page last answered
+  always?: boolean // there all year, such as a free course
+  unconfirmed?: string // why the status could not be confirmed
 }
 
 export interface OpportunitiesFile {
@@ -74,6 +77,8 @@ export const useOpportunities = () => useDataFile<OpportunitiesFile>('opportunit
 
 const DAY = 86_400_000
 export const CLOSING_DAYS = 14
+/** After this many days without a look at the official page, "open" is no longer claimed. */
+export const CHECK_DAYS = 7
 
 const time = (iso?: string) => (iso ? new Date(iso).getTime() : NaN)
 
@@ -82,7 +87,11 @@ export function statusAt(o: Opportunity, now: Date): OppStatus {
   const t = now.getTime()
   if (o.deadline && time(o.deadline) < t) return 'closed'
   if (o.ends_at && !o.deadline && time(o.ends_at) < t) return 'closed'
-  if (o.opens_at && o.deadline && time(o.opens_at) <= t) return 'open'
+  if (o.opens_at && time(o.opens_at) > t) return 'upcoming'
+  if (o.opens_at && o.deadline) return 'open'
+  if (o.starts_at && o.ends_at && time(o.starts_at) <= t) return 'open'
+  // "Open" with no date ahead is only as good as the last look at the page.
+  if (o.status === 'open' && !o.deadline && o.kind !== 'issue' && !(t - time(o.checked_at) < CHECK_DAYS * DAY)) return 'unknown'
   return o.status
 }
 
@@ -105,11 +114,15 @@ export function nextDate(o: Opportunity, now: Date): { label: string; at: string
   return null
 }
 
-/** Why this fits the profile, as short reasons ("Python", "Online"). Empty means no signal. */
-export function fitReasons(o: Opportunity, profile: Profile | null): string[] {
+/** What the item is about, in words the roles can be compared with. */
+const about = (o: Opportunity) => [KIND_LABEL[o.kind], o.name, o.what, ...o.tags].join(' ').replace(/_/g, ' ')
+
+/** Why this fits the profile, as short reasons ("Backend Engineer", "Python"). Empty means no signal. */
+export function fitReasons(o: Opportunity, profile: Profile | null, roles: Interest[] = interests(profile)): string[] {
   if (!profile) return []
+  const role = roleFor(about(o), roles)
   const mine = new Map(profile.skills.map((s) => [canonSkill(s).toLowerCase(), canonSkill(s)]))
-  const out = o.tags.flatMap((t) => mine.get(t) ?? [])
+  const out = [...(role ? [role] : []), ...o.tags.flatMap((t) => mine.get(t) ?? [])]
   if (o.tags.includes('ai') && wantedDomains(profile).includes('ai')) out.push('AI')
   const where = norm(`${o.location ?? ''} ${o.tags.join(' ')}`)
   const city = profile.locations.preferred.find((c) => norm(c) !== 'remote' && (hasPhrase(where, c) || (norm(c) === 'bengaluru' && hasPhrase(where, 'bangalore'))))
@@ -122,9 +135,16 @@ export function fitReasons(o: Opportunity, profile: Profile | null): string[] {
   return [...new Set(out)]
 }
 
-/** Someone who graduated in 2026 and lives in India can enter, as far as anyone says. */
-export function canEnter(o: Opportunity, profile: Profile | null): boolean {
-  return o.grad_ok !== false && o.india_ok !== false && !farAway(o, profile) && (o.kind !== 'issue' || fitsSkills(o, profile))
+/** Still studying: graduates this summer or later. */
+export function isStudent(profile: Profile | null, now: Date): boolean {
+  const year = profile?.grad_year
+  return !!year && (year > now.getFullYear() || (year === now.getFullYear() && now.getMonth() < 6))
+}
+
+/** The reader can enter, as far as anyone says: they live in India and, for programs that take
+ *  enrolled students only, are still studying. */
+export function canEnter(o: Opportunity, profile: Profile | null, now: Date = new Date()): boolean {
+  return (o.grad_ok !== false || isStudent(profile, now)) && o.india_ok !== false && !farAway(o, profile) && (o.kind !== 'issue' || fitsSkills(o, profile))
 }
 
 /** Issue groups are named by skill; "india" holds projects built in India. */
@@ -150,21 +170,31 @@ export function isNew(o: Opportunity, now: Date): boolean {
   return !!o.first_seen_at && now.getTime() - time(o.first_seen_at) < NEW_DAYS * DAY
 }
 
-/** Closing soon and new first, then open, upcoming and undated; lists to browse last. */
-export function rankOpportunities(list: Opportunity[], profile: Profile | null, now: Date): Opportunity[] {
-  const order: Record<OppStatus, number> = { open: 0, upcoming: 1, unknown: 2, closed: 3 }
-  const when = (o: Opportunity) => time(nextDate(o, now)?.at) || Infinity
-  return [...list].sort(
-    (a, b) =>
-      Number(closingSoon(b, now)) - Number(closingSoon(a, now)) ||
-      Number(isNew(b, now)) - Number(isNew(a, now)) ||
-      Number(isList(a)) - Number(isList(b)) ||
-      order[statusAt(a, now)] - order[statusAt(b, now)] ||
-      Number(minor(a)) - Number(minor(b)) ||
-      fitReasons(b, profile).length - fitReasons(a, profile).length ||
-      when(a) - when(b),
-  )
+/** The order of the page: what you can act on first, what is over last. */
+const STATUS_ORDER: OppStatus[] = ['open', 'upcoming', 'unknown', 'closed']
+
+/** How well it fits and how much it can't wait. The role counts most, then skills and places. */
+function points(o: Opportunity, profile: Profile | null, roles: Interest[], now: Date): number {
+  const reasons = fitReasons(o, profile, roles)
+  const role = reasons.some((r) => roles.some((i) => i.role === r))
+  return (role ? 3 : 0) + reasons.length + (closingSoon(o, now) ? 2 : 0) + (isNew(o, now) ? 1 : 0) - (minor(o) ? 3 : 0)
 }
+
+/** Open first, closed last. Inside each group, what fits the profile best and closes soonest;
+ *  lists to browse come after single opportunities. */
+export function rankOpportunities(list: Opportunity[], profile: Profile | null, now: Date): Opportunity[] {
+  const roles = interests(profile)
+  const rows = list.map((o) => ({ o, status: STATUS_ORDER.indexOf(statusAt(o, now)), points: points(o, profile, roles, now), when: time(nextDate(o, now)?.at) || Infinity }))
+  return rows.sort((a, b) => a.status - b.status || Number(isList(a.o)) - Number(isList(b.o)) || b.points - a.points || (a.when === b.when ? 0 : a.when - b.when)).map((r) => r.o)
+}
+
+/** The page's sections. `sub` says what the status rests on. */
+export const SECTIONS: { status: OppStatus; title: string; sub: string }[] = [
+  { status: 'open', title: 'Open now', sub: 'Confirmed on the official page or list.' },
+  { status: 'upcoming', title: 'Coming up', sub: 'Not started yet. Save the date.' },
+  { status: 'unknown', title: 'Not confirmed', sub: "We could not confirm these are open. Open the official page to check." },
+  { status: 'closed', title: 'Closed', sub: 'Over for now. Many come back every year.' },
+]
 
 export const KIND_LABEL: Record<OppKind, string> = {
   hackathon: 'Hackathon',
@@ -199,7 +229,7 @@ export const GROUPS: { id: string; label: string; kinds: OppKind[] }[] = [
   { id: 'earn', label: 'Earn on the side', kinds: ['earn'] },
 ]
 
-export const STATUS_LABEL: Record<OppStatus, string> = { open: 'Open', upcoming: 'Upcoming', closed: 'Closed', unknown: 'Check site' }
+export const STATUS_LABEL: Record<OppStatus, string> = { open: 'Open', upcoming: 'Upcoming', closed: 'Closed', unknown: 'Not confirmed' }
 
 export function shortDate(iso: string): string {
   return new Date(iso).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })

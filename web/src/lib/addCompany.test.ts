@@ -19,7 +19,7 @@ describe('add a company', () => {
   })
   it('fills in the GitHub form without leaving anything unescaped', () => {
     const u = new URL(issueUrl('https://acme.com/careers', 'A & B "Labs" #1'))
-    expect(u.origin + u.pathname).toBe('https://github.com/sahithi-kanjarla/EarlyBird/issues/new')
+    expect(u.origin + u.pathname).toBe('https://github.com/sahithi-kanjarla/JobScoop/issues/new')
     expect(Object.fromEntries(u.searchParams)).toEqual({ template: 'add-company.yml', title: 'Add company: A & B "Labs" #1', link: 'https://acme.com/careers', company: 'A & B "Labs" #1' })
   })
 })

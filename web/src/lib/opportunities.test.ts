@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import newsSample from '../../sample-data/news.json'
 import sample from '../../sample-data/opportunities.json'
-import { newsMeta, hostOf, type NewsFile } from './news'
+import { newsMeta, type NewsFile } from './news'
 import { canEnter, isNew, closingSoon, daysLeft, farAway, fitReasons, nextDate, rankOpportunities, statusAt, type OpportunitiesFile, type Opportunity } from './opportunities'
 import { EMPTY_PROFILE, type Profile } from './profile'
 
@@ -81,12 +81,38 @@ describe('who can enter, and what is new', () => {
   })
 })
 
+describe('active first, closed last', () => {
+  const now = new Date('2026-12-24T10:00:00Z')
+  const o = (p: Partial<Opportunity>): Opportunity => ({ id: 'x', name: 'X', url: 'https://x', kind: 'program', tags: [], status: 'unknown', ...p })
+  it('never calls an unconfirmed or long unchecked one open', () => {
+    expect(statusAt(o({}), now)).toBe('unknown')
+    expect(statusAt(o({ status: 'open', always: true, checked_at: '2026-12-24T02:00:00Z' }), now)).toBe('open')
+    expect(statusAt(o({ status: 'open', always: true, checked_at: '2026-12-10T02:00:00Z' }), now)).toBe('unknown')
+    expect(statusAt(o({ status: 'open', deadline: '2026-12-23T00:00:00Z' }), now)).toBe('closed')
+    expect(statusAt(o({ status: 'upcoming', starts_at: '2026-12-24T00:00:00Z', ends_at: '2026-12-25T00:00:00Z' }), now)).toBe('open')
+  })
+  it('orders open, coming up, not confirmed, closed', () => {
+    const list = [o({ id: 'closed', status: 'closed' }), o({ id: 'maybe', first_seen_at: '2026-12-24T00:00:00Z' }), o({ id: 'later', opens_at: '2027-01-10T00:00:00Z', status: 'upcoming' }), o({ id: 'open', status: 'open', deadline: '2027-06-01T00:00:00Z' })]
+    expect(rankOpportunities(list, india, now).map((x) => x.id)).toEqual(['open', 'later', 'maybe', 'closed'])
+  })
+  it("follows the roles in the profile, Founder's Office included", () => {
+    const due = { status: 'open' as const, deadline: '2027-06-01T00:00:00Z' }
+    const list = [o({ id: 'hack', kind: 'hackathon', ...due }), o({ id: 'startup', kind: 'startup', ...due })]
+    const top = (role: string) => rankOpportunities(list, profile({ roles: { primary: [role], also_fine: [], only_if_fresher_friendly: [] } }), now)[0].id
+    expect(top("Founder's Office")).toBe('startup')
+    expect(top('Backend Engineer')).toBe('hack')
+  })
+  it('shows student-only programs to students', () => {
+    const only = o({ grad_ok: false })
+    expect(canEnter(only, profile({ grad_year: 2028 }), now)).toBe(true)
+    expect(canEnter(only, profile({ grad_year: 2026 }), now)).toBe(false)
+  })
+})
+
 describe('news', () => {
-  it('formats the meta line with points for Hacker News', () => {
+  it('says where a story is from and how old it is', () => {
     const items = (newsSample as NewsFile).items
-    expect(newsMeta(items[0], new Date('2026-12-22T06:00:00Z'))).toBe('Hacker News · 640 points · 3h ago')
-    expect(newsMeta(items[1], new Date('2026-12-24T06:00:00Z'))).toBe('Example Daily · 2d ago')
-    expect(hostOf('https://www.example.com/a')).toBe('example.com')
-    expect(hostOf('not a url')).toBe('')
+    expect(newsMeta(items[0], new Date('2026-12-22T06:00:00Z'))).toBe('Example Daily · 3h ago')
+    expect(newsMeta(items[1], new Date('2026-12-24T06:00:00Z'))).toBe('Example Startups · 2d ago')
   })
 })

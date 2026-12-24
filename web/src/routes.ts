@@ -18,7 +18,7 @@ export const PAGES: PageInfo[] = [
   { id: 'alerts', label: 'From your alerts', icon: MailSearch, group: 'main', blurb: 'Jobs from the alert emails other sites send you. Only in this browser.' },
   { id: 'startups', label: 'Startups', icon: Rocket, group: 'main', blurb: 'Hidden startups: small, quiet, real, with their open roles and founders.' },
   { id: 'programs', label: 'Opportunities', icon: Award, group: 'main', blurb: 'Hackathons, research, grants, open source, courses and events, with who can enter and by when.' },
-  { id: 'news', label: 'Tech news', icon: Newspaper, group: 'main', blurb: 'What people in tech are talking about, AI first, day by day.' },
+  { id: 'news', label: 'News', icon: Newspaper, group: 'main', blurb: 'Hiring, funding and new tools, today first.' },
   { id: 'tracker', label: 'Tracker', icon: ListChecks, group: 'main', blurb: 'Jobs you saved and applied to, from saved to offer.' },
   { id: 'profile', label: 'Profile', icon: UserRound, group: 'account', blurb: 'Your locations, roles and skills, used to rank jobs.' },
 ]

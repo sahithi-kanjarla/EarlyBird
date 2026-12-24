@@ -19,6 +19,8 @@ export interface TailorResult {
   projects: string[]
   gaps: string[]
   cut?: string[]
+  full?: number | null // how much of the page is used, 0 to 1
+  short?: string // says so when the profile has too little for a full page
   refused: string[]
   cover_letter: string
   email_subject: string
@@ -98,6 +100,27 @@ export function invented(text: string, source: string): string[] {
   const nums = numbersIn(source)
   const skills = skillsIn(source)
   return [...[...numbersIn(text)].filter((n) => !nums.has(n)).map((n) => `number ${n}`), ...[...skillsIn(text)].filter((s) => !skills.has(s)).map((s) => `skill ${s}`)]
+}
+
+// Words that raise what someone did. They need the same kind of word in the source.
+const CLAIMS: Record<string, RegExp> = {
+  'leading people': /\b(?:led|leads?|leading|leadership|headed|managed|managing|manager|supervised|mentored|head of|president|captain)\b/i,
+  seniority: /\b(?:senior|expert|expertise|seasoned|specialist|principal|architect(?:ed)?)\b/i,
+  'years of experience': /\byears?\b|\bexperienced\b/i,
+  'an award': /\b(?:award\w*|won|winner|prize|ranked|first place|honou?rs?)\b/i,
+  'a certificate': /\bcertifi\w+\b/i,
+  'a publication': /\bpublished\b|\bpatent\w*\b/i,
+  'production use': /\bproduction\b|\bat scale\b|\bcustomers?\b|\bclients?\b/i,
+}
+
+/** The strict check for resume lines: on top of `invented`, no name (tool, company, place) and
+ *  no bigger claim ("led", "award", "production") that the source does not make. */
+export function unsupported(text: string, source: string): string[] {
+  const known = new Set(source.toLowerCase().match(/[\w+#-]+/g) ?? [])
+  const names = text.replace(/\*\*/g, '').match(/(?<=[a-z0-9,;:)] )[A-Z][\w+#-]+|\b[a-z]*[A-Z]+[a-z]+[A-Z]\w*/g) ?? []
+  const strange = [...new Set(names.map((n) => n.toLowerCase()))].filter((n) => !known.has(n) && !known.has(n.replace(/s$/, '')))
+  const claims = Object.entries(CLAIMS).filter(([, re]) => re.test(text) && !re.test(source))
+  return [...invented(text, source), ...strange.map((n) => `name ${n}`), ...claims.map(([c]) => `claim: ${c}`)]
 }
 
 /** The owner's rule, on by default: no em or en dashes in prose. */

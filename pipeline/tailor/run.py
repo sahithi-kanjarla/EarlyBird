@@ -13,16 +13,15 @@ from pipeline.http import PoliteClient
 from pipeline.llm import LLM
 from pipeline.tailor.bank import Bank, load_bank
 from pipeline.tailor.checks import WritingRules, load_writing_rules
-from pipeline.tailor.compile import compile_tex
+from pipeline.tailor.compile import Compiled, compile_tex, find_engine
+from pipeline.tailor.fit import ENOUGH, by_counting, fit_page
 from pipeline.tailor.fulljd import fetch_full
 from pipeline.tailor.jd import read_jd
 from pipeline.tailor.latex import render
 from pipeline.tailor.letters import Drafts, draft, find_hook, polish
-from pipeline.tailor.select import Tailored, cut_weakest, tailor_content
+from pipeline.tailor.select import Tailored, tailor_content
 from pipeline.tailor.write import reword
 from pipeline.text import html_to_text
-
-MAX_CUTS = 15
 
 
 @dataclass
@@ -53,6 +52,8 @@ class Result:
     engine: str | None = None
     compile_error: str = ""
     refused: list[str] = field(default_factory=list)
+    full: float | None = None  # how much of the page is used, 0 to 1
+    short: str = ""  # says so when the profile has too little for a full page
 
 
 def load_inputs(profile_dir: Path) -> Inputs:
@@ -137,14 +138,23 @@ def tailor(job: Job, inputs: Inputs, llm: LLM | None = None, data_dir: Path = DA
     jd = read_jd(job.text, job.title, job.company, extra_terms=terms)
     t = tailor_content(inputs.bank, jd)
     refused = reword(t, inputs.bank, llm, inputs.style)
-    tex, compiled = render(inputs.template, t, inputs.bank.education), None
-    for _ in range(MAX_CUTS + 1):
-        tex = render(inputs.template, t, inputs.bank.education)
-        if not compile_pdf:
-            break
-        compiled = compile_tex(tex)
-        if not (compiled.pages and compiled.pages > 1 and cut_weakest(t)):
-            break
+    compiled: Compiled | None = None
+
+    def measure(now: Tailored) -> tuple[int, float]:
+        nonlocal compiled
+        compiled = compile_tex(render(inputs.template, now, bank.education))
+        if not compiled.pages:
+            return 1, 1.0  # LaTeX failed: more lines would not help
+        return compiled.pages, 1.0 if compiled.full is None else compiled.full
+
+    pages, full, short = None, None, ""
+    if compile_pdf:
+        engine = find_engine()
+        pages, full = fit_page(t, bank, measure if engine else by_counting(len(bank.education)))
+        compiled = compile_tex(render(inputs.template, t, bank.education))
+        if pages == 1 and full < ENOUGH:
+            short = too_little(full)
+    tex = render(inputs.template, t, bank.education)
     drafts = draft(t, inputs.bank, find_hook(job.company, data_dir), inputs.style)
     refused += polish(drafts, t, inputs.bank, llm, inputs.style)
     return Result(
@@ -158,6 +168,15 @@ def tailor(job: Job, inputs: Inputs, llm: LLM | None = None, data_dir: Path = DA
         engine=compiled.engine if compiled else None,
         compile_error=compiled.error if compiled else "",
         refused=refused,
+        full=full if compiled and compiled.pages else None,
+        short=short,
+    )
+
+
+def too_little(full: float) -> str:
+    return (
+        f"Your profile fills about {round(full * 20) * 5}% of the page. Add more real projects, "
+        "jobs or bullets to projects.yaml. We never pad it."
     )
 
 
@@ -169,7 +188,7 @@ def write_outputs(r: Result, out_dir: Path) -> list[Path]:
     out_dir.mkdir(parents=True, exist_ok=True)
     files = {
         "resume.tex": r.tex,
-        "notes.md": "\n".join(f"- {n}" for n in r.notes) + "\n",
+        "notes.md": "\n".join(f"- {n}" for n in [*r.notes, *filter(None, [r.short])]) + "\n",
         "cover-letter.md": r.drafts.cover_letter + "\n",
         "email.md": f"Subject: {r.drafts.email_subject}\n\n{r.drafts.email}\n",
         "linkedin.txt": r.drafts.linkedin + "\n",

@@ -20,7 +20,7 @@ uv run python -m pipeline serve                                        # Tailor 
 
 **On the public site.** On the Profile page, press **Import files** once and choose `profile.yaml`, `projects.yaml` and `resume-template.tex` together. They stay in that browser. Then **Tailor** works on any job:
 
-- **Without an AI key** (`web/src/lib/tailorRules.ts`): the same choices as below, using your own bullets word for word. Page length is estimated and the weakest lines are left out to fit one page.
+- **Without an AI key** (`web/src/lib/tailorRules.ts`): the same choices as below, using your own bullets word for word. The page is estimated from your template's paper, margins and font size, then cut or filled to one page.
 - **With an AI key** (optional, `web/src/lib/byok.ts`): the browser calls the provider directly with your key, which rewords bullets in the job's terms and writes a fresh summary and letters. Every line is checked against your files.
 
 There is no PDF in the browser: use "Open in Overleaf".
@@ -28,9 +28,9 @@ There is no PDF in the browser: use "Open in Overleaf".
 ## How it decides
 
 1. **Read the job.** It finds the skills the job names, using the 85 shared rules in `data/match_rules.json` plus your bank's own terms (tech and `fits`), in the job's spelling. Lines under "Requirements" are must-haves and lines under "Nice to have" count less. It also reads any "N+ years" requirement. For feed jobs, the saved description is only a snippet, so the full one is fetched from Ashby, Lever or Greenhouse.
-2. **Pick.** Projects are scored by matched skills (weighted) and `fits` found in the job. It keeps the top 2, adds a 3rd if it scores at least half of the best, and a 4th if it scores at least 80%. Experience marked `always` is always kept, and `when_relevant` entries are kept only when the job mentions one of their `when` words. Bullets are ordered by relevance (up to 4 each). Skills go job-named first; the rest appear only if a chosen entry uses them. The summary is the bank pitch that best fits.
-3. **AI (optional).** One call rewords the chosen bullets and writes a fresh summary. Each line is checked: a number, skill or tool that isn't in that bullet or its entry's tech, a dash, a banned word, or a much longer line, and the bank's own wording stays. Refused lines are listed.
-4. **One page.** It compiles with Tectonic or pdflatex and reads the page count from the log. If the resume runs over a page, it removes the weakest line and recompiles. The first to go is an optional achievement, then the weakest bullet of an entry that has more than 2. Fonts, margins and spacing are never changed.
+2. **Pick.** Projects are scored by matched skills (weighted) and `fits` found in the job. It keeps the top 2, adds a 3rd if it scores at least half of the best, and a 4th if it scores at least 80%. Experience marked `always` is always kept, and `when_relevant` entries are kept only when the job mentions one of their `when` words. Bullets are ordered by relevance (up to 4 each). Skills go job-named first, in the job's spelling only when it is the same skill ("Postgres", "PostgreSQL"). A job that says "Pinecone" does not turn your "Vector databases" into Pinecone. The rest appear only if a chosen entry uses them. The summary is the bank pitch that best fits.
+3. **AI (optional).** One call rewords the chosen bullets and writes a fresh summary. Each line is checked: a number, skill, tool or name that isn't in that bullet or its entry's tech, a bigger claim ("led", "senior", "award", "in production") than it makes, a dash, a banned word, or a much longer line, and the bank's own wording stays. Refused lines are listed.
+4. **One full page** (`pipeline/tailor/fit.py`, `web/src/lib/onePage.ts`). The PDF is measured: how many pages, and how far down the last one goes. Too long: the least useful line goes, again and again, until it fits (optional achievements, extra bullets, extra projects, then the least related jobs). Too short: more of your own material is added, best first (more bullets, other projects, achievements, skills). When your files run out before the page is about 75% full, it says so; nothing is padded. Fonts, margins and spacing are never changed.
 5. **Note (3 lines):** the projects chosen and why; the keywords covered (and the ones you have but left off); the must-haves you don't meet, plus skills the job names that aren't in your profile.
 6. **Letters.** The cover letter, cold email and LinkedIn note (300 characters or less) use the summary and the strongest bullets. The company hook comes only from `data/startups.json` (a funding round) or `data/news.json` (a headline), with its source and date. Otherwise it stays a `[hook: ...]` gap. If an AI is set it smooths the letters, under the same fact check.
 
@@ -55,5 +55,15 @@ There is no PDF in the browser: use "Open in Overleaf".
 | Turing, Principal AI Engineer | Analyst Studio, Tribunal, SafeWrite MCP | System design, 8+ years |
 
 Every resume compiled to one page, cutting 0 to 3 lines.
+
+## Page test (2026-12-24, made-up profiles, pdflatex)
+
+| Profile | Before | Now, with LaTeX | Now, in the browser (3 templates) |
+| --- | --- | --- | --- |
+| Sparse: 1 project | 1 page | 1 page, about 30% full, and it says so | 1 page |
+| Normal: the example files | 1 page, about half empty | 1 page, 72-73% full: everything in the files is used | 1 page |
+| Very long: 9 jobs, 20 projects | **2 pages** | 1 page, 95-96% full | 1 page, 83-96% full |
+
+All 24 browser results (4 profiles, 2 jobs, 3 templates) compiled to exactly one page.
 
 Weak spots: see [weaknesses.md](weaknesses.md).

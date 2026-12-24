@@ -3,6 +3,7 @@
 // rewords them, so nothing can be invented.
 import { bankFacts, entryTex, renderTex, type Bank, type BankEntry, type Content } from './byok'
 import { RULES } from './rules'
+import { fitPage, MAX_BULLETS, pageSize, type Extras } from './onePage'
 import { noDashes, type TailorResult } from './tailor'
 
 const MUST_HEAD = /(requirements|qualifications|must[- ]haves?|what you(?:'ll)? (?:need|bring)|you have|who you are|what we(?:'re)? looking for|skills)/i
@@ -79,6 +80,7 @@ interface Pick {
   score: number
   matched: string[]
   bullets: { text: string; score: number }[]
+  spare: string[] // its other bullets, best first
 }
 
 const STOP = new Set('about above after also build built team work with from that this will your have into using used able more than across their they them what when where which while role join'.split(' '))
@@ -96,8 +98,7 @@ function pickEntry(e: BankEntry, jd: Jd, jdWords: Set<string>): Pick {
       return { text, score: hits + 0.3 * Math.min(shared, 8) + (/\d/.test(text) ? 0.5 : 0) }
     })
     .sort((a, b) => b.score - a.score)
-    .slice(0, 4)
-  return { entry: e, score, matched, bullets }
+  return { entry: e, score, matched, bullets: bullets.slice(0, 4), spare: bullets.slice(4).map((b) => b.text) }
 }
 
 /** The 2 best projects, a 3rd at half the best score, a 4th only when nearly as strong. */
@@ -112,6 +113,19 @@ function pickProjects(picks: Pick[]): Pick[] {
   return out
 }
 
+/** The job's spelling of a skill, but only when it is the same thing written another way. One
+ *  rule can cover related tools: a job that says "Pinecone" must not turn "Vector databases"
+ *  into a tool the user never named. */
+export function asJobSays(mine: string, theirs: string): string {
+  const key = (t: string) =>
+    t
+      .toLowerCase()
+      .replace(/\s*\(.*?\)/g, '')
+      .replace(/[^a-z0-9+#]|(?:\.?js|s)$/g, '')
+  if (key(mine) === key(theirs)) return theirs
+  return RULES.sameSkill.some((same) => same.has(mine.toLowerCase()) && same.has(theirs.toLowerCase())) ? theirs : mine
+}
+
 /** Skills the job names first, in its spelling; then skills the chosen entries use. */
 function pickSkills(bank: Bank, jd: Jd, chosen: Pick[]): [string, string[]][] {
   const used = chosen.flatMap((p) => p.entry.tech ?? []).join(' ')
@@ -122,7 +136,7 @@ function pickSkills(bank: Bank, jd: Jd, chosen: Pick[]): [string, string[]][] {
     for (const name of names) {
       const rule = Object.entries(RULES.skills).find(([, re]) => re.test(name))
       const hit = jd.skills.get(rule?.[0] ?? name)
-      if (hit) named.push([hit.weight, hit.spelling])
+      if (hit) named.push([hit.weight, asJobSays(name, hit.spelling)])
       else if ((rule?.[1] ?? termRe(name)).test(used)) shown.push(name)
     }
     const items = [...new Set([...named.sort((a, b) => b[0] - a[0]).map(([, n]) => n), ...shown])].slice(0, 8)
@@ -131,26 +145,44 @@ function pickSkills(bank: Bank, jd: Jd, chosen: Pick[]): [string, string[]][] {
   return out
 }
 
-// ---------- one page ----------
+/** Everything else in the bank that is true and could fill a short page, most useful first.
+ *  Entries marked `when_relevant` that don't fit this job stay out. */
+export function extrasFor(bank: Bank, jd: Jd, c: Content): Extras {
+  const jdWords = words(jd.text)
+  const pick = (e: BankEntry) => pickEntry(e, jd, jdWords)
+  const chosen = [...c.experience, ...c.projects]
+  const on = new Set(chosen.map((x) => x.entry.id))
+  const asChosen = (p: Pick) => ({ entry: p.entry, bullets: p.bullets.map((b) => b.text) })
+  const others = (bank.projects ?? []).filter((e) => !on.has(e.id)).map(pick).sort((a, b) => b.score - a.score)
+  const shown = c.skills.flatMap(([, items]) => items)
+  const rule = (name: string) => Object.values(RULES.skills).find((re) => re.test(name)) ?? termRe(name)
+  return {
+    bullets: chosen.flatMap((x) => {
+      const p = pick(x.entry)
+      // An AI may have reworded or left out some: only add when none of them can be a repeat.
+      const all = [...p.bullets.map((b) => b.text), ...p.spare]
+      const known = x.from ? x.from.map((i) => x.entry.bullets[i]) : x.bullets
+      return all.filter((t) => !known.includes(t)).slice(0, MAX_BULLETS).map((text) => ({ id: x.entry.id, text }))
+    }),
+    related: others.filter((p) => p.score > 0).map(asChosen),
+    unrelated: others.filter((p) => p.score <= 0).map(asChosen),
+    achievements: (bank.achievements ?? []).map((a) => a.text).filter((t) => !c.achievements.includes(t)),
+    skills: Object.entries(bank.skills ?? {}).flatMap(([g, names]): [string, string[]][] => {
+      const left = names.filter((n) => !shown.some((s) => rule(n).test(s)))
+      return left.length ? [[g, left]] : []
+    }),
+    jobs: (bank.experience ?? []).filter((e) => !on.has(e.id) && (e.include ?? 'auto') === 'auto').map((e) => asChosen(pick(e))),
+  }
+}
 
-// Printed lines at 10pt on A4 with narrow margins. Measured with pdflatex on 18 resumes from
-// two templates: every one up to 67 lines by this count was one page, every one from 69 was
-// two. 65 leaves some room; other fonts or margins differ, and Overleaf shows the real page.
-const LINE = 118
-const PAGE_LINES = 65
-const linesOf = (text: string, width = LINE) => Math.ceil(text.replace(/\*\*/g, '').length / width)
-
-export function estimateLines(bank: Bank, c: Content): number {
-  let n = 4 // name, contact lines, gap
-  const section = 1.7
-  n += section + linesOf(c.summary)
-  if (bank.education?.length) n += section + 2 * bank.education.length
-  if (c.skills.length) n += section + c.skills.reduce((s, [g, items]) => s + linesOf(`${g}: ${items.join(', ')}`), 0)
-  const entries = [...c.experience.map((e) => [e, 2] as const), ...c.projects.map((p) => [p, 1] as const)]
-  n += (c.experience.length ? section : 0) + (c.projects.length ? section : 0)
-  for (const [e, head] of entries) n += head + 0.5 + e.bullets.reduce((s, b) => s + linesOf(b, LINE - 4), 0)
-  if (c.achievements.length) n += section + c.achievements.reduce((s, a) => s + linesOf(a, LINE - 4), 0)
-  return n
+/** How related an entry is to the job, for cutting the weakest first. */
+export function scorer(jd: Jd): (e: BankEntry) => number {
+  const jdWords = words(jd.text)
+  const seen = new Map<string, number>()
+  return (e) => {
+    if (!seen.has(e.id)) seen.set(e.id, pickEntry(e, jd, jdWords).score)
+    return seen.get(e.id)!
+  }
 }
 
 export function tailorRules(job: { title: string; company: string; text: string }, bank: Bank, template: string): TailorResult {
@@ -173,26 +205,15 @@ export function tailorRules(job: { title: string; company: string; text: string 
     .slice(0, 3)
     .map((a) => a.text)
 
-  const content = (): Content => ({
+  const first: Content = {
     summary: best?.text ?? `[summary: one or two lines on why you fit ${job.title}]`,
     skills: pickSkills(bank, jd, [...experience, ...projects]),
     experience: experience.map((p) => ({ entry: p.entry, bullets: p.bullets.map((b) => b.text) })),
     projects: projects.map((p) => ({ entry: p.entry, bullets: p.bullets.map((b) => b.text) })),
     achievements: [...always, ...extra],
-  })
-  const cut: string[] = []
-  while (estimateLines(bank, content()) > PAGE_LINES) {
-    if (extra.length) {
-      cut.push(extra.pop()!)
-      continue
-    }
-    const long = [...experience, ...projects].filter((p) => p.bullets.length > 2).sort((a, b) => a.bullets.at(-1)!.score - b.bullets.at(-1)!.score)[0]
-    if (long) cut.push(long.bullets.pop()!.text)
-    else if (projects.length > 2) cut.push(`project: ${projects.pop()!.entry.title}`)
-    else break
   }
-
-  const c = content()
+  const { content: c, cut, full, short } = fitPage(bank, first, extrasFor(bank, jd, first), scorer(jd), pageSize(template))
+  const shownProjects = c.projects.map((x) => pickEntry(x.entry, jd, jdWords))
   const tex = renderTex(template, bank, c)
   const facts = `${bankFacts(bank)}\n${entriesOf(bank).flatMap((e) => e.fits ?? []).join('\n')}`
   const plain = `${[c.summary, ...c.skills.flatMap(([, i]) => i)].join(' ')} ${[...c.experience, ...c.projects].map((x) => entryTex(x, 'project')).join(' ')}`
@@ -208,14 +229,16 @@ export function tailorRules(job: { title: string; company: string; text: string 
     mode: 'rules',
     tex,
     notes: [
-      `Projects: ${projects.map((p) => `${p.entry.title} (${p.matched.slice(0, 3).join(', ') || 'closest fit'})`).join('; ')}.`,
+      `Projects: ${shownProjects.map((p) => `${p.entry.title} (${p.matched.slice(0, 3).join(', ') || 'closest fit'})`).join('; ')}.`,
       `Keywords covered: ${shown.join(', ') || 'none of its named skills'}${leftOff.length ? `; you have but left off: ${leftOff.join(', ')}` : ''}.`,
       `Must-haves you don't meet: ${gaps.join(', ') || 'none found in the description'}.`,
     ],
-    projects: projects.map((p) => p.entry.title ?? p.entry.id),
+    projects: c.projects.map((p) => p.entry.title ?? p.entry.id),
     gaps,
     refused: [],
     cut,
+    full,
+    short,
     pages: null,
     ...letters(job, bank, c, [...projects, ...experience], top.slice(0, 3).map(([, s]) => s.spelling)),
   }

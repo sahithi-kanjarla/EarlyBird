@@ -45,7 +45,7 @@ export function TagInput({
         <input
           id={id}
           value={text}
-          onChange={(e) => setText(e.target.value)}
+          onChange={(e) => (e.target.value.includes(',') ? add(e.target.value) : setText(e.target.value))} // phone keyboards send no key for a comma
           onKeyDown={(e) => {
             if (e.key === 'Enter' || e.key === ',') {
               e.preventDefault()

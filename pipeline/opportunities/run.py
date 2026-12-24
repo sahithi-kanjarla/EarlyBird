@@ -95,36 +95,96 @@ def collect(
     return list(unique.values()), report
 
 
+BLOCKS = "The site does not allow automatic checks."
+NO_ANSWER = "The official page did not open when we checked."
+NO_DATE = "The official page does not say if it is open."
+
+
 def check_page(
     client: PoliteClient, p: Opportunity, curated: Curated, report: Report, now: datetime
 ) -> Opportunity | None:
-    """Open a program's page: a page that is gone drops the program, and `check: page` reads
-    its deadline. A site that refuses us or is slow today changes nothing. Lists tagged
-    `browse` and programs with `check: link` are for the reader's own browser, never opened here."""
+    """Open a program's page and work out its status from what the page says. A page that is
+    gone drops the program. Anything we cannot confirm says why, and is never called open.
+    Lists tagged `browse` and programs with `check: link` are for the reader's own browser."""
     if "browse" in p.tags or curated.checks.get(p.id) == "link":
-        return p
+        return p.model_copy(update={"unconfirmed": BLOCKS})
     page = curated.urls.get(p.id, p.url)
     try:
         r = client.get(page, quick=True, cache=False)
     except RobotsBlocked:
-        return p
+        return p.model_copy(update={"unconfirmed": BLOCKS})
     except Exception as e:  # noqa: BLE001
         report.problems.append(f"{p.name}: {type(e).__name__}")
-        return p
+        return p.model_copy(update={"unconfirmed": NO_ANSWER})
     if r.status in (404, 410):
         report.problems.append(f"{p.name}: page gone (HTTP {r.status}), left out")
         return None
-    if r.status != 200 or curated.checks.get(p.id) != "page":
-        return p
+    if r.status != 200:
+        report.problems.append(f"{p.name}: HTTP {r.status}")
+        return p.model_copy(update={"unconfirmed": NO_ANSWER})
     report.checked.append(p.name)
-    deadline, quote, shut = deadlines.read_page(r.text, now)
     update: dict = {"checked_at": now, "source": page}
-    if deadline:
-        update |= {"deadline": deadline, "deadline_text": quote, "status": "open"}
-        update["deadline_label"] = "Apply by"
-    elif shut:
-        update["status"] = "closed"
+    if p.always:
+        return p.model_copy(update=update | {"status": "open"})
+    said = deadlines.read_page(r.text, now)
+    update |= {"status": said.state, "deadline_text": said.quote}
+    if said.deadline:
+        update |= {"deadline": said.deadline, "deadline_label": "Apply by"}
+    if said.state == "unknown":
+        update["unconfirmed"] = NO_DATE
     return p.model_copy(update=update)
+
+
+KEEP_CHECK = timedelta(days=7)
+# Ids of the items each dated list gives, to bring back when that list fails for a run.
+LIST_IDS = {
+    "ML Contests": "ml:",
+    "Codeforces": "cf:",
+    "FOSS United": "foss:",
+    "confs.tech": ("conf:", "cfp:"),
+    "papers": "paper:",
+    "MLH": "mlh:",
+    "GitHub": "gh:",
+}
+
+
+def keep_last(
+    items: list[Opportunity], old: list[Opportunity], report: Report, now: datetime
+) -> list[Opportunity]:
+    """A site that is down for one run must not wipe what it said yesterday: use the last
+    confirmed answer for up to 7 days. The browser still closes it when its deadline passes."""
+    known = {
+        o.id: o
+        for o in old
+        if o.checked_at and now - o.checked_at < KEEP_CHECK and o.status != "unknown"
+    }
+    out = []
+    for o in items:
+        last = known.get(o.id)
+        missed = o.checked_at is None and o.unconfirmed in ("", NO_ANSWER)
+        out.append(last if last and missed else o)
+    have = {o.id for o in out}
+    failed = tuple(
+        prefix
+        for name, ids in LIST_IDS.items()
+        if any(p.startswith(name) for p in report.problems)
+        for prefix in ([ids] if isinstance(ids, str) else ids)
+    )
+    ended = [o.deadline or o.ends_at for o in known.values()]
+    back = [
+        o
+        for o, end in zip(known.values(), ended, strict=True)
+        if failed and o.id.startswith(failed) and o.id not in have and (not end or end > now)
+    ]
+    return out + back
+
+
+def load(path: Path) -> list[Opportunity]:
+    """The last run's items, or none."""
+    if not path.exists():
+        return []
+    rows = json.loads(path.read_text(encoding="utf-8")).get("items", [])
+    return [Opportunity.model_validate(r) for r in rows]
 
 
 def open_lists(client: PoliteClient, report: Report, now: datetime) -> list[Opportunity]:

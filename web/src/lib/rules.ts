@@ -13,6 +13,7 @@ export interface Role {
 export interface Rules {
   skills: Record<string, RegExp>
   skillAliases: Record<string, string>
+  sameSkill: Set<string>[] // names that mean exactly the same skill
   domains: Record<string, { label: string; triggers: string[]; pattern: RegExp }>
   roles: Role[]
   dealbreakers: { triggers: string[]; title: RegExp }[]
@@ -28,6 +29,7 @@ function build(): Rules {
   return {
     skills: Object.fromEntries(Object.entries(raw.skills).map(([k, p]) => [k, re(p)])),
     skillAliases: Object.fromEntries(Object.entries(raw.skill_aliases).map(([k, v]) => [k.toLowerCase(), v])),
+    sameSkill: raw.same_skill.map((names) => new Set(names)),
     domains: Object.fromEntries(
       Object.entries(raw.domains).map(([k, d]) => [k, { label: d.label, triggers: d.triggers, pattern: re(d.pattern) }]),
     ),

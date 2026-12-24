@@ -7,7 +7,7 @@ from __future__ import annotations
 
 from pipeline.llm import LLM
 from pipeline.tailor.bank import Bank
-from pipeline.tailor.checks import WritingRules, invented
+from pipeline.tailor.checks import WritingRules, unsupported
 from pipeline.tailor.select import Bullet, Tailored
 
 SYSTEM = """You tailor a resume to one job. Rules:
@@ -45,13 +45,13 @@ def reword(t: Tailored, bank: Bank, llm: LLM | None, style: WritingRules) -> lis
         if not str(key).isdigit() or int(key) >= len(bullets) or not isinstance(text, str):
             continue
         b, text = bullets[int(key)], style.apply(text.strip())
-        bad = invented(text, _source(t, b)) + style.problems(text)
+        bad = unsupported(text, _source(t, b)) + style.problems(text)
         if bad or not text or len(text) > len(b.original) * 1.4 + 40:
             refused.append(f"kept original bullet ({', '.join(bad) or 'too long'})")
         else:
             b.text = text
     summary = style.apply(str(answer.get("summary") or "").strip())
-    bad = invented(summary, bank.fact_text()) + style.problems(summary)
+    bad = unsupported(summary, f"{bank.fact_text()}\n{t.jd.title}") + style.problems(summary)
     if summary and not bad and len(summary.split()) <= 50:
         t.summary = summary
     elif summary:

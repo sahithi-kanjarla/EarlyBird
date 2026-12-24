@@ -77,6 +77,7 @@ class Picked:
     score: float
     matched: list[str]  # JD skills this entry shows
     bullets: list[Bullet]
+    spare: list[Bullet] = field(default_factory=list)  # its other bullets, best first
 
 
 @dataclass
@@ -125,11 +126,12 @@ def entry_score(e: Entry, jd: JD, rules: Rules) -> tuple[float, list[str]]:
     return round(score, 2), matched
 
 
-def _pick_entry(e: Entry, jd: JD, words: set[str], rules: Rules) -> Picked:
+def pick_entry(e: Entry, jd: JD, rules: Rules) -> Picked:
     score, matched = entry_score(e, jd, rules)
+    words = jd_words(jd)
     bullets = [Bullet(b, bullet_score(b, jd, words, rules), e.id) for b in e.bullets]
-    bullets = sorted(bullets, key=lambda b: -b.score)[:MAX_BULLETS]
-    return Picked(e, score, matched, bullets)
+    bullets = sorted(bullets, key=lambda b: -b.score)
+    return Picked(e, score, matched, bullets[:MAX_BULLETS], bullets[MAX_BULLETS:])
 
 
 def pick_projects(picked: list[Picked]) -> list[Picked]:
@@ -146,6 +148,20 @@ def pick_projects(picked: list[Picked]) -> list[Picked]:
     return out
 
 
+def as_job_says(mine: str, theirs: str, rules: Rules) -> str:
+    """The job's spelling of a skill, but only when it is the same thing written another way
+    ("Postgres", "PostgreSQL"). One rule can cover related tools: a job that says "Pinecone"
+    must not turn "Vector databases" into a tool the user never named."""
+
+    def key(text: str) -> str:
+        return re.sub(r"[^a-z0-9+#]|(?:\.?js|s)$", "", re.sub(r"\s*\(.*?\)", "", text.lower()))
+
+    if key(mine) == key(theirs):
+        return theirs
+    pair = {mine.lower(), theirs.lower()}
+    return theirs if any(pair <= same for same in rules.same_skill) else mine
+
+
 def pick_skills(
     bank: Bank, jd: JD, chosen: list[Picked], rules: Rules
 ) -> list[tuple[str, list[str]]]:
@@ -160,7 +176,7 @@ def pick_skills(
             hit = next((k for k in jd.skills if jd.patterns[k].pattern == pat.pattern), None)
             if hit or pat.search(jd.text):
                 weight = jd.skills.get(hit, 1) if hit else 1
-                named.append((weight, jd.spelling.get(hit, name) if hit else name))
+                named.append((weight, as_job_says(name, jd.spelling.get(hit, name), rules)))
             elif pat.search(used):
                 shown.append(name)
         items = [n for _w, n in sorted(named, key=lambda x: -x[0])] + shown
@@ -196,15 +212,14 @@ def gaps_of(bank: Bank, jd: JD, rules: Rules) -> list[str]:
 
 def tailor_content(bank: Bank, jd: JD, rules: Rules | None = None) -> Tailored:
     rules = rules or load_rules()
-    words = jd_words(jd)
     experience = []
     for e in bank.experience:
         relevant = e.include == "always" or any(jd.mentions(w) for w in e.when)
         if e.include == "auto":
             relevant = entry_score(e, jd, rules)[0] > 0
         if relevant:
-            experience.append(_pick_entry(e, jd, words, rules))
-    projects = pick_projects([_pick_entry(e, jd, words, rules) for e in bank.projects])
+            experience.append(pick_entry(e, jd, rules))
+    projects = pick_projects([pick_entry(e, jd, rules) for e in bank.projects])
     always = [a for a in bank.achievements if a.include == "always"]
     extra = sorted(
         (a for a in bank.achievements if a.include != "always" and _achievement_hits(a, jd)),
@@ -221,27 +236,3 @@ def tailor_content(bank: Bank, jd: JD, rules: Rules | None = None) -> Tailored:
         achievements=achievements,
         gaps=gaps_of(bank, jd, rules),
     )
-
-
-def cut_weakest(t: Tailored) -> bool:
-    """Remove the least useful line to save space. False when nothing sensible is left."""
-    optional = [b for b in t.achievements if b.score < 99]
-    pool: list[tuple[float, list[Bullet], Bullet]] = [
-        (b.score - 1, t.achievements, b) for b in optional
-    ]
-    for p in t.experience + t.projects:
-        if len(p.bullets) > 2:
-            pool += [(b.score, p.bullets, b) for b in p.bullets]
-    if pool:
-        _s, owner, b = min(pool, key=lambda x: x[0])
-        owner.remove(b)
-        t.cut.append(b.original)
-        return True
-    if len(t.projects) > 2:
-        t.cut.append(f"project: {t.projects.pop().entry.title}")
-        return True
-    for p in t.projects + t.experience:
-        if len(p.bullets) > 1:
-            t.cut.append(p.bullets.pop().original)
-            return True
-    return False

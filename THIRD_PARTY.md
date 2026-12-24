@@ -13,6 +13,16 @@ Reference repos studied for ideas only are listed in `docs/research.md`.
 - **Changes:** we keep only Greenhouse, Lever, Ashby and Keka boards, drop retired rows,
   check each board live and confirm it against the company's website before use.
 
+- **What:** company names and job board ids in `data/companies.yaml` that carry the source
+  `briansjobsearch` (read at run time by `python -m pipeline discover`, then checked by us)
+- **From:** Board catalog derived from Brian's Job Search MCP by Brian Batt,
+  https://github.com/elearningplugins/briansjobsearch-mcp, https://briansjobsearch.com
+- **License:** CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/)
+- **Changes:** we keep only the Oracle and Zoho Recruit boards and the boards it places in India,
+  rewrite the board ids in our own form, and list a company only after reading its board live.
+  Its profile data comes partly from MIT-licensed projects, named in that repo's
+  `THIRD_PARTY_NOTICES.md`.
+
 Common Crawl's URL index and Hacker News (via the HN Search API by Algolia) are read
 only to find job board links; nothing from them is copied into the repo.
 

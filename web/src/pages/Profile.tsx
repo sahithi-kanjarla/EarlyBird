@@ -5,7 +5,8 @@ import { useRef, useState, type ReactNode } from 'react'
 import { PageHeader } from '../components/Page'
 import { TagInput } from '../components/TagInput'
 import { TailorSetup } from '../components/TailorSetup'
-import { Card, CardHeader, Segmented } from '../components/ui'
+import { Card, Segmented } from '../components/ui'
+import { REPO } from '../lib/addCompany'
 import { loadBank, loadTemplate } from '../lib/byok'
 import { cx } from '../lib/cx'
 import { importFiles } from '../lib/importFiles'
@@ -59,6 +60,16 @@ function setScope(p: P, scope: string, on: boolean): P['remote'] {
   return { prefer: without(p.remote.prefer), accept: without(p.remote.accept), reject: [...without(p.remote.reject), scope] }
 }
 
+/** The quick questions still without an answer. Kind of work may stay empty. */
+function missing(p: P): string[] {
+  return [
+    [p.roles.primary.length + p.roles.also_fine.length, 'jobs'],
+    [p.locations.preferred.length, 'places'],
+    [p.grad_year ? 1 : 0, 'year'],
+    [p.skills.length, 'skills'],
+  ].flatMap(([n, name]) => (n ? [] : [String(name)]))
+}
+
 /** The switch stands for two fields of profile.yaml, so both follow it. */
 function productOnly(p: P, on: boolean): Partial<P> {
   const others = p.dealbreakers.company_type.filter((t) => !RULES.serviceTypes.has(t))
@@ -67,6 +78,27 @@ function productOnly(p: P, on: boolean): Partial<P> {
     dealbreakers: { ...p.dealbreakers, company_type: on ? [...others, 'service'] : others },
   }
 }
+
+/** One numbered question. */
+function Question({ n, title, hint, children }: { n: number; title: string; hint?: ReactNode; children: ReactNode }) {
+  return (
+    <section className="flex gap-3.5 px-5 py-5 sm:gap-4 sm:px-6" aria-label={title}>
+      <span className="grid size-7 shrink-0 place-items-center rounded-full bg-subtle text-[13px] font-semibold text-ink" aria-hidden>
+        {n}
+      </span>
+      <div className="min-w-0 flex-1 space-y-2.5">
+        <h2 className="pt-0.5 text-[15px] font-semibold text-ink">{title}</h2>
+        {children}
+        {hint && <p className="text-[13px] text-muted">{hint}</p>}
+      </div>
+    </section>
+  )
+}
+
+/** Common answers, one tap each. Anything else can be typed. */
+const ROLE_IDEAS = ['Software Engineer', 'AI Engineer', 'Data Analyst', 'Full Stack Developer', "Founder's Office", 'Product Manager', 'Business Analyst']
+const PLACE_IDEAS = ['Remote', 'Bengaluru', 'Hyderabad', 'Pune', 'Mumbai', 'Gurugram', 'Chennai']
+const SKILL_IDEAS = ['Python', 'Java', 'JavaScript', 'React', 'SQL', 'Excel']
 
 /** A section that stays closed until you want it. */
 function Fold({ title, sub, children }: { title: string; sub: string; children: ReactNode }) {
@@ -86,7 +118,8 @@ function Fold({ title, sub, children }: { title: string; sub: string; children: 
   )
 }
 
-function ImportCard({ onImport, profile }: { onImport: (p: P, notes: string[]) => void; profile: P | null }) {
+/** profile.yaml, projects.yaml and the resume template, read in this browser. */
+function ImportFiles({ onImport, profile }: { onImport: (p: P, notes: string[]) => void; profile: P | null }) {
   const [paste, setPaste] = useState(false)
   const [text, setText] = useState('')
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null)
@@ -117,8 +150,7 @@ function ImportCard({ onImport, profile }: { onImport: (p: P, notes: string[]) =
   }
   const btn = 'inline-flex h-9 items-center gap-1.5 rounded-lg border border-line px-3 text-[13px] font-semibold text-ink-2 hover:bg-subtle'
   return (
-    <Card>
-      <CardHeader title="Have your files? Import them" sub="Or skip this and fill in the basics below. Files stay in this browser and are never uploaded." />
+    <div>
       <ul className="grid gap-2 px-5 pb-4 sm:grid-cols-3">
         {[
           { file: 'profile.yaml', what: 'your preferences, to rank jobs', done: !!profile },
@@ -135,7 +167,17 @@ function ImportCard({ onImport, profile }: { onImport: (p: P, notes: string[]) =
         ))}
       </ul>
       <p className="px-5 pb-4 text-[13px] text-muted">
-        {profile && have.bank && have.template ? 'All set. Open any job and press Tailor.' : 'With all three, the Tailor button also works on every job, with no AI key.'}
+        {have.bank && have.template ? (
+          'All set. Open any job and press Tailor.'
+        ) : (
+          <>
+            Tailoring needs projects.yaml and resume-template.tex.{' '}
+            <a href={`https://github.com/${REPO}/tree/main/profile.example`} target="_blank" rel="noreferrer" className="font-semibold text-ink underline underline-offset-2">
+              Copy these examples
+            </a>{' '}
+            and put your own details in.
+          </>
+        )}
       </p>
       <div className="flex flex-wrap gap-2 px-5 pb-4">
         <button type="button" onClick={() => file.current?.click()} className={cx(btn, 'border-ink bg-ink text-white hover:bg-[#27272a]')}>
@@ -181,7 +223,7 @@ function ImportCard({ onImport, profile }: { onImport: (p: P, notes: string[]) =
           {msg.text}
         </p>
       )}
-    </Card>
+    </div>
   )
 }
 
@@ -213,52 +255,65 @@ export function Profile({ store, learned }: { store: ProfileStore; learned: Lear
   const reloc = p.locations.open_to_relocate
   const domains = wantedDomains(p)
   const learnedCount = Object.keys(learned.weights).length
+  const left = missing(p)
 
   return (
-    <div className="space-y-6">
-      <PageHeader
-        title="Profile"
-        sub="Tell us what you want and every job is ranked for you. Saved in this browser only; no sign-up."
-        actions={
-          store.profile && (
-            <button type="button" onClick={() => confirm('Clear your profile from this browser?') && store.clear()} className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-line px-3 text-[13px] font-semibold text-muted hover:bg-subtle hover:text-ink">
-              <Trash2 className="size-4" aria-hidden /> Clear
-            </button>
-          )
-        }
-      />
-      <ImportCard
-        profile={store.profile}
-        onImport={(np, n) => {
-          store.save(np)
-          setNotes(n)
-        }}
-      />
-      {notes.length > 0 && <p className="text-[13px] text-muted">{notes.join(' · ')}</p>}
+    <div className="mx-auto max-w-3xl space-y-5">
+      <PageHeader title="Profile" sub="Five quick questions. We use them to pick your jobs, news and searches. Saved in this browser only." />
 
-      <Card>
-        <CardHeader title="The basics" sub="Fill in what you can. Everything saves as you type." />
-        <div className="grid gap-x-6 gap-y-5 px-5 pb-5 lg:grid-cols-2">
-          <Field label="Roles you want" hint="Press Enter after each one.">
-            <TagInput label="Roles you want" value={p.roles.primary} onChange={(primary) => nested('roles', { primary })} placeholder="Backend Engineer" />
+      <Card className="divide-y divide-line">
+        <Question n={1} title="What jobs do you want?" hint="Tap one, or type your own and press Enter.">
+          <TagInput label="Jobs you want" value={p.roles.primary} onChange={(primary) => nested('roles', { primary })} placeholder="Type a job title" suggestions={ROLE_IDEAS} />
+        </Question>
+        <Question n={2} title="Where do you want to work?" hint="Cities, or Remote.">
+          <TagInput label="Places" value={p.locations.preferred} onChange={(preferred) => nested('locations', { preferred })} placeholder="Type a city" suggestions={PLACE_IDEAS} />
+        </Question>
+        <Question n={3} title="When do you finish college?" hint="If you finished, the year you did. New graduates don't see senior jobs.">
+          <input inputMode="numeric" maxLength={4} aria-label="Graduation year" value={p.grad_year ?? ''} onChange={(e) => save({ grad_year: e.target.value ? Number(e.target.value) || null : null })} placeholder="2026" className={cx(field, 'max-w-32')} />
+        </Question>
+        <Question n={4} title="What kind of work?" hint="Pick as many as you like. None means all.">
+          <div className="flex flex-wrap gap-2">
+            {TYPES.map((t) => (
+              <Check key={t.id} checked={p.types_wanted.includes(t.id)} onChange={(on) => save({ types_wanted: on ? [...p.types_wanted, t.id] : p.types_wanted.filter((x) => x !== t.id) })}>
+                {t.label}
+              </Check>
+            ))}
+          </div>
+        </Question>
+        <Question n={5} title="What are you good at?" hint="Skills you could talk about in an interview.">
+          <TagInput label="Skills" value={p.skills} onChange={(skills) => save({ skills })} placeholder="Type a skill" suggestions={SKILL_IDEAS} />
+        </Question>
+        <div className="flex flex-wrap items-center justify-between gap-3 px-5 py-4 sm:px-6">
+          <p role="status" className="text-[13px] text-muted">
+            {left.length ? `Saved as you type. Still to add: ${left.join(', ')}.` : 'All done. Saved.'}
+          </p>
+          <a href="#/jobs" className="inline-flex h-10 items-center rounded-lg bg-ink px-4 text-sm font-semibold text-white hover:bg-[#27272a]">
+            See my jobs
+          </a>
+        </div>
+      </Card>
+
+      <h2 className="pt-2 text-[13px] font-semibold text-muted">Optional</h2>
+      <Fold title="Resume and files" sub="Add your files once to tailor your resume to any job.">
+        <ImportFiles
+          profile={store.profile}
+          onImport={(np, n) => {
+            store.save(np)
+            setNotes(n)
+          }}
+        />
+        {notes.length > 0 && <p className="px-5 pb-4 text-[13px] text-muted">{notes.join(' · ')}</p>}
+        <div className="border-t border-line pt-4 [&>section]:-mt-4 [&>section]:border-0 [&>section]:shadow-none">
+          <TailorSetup />
+        </div>
+      </Fold>
+      <Fold title="Pay, moving and remote" sub="Lowest pay, moving to another city, kinds of remote work.">
+        <div className="grid gap-x-6 gap-y-5 px-5 pb-5 sm:grid-cols-2">
+          <Field label="Lowest pay you'd take" hint={<PayHint text={p.pay_floor} />}>
+            <input aria-label="Lowest pay you'd take" value={p.pay_floor} onChange={(e) => save({ pay_floor: e.target.value })} placeholder="7 LPA" className={field} />
           </Field>
-          <Field label="Your skills" hint="Compared with the skills each job asks for.">
-            <TagInput label="Skills" value={p.skills} onChange={(skills) => save({ skills })} placeholder="Python, React, SQL" />
-          </Field>
-          <Field label="Job types">
-            <div className="flex flex-wrap gap-2">
-              {TYPES.map((t) => (
-                <Check key={t.id} checked={p.types_wanted.includes(t.id)} onChange={(on) => save({ types_wanted: on ? [...p.types_wanted, t.id] : p.types_wanted.filter((x) => x !== t.id) })}>
-                  {t.label}
-                </Check>
-              ))}
-            </div>
-          </Field>
-          <Field label="Graduation year" hint="New and recent graduates don't see senior jobs or ones asking 3+ years.">
-            <input inputMode="numeric" aria-label="Graduation year" value={p.grad_year ?? ''} onChange={(e) => save({ grad_year: e.target.value ? Number(e.target.value) || null : null })} placeholder="2026" className={field} />
-          </Field>
-          <Field label="Cities" hint='Add "Remote" if remote is as good as local for you.'>
-            <TagInput label="Cities" value={p.locations.preferred} onChange={(preferred) => nested('locations', { preferred })} suggestions={['Remote', 'Bengaluru', 'Hyderabad', 'Pune']} />
+          <Field label="Pay you'd be very happy with" hint={<PayHint text={p.pay_great} />}>
+            <input aria-label="Pay you'd be very happy with" value={p.pay_great} onChange={(e) => save({ pay_great: e.target.value })} placeholder="10 LPA" className={field} />
           </Field>
           <Field label="Would you move to another city?">
             <Segmented
@@ -272,6 +327,11 @@ export function Profile({ store, learned }: { store: ProfileStore; learned: Lear
               onChange={(v) => nested('locations', { open_to_relocate: v === 'yes' ? true : v === 'some' ? ['India'] : false })}
             />
           </Field>
+          {reloc !== false && (
+            <Field label="Move only if the pay is at least" hint={<PayHint text={p.locations.relocate_if_pay_at_least} />}>
+              <input aria-label="Move only if the pay is at least" value={p.locations.relocate_if_pay_at_least} onChange={(e) => nested('locations', { relocate_if_pay_at_least: e.target.value })} placeholder="10 LPA" className={field} />
+            </Field>
+          )}
           <Field label="Remote jobs to show">
             <div className="flex flex-wrap gap-2">
               {SCOPES.map((s) => (
@@ -281,38 +341,26 @@ export function Profile({ store, learned }: { store: ProfileStore; learned: Lear
               ))}
             </div>
           </Field>
-          <Field label="Lowest pay you'd take" hint={<PayHint text={p.pay_floor} />}>
-            <input aria-label="Lowest pay you'd take" value={p.pay_floor} onChange={(e) => save({ pay_floor: e.target.value })} placeholder="7 LPA" className={field} />
-          </Field>
-          <Field label="Companies" hint="Keeps service companies out of your Overview and alerts. The Jobs page always has them, in their own section.">
-            <Check checked={wantsServiceOut(p)} onChange={(on) => save(productOnly(p, on))}>
-              Product companies only
-            </Check>
-          </Field>
         </div>
-      </Card>
-
-      <Fold title="More options" sub="Optional: other roles, companies to watch, words to skip.">
-        <div className="grid gap-x-6 gap-y-5 px-5 pb-5 lg:grid-cols-2">
+      </Fold>
+      <Fold title="More about jobs and companies" sub="Backup roles, companies to watch, things to skip.">
+        <div className="grid gap-x-6 gap-y-5 px-5 pb-5 sm:grid-cols-2">
           <Field label="Other roles you'd accept">
             <TagInput label="Other roles you'd accept" value={p.roles.also_fine} onChange={(also_fine) => nested('roles', { also_fine })} placeholder="Solutions Engineer" />
           </Field>
           <Field label="Roles only if open to freshers">
             <TagInput label="Roles only if open to freshers" value={p.roles.only_if_fresher_friendly} onChange={(only_if_fresher_friendly) => nested('roles', { only_if_fresher_friendly })} placeholder="Product Manager" />
           </Field>
-          <Field label="Fields you like" hint={domains.length ? `Read as: ${domains.map((d) => RULES.domains[d].label).join(', ')}` : 'For example: developer tools, fintech, AI. They rank higher.'}>
+          <Field label="Fields you like" hint={domains.length ? `Read as: ${domains.map((d) => RULES.domains[d].label).join(', ')}` : 'For example: fintech, AI. They rank higher.'}>
             <TagInput label="Fields you like" value={p.company_preferences.best_fit_domains} onChange={(best_fit_domains) => nested('company_preferences', { best_fit_domains })} />
           </Field>
           <Field label="Words in a job title to skip">
             <TagInput label="Words in a job title to skip" value={p.dealbreakers.role_keywords} onChange={(role_keywords) => nested('dealbreakers', { role_keywords })} placeholder="customer support" />
           </Field>
-          {reloc !== false && (
-            <Field label="Move only if the pay is at least" hint={<PayHint text={p.locations.relocate_if_pay_at_least} />}>
-              <input aria-label="Move only if the pay is at least" value={p.locations.relocate_if_pay_at_least} onChange={(e) => nested('locations', { relocate_if_pay_at_least: e.target.value })} placeholder="10 LPA" className={field} />
-            </Field>
-          )}
-          <Field label="Pay you'd be very happy with" hint={<PayHint text={p.pay_great} />}>
-            <input aria-label="Pay you'd be very happy with" value={p.pay_great} onChange={(e) => save({ pay_great: e.target.value })} placeholder="10 LPA" className={field} />
+          <Field label="Companies" hint="Keeps IT service companies out of your Overview and alerts. The Jobs page always has them, in their own section.">
+            <Check checked={wantsServiceOut(p)} onChange={(on) => save(productOnly(p, on))}>
+              Product companies only
+            </Check>
           </Field>
           <Field label="Name">
             <input aria-label="Name" value={p.name} onChange={(e) => save({ name: e.target.value })} className={field} />
@@ -320,34 +368,32 @@ export function Profile({ store, learned }: { store: ProfileStore; learned: Lear
           <Field label="Degree">
             <input aria-label="Degree" value={p.degree} onChange={(e) => save({ degree: e.target.value })} className={field} />
           </Field>
-          <div className="lg:col-span-2">
+          <div className="sm:col-span-2">
             <Field label="Companies you're watching" hint="Their jobs rank higher.">
               <Watchlist value={p.watchlist} onChange={(watchlist) => save({ watchlist })} />
             </Field>
           </div>
         </div>
       </Fold>
-
-      <Fold title="Resume tailoring and AI key" sub="Files the Tailor button uses, and an optional free AI key.">
-        <TailorSetup />
-      </Fold>
-      <Fold title="Alerts" sub="Telegram or browser messages about strong new matches.">
-        <AlertsSetup />
-      </Fold>
-      <Fold title="Gmail tracking" sub="Move tracker cards from your hiring emails.">
-        <GmailSetup onLinked={() => window.dispatchEvent(new Event('jobscoop:gmail'))} />
+      <Fold title="Alerts and Gmail" sub="Messages about new matches, and tracking from your hiring emails.">
+        <div className="[&>section]:border-0 [&>section]:shadow-none">
+          <AlertsSetup />
+          <GmailSetup onLinked={() => window.dispatchEvent(new Event('jobscoop:gmail'))} />
+        </div>
       </Fold>
 
-      <Card className="flex flex-wrap items-center justify-between gap-3 px-5 py-4">
-        <p className="text-sm text-muted">
-          Learning: {learnedCount ? `${learnedCount} signals from what you saved and hid nudge similar jobs up or down.` : 'save and hide jobs and similar ones move up or down.'}
-        </p>
+      <div className="flex flex-wrap items-center gap-x-5 gap-y-2 px-1 text-[13px] text-muted">
         {learnedCount > 0 && (
-          <button type="button" onClick={learned.reset} className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-muted hover:text-ink">
-            <RotateCcw className="size-3.5" aria-hidden /> Forget what it learned
+          <button type="button" onClick={learned.reset} title={`${learnedCount} signals from jobs you saved and hid`} className="inline-flex items-center gap-1.5 font-semibold hover:text-ink">
+            <RotateCcw className="size-3.5" aria-hidden /> Forget what it learned from my saves
           </button>
         )}
-      </Card>
+        {store.profile && (
+          <button type="button" onClick={() => confirm('Clear your profile from this browser?') && store.clear()} className="inline-flex items-center gap-1.5 font-semibold hover:text-ink">
+            <Trash2 className="size-3.5" aria-hidden /> Clear my profile
+          </button>
+        )}
+      </div>
     </div>
   )
 }

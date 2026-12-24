@@ -647,3 +647,42 @@ def test_curated_employers_are_website_leads():
     found = d.curated_leads(Path(__file__).parents[2] / "data" / "seed_curated.yaml")
     assert len(found) > 200 and all(x.ats == "site" and "/" not in x.slug for x in found)
     assert len({x.slug for x in found}) == len(found)
+
+
+# ---- Brian's Job Search catalog ----
+
+
+def test_catalog_gives_oracle_zoho_and_indian_boards():
+    import gzip
+
+    data = {
+        "fields": ["source", "token", "name", "industry", "country", "career_url"],
+        "rows": [
+            ["oracle", "x.fa.em2.oraclecloud.com:CX_1", "Acme Bank", "banking", "india", ""],
+            ["oracle", "evil.example:CX", "Not Oracle", "", "", ""],
+            ["zoho", "kitepay:in", "Kitepay", "", "india", ""],
+            ["zoho", "tidewell", "Tidewell", "", "united states", ""],
+            ["greenhouse", "quietco", "Quietco", "", "india", ""],
+            ["greenhouse", "elsewhere", "Elsewhere", "", "united states", ""],
+            ["adp", "123", "Unread system", "", "india", ""],
+        ],
+    }
+    body = gzip.compress(json.dumps(data).encode())
+
+    def handler(req: httpx.Request) -> httpx.Response:
+        if req.url.path == "/robots.txt":
+            return httpx.Response(404)
+        return httpx.Response(200, content=body)
+
+    client = PoliteClient("x", transport=httpx.MockTransport(handler), sleep=lambda _: None)
+    leads = d.catalog_leads(client)
+    assert [(x.ats, x.slug) for x in leads] == [
+        ("oracle", "x.fa.em2.oraclecloud.com/CX_1"),
+        ("zoho_recruit", "kitepay.zohorecruit.in"),
+        ("zoho_recruit", "tidewell.zohorecruit.com"),
+        ("greenhouse", "quietco"),
+    ]
+    assert all(x.status == "pending" and d.CATALOG_SOURCE in x.sources for x in leads)
+    # Companies placed in India are asked first.
+    first = sorted(leads, key=d._priority)[:3]
+    assert "tidewell.zohorecruit.com" not in [x.slug for x in first]

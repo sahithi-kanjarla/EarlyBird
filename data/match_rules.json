@@ -118,6 +118,27 @@
     "selenium": "Selenium/Playwright"
   },
 
+  "same_skill": [
+    ["postgres", "postgresql"],
+    ["mongo", "mongodb"],
+    ["golang", "go"],
+    ["js", "javascript"],
+    ["ts", "typescript"],
+    ["k8s", "kubernetes"],
+    ["llm", "llms", "large language models", "large language model"],
+    ["ml", "machine learning"],
+    ["nlp", "natural language processing"],
+    ["rag", "retrieval-augmented generation"],
+    ["mcp", "model context protocol"],
+    ["ocr", "optical character recognition"],
+    ["aws", "amazon web services"],
+    ["gcp", "google cloud", "google cloud platform"],
+    ["rest apis", "rest api", "restful apis", "restful api"],
+    ["ci/cd", "ci / cd"],
+    ["scikit-learn", "sklearn", "scikit learn"],
+    ["huggingface", "hugging face"]
+  ],
+
   "domains": {
     "ai": {
       "label": "AI-native",
@@ -194,7 +215,7 @@
     {"key": "medical", "exclusive": true, "team": true, "label": "Medical", "triggers": ["doctor", "medical"], "title": "medical (?:officer|advisor|coder|writer)|physician|\\bnurse\\b|\\bdoctor\\b|clinical (?:officer|specialist|associate|coordinator)"},
     {"key": "teaching", "exclusive": true, "team": true, "label": "Teaching and course content", "triggers": ["teacher", "trainer", "instructor"], "title": "\\btrainer\\b|\\binstructor\\b|\\bteacher\\b|\\btutor\\b|\\bfaculty\\b|\\bmentor\\b|curriculum|knowledge officer|lecturer|professor|(?:technical )?content (?:developer|creator|specialist|associate)|subject matter expert"},
     {"key": "sales", "exclusive": true, "team": true, "label": "Sales", "triggers": ["sales", "business development", "account executive"], "title": "business development|inside sales|\\bsales (?:associate|executive|representative|officer|intern|manager|specialist|consultant|development)|field sales|tele ?sales|\\bbdr\\b|\\bbde\\b|\\bsdr\\b|account executive|relationship (?:manager|officer|executive)|business advisor|influencer"},
-    {"key": "founders_office", "exclusive": true, "label": "Founder's Office", "triggers": ["founder", "chief of staff"], "title": "founders?'?s?'? office|chief of staff|office of the (?:ceo|founders?)|founders?'?s? associate"},
+    {"key": "founders_office", "exclusive": true, "label": "Founder's Office", "triggers": ["founder", "founders", "founder's", "founders'", "chief of staff", "ceo office", "ceo's office", "entrepreneur in residence", "eir"], "title": "founders?'?s?'? (?:office|staff|associate)|chief of staff|office of (?:the )?(?:ceo|cxo|coo|founders?)|\\b(?:ceo|cxo|coo)'?s?'? office|entrepreneur in residence|\\beir\\b"},
     {"key": "people_manager", "exclusive": true, "label": "Engineering or project manager", "triggers": ["engineering manager", "project manager", "program manager", "scrum master"], "title": "engineering manager|manager,? (?:software )?engineering|development manager|\\b(?:project|program|programme|delivery|release) manager\\b|scrum master|team lead"},
     {"key": "product_analyst", "exclusive": true, "label": "Product analyst", "triggers": ["product analyst", "product analytics"], "title": "product analy(?:st|tics)"},
     {"key": "product_manager", "exclusive": true, "label": "Product manager", "triggers": ["product manager", "product management", "pm", "apm"], "title": "product manager|\\bpm\\b|\\bapm\\b|product owner|product lead|product management"},

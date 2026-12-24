@@ -43,6 +43,8 @@ def result_json(r: trun.Result) -> dict[str, Any]:
         "projects": [p.entry.title for p in t.projects],
         "gaps": t.gaps,
         "cut": t.cut,
+        "full": r.full,
+        "short": r.short,
         "refused": r.refused,
         "cover_letter": r.drafts.cover_letter,
         "email_subject": r.drafts.email_subject,

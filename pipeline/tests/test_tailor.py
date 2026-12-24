@@ -14,11 +14,13 @@ import pytest
 
 from pipeline.config import ROOT
 from pipeline.llm import LLM, Provider
-from pipeline.tailor import checks, latex
+from pipeline.rules import load_rules
+from pipeline.tailor import checks, fit, latex, select
+from pipeline.tailor.bank import Achievement, Bank, Entry
 from pipeline.tailor.compile import find_engine
 from pipeline.tailor.fulljd import parse_ashby, parse_greenhouse, parse_lever
 from pipeline.tailor.letters import LINKEDIN_LIMIT, find_hook
-from pipeline.tailor.run import Job, load_inputs, tailor
+from pipeline.tailor.run import Inputs, Job, load_inputs, tailor
 
 FIX = Path(__file__).parent / "fixtures" / "tailor"
 INPUTS = load_inputs(ROOT / "profile.example")
@@ -135,30 +137,114 @@ def test_llm_rewording_is_fact_checked():
     assert r.tailored.summary == answer["summary"]  # its numbers and skills are in the bank
 
 
-def test_cuts_lines_until_one_page(monkeypatch):
-    from pipeline.tailor import run as trun
-    from pipeline.tailor.compile import Compiled
+def bank_of(size: str) -> Bank:
+    """Made-up profiles: `sparse` has one project, `long` far more than a page."""
+    bank = INPUTS.bank.model_copy(deep=True)
+    if size == "sparse":
+        bank.experience, bank.achievements = [], []
+        bank.projects = bank.projects[:1]
+        bank.skills = {"Languages": ["Python", "SQL"]}
+    if size == "long":
+        line = (
+            "Built a payments service in Python and FastAPI that handled {} requests a day, with "
+            "retries, idempotency keys and alerts so failed payments were caught early."
+        )
+        bank.experience = [
+            Entry(
+                id=f"j{i}",
+                org=f"Fictional Company {i}",
+                role="Software Engineer",
+                dates=f"{2010 + i} -- {2011 + i}",
+                include="always",
+                tech=["Python", "FastAPI"],
+                bullets=[line.format(10 * i + n) for n in range(5)],
+            )
+            for i in range(9)
+        ]
+        bank.achievements = [
+            Achievement(text=f"**Winner**, fictional contest number {i}.", include="always")
+            for i in range(12)
+        ]
+    return bank
 
-    calls = []
 
-    def fake_compile(tex):
-        calls.append(tex.count("\\item"))
-        return Compiled("fake", b"%PDF", 2 if len(calls) < 3 else 1)
-
-    monkeypatch.setattr(trun, "compile_tex", fake_compile)
-    r = tailor(job("jd_ai.txt", "AI Engineer"), INPUTS)
-    assert r.pages == 1 and len(r.tailored.cut) == 2
-    assert calls[0] > calls[-1]
+def facts_only(r, bank: Bank) -> bool:
+    """Every line on the page is the bank's own."""
+    lines = {b for e in bank.experience + bank.projects for b in e.bullets}
+    lines |= {a.text for a in bank.achievements}
+    t = r.tailored
+    shown = [b for p in t.experience + t.projects for b in p.bullets] + t.achievements
+    return all(b.text in lines for b in shown) and len({b.text for b in shown}) == len(shown)
 
 
+def check_size(size: str, title: str, jd: str):
+    bank = bank_of(size)
+    r = tailor(job(jd, title), Inputs(bank, INPUTS.template, INPUTS.style))
+    assert facts_only(r, bank)
+    if size == "sparse":
+        assert "of the page" in r.short and not r.tailored.cut  # says so, never padded
+    if size == "long":
+        assert r.tailored.cut and not r.short
+        assert r.tailored.experience and r.tailored.projects
+    if size == "normal":  # not half empty: other real projects fill the page
+        assert len(r.tailored.projects) >= 4
+    assert r.tailored.gaps
+    return r
+
+
+SIZES = pytest.mark.parametrize("size", ["sparse", "normal", "long"])
+
+
+@SIZES
 @pytest.mark.skipif(not find_engine(), reason="no LaTeX engine installed")
-def test_really_compiles_to_one_page(web, ai):
-    for r in (
-        tailor(job("jd_web.txt", "Frontend Developer"), INPUTS),
-        tailor(job("jd_ai.txt", "AI Engineer"), INPUTS),
-    ):
-        assert r.pages == 1, r.compile_error
-        assert r.pdf and r.pdf.startswith(b"%PDF")
+def test_really_one_page_and_well_used(size):
+    for title, jd in (("AI Engineer", "jd_ai.txt"), ("Frontend Developer", "jd_web.txt")):
+        r = check_size(size, title, jd)
+        assert r.pages == 1 and r.pdf.startswith(b"%PDF"), r.compile_error
+        low = {"sparse": 0.2, "normal": 0.7, "long": 0.9}[size]
+        assert r.full >= low, (size, title, r.full)
+
+
+@SIZES
+def test_one_page_by_counting_lines_without_latex(size, monkeypatch):
+    monkeypatch.setattr("pipeline.tailor.run.find_engine", lambda: None)
+    monkeypatch.setattr("pipeline.tailor.compile.find_engine", lambda: None)
+    r = check_size(size, "AI Engineer", "jd_ai.txt")
+    assert r.pages is None and "no LaTeX engine" in r.compile_error
+    lines = fit.estimate_lines(r.tailored, len(bank_of(size).education))
+    assert lines <= fit.PAGE_LINES and (size != "long" or lines > 0.85 * fit.PAGE_LINES)
+
+
+def test_a_tool_the_job_names_never_replaces_the_users_own():
+    rules = load_rules()
+    same = select.as_job_says
+    assert same("PostgreSQL", "Postgres", rules) == "Postgres"
+    assert same("React", "React.js", rules) == "React.js"
+    assert same("LLMs", "Large Language Models", rules) == "Large Language Models"
+    # One rule covers each of these pairs, but they are different tools.
+    assert same("Vector databases", "Pinecone", rules) == "Vector databases"
+    assert same("Playwright", "Selenium", rules) == "Playwright"
+    assert same("HTML", "CSS", rules) == "HTML"
+    bank = bank_of("normal")
+    jd = Job("AI Engineer", "X", "Requirements\nPython, Pinecone, Containers, GPT-4")
+    r = tailor(jd, Inputs(bank, INPUTS.template, INPUTS.style), compile_pdf=False)
+    shown = {s for _g, items in r.tailored.skills for s in items}
+    assert shown <= set(bank.all_skills()), shown - set(bank.all_skills())
+
+
+def test_reworded_lines_may_not_claim_more():
+    src = "Built a RAG search over 1,200 pages with FastAPI"
+    assert checks.unsupported("Built RAG search with FastAPI over 1,200 pages", src) == []
+    assert checks.unsupported("Led a team that built a RAG search", src) == [
+        "claim: leading people"
+    ]
+    assert checks.unsupported("Built a RAG search used in production", src) == [
+        "claim: production use"
+    ]
+    assert checks.unsupported("Built a RAG search for Stripe on Zilliz", src) == [
+        "name stripe",
+        "name zilliz",
+    ]
 
 
 def test_letters(ai):

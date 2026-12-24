@@ -18,7 +18,7 @@ function Added({ ok, label, onRemove }: { ok: boolean; label: string; onRemove: 
 }
 
 /** What the Tailor button uses on the public site, and the optional AI key. Files are
- *  imported at the top of the Profile page. Everything stays in this browser's storage. */
+ *  imported just above it on the Profile page. Everything stays in this browser's storage. */
 export function TailorSetup() {
   const [bank, setBank] = useState(loadBank)
   const [template, setTemplate] = useState(loadTemplate)
@@ -36,7 +36,7 @@ export function TailorSetup() {
 
   return (
     <Card>
-      <CardHeader title="Resume tailoring" sub="The Tailor button on any job uses these. Import the files at the top of this page." />
+      <CardHeader title="Resume tailoring" sub="The Tailor button on any job uses these. Import the files above." />
       <div className="space-y-4 px-5 pb-5 text-sm">
         <ul className="space-y-1.5">
           <Added ok={!!bank} label={bank ? `projects.yaml: ${entries} entries` : 'projects.yaml: not added yet'} onRemove={() => (clearBank(), setBank(null))} />

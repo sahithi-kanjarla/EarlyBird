@@ -27,6 +27,7 @@ class Role:
 class Rules:
     skills: dict[str, re.Pattern[str]]
     skill_aliases: dict[str, str]
+    same_skill: list[frozenset[str]]  # names that mean exactly the same skill
     domains: dict[str, tuple[str, tuple[str, ...], re.Pattern[str]]]  # key -> (label, triggers, re)
     roles: list[Role]
     dealbreakers: list[tuple[tuple[str, ...], re.Pattern[str]]]
@@ -51,6 +52,7 @@ def load_rules(path: Path = RULES_FILE) -> Rules:
     raw = json.loads(path.read_text(encoding="utf-8"))
     return Rules(
         skills={name: _re(p) for name, p in raw["skills"].items()},
+        same_skill=[frozenset(names) for names in raw["same_skill"]],
         skill_aliases={k.lower(): v for k, v in raw["skill_aliases"].items()},
         domains={
             k: (d["label"], tuple(d["triggers"]), _re(d["pattern"]))

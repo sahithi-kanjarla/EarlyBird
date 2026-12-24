@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import json
 import sys
+from collections import Counter
 from datetime import UTC, datetime
 from pathlib import Path
 
@@ -178,6 +179,7 @@ def cmd_discover(args: argparse.Namespace) -> int:
     now = datetime.now(UTC)
     sources = {
         "registry": d.registry_leads,
+        "catalog": d.catalog_leads,
         "commoncrawl": lambda c: d.commoncrawl_leads(c, seen=d.crawls_read(leads)),
         "workable": lambda c: d.workable_leads(c, leads, now),
         "curated": lambda _: d.curated_leads(DATA_DIR / "seed_curated.yaml"),
@@ -346,12 +348,15 @@ def cmd_opportunities(args: argparse.Namespace) -> int:
     token = os.getenv("GITHUB_TOKEN", "").strip()
     with PoliteClient(settings.user_agent, cache_dir=CACHE_DIR / "http", timeout=30) as client:
         items, report = orun.collect(client, OPPORTUNITIES_LIST, now, token)
+    items = orun.keep_last(items, orun.load(args.out), report, now)
     orun.mark_new(items, args.seen, now)
     orun.write(args.out, items, report, now)
     kinds: dict[str, int] = {}
     for o in items:
         kinds[o.kind] = kinds.get(o.kind, 0) + 1
     print(f"Opportunities: {len(items)} ({', '.join(f'{n} {k}' for k, n in kinds.items())})")
+    count = Counter("unconfirmed" if o.status == "unknown" else o.status for o in items)
+    print(f"Status: {', '.join(f'{n} {k}' for k, n in count.most_common())}")
     print(f"Checked: {', '.join(report.checked) or 'nothing'}")
     for p in report.problems:
         print(f"  problem: {p}")
@@ -377,8 +382,9 @@ def cmd_news(args: argparse.Namespace) -> int:
         if not items:
             print(f"No source answered ({report.problems}). Kept the previous file.")
             return 1
-        top = technews.rank(technews.refresh(items, technews.load(args.out)), now)
-        technews.describe(client, top)
+        found = technews.stories(technews.refresh(items, technews.load(args.out)), now)
+        technews.describe(client, found)
+    top = technews.rank(found)
     technews.summarize(top, llm)
     technews.write(args.out, top, report, now)
     print(f"Fetched: {report.fetched}; kept {len(top)}")
@@ -412,6 +418,8 @@ def cmd_tailor(args: argparse.Namespace) -> int:
         print(f"  wrote {path}")
     pages = f"{result.pages} page(s) with {result.engine}" if result.pages else result.compile_error
     print(f"Resume: {pages or 'not compiled'}; cut {len(result.tailored.cut)} line(s) to fit")
+    if result.short:
+        print(f"  {result.short}")
     for line in result.notes:
         print(f"  {line}")
     for line in result.refused:
@@ -696,7 +704,17 @@ def build_parser() -> argparse.ArgumentParser:
     dp = sub.add_parser("discover", help="collect job boards to check -> data/state/leads")
     dp.add_argument(
         "--source",
-        choices=["registry", "commoncrawl", "workable", "curated", "hn", "yc", "startups", "all"],
+        choices=[
+            "registry",
+            "catalog",
+            "commoncrawl",
+            "workable",
+            "curated",
+            "hn",
+            "yc",
+            "startups",
+            "all",
+        ],
         default="all",
     )
     dp.set_defaults(func=cmd_discover)
