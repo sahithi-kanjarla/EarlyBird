@@ -1,28 +1,39 @@
-"""Throwaway: GoHire job dates and titles."""
-import json, re, collections, pathlib
+"""Throwaway: recent India or worldwide-remote jobs on Breezy; hiring posts on open social APIs."""
+import json, re, pathlib, datetime as D
 from concurrent.futures import ThreadPoolExecutor
 from pipeline.http import PoliteClient, HOST_INTERVALS
-HOST_INTERVALS.update({"jobs.gohire.io":0.3})
-rows=[l.split(" ",2) for l in pathlib.Path("probe.txt").read_text().splitlines() if l.startswith("gohire")]
-c=PoliteClient("JobScoop/0.1.0",timeout=25,retries=1)
-def get(u):
-    try: return c.get(u,cache=False).text
-    except Exception as e: return ""
-t=get("https://jobs.gohire.io/EpKznp73"); i=t.find("open jobs"); k=[m.start() for m in re.finditer("href|onclick",t) if m.start()>i]
-print("SNIP",re.sub(r"\s+"," ",t[k[1]-600:k[1]+1500]))
+from pipeline.region import INDIA
+c=PoliteClient("JobScoop/0.1.0",timeout=20,retries=1)
+for u in ["https://public.api.bsky.app/xrpc/app.bsky.feed.searchPosts?q=%22we're+hiring%22+india&sort=latest&limit=40","https://api.bsky.app/xrpc/app.bsky.feed.searchPosts?q=hiring+india&sort=latest&limit=40","https://mastodon.social/api/v1/timelines/tag/hiring?limit=40","https://mastodon.social/api/v1/timelines/tag/fedihire?limit=40"]:
+    try:
+        r=c.get(u,cache=False); j=r.json() if r.status==200 else r.text[:200]
+        print("SOC",u[:90],r.status)
+        for p in (j.get("posts",[]) if isinstance(j,dict) else j if isinstance(j,list) else [])[:40]:
+            t=p.get("record",{}).get("text") if "record" in p else re.sub("<[^>]+>"," ",p.get("content","")); w=p.get("indexedAt") or p.get("created_at")
+            print("  POST",w[:16],"|",re.sub(r"\s+"," ",t)[:170])
+        if isinstance(j,str): print(j)
+    except Exception as e: print("SOC",u[:60],type(e).__name__,e)
+since=(D.datetime.now(D.UTC)-D.timedelta(days=30)).isoformat()
+rows=[l.split("\t") for l in pathlib.Path("probe.txt").read_text().splitlines()]
+class Pace:  # every company is one subdomain of one service: 5 requests a second for all
+    import threading,time; lock=threading.Lock(); last=0.0
+    @classmethod
+    def wait(k):
+        with k.lock:
+            d=k.last+0.2-k.time.monotonic(); 
+            if d>0: k.time.sleep(d)
+            k.last=k.time.monotonic()
 def one(r):
-    t=get(f"https://jobs.gohire.io/{r[1]}")
-    return r,sorted({u for u in re.findall(r"""["']((?:https://jobs\.gohire\.io)?/[^"'\s]*-\d{3,}/?)["']""",t)})
-with ThreadPoolExecutor(10) as p: got=list(p.map(one,rows))
-urls=[(r,u if u.startswith("http") else "https://jobs.gohire.io"+u) for r,us in got for u in us]
-print("LINKS",len(urls),urls[:2])
-def job(x):
-    t=get(x[1]); m=re.search(r'<script[^>]*ld\+json[^>]*>(.*?)</script>',t,re.S)
-    try: return x,json.loads(m.group(1),strict=False)
-    except Exception as e: return x,None
-with ThreadPoolExecutor(10) as p: js=list(p.map(job,urls))
-ok=[(x,j) for x,j in js if j]; print("PARSED",len(ok))
-if ok: print("SAMPLE",json.dumps(ok[0][1])[:1500])
-by=collections.Counter(str(j.get("datePosted"))[:7] for x,j in ok); print("MONTHS",sorted(by.items())[-14:], "older", sum(v for k,v in sorted(by.items())[:-14]))
-for x,j in ok:
-    if str(j.get("datePosted"))[:10]>="2026-11-20": print("NEW",x[0][2],"|",j.get("title"),"|",str(j.get("datePosted"))[:10],"|",json.dumps(j.get("jobLocation"))[:110])
+    Pace.wait()
+    try:
+        x=c.get(f"https://{r[0]}.breezy.hr/json",cache=False,quick=True); return r,(x.json() if x.status==200 else [])
+    except Exception: return r,None
+tot=bad=0
+with ThreadPoolExecutor(8) as p:
+    for r,js in p.map(one,rows):
+        if js is None: bad+=1; continue
+        for j in js:
+            tot+=1
+            l=json.dumps(j.get("locations") or j.get("location"))
+            if (j.get("published_date") or "")>=since and ('"IN"' in l or re.search(r"worldwide|anywhere|asia|apac",l,re.I)): print("BZ",r[0],"|",r[1],"|",j["name"],"|",j["published_date"][:10],"|",(j.get("location") or {}).get("name"))
+print("BZTOTAL",tot,"bad",bad)
