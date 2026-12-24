@@ -12,6 +12,7 @@ import pytest
 from pipeline import technews as t
 from pipeline.http import PoliteClient
 from pipeline.llm import LLM, Provider
+from pipeline.plainwords import plain
 
 FIX = Path(__file__).parent / "fixtures" / "news"
 NOW = datetime(2026, 12, 22, 6, tzinfo=UTC)
@@ -146,6 +147,14 @@ def test_headlines_are_plain_and_why_is_only_given_when_supported():
         "Palo Alto Networks to buy Terra Security",
         "",
     )
+
+
+def test_simpler_words_stay_the_same_when_run_again():
+    text = "GCCs in India hire more; one GCC acquires a startup for Rs 25 Cr amid 20% YoY growth."
+    once = plain(text)
+    assert once.startswith("Global company offices (GCCs) in India") and "₹25 crore" in once
+    assert plain(once) == once  # stories stay a week and are read back on every run
+    assert plain('He said "we leverage AI".') == 'He said "we leverage AI".'  # quotes are kept
 
 
 def test_two_reports_of_one_raise_are_one_story():

@@ -41,8 +41,8 @@ WORDS: list[tuple[re.Pattern[str], str]] = [
         (r"facilitates", "helps with"),
         (r"commences", "starts"),
         (r"year[- ]on[- ]year(?: \(yoy\))?|yoy", "in a year"),
-        (r"GCCs", "global company offices (GCCs)"),
-        (r"GCC", "global company office (GCC)"),
+        (r"(?<!\()GCCs", "global company offices (GCCs)"),
+        (r"(?<!\()GCC", "global company office (GCC)"),
     )
 ]
 RAISES = re.compile(r"\b(?:bags|nets|secures|snags|lands|mops up|picks up|scoops up|grabs)\b", re.I)
