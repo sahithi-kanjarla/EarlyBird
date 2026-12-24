@@ -219,7 +219,7 @@ export function JobDrawer({ job, company, now, saved, onSave, onHide, onClose, s
             onClick={() => setTailoring(true)}
             className="inline-flex h-10 items-center gap-1.5 rounded-lg border border-line px-3.5 text-sm font-medium text-ink hover:bg-subtle"
           >
-            <Wand2 className="size-4" aria-hidden /> Tailor and apply
+            <Wand2 className="size-4" aria-hidden /> Tailor resume
           </button>
           <button
             type="button"

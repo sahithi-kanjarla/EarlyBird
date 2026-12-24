@@ -6,6 +6,7 @@ import type { Bank, Chosen, Content } from './byok'
 import { fitPage, type Extras, type Fit } from './onePage'
 import type { Header } from './resumeHeader'
 import type { BankEntry } from './byok'
+import { NO_RULES, SECTION_LABEL, type ResumeRules, type Section } from './resumeRules'
 
 const PAGE = { w: 595.28, h: 841.89, x: 43.2, top: 34, bottom: 34 } // A4, 0.6in sides
 const SIZE = 10
@@ -126,51 +127,66 @@ class Layout {
   }
 }
 
-function layOut(bank: Bank, header: Header, c: Content, fonts: Fonts, clean: (s: string) => string): Layout {
+function layOut(bank: Bank, header: Header, c: Content, fonts: Fonts, clean: (s: string) => string, rules: ResumeRules): Layout {
   const l = new Layout(fonts, clean)
   l.paragraph([{ text: header.name || bank.person?.name || '', bold: true }], 0, 17, 17, true)
   for (const line of header.lines) l.paragraph(line.map((b) => ({ text: b.text, url: b.url })), 0, SIZE, 13, true)
-  if (c.summary) {
-    l.section('Summary')
-    l.paragraph(runsOf(c.summary))
-  }
-  if (bank.education?.length) {
-    l.section('Education')
-    for (const e of bank.education) {
-      l.row([{ text: e.degree, bold: true }], [{ text: e.dates ?? '', bold: true }])
-      if (e.school || e.detail) l.row([{ text: e.school ?? '' }], runsOf(e.detail ?? ''))
-    }
-  }
-  if (c.skills.length) {
-    l.section('Technical Skills')
-    for (const [group, items] of c.skills) l.paragraph([{ text: `${group}: `, bold: true }, { text: items.join(', ') }])
-  }
   const gap = (i: number) => void (l.y += i ? 3 : 0)
-  if (c.experience.length) {
-    l.section('Experience')
-    c.experience.forEach((x: Chosen, i) => {
-      gap(i)
-      l.row([{ text: x.entry.org ?? x.entry.title ?? '', bold: true }], [{ text: x.entry.dates ?? '', bold: true }])
-      if (x.entry.role || x.entry.location) l.row([{ text: x.entry.role ?? '', italic: true }], [{ text: x.entry.location ?? '', italic: true }])
-      l.bullets(x.bullets)
-    })
+  const draw: Record<Section, () => void> = {
+    summary: () => {
+      if (c.summary) {
+        l.section(SECTION_LABEL.summary)
+        l.paragraph(runsOf(c.summary))
+      }
+    },
+    education: () => {
+      if (bank.education?.length) {
+        l.section(SECTION_LABEL.education)
+        for (const e of bank.education) {
+          l.row([{ text: e.degree, bold: true }], [{ text: e.dates ?? '', bold: true }])
+          if (e.school || e.detail) l.row([{ text: e.school ?? '' }], runsOf(e.detail ?? ''))
+        }
+      }
+    },
+    skills: () => {
+      if (c.skills.length) {
+        l.section(SECTION_LABEL.skills)
+        for (const [group, items] of c.skills) l.paragraph([{ text: `${group}: `, bold: true }, { text: items.join(', ') }])
+      }
+    },
+    experience: () => {
+      if (c.experience.length) {
+        l.section(SECTION_LABEL.experience)
+        c.experience.forEach((x: Chosen, i) => {
+          gap(i)
+          l.row([{ text: x.entry.org ?? x.entry.title ?? '', bold: true }], [{ text: x.entry.dates ?? '', bold: true }])
+          if (x.entry.role || x.entry.location) l.row([{ text: x.entry.role ?? '', italic: true }], [{ text: x.entry.location ?? '', italic: true }])
+          l.bullets(x.bullets)
+        })
+      }
+    },
+    projects: () => {
+      if (c.projects.length) {
+        l.section(SECTION_LABEL.projects)
+        c.projects.forEach((x: Chosen, i) => {
+          gap(i)
+          const e = x.entry
+          const links = (['live', 'github'] as const).flatMap((k): Run[] => (e.links?.[k] ? [{ text: ' | ' }, { text: k === 'live' ? 'Live Demo' : 'GitHub', url: e.links[k] }] : []))
+          const name: Run[] = [{ text: `${e.title ?? ''}${e.tagline ? `: ${e.tagline}` : ''}`, bold: true }]
+          if (e.note) name.push({ text: ` (${e.note})` })
+          l.row(name, [{ text: (e.tech ?? []).slice(0, 4).join(', '), italic: true }, ...links])
+          l.bullets(x.bullets)
+        })
+      }
+    },
+    achievements: () => {
+      if (c.achievements.length) {
+        l.section(SECTION_LABEL.achievements)
+        l.bullets(c.achievements)
+      }
+    },
   }
-  if (c.projects.length) {
-    l.section('Projects')
-    c.projects.forEach((x: Chosen, i) => {
-      gap(i)
-      const e = x.entry
-      const links = (['live', 'github'] as const).flatMap((k): Run[] => (e.links?.[k] ? [{ text: ' | ' }, { text: k === 'live' ? 'Live Demo' : 'GitHub', url: e.links[k] }] : []))
-      const name: Run[] = [{ text: `${e.title ?? ''}${e.tagline ? `: ${e.tagline}` : ''}`, bold: true }]
-      if (e.note) name.push({ text: ` (${e.note})` })
-      l.row(name, [{ text: (e.tech ?? []).slice(0, 4).join(', '), italic: true }, ...links])
-      l.bullets(x.bullets)
-    })
-  }
-  if (c.achievements.length) {
-    l.section('Leadership & Achievements')
-    l.bullets(c.achievements)
-  }
+  for (const s of rules.order) if (!rules.hide.includes(s)) draw[s]()
   return l
 }
 
@@ -229,19 +245,36 @@ export interface ResumePdf {
   short: string
   /** Characters the PDF cannot show, for the user to know. */
   lost: string[]
+  /** The words on the page, line by line. */
+  text: string
+}
+
+function textOf(l: Layout): string {
+  const lines = new Map<number, string[]>()
+  const lastEnd = new Map<number, number>()
+  for (const op of l.ops) {
+    if ('rule' in op || !op.run.text) continue
+    const line = lines.get(op.y) ?? []
+    // Something at the right of the page is a new word, also when nothing separates the two.
+    if (line.length && op.x - (lastEnd.get(op.y) ?? 0) > 3) line.push('  ')
+    line.push(op.run.text)
+    lines.set(op.y, line)
+    lastEnd.set(op.y, op.x + l.width([op.run], op.size))
+  }
+  return [...lines].sort((a, b) => a[0] - b[0]).map(([, t]) => t.join('').trim()).join('\n')
 }
 
 /** Fit the content to one page by real measurement, then draw it. */
-export async function resumePdf(bank: Bank, header: Header, content: Content, extras: Extras, score: (e: BankEntry) => number): Promise<ResumePdf> {
+export async function resumePdf(bank: Bank, header: Header, content: Content, extras: Extras, score: (e: BankEntry) => number, rules: ResumeRules = NO_RULES): Promise<ResumePdf> {
   const pdf = await newDocument(`${header.name || bank.person?.name || 'Resume'} - Resume`)
-  const size = (c: Content) => layOut(bank, header, c, pdf.fonts, pdf.clean).y
-  const fit: Fit = fitPage(bank, content, extras, score, { lines: ROOM, chars: 0 }, size)
-  const page = layOut(bank, header, fit.content, pdf.fonts, pdf.clean)
-  if (page.y > ROOM) throw new Error('Your summary, education and skills alone are longer than one page. Shorten them in projects.yaml.')
+  const size = (c: Content) => layOut(bank, header, c, pdf.fonts, pdf.clean, rules).y
+  const fit: Fit = fitPage(bank, content, extras, score, { lines: ROOM, chars: 0 }, size, rules.always)
+  const page = layOut(bank, header, fit.content, pdf.fonts, pdf.clean, rules)
+  if (page.y > ROOM) throw new Error(rules.always.length ? 'What you marked “Always” is longer than one page. Mark fewer.' : 'Your summary, education and skills alone are longer than one page. Shorten them in projects.yaml.')
   pdf.lost.clear()
-  layOut(bank, header, fit.content, pdf.fonts, pdf.clean)
+  layOut(bank, header, fit.content, pdf.fonts, pdf.clean, rules)
   pdf.draw(page)
-  return { bytes: await pdf.doc.save(), content: fit.content, full: fit.full, short: fit.short, lost: [...pdf.lost] }
+  return { bytes: await pdf.doc.save(), content: fit.content, full: fit.full, short: fit.short, lost: [...pdf.lost], text: textOf(page) }
 }
 
 /** A cover letter as a one-page PDF, for forms that ask for a file. */

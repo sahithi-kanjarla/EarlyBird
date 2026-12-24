@@ -8,13 +8,13 @@ import { loadBank, loadTemplate } from '../lib/byok'
 import { cx } from '../lib/cx'
 import { candidates, firstTicks, MAX_GROUP, pausedCompanies, type Candidate } from '../lib/group'
 import { sendGroup } from '../lib/helper'
-import { makeResume } from '../lib/makeResume'
+import { savedDescription } from '../lib/details'
+import { tailorFor } from '../lib/makeResume'
 import { jobCountry } from '../lib/places'
 import { readPosting } from '../lib/postings'
 import { hasEmail, loadContact, resumeHeader } from '../lib/resumeHeader'
 import type { ResumePdf } from '../lib/resumePdf'
 import { useStoredSet } from '../lib/store'
-import { tailorRules } from '../lib/tailorRules'
 import type { PageProps } from './types'
 
 const main = 'inline-flex h-10 items-center justify-center gap-1.5 rounded-lg bg-brand px-4 text-sm font-semibold text-white hover:bg-[#27272a] disabled:opacity-50'
@@ -78,11 +78,11 @@ export function Group({ feed, scored, tracker, saved, profile }: PageProps) {
       setBusy(`Making resume ${i + 1} of ${chosen.length}…`)
       try {
         const p = await readPosting(c.job.id)
-        const text = p.state === 'open' ? p.text : ''
+        const text = p.state === 'open' ? p.text : await savedDescription(c.job)
         const input = { title: c.job.title, company: c.company, text }
-        const r = tailorRules(input, bank, template ?? '')
+        const t = await tailorFor(input, bank, template ?? '', header)
         const problem = p.state === 'closed' ? 'This job is closed' : text.length < 200 ? 'We could not read the full job description. Use Tailor and apply on this job' : ''
-        out.push({ c, text, pdf: problem ? null : await makeResume(input, bank, header, r), gaps: r.gaps, problem })
+        out.push({ c, text, pdf: problem ? null : t.pdf, gaps: t.result.gaps, problem })
       } catch (e) {
         out.push({ c, text: '', pdf: null, gaps: [], problem: (e as Error).message })
       }
@@ -100,7 +100,7 @@ export function Group({ feed, scored, tracker, saved, profile }: PageProps) {
       const who = resumeHeader(template, bank!, profile, loadContact()).name
       for (const m of ready) {
         const { job } = m.c
-        const { how } = await handOver({ job: { id: job.id, title: job.title, company: m.c.company, applyUrl: job.apply_url, country: jobCountry(job.locations) }, description: m.text, pdf: m.pdf!.bytes, name: who, letter: '' })
+        const { how } = await handOver({ job: { id: job.id, title: job.title, company: m.c.company, applyUrl: job.apply_url, country: jobCountry(job.locations) }, description: m.text, pdf: m.pdf!.bytes, name: who, letter: '', text: m.pdf!.text })
         if (how === 'no helper') throw new Error('The Apply Helper is not in this browser, or needs an update.')
         if (how === 'not supported') throw new Error(`The helper cannot open the form for ${job.title} at ${m.c.company}. Untick it.`)
       }
@@ -117,7 +117,7 @@ export function Group({ feed, scored, tracker, saved, profile }: PageProps) {
     <div className="space-y-5">
       <PageHeader
         title="Apply to a group"
-        sub="Tick jobs, look at each resume, then let the Apply Helper go through the forms. It is off until you turn it on there."
+        sub="Tick jobs and look at each resume. The Apply Helper then fills the forms one by one, for you to check and submit."
         actions={
           <a href="#/tracker" className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-line px-3 text-[13px] font-medium text-ink hover:bg-subtle">
             <ArrowLeft className="size-4" aria-hidden /> Tracker
@@ -235,9 +235,9 @@ export function Group({ feed, scored, tracker, saved, profile }: PageProps) {
               Open {ready.length || ''} in the Apply Helper
             </button>
             {sent ? (
-              <p role="status" className="text-sm font-medium text-ink">Ready in the Auto apply window. Nothing is sent until you press Start there.</p>
+              <p role="status" className="text-sm font-medium text-ink">Ready in the helper’s own window. Choose there who presses Submit, you or the helper.</p>
             ) : (
-              <p className="text-[13px] text-muted">This sends nothing yet. You press Start in the helper’s own window.</p>
+              <p className="text-[13px] text-muted">This sends nothing. You choose what happens next in the helper’s own window.</p>
             )}
           </div>
         </Card>

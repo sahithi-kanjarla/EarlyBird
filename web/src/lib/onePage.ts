@@ -91,8 +91,9 @@ const name = (e: BankEntry) => e.title ?? `${e.role ?? ''} at ${e.org ?? ''}`
 
 /** Cut or fill the content until it is one full page. `score` says how related an entry is to
  *  the job; bullets are expected best first; achievements in `always` go last. `measure` replaces
- *  the estimate where the real height is known (resumePdf.ts), in the unit of `page.lines`. */
-export function fitPage(bank: Bank, start: Content, extras: Extras, score: (e: BankEntry) => number, page: PageSize = A4, measure?: (c: Content) => number): Fit {
+ *  the estimate where the real height is known (resumePdf.ts), in the unit of `page.lines`.
+ *  `keep`: entries the user always wants. They may lose bullets, never their place. */
+export function fitPage(bank: Bank, start: Content, extras: Extras, score: (e: BankEntry) => number, page: PageSize = A4, measure?: (c: Content) => number, keep: string[] = []): Fit {
   const c = copy(start)
   const cut: string[] = []
   const always = new Set((bank.achievements ?? []).filter((a) => a.include === 'always').map((a) => a.text))
@@ -113,15 +114,19 @@ export function fitPage(bank: Bank, start: Content, extras: Extras, score: (e: B
     cut.push(...c.achievements.splice(i < 0 ? c.achievements.length - 1 : i, 1))
     return true
   }
-  const dropProject = (keep: number) => {
-    if (c.projects.length <= keep) return false
-    cut.push(`project: ${name(c.projects.pop()!.entry)}`)
+  const dropProject = (least: number) => {
+    if (c.projects.length <= least) return false
+    const i = c.projects.findLastIndex((p) => !keep.includes(p.entry.id))
+    if (i < 0) return false
+    cut.push(`project: ${name(c.projects.splice(i, 1)[0].entry)}`)
     return true
   }
-  const dropJob = (keep: number) => {
-    if (c.experience.length <= keep) return false
-    const low = Math.min(...c.experience.map((e) => score(e.entry)))
-    const i = c.experience.findLastIndex((e) => score(e.entry) === low)
+  const dropJob = (least: number) => {
+    if (c.experience.length <= least) return false
+    const free = c.experience.filter((e) => !keep.includes(e.entry.id))
+    if (!free.length) return false
+    const low = Math.min(...free.map((e) => score(e.entry)))
+    const i = c.experience.findLastIndex((e) => free.includes(e) && score(e.entry) === low)
     cut.push(`job: ${name(c.experience.splice(i, 1)[0].entry)}`)
     return true
   }

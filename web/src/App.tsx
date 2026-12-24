@@ -26,7 +26,7 @@ import { AnswerQuestions } from './components/AnswerQuestions'
 import { ApplyPrompt } from './components/ApplyPrompt'
 import { feedId, pullRecords } from './lib/helper'
 import { readPosting } from './lib/postings'
-import { keepRecord, markSent } from './lib/vault'
+import { keepRecord, noteApplied } from './lib/vault'
 import { applyEvents, fetchEvents, readLink, saveLink, type Change } from './lib/inbox'
 import { saveMailJobs, useMailJobs } from './lib/mailJobs'
 import { notifyMail, notifyNew } from './lib/notify'
@@ -354,7 +354,7 @@ export default function App() {
           job={askApplied}
           onYes={() => {
             tracker.update((t) => move(t, askApplied.id, 'applied', new Date(), askApplied))
-            void markSent(askApplied.id, new Date()).catch(() => undefined)
+            void noteApplied(askApplied, new Date()).catch(() => undefined)
             setAskApplied(null)
           }}
           onNo={() => setAskApplied(null)}

@@ -5,16 +5,16 @@ import type { Scored } from './rank'
 import { emptyTracker, type Stage, type TrackerData } from './tracker'
 
 const job = (id: string, company_id: string, title = `Role ${id}`) => ({ id, company_id, title, locations: [], apply_url: 'https://x.example' }) as unknown as Job
-const jobs = [job('lever:a:1', 'a'), job('lever:a:2', 'a'), job('ashby:b:1', 'b'), job('keka:c:1', 'c'), job('lever:d:1', 'd')]
+const jobs = [job('lever:a:1', 'a'), job('lever:a:2', 'a'), job('ashby:b:1', 'b'), job('oracle:c:1', 'c'), job('lever:d:1', 'd')]
 const feed = { jobs, companies: { a: { name: 'Acme' }, b: { name: 'Beta' }, c: { name: 'Keka Co' }, d: { name: 'Delta' } } } as unknown as Feed
 const scored = (s: Record<string, number>) => new Map(Object.entries(s).map(([id, score]) => [id, { match: { ok: true, score } } as unknown as Scored]))
 const track = (...items: [string, string, string, Stage][]): TrackerData => ({ ...emptyTracker(), items: Object.fromEntries(items.map(([id, title, company, stage]) => [id, { id, title, company, stage, apply_url: '', added_at: '', updated_at: '' }])) })
-const all = scored({ 'lever:a:1': 90, 'lever:a:2': 40, 'ashby:b:1': 70, 'keka:c:1': 95, 'lever:d:1': 80 })
+const all = scored({ 'lever:a:1': 90, 'lever:a:2': 40, 'ashby:b:1': 70, 'oracle:c:1': 95, 'lever:d:1': 80 })
 
 describe('the group', () => {
   it('ticks only good matches at favourites; saved jobs wait for the user', () => {
-    const list = candidates(feed, all, emptyTracker(), new Set(['ashby:b:1', 'keka:c:1']), new Set(['a', 'c']))
-    expect(list.map((c) => c.job.id)).toEqual(['lever:a:1', 'keka:c:1', 'ashby:b:1'])
+    const list = candidates(feed, all, emptyTracker(), new Set(['ashby:b:1', 'oracle:c:1']), new Set(['a', 'c']))
+    expect(list.map((c) => c.job.id)).toEqual(['lever:a:1', 'oracle:c:1', 'ashby:b:1'])
     expect([...firstTicks(list)]).toEqual(['lever:a:1'])
     expect(list[1].blocked).toMatch(/not supported/)
   })

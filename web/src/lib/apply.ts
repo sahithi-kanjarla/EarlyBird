@@ -4,7 +4,7 @@ import { formUrl, systemOf } from '../../../shared/job'
 import { checkPack, type Country, type JobPack } from '../../../shared/messages'
 import { findHelper, HelperError, sendJob } from './helper'
 import { letterPdf, toBase64 } from './resumePdf'
-import { putSaved } from './vault'
+import { putMade } from './vault'
 
 export interface Ready {
   job: { id: string; title: string; company: string; applyUrl: string; country?: Country }
@@ -14,6 +14,8 @@ export interface Ready {
   name: string
   /** '' = send no letter. */
   letter: string
+  /** The words of the resume, kept when the file is removed later. */
+  text?: string
 }
 export type HandOver = 'sent' | 'no helper' | 'not supported'
 
@@ -45,10 +47,23 @@ export async function buildPack(r: Ready, now: Date): Promise<JobPack> {
   }
 }
 
+const saved = (pack: JobPack, text: string | undefined, state: 'made' | 'ready') => {
+  const { letter, madeAt, country: _country, ...rest } = pack
+  return { ...rest, letter: letter?.text ?? '', answers: [], tailored: true, appliedAt: madeAt, updatedAt: madeAt, state, ...(text && { resumeText: text }) }
+}
+
+/** Keep the resume (and letter) without applying: nothing opens and nothing is marked. A letter
+ *  that still has [brackets] is kept as a draft. Found again in the Tracker, under "Resumes you made". */
+export async function keepOnly(r: Ready, now = new Date()): Promise<JobPack> {
+  const draft = r.letter
+  const pack = await buildPack({ ...r, letter: letterReady(draft) ? draft : '' }, now)
+  await putMade({ ...saved(pack, r.text, 'made'), letter: draft })
+  return pack
+}
+
 export async function handOver(r: Ready, now = new Date()): Promise<{ how: HandOver; form: string }> {
   const pack = await buildPack(r, now)
-  const { letter, madeAt, country: _country, ...rest } = pack
-  await putSaved({ ...rest, letter: letter?.text ?? '', answers: [], tailored: true, appliedAt: madeAt, updatedAt: madeAt, state: 'ready' })
+  await putMade(saved(pack, r.text, 'ready'))
   const form = formUrl(r.job)
   if (!systemOf(r.job.id)) return { how: 'not supported', form }
   try {

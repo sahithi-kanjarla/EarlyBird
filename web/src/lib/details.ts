@@ -30,6 +30,9 @@ function loadShard(shard: number): Promise<Record<string, JobDetails>> {
   return hit
 }
 
+/** The saved description of one job, or '' (for example Zoho Recruit, which browsers can't ask). */
+export const savedDescription = (job: Job): Promise<string> => loadShard(job.shard).then((all) => all[job.id]?.description ?? '').catch(() => '')
+
 export type DetailsState = { status: 'idle' | 'loading' | 'error' } | { status: 'ready'; details: JobDetails }
 
 /** Load a job's description and trust notes once it is opened. */
