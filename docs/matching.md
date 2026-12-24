@@ -50,8 +50,13 @@ the app loads it only to look up a company named in a pasted post.
    families (`roles` in the rules); "Product Manager, AI" is a PM role, not an AI role.
    Sales, support, teaching, managing engineers, developer relations, test, hardware and
    Salesforce or SAP work are families of their own, so "Software Engineer" never means them.
+   Other lines of work have families too: marketing, writing, video, design, HR (also recruiting),
+   finance, legal, strategy, operations, customer success, mechanical, electrical and civil. They
+   come last in the list, so "Software Engineer, Finance" stays a software job. A role no family
+   knows is matched by its own words.
 6. `experience_required_for` roles that ask 1+ years; `only_if_fresher_friendly` roles
    that do not say freshers are welcome.
+   Someone who lists only "Remote" sees no office jobs.
 7. Location: remote jobs by scope (`remote.reject` / `accept`). A remote job limited to
    a region in its title or location (EMEA, Europe, UK, Canada...) is out. Remote with
    no stated scope is kept with a gap; if the company is known to be in India or the
@@ -66,8 +71,10 @@ the app loads it only to look up a company named in a pasted post.
 |---|---|
 | Role: primary / also fine / fresher-only | 35 / 22 / 18 |
 | Skills the post mentions that you have (3 or more = full) | up to 25 (10 when the post names none) |
+| A skill of yours the rules don't know, named in the title | counts like the others |
 | Title built around a tool you don't list ("PHP Developer") | -15 |
-| Level: fresher-friendly / 1 year / silent / 2 years | 10 / 7 / 5 / 2 |
+| Level: fresher-friendly / junior title only / 1 year / silent / 2 years | 10 / 8 / 7 / 5 / 2 |
+| A manager or lead title that gives no years, for a fresher whose role is not a manager's | -13 |
 | Place: preferred remote scope (first, second) / preferred city / India-based remote / other | 10, 9 / 8 / 7 / 2-5 |
 | Domain in `best_fit_domains` | 10 |
 | Freshness: under 6h / 24h / 48h | 5 / 4 / 2 |
@@ -148,14 +155,15 @@ Low / medium / high from points, each with a reason. Never an applicant count.
 No scraping and no requests to LinkedIn or X from our code.
 
 - Search links open LinkedIn's post search in the user's own browser:
-  `https://www.linkedin.com/search/results/content/?keywords=...&sortBy="date_posted"&datePosted="past-24h"`,
-  the address LinkedIn's own "Posts / Latest / Past 24 hours" filters produce. X links
-  use `https://x.com/search?q=...&f=live`. These addresses were not opened from the
-  cloud session (by design); if LinkedIn changes them the links still open a search,
-  just without the filters.
-- Every role in the profile gets its own row: LinkedIn, LinkedIn at your level (freshers,
-  interns), and X. All places are used, and "Founder's Office" is also searched as "Founders
-  Office". There is no cap on roles.
+  `https://www.linkedin.com/search/results/content/?datePosted="past-24h"&keywords=...&origin=FACETED_SEARCH&sortBy="date_posted"`,
+  the address LinkedIn's own "Posts / Latest / Past 24 hours" filters produce (every space and
+  quote encoded). X links use `https://x.com/search?q=...&f=live`. These addresses were not opened
+  from the cloud session (by design). LinkedIn's
+  [help page](https://www.linkedin.com/help/linkedin/answer/75814) documents quotes, brackets and OR.
+- Every role in the profile gets its own row with LinkedIn and X. Above the rows the user picks the
+  last 24 hours or the last week, one place or all, and whether to ask only for posts at their
+  level. Each place is searched by all its names (Bengaluru, Bangalore), and "Founder's Office"
+  also as "Founders Office". There is no cap on roles.
 - "Paste a post" reads the pasted text (or a post link: LinkedIn post links carry words
   of the post in their path). It finds job board links (Greenhouse, Lever, Ashby,
   Keka, Workable, SmartRecruiters), company websites, "X is hiring" / "at X" names, X

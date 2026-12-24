@@ -371,6 +371,7 @@ def test_a_headline_that_stays_unclear_is_left_out():
 
     text = "Our scientists have been searching public data for patterns."
     assert shown("Introducing Claude Conjectures", "Anthropic", text) == []
+    assert shown("IIT Delhi-incubated Fooly raises $4M", "Entrackr", "It did so today again.") == []
     assert shown("Fooly raises $4M", "Entrackr", "The round was led by Bar Capital.") == []
 
 

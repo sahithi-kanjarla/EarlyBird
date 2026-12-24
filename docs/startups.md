@@ -51,7 +51,7 @@ without one, none is claimed. All robots.txt files allow these pages.
 - `first_seen_at` is the day we first found it. When a list is read for the first time, all
   its companies are new to us but not news: they get `baseline: true` and go to "Older".
   Companies added to that list later, and anything in the news that week, show as new.
-- The page shows "New today", "This week" and "Older", 40 rows at a time. "Companies hiring"
+- The page shows "New today", "This week" and "Older", 40 rows at a time. "All companies we check"
   does the same for the companies whose boards we check (`data/hiring_companies.json`).
 
 ## How it works

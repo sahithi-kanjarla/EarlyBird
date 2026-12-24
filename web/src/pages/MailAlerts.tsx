@@ -183,7 +183,7 @@ export function MailAlerts({ feed, now, saved, hidden, openJob, profile, scored,
       {!link ? (
         <Card>
           <EmptyState icon={<MailSearch className="size-5" />} title="Connect your Gmail to start">
-            <p>It takes about 10 minutes, once. A small script in your own Google account reads only job emails. Nothing is sent to us.</p>
+            <p>It takes about 10 minutes, once. A small script in your own Google account looks for job emails. Nothing is sent to us.</p>
             <a href="#/profile" className="mt-4 inline-flex h-9 items-center rounded-lg bg-brand px-3.5 text-[13px] font-semibold text-white hover:bg-[#27272a]">
               Connect Gmail
             </a>

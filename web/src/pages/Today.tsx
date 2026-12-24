@@ -143,7 +143,7 @@ function PostsWidget({ profile, now }: Pick<PageProps, 'profile' | 'now'>) {
         <Quiet>We found no post for {profile ? 'your roles' : 'beginners'} this week. LinkedIn may have some:</Quiet>
       )}
       <div className="px-5 pt-2 pb-4">
-        {posts.length > 0 && <p className="mb-2 text-[13px] text-muted">Today's posts on LinkedIn for:</p>}
+        {(posts.length > 0 || state.status === 'error') && <p className="mb-2 text-[13px] text-muted">Today's posts on LinkedIn for:</p>}
         <ul className="flex flex-wrap gap-2">
           {searches.map((l) => (
             <li key={l.url} className="max-w-full">

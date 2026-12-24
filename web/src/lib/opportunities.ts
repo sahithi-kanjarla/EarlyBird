@@ -117,10 +117,13 @@ export function nextDate(o: Opportunity, now: Date): { label: string; at: string
 /** What the item is about, in words the roles can be compared with. */
 const about = (o: Opportunity) => [KIND_LABEL[o.kind], o.name, o.what, ...o.tags].join(' ').replace(/_/g, ' ')
 
+const CONTESTS: OppKind[] = ['competition', 'hackathon', 'issue', 'open_source']
+
 /** Why this fits the profile, as short reasons ("Backend Engineer", "Python"). Empty means no signal. */
 export function fitReasons(o: Opportunity, profile: Profile | null, roles: Interest[] = interests(profile)): string[] {
   if (!profile) return []
-  const role = roleFor(about(o), roles)
+  // A contest about code or data is not for someone whose roles have neither, whatever its subject.
+  const role = CONTESTS.includes(o.kind) && onlyForCoders(about(o), roles) ? null : roleFor(about(o), roles)
   const mine = new Map(profile.skills.map((s) => [canonSkill(s).toLowerCase(), canonSkill(s)]))
   const out = [...(role ? [role] : []), ...o.tags.flatMap((t) => mine.get(t) ?? [])]
   if (o.tags.includes('ai') && wantedDomains(profile).includes('ai')) out.push('AI')

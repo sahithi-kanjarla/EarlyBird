@@ -1,6 +1,6 @@
 # Add a company
 
-On **Startups → Companies hiring** (and beside each unknown company in From your alerts), paste a company's website or careers link.
+On **Startups → All companies we check** (and beside each unknown company in Jobs from email), paste a company's website or careers link.
 
 1. The site looks the company up in our list. If we check it already, it says so.
 2. Otherwise the link is saved to your watchlist, in your browser, and a button opens a **filled-in GitHub request**. Press **Create** there. This needs a free GitHub account, and the request is public: it holds only the link and the name.

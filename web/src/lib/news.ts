@@ -62,7 +62,7 @@ const dayKey = (d: Date) => `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`
 
 /** Points for a story that fits: 15 is about one step of usefulness. */
 const FIT = { role: 15, startups: 8, city: 10, skill: 8 }
-const textOf = (it: NewsItem) => [it.title, it.headline, it.summary, it.why].join(' ')
+const textOf = (it: NewsItem) => [it.title, it.headline, it.summary].join(' ')
 
 /** What a story has to do with the reader: a role of theirs, a city, a skill. */
 export function newsFit(it: NewsItem, profile: Profile | null): { field: string | null; city: string | null; skill: string | null; points: number } {
@@ -71,7 +71,7 @@ export function newsFit(it: NewsItem, profile: Profile | null): { field: string 
   // Every raise is startup news, so that alone says less than the reader's own field.
   const field = roleFor(text, list.map((i) => ({ ...i, topics: i.topics.filter((t) => t !== 'startups') })))
   const startup = !field && !!roleFor(text, list)
-  const city = profile?.locations.preferred.find((c) => !/^(remote|india)$/i.test(c.trim()) && namesPlace(text, c)) ?? null
+  const city = profile?.locations.preferred.find((c) => !/^(remote|india)$/i.test(c.trim()) && namesPlace(`${text} ${it.why ?? ''}`, c)) ?? null
   const skill = profile?.skills.find((s) => s.length > 1 && hasPhrase(text, s)) ?? null
   return { field, city, skill, points: (field ? FIT.role : startup ? FIT.startups : 0) + (city ? FIT.city : 0) + (skill ? FIT.skill : 0) }
 }

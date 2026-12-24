@@ -62,7 +62,7 @@ const TOPIC_TEXT: Record<Topic, RegExp> = {
   finance: /\bfin-?tech\b|\bfinanc(?:e|ial|ing)\b|\bbank|\blend(?:er|ing)\b|\binsur|\bwealth-?tech\b|\binvesting\b|\baccounting\b|\baudit|\btax\b|\bequity\b/i,
   marketing: /\bmarketing\b|\badvertis|\bbrands?\b|\bsocial media\b|\bseo\b|\bcreators?\b/i,
   writing: /\bwrit(?:er|ers|ing)\b|\bcontent\b|\bjournalis|\beditorial\b|\bpublishing\b/i,
-  making: /\bmanufactur|\bmechanical\b|\belectric|\bhardware\b|\brobot|\bvehicles?\b|\bev\b|\baerospace\b|\bsatellite|\bdrones?\b|\bchips?\b|\bsemiconductor|\bclean ?(?:tech|energy)\b|\bengineering (?:compan|services)|\bphysical engineering\b/i,
+  making: /\bmanufactur|\bmechanical\b|\belectric|\bhardware\b|\brobot|\bvehicles?\b|\bev\b|\baerospace\b|\bsatellite|\bdrones?\b|\bchips?\b|\bsemiconductor|\bclean ?(?:tech|energy)\b|\bengineering (?:compan|services)/i,
   supply: /\bsupply chain\b|\blogistics\b|\bwarehous|\bdeliver(?:y|ies)\b|\bfulfil/i,
   health: /\bhealth|\bmedical\b|\bbio|\bclinic|\bpharma/i,
   teaching: /\bed-?tech\b|\bteach|\beducation\b|\bschools?\b/i,

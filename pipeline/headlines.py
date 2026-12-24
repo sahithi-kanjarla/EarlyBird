@@ -34,6 +34,8 @@ _CUT = re.compile(
 )
 
 
+# "IIT Delhi-incubated" says who is behind a company, not what it is.
+_BACKED = re.compile(r"[- ](?:backed|founded|incubated|led|owned|funded)$", re.I)
 _NOT_DESC = re.compile(
     r"\b(?:raise[sd]?|in|from|by|has|have|is|was|strategy|former|head|that|which)\b|['’]s\b"
 )
@@ -47,7 +49,7 @@ def _tidy(desc: str) -> str:
     # Not a description: a person's title, a verb, or just "startup".
     if not words or desc.lower() in _VAGUE or len(words) > 8:
         return ""
-    if _NOT_DESC.search(desc) or re.fullmatch(r"\S+[- ]backed", desc):
+    if _NOT_DESC.search(desc) or _BACKED.search(desc):
         return ""
     return desc
 
