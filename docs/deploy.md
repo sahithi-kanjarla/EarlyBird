@@ -45,7 +45,7 @@ The data workflows save to the `data` branch, each its own files, and each start
 when it ends. "Asked for" is not when GitHub starts it: see "How fresh the data really is".
 
 Newest full run, 2026-12-24 with **10,425 companies** (a test run on a branch): 4,829 boards were due and
-read in 15 min, 73 gave an error (many on Gem, which was down). It gave 18,191 jobs from 1,731
+read in 15 min, 73 gave an error (the 10 the log names were all on Gem, which was down). It gave 18,191 jobs from 1,731
 companies; the last run on main before it gave 15,109 from 1,503.
 
 Real numbers from runs on 2026-12-22 with **7,316 companies** (3,300 Ashby, 2,906
