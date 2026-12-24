@@ -11,8 +11,9 @@ export const trusted = (s: From, site = SITE): boolean =>
   s.id === undefined && !!s.tab && s.frameId === 0 && isSite(s.url, site) && (s.origin === undefined || s.origin === new URL(site).origin)
 
 /** Answers one message from the web app. It can give this helper a resume or approved answers for
- *  one job, and collect applications the user marked. It can never read the user's details, common
- *  resume or saved answers, fill a form, or change a setting. */
+ *  one job, and collect applications the user marked. It can not ask for the user's details or
+ *  saved answers, fill a form, or change a setting. A collected application does hold what was on that form
+ *  and the resume sent with it, until the web app has it. */
 export async function answer(message: unknown, from: From): Promise<Reply> {
   if (!trusted(from)) return { ok: false, error: 'This page may not talk to the Apply Helper.' }
   try {

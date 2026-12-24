@@ -16,6 +16,12 @@ const plain = (s: string): string =>
 export const questionKey = (label: string): string =>
   label.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim()
 
+/** The same words with the signs that change the meaning, so C, C++ and C# stay three things, and
+ *  "> 3 years" is not "< 3 years". For saved answers, lists, and reading an answer back. */
+export const exactKey = (s: string): string =>
+  s.normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}+#<>=≤≥$₹€£%./&-]+/gu, ' ')
+    .replace(/[./&-]+(?=\s|$)/g, ' ').replace(/(^|\s)[/&-]+(?=\s)/g, ' ').replace(/\s+/g, ' ').trim()
+
 /** Where the application form is, or null when this page (or frame) has none. A page may have
  *  other forms (newsletter, search), so it must ask for a file and an email or name. */
 export function findForm(doc: Document): HTMLElement | null {
@@ -77,16 +83,29 @@ export const optionText = (el: HTMLElement): string =>
   clean(labelFor(el)?.textContent) ||
   clean(el.getAttribute('aria-label')) || clean((el as HTMLInputElement).value)
 
-const SECRET_NAME = /pass(word|code|phrase)|passwd|\bpwd\b|\botp\b|one[-_ ]?time[-_ ]?(code|pin)|(verification|security|confirmation|access|auth\w*|login|2fa|mfa)[-_ ]?code|captcha|cvv|card[-_ ]?number/i
+const SECRET_NAME = /pass(word|code|phrase)|passwd|\bpwd\b|\botp\b|one[-_ ]?time[-_ ]?(code|pin)|(verification|security|confirmation|access|auth\w*|login|2fa|mfa)[-_ ]?code|captcha|cvv|card[-_ ]?number|\b(enter|type) (the |your )?([\w-]+ )?code\b|\bcode (we|that|was|sent)\b|\d[- ]digit/i
 /** Passwords, email codes and captchas. The helper does not even read these boxes. */
 export function isSecret(el: HTMLElement): boolean {
   const i = el as HTMLInputElement
   if (i.type === 'password' || /password|one-time-code|^cc-/.test(i.getAttribute('autocomplete') ?? '')) return true
   if (el.closest('.g-recaptcha, .h-captcha, .cf-turnstile, [data-sitekey]')) return true
+  if (i.maxLength === 1 && (i.form ?? el.closest('fieldset, div'))!.querySelectorAll('input[maxlength="1"]').length >= 4) return true // one box per digit
   const words = [i.name, i.id]
   // A long question may talk about passwords or captchas without asking for one.
   if (el.tagName === 'INPUT') words.push(...[i.getAttribute('placeholder'), i.getAttribute('aria-label'), labelFor(el)?.textContent, byIds(el, 'aria-labelledby')].map((w) => w ?? '').filter((w) => w.length < 60))
   return words.some((w) => SECRET_NAME.test(w))
+}
+
+/** The title above a box can be what asks for the code. */
+const secretTitle = (el: HTMLElement, label: string): boolean => el.tagName === 'INPUT' && label.length < 60 && SECRET_NAME.test(label)
+
+/** True when a visible box asks for a password or a code. */
+export function asksSecret(root: ParentNode): boolean {
+  return [...root.querySelectorAll<HTMLElement>('input')].some((el) => {
+    if (['hidden', 'submit', 'button', 'reset', 'image', 'radio', 'checkbox', 'file'].includes((el as HTMLInputElement).type) || !seen(el)) return false
+    if (el.closest('.g-recaptcha, .h-captcha, .cf-turnstile')) return false
+    return isSecret(el) || secretTitle(el, plain(rawLabel(el, el.closest<HTMLElement>(BOX) ?? el.parentElement ?? el, false)))
+  })
 }
 
 function kindOf(el: HTMLElement): Kind | null {
@@ -154,6 +173,7 @@ export function scan(form: HTMLElement): Question[] {
       groups.set(key, add(kind, [el], box, rawLabel(el, box, true), [optionText(el)]))
       continue
     }
+    if (kind === 'text' && secretTitle(el, plain(rawLabel(el, box, false)))) continue
     const options = el instanceof HTMLSelectElement
       ? [...el.options].filter((o) => o.value).map((o) => clean(o.textContent)) : []
     add(kind, [el], box, rawLabel(el, box, false), options)

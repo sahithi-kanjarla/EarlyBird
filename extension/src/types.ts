@@ -16,7 +16,7 @@ export interface Resume {
   base64: string
 }
 
-/** Answers the user saved, by `questionKey(label)`. `company`: where it was saved. */
+/** Answers the user saved, by `exactKey(label)`. `company`: where it was saved. */
 export type SavedAnswers = Record<string, { question: string; answer: string; company?: string }>
 
 export interface Settings {
@@ -29,10 +29,10 @@ export interface Store {
   details: Details
   resume: Resume | null
   answers: SavedAnswers
-  /** The job `resume`, `letter` and `approved` were made for. The page must be about this job. */
+  /** The job this fill is for. The page must be about it from start to end. */
   job?: { id: string; applyUrl: string } | null
   letter?: { text: string; file: Resume } | null
-  /** Answers the user approved for this job only, by `questionKey(label)`. */
+  /** Answers the user approved for this job only, by `exactKey(label)`. */
   approved?: Record<string, string>
   /** The company of this form, when known. */
   company?: string

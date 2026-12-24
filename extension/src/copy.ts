@@ -1,4 +1,4 @@
-import { questionKey } from './scan.ts'
+import { exactKey } from './scan.ts'
 import { DETAIL_KEYS, type Details, type SavedAnswers } from './types.ts'
 
 /** Reads a file made by "Download a copy". Only known boxes and plain text are taken. */
@@ -12,8 +12,8 @@ export function fromCopy(text: string): { details: Partial<Details>; answers: Sa
   }
   const answers: SavedAnswers = {}
   for (const a of Object.values(d.answers ?? {}).slice(0, 2000)) {
-    if (typeof a?.question !== 'string' || typeof a.answer !== 'string' || !questionKey(a.question)) continue
-    answers[questionKey(a.question)] = { question: a.question, answer: a.answer, ...(typeof a.company === 'string' && { company: a.company }) }
+    if (typeof a?.question !== 'string' || typeof a.answer !== 'string' || !exactKey(a.question)) continue
+    answers[exactKey(a.question)] = { question: a.question, answer: a.answer, ...(typeof a.company === 'string' && { company: a.company }) }
   }
   return { details, answers }
 }

@@ -4,7 +4,7 @@ import { byId, el } from './dom.ts'
 import { packFor, storeFor } from './forJob.ts'
 import { sentFrom, slugOf, toRecord, type Sent } from './record.ts'
 import { formFrame, run } from './run.ts'
-import { questionKey } from './scan.ts'
+import { exactKey } from './scan.ts'
 import { SITE } from './site.ts'
 import { addRecord, approvedKey, getPack, load, putOpen, save, settings } from './store.ts'
 import type { Row, Status } from './types.ts'
@@ -138,7 +138,8 @@ async function writeAnswers(at: Filled, rows: Row[]): Promise<void> {
 
 async function keepAnswer(r: Row): Promise<void> {
   const { answers } = await load()
-  await save({ answers: { ...answers, [questionKey(r.label)]: { question: r.label, answer: r.value, company: current?.pack?.company ?? slugOf(current?.where.key ?? '') } } })
+  for (const [k, a] of Object.entries(answers)) if (exactKey(a.question) === exactKey(r.label)) delete answers[k]
+  await save({ answers: { ...answers, [exactKey(r.label)]: { question: r.label, answer: r.value, company: current?.pack?.company ?? slugOf(current?.where.key ?? '') } } })
   savedNow.add(r.id)
   render()
 }
@@ -194,11 +195,11 @@ async function follow(): Promise<void> {
   let changed = false
   for (const r of at.rows) {
     const value = values[r.id]
-    if (value === undefined || value === r.value || (r.kind === 'file' && !value)) continue
+    if (value === undefined || value === r.value || (r.kind === 'file' && value.includes(r.value) && !!r.value)) continue
     r.value = value
     // A personal question stays "yours", so its answer is never saved or copied.
     if (r.status !== 'yours') r.status = value ? 'kept' : r.required ? 'needs' : 'optional'
-    r.note = !value ? '' : r.kind === 'file' ? 'You attached this' : 'You answered this'
+    r.note = !value ? (r.kind === 'file' ? 'No file is attached now' : '') : r.kind === 'file' ? 'You attached this' : 'You answered this'
     changed = true
   }
   if (!changed) return
