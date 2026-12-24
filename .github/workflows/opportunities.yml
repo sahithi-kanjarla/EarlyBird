@@ -7,7 +7,7 @@ name: Opportunities
 # Only runs on main write anything. A manual run on another branch is a dry run.
 on:
   schedule:
-    - cron: "41 2,14 * * *"
+    - cron: "52 5,17 * * *"
   workflow_dispatch:
 
 permissions:

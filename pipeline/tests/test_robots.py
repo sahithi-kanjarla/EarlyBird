@@ -61,3 +61,12 @@ def test_empty_or_missing_rules_allow_everything():
 def test_consecutive_agents_share_rules():
     text = "User-agent: a\nUser-agent: *\nDisallow: /x\n"
     assert not Rules.parse(text).can_fetch(UA, "https://x.test/x/1")
+
+
+def test_an_empty_disallow_ends_the_list_of_agents():
+    """Breezy's robots.txt (2026-12-24): everyone is welcome except AhrefsBot."""
+    r = Rules.parse("User-Agent: *\nDisallow:\n\nUser-Agent: AhrefsBot\nDisallow: /\n")
+    assert r.can_fetch(UA, "https://acme.breezy.hr/json")
+    assert not r.can_fetch("AhrefsBot/7.0", "https://acme.breezy.hr/json")
+    both = Rules.parse("User-agent: a\nUser-agent: *\nDisallow: /\n")
+    assert not both.can_fetch(UA, "https://x.test/")

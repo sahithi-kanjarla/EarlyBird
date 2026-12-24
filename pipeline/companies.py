@@ -49,6 +49,34 @@ def save_companies(companies: list[Company], path: Path) -> None:
     path.write_text(text, encoding="utf-8", newline="\n")
 
 
+def add_new(
+    listed: list[Company], base: list[Company], mine: list[Company]
+) -> tuple[list[Company], int]:
+    """`listed` plus what one run added, and how many that is. A run that started from `base`
+    ended with `mine`, while others changed the list: companies they added stay, and ones they
+    removed do not come back. Batch tags the run put on known companies are kept too."""
+    before = {c.id: c for c in base}
+    ids = {c.id for c in listed}
+    boards = {(c.ats, (c.ats_slug or "").lower()) for c in listed}
+    tags = {
+        c.id: [s for s in c.sources if s not in before[c.id].sources]
+        for c in mine
+        if c.id in before
+    }
+    out = []
+    for c in listed:
+        new = [s for s in tags.get(c.id, []) if s not in c.sources]
+        out.append(c.model_copy(update={"sources": [*c.sources, *new]}) if new else c)
+    added = [
+        c
+        for c in mine
+        if c.id not in before
+        and c.id not in ids
+        and (c.ats, (c.ats_slug or "").lower()) not in boards
+    ]
+    return out + added, len(added)
+
+
 def load_watchlist(profile_path: Path) -> list[dict]:
     """`watchlist:` entries from the profile: [{name, careers_url}]."""
     if not profile_path.exists():

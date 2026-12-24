@@ -86,8 +86,9 @@ def cmd_jobs(args: argparse.Namespace) -> int:
             region=settings.region,
             quick=args.quick,
         )
-    if not (args.only or args.limit or args.quick):
-        jobs.save_last_fetch(LAST_FETCH, now)
+    if not (args.only or args.limit):
+        jobs.save_last_fetch(LAST_FETCH, now, quick=args.quick)
+    jobs.add_status(FEED_FILE, LAST_FETCH, now)
     print_report(report)
     if args.fresh:
         by_id = {c.id: c for c in companies}
@@ -108,14 +109,38 @@ def cmd_rebuild(_: argparse.Namespace) -> int:
         print("No job history yet. Run `python -m pipeline jobs` first.")
         return 1
     print(f"Feed: {done[1]} jobs from the history last updated {done[0]:%Y-%m-%d %H:%M} UTC")
+    jobs.add_status(FEED_FILE, LAST_FETCH, datetime.now(UTC))
     return 0
 
 
 def cmd_fetch_due(_: argparse.Namespace) -> int:
-    """Print "true" when the last full fetch is old enough for a new one (for pages.yml)."""
+    """Print "true", "quick" or "false": what the next run should fetch (for pages.yml)."""
     from pipeline import jobs
 
-    print("true" if jobs.fetch_due(LAST_FETCH, datetime.now(UTC)) else "false")
+    print(jobs.fetch_mode(LAST_FETCH, datetime.now(UTC)))
+    return 0
+
+
+def cmd_stale(_: argparse.Namespace) -> int:
+    """One warning per kind of data that is older than it may get (for pages.yml)."""
+    from pipeline import jobs
+
+    now = datetime.now(UTC)
+    lines = jobs.stale(jobs.data_status(DATA_DIR, LAST_FETCH, now), now)
+    print("\n".join(f"::warning title=Old data::{x}" for x in lines) or "All data is recent.")
+    return 0
+
+
+def cmd_merge_companies(args: argparse.Namespace) -> int:
+    """Put the companies a run added (in `mine`, not in `base`) on the current list."""
+    from pipeline import companies as comp
+
+    base, mine = comp.load_companies(args.base), comp.load_companies(args.mine)
+    now_listed = comp.load_companies(COMPANIES_FILE)
+    merged, added = comp.add_new(now_listed, base, mine)
+    if merged != now_listed:
+        comp.save_companies(merged, COMPANIES_FILE)
+    print(added)
     return 0
 
 
@@ -692,9 +717,9 @@ def build_parser() -> argparse.ArgumentParser:
     sub.add_parser("rebuild", help="rewrite data/jobs.json from the job history").set_defaults(
         func=cmd_rebuild
     )
-    sub.add_parser("fetch-due", help="is it time for the next fetch? (true/false)").set_defaults(
-        func=cmd_fetch_due
-    )
+    sub.add_parser(
+        "fetch-due", help="what should the next run fetch? (true/quick/false)"
+    ).set_defaults(func=cmd_fetch_due)
     sp = sub.add_parser("seed", help="find job boards for companies -> data/companies.yaml")
     sp.add_argument("--source", choices=["curated", "yc", "all"], default="all")
     sp.add_argument("--guess", action="store_true", help="also try slug guesses (slower)")
@@ -718,6 +743,11 @@ def build_parser() -> argparse.ArgumentParser:
         default="all",
     )
     dp.set_defaults(func=cmd_discover)
+    sub.add_parser("stale", help="warn about data that is too old").set_defaults(func=cmd_stale)
+    mc = sub.add_parser("merge-companies", help="add one run's new companies to the current list")
+    mc.add_argument("--base", type=Path, required=True, help="the list that run started from")
+    mc.add_argument("--mine", type=Path, required=True, help="the list that run ended with")
+    mc.set_defaults(func=cmd_merge_companies)
     ip = sub.add_parser("import-leads", help="merge leads saved by dry runs into ours")
     ip.add_argument("folders", nargs="+", type=Path, help="each holds leads.json.gz")
     ip.add_argument(

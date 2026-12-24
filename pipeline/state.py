@@ -22,6 +22,11 @@ from pipeline.text import norm_title
 
 REPOST_WINDOW = timedelta(days=30)
 FORGET_CLOSED = timedelta(days=60)  # closed jobs are forgotten after this
+FAILING = 5  # a board that failed this many times in a row is asked only every ASK_AGAIN
+ASK_AGAIN = timedelta(hours=24)
+LOST_AFTER = timedelta(days=3)  # jobs of a board that has failed for this long are closed
+SUDDENLY_EMPTY = 5  # a board with this many open jobs must answer "no jobs" twice to be believed
+UNSURE = "empty once"  # its status in between
 
 
 class BoardState(BaseModel):
@@ -29,6 +34,7 @@ class BoardState(BaseModel):
     last_ok_at: UtcDatetime | None = None
     last_status: str = "never"
     misses: int = 0  # consecutive failed fetches (404 counts)
+    last_try_at: UtcDatetime | None = None  # last fetch, whatever came of it
     last_new_at: UtcDatetime | None = None  # last time a genuinely new job appeared
 
 
@@ -73,11 +79,14 @@ def merge(state: State, results: list[tuple[Company, BoardResult]], now: datetim
     for _company, res in results:
         key = board_key(res.ats, res.slug)
         board = state.boards.setdefault(key, BoardState())
-        board.last_status = res.status
+        was, board.last_status, board.last_try_at = board.last_status, res.status, now
         if not res.fetched:
             if res.error != "HTTP 429":  # "ask later" says nothing about the board
                 board.misses += 1
             continue  # unknown current list: do not close anything
+        if res.status == "empty" and was != UNSURE and len(index.get(key, ())) >= SUDDENLY_EMPTY:
+            board.last_status = UNSURE  # a hiccup or a real change: the next run asks again
+            continue
         first_fetch = board.first_ok_at is None
         present = set()
         new_before = len(report.new)
@@ -100,8 +109,21 @@ def merge(state: State, results: list[tuple[Company, BoardResult]], now: datetim
         board.first_ok_at = board.first_ok_at or now
         board.last_ok_at = now
         board.misses = 0
+    _close_lost(state, index, report, now)
     _prune(state, now)
     return report
+
+
+def _close_lost(state: State, index: dict, report: MergeReport, now: datetime) -> None:
+    """Close the jobs of boards that have failed for days: nobody can tell if they are open.
+    If the board comes back, its jobs open again with their old dates."""
+    for key, board in state.boards.items():
+        lost = board.last_ok_at is None or now - board.last_ok_at >= LOST_AFTER
+        if board.misses >= FAILING and lost:
+            for job_id in index.get(key, ()):
+                if state.jobs[job_id].closed_at is None:
+                    state.jobs[job_id].closed_at = now
+                    report.closed.append(job_id)
 
 
 def _merge_job(state, job, first_fetch, closed_by_title, report, now) -> None:

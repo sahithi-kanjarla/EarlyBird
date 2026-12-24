@@ -17,8 +17,11 @@ literally. Here:
 - the groups naming our product token apply (case-insensitive), all of them merged;
   without one, the `*` groups; without either, everything is allowed;
 - the longest matching rule wins, and `Allow` wins a tie;
-- `*` matches any characters and a trailing `$` anchors the end; an empty `Allow` or
-  `Disallow` says nothing; `/robots.txt` itself is always allowed.
+- an empty `Allow` or `Disallow` says nothing, but it still ends the list of `User-agent` lines
+  above it: "User-agent: *", "Disallow:", "User-agent: AhrefsBot", "Disallow: /" blocks only the
+  second one;
+- `*` matches any characters and a trailing `$` anchors the end;
+- `/robots.txt` itself is always allowed.
 """
 
 from __future__ import annotations
@@ -37,6 +40,7 @@ class Rules:
         rules = cls()
         agents: set[str] = set()
         body: list[tuple[bool, str]] = []
+        has_rules = False
         for raw in text.splitlines():
             line = raw.split("#", 1)[0].strip()
             key, sep, value = line.partition(":")
@@ -44,12 +48,14 @@ class Rules:
                 continue
             key, value = key.strip().lower(), value.strip()
             if key == "user-agent":
-                if body:  # a user-agent line after rules starts a new group
+                if has_rules:  # a user-agent line after rules starts a new group
                     rules.groups.append((agents, body))
-                    agents, body = set(), []
+                    agents, body, has_rules = set(), [], False
                 agents.add(value.lower())
-            elif key in ("allow", "disallow") and agents and value:
-                body.append((key == "allow", value))
+            elif key in ("allow", "disallow") and agents:
+                has_rules = True
+                if value:
+                    body.append((key == "allow", value))
         if agents:
             rules.groups.append((agents, body))
         return rules

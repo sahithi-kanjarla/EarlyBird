@@ -6,7 +6,7 @@ from datetime import UTC, datetime, timedelta
 import httpx
 
 from pipeline import jobs
-from pipeline.companies import load_watchlist, merge_lists, resolve_watchlist
+from pipeline.companies import add_new, load_watchlist, merge_lists, resolve_watchlist
 from pipeline.http import PoliteClient
 from pipeline.links import board_from_url, boards_in, find_board
 from pipeline.models import Company
@@ -233,6 +233,50 @@ def test_fetches_stay_about_an_hour_apart(tmp_path):
     jobs.save_last_fetch(path, NOW)
     assert not jobs.fetch_due(path, NOW + timedelta(minutes=30))
     assert jobs.fetch_due(path, NOW + timedelta(minutes=55))
+
+
+def test_runs_close_together_do_not_ask_the_same_boards_again(tmp_path):
+    path = tmp_path / "last_fetch.json"
+    assert jobs.fetch_mode(path, NOW) == "true"
+    path.write_text(json.dumps({"fetched_at": NOW.isoformat()}))  # as saved before `quick_at`
+    at = lambda minutes: NOW + timedelta(minutes=minutes)  # noqa: E731
+    assert jobs.fetch_mode(path, at(10)) == "false"
+    assert jobs.fetch_mode(path, at(25)) == "quick"
+    jobs.save_last_fetch(path, at(25), quick=True)
+    assert jobs.fetch_mode(path, at(40)) == "false"
+    assert jobs.fetch_mode(path, at(55)) == "true"  # a quick fetch does not count as a full one
+
+
+def test_a_board_that_keeps_failing_is_asked_once_a_day(client, tmp_path):
+    for n in range(5):
+        do_run(client, tmp_path, NOW + timedelta(hours=n))
+    report, _ = do_run(client, tmp_path, NOW + timedelta(hours=5))
+    assert report.skipped_dead == 1 and "not_found" not in report.boards
+    report, _ = do_run(client, tmp_path, NOW + timedelta(hours=29))
+    assert report.skipped_dead == 0 and report.boards["not_found"] == 1
+
+
+def test_the_feed_says_how_old_each_kind_of_data_is(tmp_path):
+    feed, last = tmp_path / "jobs.json", tmp_path / "last_fetch.json"
+    feed.write_text('{"count":0,"jobs":[]}')
+    (tmp_path / "news.json").write_text(json.dumps({"generated_at": NOW.isoformat()}))
+    jobs.save_last_fetch(last, NOW)
+    assert jobs.add_status(feed, last, NOW + timedelta(hours=1)) == []
+    status = json.loads(feed.read_text())["data_status"]
+    assert set(status) == {"jobs", "news"} and status["jobs"]["max_age_hours"] == 8
+    jobs.save_last_fetch(last, NOW + timedelta(hours=9), quick=True)
+    assert jobs.add_status(feed, last, NOW + timedelta(hours=9)) == [
+        "jobs: last checked 9 hours ago"
+    ]
+
+
+def test_companies_added_by_two_runs_are_both_kept():
+    a, b, c, d = COMPANIES
+    tagged = a.model_copy(update={"sources": ["yc:W09"]})
+    # The run started from a+b and added c; meanwhile someone removed b and added d.
+    merged, added = add_new([a, d], [a, b], [tagged, b, c])
+    assert [x.id for x in merged] == [a.id, d.id, c.id] and added == 1
+    assert merged[0].sources == ["yc:W09"]
 
 
 def test_hiring_companies_are_those_with_a_job_for_the_region(tmp_path):
