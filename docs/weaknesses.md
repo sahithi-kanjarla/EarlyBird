@@ -250,8 +250,11 @@ have in mind. Tick items off here as they are done.
   will ask some of them again.
 - [ ] **427 of the companies added on 2026-12-23 have no website we could confirm**, mostly on Keka
   and Zoho Recruit.
-- [ ] **1,634 jobs on the site have no posting date** (Zoho Recruit 994, Freshteam 576, plain
-  careers pages the rest). They show for 30 days after we first see them, so some are older.
+- [ ] **3,129 of 18,191 jobs have no posting date** (2026-12-24: Zoho Recruit 2,492, Freshteam 542, plain
+  careers pages the rest); it was 1,613 before the new Zoho boards. The employer still lists them as
+  open. They show for 30 days after we first see them, so some are older than they look.
+- [ ] **144 of the 178 new Zoho employers have no website we could confirm.** Their names were only
+  skimmed for oddities, not checked one by one.
 - [ ] **Agencies were partly judged by name.** Nine were taken out by hand on 2026-12-23; others
   may remain.
 - [ ] **Some company names are just the address of their board** ("Thf", "Astpl", "Aga"): Keka does

@@ -370,6 +370,9 @@ Checked live 2026-12-22 (cheq.zohorecruit.in: 7 jobs, drinkprime.zohorecruit.in:
 - `<input ... id="meta">` has `org_info.company_name` and `org_info.website`.
 - Job page: `https://<host>/jobs/Careers/<id>/<Title-With-Dashes>?source=CareerSite`.
 - Unknown name: 200 with a small error page that has no `jobs` input.
+- Catalog check of 2026-12-24: 4,617 boards asked, one a second (about 2 hours). 2,863 had no job
+  open to India, 814 none for our readers, 468 were empty, 283 gone, 11 already listed, 178 fit (176 added,
+  two were listed already). Most of these boards give no posting date.
 
 ## SmartRecruiters (skipped: robots.txt)
 
