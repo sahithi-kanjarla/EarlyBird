@@ -17,6 +17,12 @@ describe('live posts', () => {
     expect(filterPosts(all, f, null)).toHaveLength(2)
     expect(filterPosts(all, { ...f, mine: false }, profile)).toHaveLength(3)
   })
+  it("follows roles outside engineering, Founder's Office and made-up ones included", () => {
+    const posts = [...all, post({ role: "Founder's Office Associate", keys: ['founders_office'] }), post({ role: 'Community Lead', keys: ['gtm'] })]
+    const mine = (role: string) => filterPosts(posts, f, normalizeProfile({ roles: { primary: [role] } }).profile).map((p) => p.role)
+    expect(mine("Founder's Office")).toEqual(["Founder's Office Associate"])
+    expect(mine('Community Lead')).toEqual(['Community Lead'])
+  })
   it('searches role, company and place, and filters by source', () => {
     expect(filterPosts(all, { ...f, query: 'kitepay pune' }, null)).toHaveLength(1)
     expect(filterPosts(all, { ...f, site: 'linkedin' }, null).map((p) => p.role)).toEqual(['Security Engineer'])

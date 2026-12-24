@@ -3,7 +3,7 @@ import cases from '../../../pipeline/tests/fixtures/match_cases.json'
 import type { CompanyInfo, Job } from '../types'
 import { competition } from './competition'
 import { features, learnFrom, nudge } from './learn'
-import { matchJob, nearMiss, titleKeys } from './match'
+import { matchJob, nearMiss, roleKeys, titleKeys } from './match'
 import { asList, normalizeProfile, parsePay, parseProfileYaml, profileToYaml } from './profile'
 import { chancesKey, keepMatches, scoreAll, sortJobs } from './rank'
 
@@ -32,6 +32,17 @@ describe('roles', () => {
     expect(titleKeys('Product Manager, AI')).toEqual(['product_manager'])
     expect(titleKeys('Software Engineer, Growth')).not.toContain('gtm')
     expect(titleKeys('Growth Marketing Manager')).toEqual(['gtm'])
+  })
+  it("knows Founder's Office however it is written", () => {
+    for (const role of ["Founder's Office", 'Founder’s Office', 'Founders Office', "Founders' Office", 'Founder Office', "CEO's Office"]) {
+      expect(roleKeys(role), role).toEqual(['founders_office'])
+      expect(titleKeys(`${role} Associate`), role).toEqual(['founders_office'])
+    }
+    expect(titleKeys('Founding Engineer')).not.toContain('founders_office')
+    const p = normalizeProfile({ roles: { primary: ['Software Engineer', 'Founders Office'] } }).profile
+    const m = matchJob(asJob({ id: 'a:n:9', company_id: 'x.ai', title: "Founder's Office - Strategy and Ops Associate", type: 'full_time', locations: ['Noida'], remote: 'onsite', remote_scope: 'unknown' }), undefined, p, NOW)
+    expect(m.ok).toBe(true)
+    expect(m.reasons).toContain('Founders Office role')
   })
 })
 

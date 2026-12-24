@@ -1,7 +1,7 @@
 // Hiring posts found by the pipeline (pipeline/posts -> data/posts.json). They are posts
 // people wrote, not verified jobs, and are shown only on the Hiring posts page.
 import { useDataFile, type DataState } from './datafile'
-import { roleKeys } from './match'
+import { roleKeys, titleMatches } from './match'
 import type { Profile } from './profile'
 
 export type PostSite = 'hn' | 'reddit' | 'linkedin' | 'x'
@@ -45,21 +45,22 @@ export interface PostFilter {
   query: string
 }
 
-/** Role keys the profile asks for; "software" also covers its specialised kinds. */
-function wantedKeys(p: Profile | null): Set<string> | null {
-  if (!p) return null
-  const keys = [...p.roles.primary, ...p.roles.also_fine, ...p.roles.only_if_fresher_friendly].flatMap((r) => roleKeys(r))
-  return keys.length ? new Set(keys) : null
+/** Is this post for one of the profile's roles? Known roles go by the pipeline's keys, custom
+ *  ones ("Community Lead") by their words. A post with no role we can read is kept. */
+function forRoles(p: Profile | null): (post: LivePost) => boolean {
+  const roles = p ? [...p.roles.primary, ...p.roles.also_fine, ...p.roles.only_if_fresher_friendly] : []
+  if (!roles.length) return () => true
+  const keys = new Set(roles.flatMap((r) => roleKeys(r)))
+  return (post) => !post.keys?.length || post.keys.some((k) => keys.has(k)) || roles.some((r) => titleMatches(post.role, r))
 }
 
 export function filterPosts(posts: LivePost[], f: PostFilter, profile: Profile | null): LivePost[] {
-  const wanted = wantedKeys(profile)
+  const mine = forRoles(profile)
   const words = f.query.toLowerCase().split(/\s+/).filter(Boolean)
   return posts.filter((p) => {
     if (!f.shared && p.by === 'shared') return false
     if (f.site !== 'all' && p.site !== f.site) return false
-    if (f.mine && p.level === 'senior') return false
-    if (f.mine && wanted && p.keys?.length && !p.keys.some((k) => wanted.has(k))) return false
+    if (f.mine && (p.level === 'senior' || !mine(p))) return false
     const text = [p.role, p.company, p.place, p.remote ? 'remote' : '', SITE_NAME[p.site], ...(p.skills ?? [])].join(' ').toLowerCase()
     return words.every((w) => text.includes(w))
   })

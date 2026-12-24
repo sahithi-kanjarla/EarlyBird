@@ -4,7 +4,7 @@ from pathlib import Path
 
 import pytest
 
-from pipeline.match import match, rank, title_keys
+from pipeline.match import match, rank, role_keys, title_keys
 from pipeline.profile import Profile
 from pipeline.rules import load_rules
 
@@ -33,6 +33,14 @@ def test_title_keys_exclusive_roles():
     assert "backend" in title_keys("Software Engineer, Backend (Growth team)", rules)
     assert "gtm" not in title_keys("Software Engineer, Growth", rules)
     assert title_keys("Growth Marketing Manager", rules) == ["gtm"]
+
+
+def test_founders_office_however_it_is_written():
+    rules = load_rules()
+    for role in ("Founder's Office", "Founder\u2019s Office", "Founders Office", "CEO's Office"):
+        assert role_keys(role, rules) == ["founders_office"], role
+        assert title_keys(f"{role} Associate", rules) == ["founders_office"], role
+    assert "founders_office" not in title_keys("Founding Engineer", rules)
 
 
 def test_rank_puts_kept_jobs_first():

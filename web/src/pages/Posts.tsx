@@ -6,7 +6,7 @@ import { Badge, Card, CardHeader, Segmented } from '../components/ui'
 import { FEED_URL } from '../lib/config'
 import { sinceLabel } from '../lib/fresh'
 import { filterPosts, postedLabel, SITE_NAME, sitesIn, useLivePosts, type LivePost, type PostSite } from '../lib/livePosts'
-import { boardUrl, loadCompanyIndex, lookupCompany, parsePost, searchLinks, usePosts, type IndexRow, type SavedPost } from '../lib/posts'
+import { boardUrl, loadCompanyIndex, lookupCompany, parsePost, searchLinks, usePosts, wantedRoles, type IndexRow, type SavedPost } from '../lib/posts'
 import type { PageProps } from './types'
 
 const SITE_LABEL = { linkedin: 'LinkedIn', x: 'X', other: 'a link' }
@@ -14,21 +14,33 @@ const field = 'h-10 w-full rounded-lg border border-line bg-surface px-3 text-sm
 
 function SearchCard({ profile }: Pick<PageProps, 'profile'>) {
   const links = searchLinks(profile)
+  const roles = [...new Set(links.map((l) => l.role))]
+  const mine = wantedRoles(profile).length > 0
   return (
     <Card>
-      <CardHeader title="Newest on LinkedIn, last 24 hours" sub="One click opens LinkedIn or X with a search for people hiring your roles, newest first. This is the freshest way: the list below can run a few days behind." />
-      <ul className="grid gap-2 px-5 pb-5 sm:grid-cols-2 xl:grid-cols-4">
-        {links.map((l) => (
-          <li key={l.url}>
-            <a href={l.url} target="_blank" rel="noreferrer" className="flex h-11 items-center gap-2.5 rounded-lg border border-line px-3 text-sm text-ink-2 hover:border-ink hover:text-ink">
-              <span className="grid size-6 shrink-0 place-items-center rounded bg-subtle text-[11px] font-bold text-ink">{l.site === 'linkedin' ? 'in' : 'X'}</span>
-              <span className="flex-1 truncate">{l.label}</span>
-              <ArrowUpRight className="size-4 shrink-0 text-faint" aria-hidden />
-            </a>
+      <CardHeader title="Search LinkedIn and X for your roles" sub="Opens a search for people hiring, newest first, last 24 hours on LinkedIn. Made from the roles, places and level in your profile." />
+      <ul className="divide-y divide-line border-t border-line">
+        {roles.map((role) => (
+          <li key={role} className="flex flex-wrap items-center gap-x-4 gap-y-2 px-5 py-3">
+            <span className="min-w-40 flex-1 text-sm font-semibold text-ink [overflow-wrap:anywhere]">{role}</span>
+            <span className="flex flex-wrap gap-2">
+              {links
+                .filter((l) => l.role === role)
+                .map((l) => (
+                  <a key={l.url} href={l.url} target="_blank" rel="noreferrer" aria-label={`${role}: ${l.kind === 'level' ? `${l.label} on LinkedIn` : l.label} (opens in a new tab)`} className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-line px-3 text-[13px] font-medium text-ink-2 hover:border-ink hover:text-ink">
+                    {l.label} <ArrowUpRight className="size-3.5 text-faint" aria-hidden />
+                  </a>
+                ))}
+            </span>
           </li>
         ))}
       </ul>
-      {!profile && <p className="border-t border-line px-5 py-3 text-[13px] text-muted">Add roles and places on the Profile page for searches made for you.</p>}
+      <p className="border-t border-line px-5 py-3 text-[13px] text-muted">
+        {mine ? 'Want other searches? ' : 'This is an example. '}
+        <a href="#/profile" className="font-semibold text-ink hover:underline">
+          {mine ? 'Change your roles or places' : 'Add your roles and places'}
+        </a>
+      </p>
     </Card>
   )
 }
