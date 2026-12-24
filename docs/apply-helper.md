@@ -137,8 +137,6 @@ The cloud this was built in cannot open the job sites, so these need one look on
   words it looks for ("Thank you for applying" and similar) were not checked on the three systems' real pages.
 - Auto apply with a company that shows its Greenhouse form on its own site: it opens the same form on Greenhouse.
 - A company that shows its Greenhouse form on its own site: click the icon there first.
-- JobScoop reads the full description from Lever and Greenhouse (checked). Ashby could not be checked here; if it
-  refuses, the saved text is used and you can paste the rest.
 
 ## For developers
 

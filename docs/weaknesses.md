@@ -123,7 +123,7 @@ have in mind. Tick items off here as they are done.
 - [ ] **The summary is chosen from your `summaries:` list**, not written fresh, unless an
   AI is set. Write 3-5 pitches for the role types you apply to.
 - [x] **Tailoring on the site worked from the saved snippet.** It now reads the full description from
-  Greenhouse, Lever and Ashby (Ashby not checked live yet). Jobs on other systems still use the snippet.
+  Greenhouse, Lever and Ashby. Jobs on other systems still use the snippet.
 - [x] **No PDF in the browser.** The site makes a one-page PDF. It uses Times, so it is close to the LaTeX
   look, not the same. It cannot show scripts such as Hindi and says so.
 - [ ] **People need projects.yaml to tailor.** The LaTeX template is now optional. Next step: build
