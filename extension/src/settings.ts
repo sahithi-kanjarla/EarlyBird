@@ -1,6 +1,7 @@
 import { fromProfile } from './details.ts'
 import { byId, el } from './dom.ts'
-import { clear, load, save } from './store.ts'
+import { fromCopy } from './copy.ts'
+import { clear, dropPack, load, packs, save, saveSettings, settings } from './store.ts'
 import type { DetailKey, Details } from './types.ts'
 
 type Field = { key: DetailKey; label: string; hint?: string; type?: string; options?: string[] }
@@ -12,7 +13,10 @@ const SECTIONS: { title: string; fields: Field[] }[] = [
     { key: 'email', label: 'Email', type: 'email' },
     { key: 'phone', label: 'Phone', type: 'tel', hint: 'With country code, like +91 98765 43210' },
     { key: 'city', label: 'City' },
+    { key: 'state', label: 'State' },
     { key: 'country', label: 'Country' },
+    { key: 'address', label: 'Street address', hint: 'Only if you want it filled' },
+    { key: 'postalCode', label: 'PIN code' },
   ] },
   { title: 'Links', fields: [
     { key: 'linkedin', label: 'LinkedIn', type: 'url' },
@@ -34,6 +38,8 @@ const SECTIONS: { title: string; fields: Field[] }[] = [
     { key: 'currentPay', label: 'Current pay' },
     { key: 'expectedPay', label: 'Expected pay', hint: 'Always marked “please check”' },
     { key: 'workCountries', label: 'Countries you can work in without a visa', hint: 'Like “India”. Separate with commas' },
+    { key: 'skills', label: 'Skills you have really used', hint: 'Separate with commas. Used only for “Have you used …?” and always marked “please check”' },
+    { key: 'heardFrom', label: 'Where you find jobs', hint: 'For “How did you hear about us?”, like “Company website”' },
     { key: 'relocate', label: 'Willing to move for a job?', options: ['Yes', 'No'] },
   ] },
 ]
@@ -75,6 +81,13 @@ async function drawRest(): Promise<void> {
       el('span', { class: 'label', text: a.question }), el('span', { class: 'value', text: a.answer }),
       el('button', { type: 'button', class: 'small', text: 'Delete', on: () => void forget(key) })))
     : [el('li', { class: 'note', text: 'None yet.' })]))
+  const made = await packs()
+  byId('packs').replaceChildren(...(made.length
+    ? made.map((p) => el('li', {},
+      el('span', {}, el('span', { class: 'label', text: `${p.title} at ${p.company}` }), el('span', { class: 'note', text: p.resume.name })),
+      el('button', { type: 'button', class: 'small', text: 'Delete', on: () => void dropPack(p.id).then(drawRest) })))
+    : [el('li', { class: 'note', text: 'None yet. Use “Tailor and apply” on a job in JobScoop.' })]))
+  byId<HTMLInputElement>('autoStart').checked = (await settings()).autoStart
 }
 
 async function forget(key: string): Promise<void> {
@@ -114,6 +127,19 @@ picked('resume', async (file) => {
   await drawRest()
   say(`${file.name} is saved in this browser.`)
 })
+
+picked('import', async (file) => {
+  if (file.size > MAX_RESUME) throw new Error('it is too large')
+  const copy = fromCopy(await file.text())
+  const now = await load()
+  // Only empty boxes and new questions: nothing you wrote here is replaced.
+  for (const [k, v] of Object.entries(copy.details) as [DetailKey, string][]) if (!details[k]) details[k] = v
+  await save({ details, answers: { ...copy.answers, ...now.answers } })
+  drawDetails()
+  await drawRest()
+  say(`Added the details and ${Object.keys(copy.answers).length} saved answers from ${file.name}. Choose your resume again.`)
+})
+byId<HTMLInputElement>('autoStart').addEventListener('change', (e) => void saveSettings({ autoStart: (e.target as HTMLInputElement).checked }).then(() => say('Saved.')))
 
 byId('export').addEventListener('click', () => void load().then(({ details: d, answers }) => {
   const url = URL.createObjectURL(new Blob([JSON.stringify({ details: d, answers }, null, 2)], { type: 'application/json' }))

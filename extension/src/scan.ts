@@ -62,7 +62,7 @@ function rawLabel(el: HTMLElement, box: HTMLElement, group: boolean): string {
   if (group || (el as HTMLInputElement).type === 'file') {
     const outer = el.closest<HTMLElement>('[role="group"][aria-labelledby], [role="radiogroup"][aria-labelledby]')
     const named = outer ? byIds(outer, 'aria-labelledby') : ''
-    return named || clean(headingOf(box)?.textContent) || clean(el.getAttribute('aria-label'))
+    return named || clean(headingOf(box)?.textContent) || clean(el.getAttribute('aria-label')) || (group ? '' : clean(labelFor(el)?.textContent))
   }
   if (el.closest('.application-question')) return clean(headingOf(box)?.textContent)
   return (
@@ -77,7 +77,20 @@ export const optionText = (el: HTMLElement): string =>
   clean(labelFor(el)?.textContent) ||
   clean(el.getAttribute('aria-label')) || clean((el as HTMLInputElement).value)
 
+const SECRET_NAME = /pass(word|code|phrase)|passwd|\bpwd\b|\botp\b|one[-_ ]?time[-_ ]?(code|pin)|(verification|security|confirmation|access|auth\w*|login|2fa|mfa)[-_ ]?code|captcha|cvv|card[-_ ]?number/i
+/** Passwords, email codes and captchas. The helper does not even read these boxes. */
+export function isSecret(el: HTMLElement): boolean {
+  const i = el as HTMLInputElement
+  if (i.type === 'password' || /password|one-time-code|^cc-/.test(i.getAttribute('autocomplete') ?? '')) return true
+  if (el.closest('.g-recaptcha, .h-captcha, .cf-turnstile, [data-sitekey]')) return true
+  const words = [i.name, i.id]
+  // A long question may talk about passwords or captchas without asking for one.
+  if (el.tagName === 'INPUT') words.push(...[i.getAttribute('placeholder'), i.getAttribute('aria-label'), labelFor(el)?.textContent, byIds(el, 'aria-labelledby')].map((w) => w ?? '').filter((w) => w.length < 60))
+  return words.some((w) => SECRET_NAME.test(w))
+}
+
 function kindOf(el: HTMLElement): Kind | null {
+  if (['INPUT', 'TEXTAREA'].includes(el.tagName) && !['radio', 'checkbox', 'file'].includes((el as HTMLInputElement).type) && isSecret(el)) return null
   if (el instanceof HTMLTextAreaElement) return seen(el) ? 'long' : null
   if (el instanceof HTMLSelectElement) return seen(el) ? 'select' : null
   const type = (el as HTMLInputElement).type
@@ -89,6 +102,9 @@ function kindOf(el: HTMLElement): Kind | null {
   if (el.getAttribute('role') === 'combobox') return 'combo'
   return el.matches('.location-input') ? 'lookup' : 'text'
 }
+
+/** The same as `scan`; the name says that `box` is a login page, not an application. */
+export const scanInputs = (box: HTMLElement): Question[] => scan(box)
 
 /** Every question of the form, in page order. */
 export function scan(form: HTMLElement): Question[] {

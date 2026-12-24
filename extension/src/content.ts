@@ -1,5 +1,7 @@
 /** Runs in the page only after the user clicks the extension there. The side panel calls these
  *  functions; the page itself cannot reach them. */
+import { isPageOf, keyFromUrl } from '../../shared/job.ts'
+import { fillAccount } from './account.ts'
 import { fillForm, find, read } from './fill.ts'
 import { findForm, scan } from './scan.ts'
 import type { Row, Status, Store } from './types.ts'
@@ -14,7 +16,7 @@ function mark(rows: Row[]): void {
   const byId = new Map(rows.map((r) => [r.id, r]))
   for (const q of scan(form)) {
     const r = byId.get(q.id)
-    const colour = r && (r.status !== 'yours' || r.required) ? COLOURS[r.status] : undefined
+    const colour = r && (r.status !== 'yours' || r.required) ? COLOURS[r.status === 'yours' && r.value ? 'kept' : r.status] : undefined
     q.box.style.boxShadow = colour ? `-6px 0 0 -2px ${colour}` : ''
   }
 }
@@ -22,8 +24,16 @@ function mark(rows: Row[]): void {
 const helper = {
   hasForm: (): boolean => !!findForm(document),
 
+  /** Where this page or frame is, and which job its address names. */
+  where: (): { url: string; key: string | null; title: string } => ({ url: location.href, key: keyFromUrl(location.href), title: document.title }),
+
+  /** A login or sign-up page: name, email and phone only. */
+  account: (store: Store): Promise<string[] | null> => fillAccount(document, store),
+
   async fill(store: Store): Promise<Row[] | null> {
-    const rows = await fillForm(document, store)
+    // A resume made for one job is never attached on another job's page.
+    const { job } = store
+    const rows = await fillForm(document, store, () => !job || isPageOf(location.href, job))
     if (rows) mark(rows)
     return rows
   },

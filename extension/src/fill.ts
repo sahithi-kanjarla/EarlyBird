@@ -1,4 +1,4 @@
-import { answerFor, maySave, pickOption } from './match.ts'
+import { answerFor, isWritten, maySave, pickOption } from './match.ts'
 import { clean, findForm, optionText, questionKey, scan } from './scan.ts'
 import type { Question, Resume, Row, Store } from './types.ts'
 
@@ -166,29 +166,47 @@ export async function write(q: Question, wanted: string, near = ''): Promise<boo
 
 const row = (q: Question, status: Row['status'], note: string, value = ''): Row => ({
   id: q.id, label: q.label || 'Question without a title', kind: q.kind, required: q.required, status, note, value,
-  canSave: maySave(q),
+  canSave: maySave(q), open: isWritten(q) && !value,
 })
 
-/** Fill what the user's details answer. Never submits, never replaces what was there before. */
-export async function fillForm(doc: Document, store: Store): Promise<Row[] | null> {
+/** Tries the answer, then other true ways to say it when the page has a fixed list. */
+async function writeAny(q: Question, value: string, also: string[] | undefined, near: string): Promise<boolean> {
+  if (q.kind === 'text' || q.kind === 'long' || q.kind === 'lookup') return write(q, value, near)
+  const all = [value, ...(also ?? [])]
+  if (q.options.length) {
+    const fits = all.find((v) => pickOption(q.options, v, near) >= 0)
+    return fits !== undefined && write(q, fits, near)
+  }
+  for (const v of all.slice(0, 4)) if (await write(q, v, near)) return true
+  return false
+}
+
+/** Fill what the user's details answer. Never submits, never replaces what was there before.
+ *  `rightPage` says whether the page is still about the job the files were made for; it is asked
+ *  again right before a file is attached, as some sites change page without loading. */
+export async function fillForm(doc: Document, store: Store, rightPage: () => boolean = () => true): Promise<Row[] | null> {
   const form = findForm(doc)
-  if (!form) return null
-  const { details, resume, answers } = store
+  if (!form || !rightPage()) return null
+  const { details, resume, letter } = store
+  const has = { resume: !!resume, letter: !!letter }
   const before = new Map(scan(form).map((q) => [q.id, read(q)]))
   const rows = new Map<string, Row>()
 
   // The resume goes first: some sites read it and fill boxes themselves, and may redraw the form.
   for (const q of scan(form)) {
     if (q.kind !== 'file') continue
-    const a = answerFor(q, details, answers, !!resume)
-    if (before.get(q.id)) rows.set(q.id, row(q, 'kept', 'Already attached', before.get(q.id)))
-    else if (a.do === 'resume' && resume) {
-      attach(q, resume)
-      const ok = await until(() => read(find(form, q.id) ?? q).includes(resume.name), 4000)
-      rows.set(q.id, ok ? row(q, 'filled', 'Make sure its name shows on the page', resume.name) : row(q, 'needs', 'The site did not take the file: attach it yourself'))
+    const a = answerFor(q, store, has)
+    const file = a.do === 'resume' ? resume : a.do === 'letter' ? letter?.file : null
+    if (before.get(q.id) && file && before.get(q.id)!.includes(file.name)) rows.set(q.id, row(q, 'filled', 'Make sure its name shows on the page', file.name))
+    else if (before.get(q.id)) rows.set(q.id, row(q, 'kept', store.job && a.do === 'resume' ? 'A file was already attached: check it is the right one' : 'Already attached', before.get(q.id)))
+    else if (file) {
+      if (!rightPage()) return null
+      attach(q, file)
+      const ok = await until(() => read(find(form, q.id) ?? q).includes(file.name), 4000)
+      rows.set(q.id, ok ? row(q, 'filled', 'Make sure its name shows on the page', file.name) : row(q, 'needs', 'The site did not take the file: attach it yourself'))
       await wait(300)
       await until(() => ![...form.querySelectorAll<HTMLElement>('.resume-upload-working')].some((e) => e.offsetParent), 10000)
-    } else if (a.do !== 'fill' && a.do !== 'resume') {
+    } else if (a.do === 'yours' || a.do === 'leave') {
       rows.set(q.id, row(q, a.do === 'yours' ? 'yours' : q.required ? 'needs' : 'optional', a.note))
     }
   }
@@ -196,13 +214,17 @@ export async function fillForm(doc: Document, store: Store): Promise<Row[] | nul
   for (const { id } of scan(form)) {
     const q = find(form, id) // the page may have redrawn it since
     if (!q || rows.has(id)) continue
-    const a = answerFor(q, details, answers, !!resume)
+    const found = answerFor(q, store, has)
+    const a = found.do === 'letter' && letter
+      ? { do: 'fill' as const, value: letter.text, sure: true, note: 'The letter you chose for this job', also: undefined } : found
+    if (!rightPage()) return null
     const old = before.get(id) ?? ''
-    if (old) {
+    if (old && a.do === 'yours') rows.set(id, row(q, 'yours', 'You answered this', old))
+    else if (old) {
       const same = a.do === 'fill' && questionKey(a.value) === questionKey(old)
       rows.set(id, row(q, same ? 'filled' : 'kept', same ? '' : 'You had filled this: left as it was', old))
     } else if (a.do === 'fill') {
-      let ok = await write(q, a.value, details.country)
+      let ok = await writeAny(q, a.value, a.also, details.country)
       if (!ok && (q.kind === 'text' || q.kind === 'long')) {
         await wait(500) // the page may still be redrawing after the resume: try once more
         const again = find(form, id)
@@ -213,7 +235,7 @@ export async function fillForm(doc: Document, store: Store): Promise<Row[] | nul
       const place = (q.kind === 'combo' || q.kind === 'lookup') && now.includes(',')
       if (ok) rows.set(id, row(q, a.sure && !place ? 'filled' : 'check', a.note || (place ? 'Check the state and country' : ''), now))
       else rows.set(id, row(q, q.required ? 'needs' : 'optional', `Could not enter "${a.value}" here`))
-    } else if (a.do !== 'resume') {
+    } else if (a.do === 'yours' || a.do === 'leave') {
       rows.set(id, row(q, a.do === 'yours' ? 'yours' : q.required ? 'needs' : 'optional', a.note))
     }
   }

@@ -24,6 +24,7 @@ export function fromProfile(yaml: string): Partial<Details> {
     fieldOfStudy: field.join(',').trim(),
     gradYear: text(p.grad_year),
     cgpa: text(p.cgpa),
+    skills: Array.isArray(p.skills) ? p.skills.map(text).filter(Boolean).join(', ') : text(p.skills),
   }
   return Object.fromEntries(Object.entries(found).filter(([, v]) => v))
 }
