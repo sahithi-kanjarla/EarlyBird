@@ -179,6 +179,7 @@ def cmd_discover(args: argparse.Namespace) -> int:
     now = datetime.now(UTC)
     sources = {
         "registry": d.registry_leads,
+        "catalog": d.catalog_leads,
         "commoncrawl": lambda c: d.commoncrawl_leads(c, seen=d.crawls_read(leads)),
         "workable": lambda c: d.workable_leads(c, leads, now),
         "curated": lambda _: d.curated_leads(DATA_DIR / "seed_curated.yaml"),
@@ -703,7 +704,17 @@ def build_parser() -> argparse.ArgumentParser:
     dp = sub.add_parser("discover", help="collect job boards to check -> data/state/leads")
     dp.add_argument(
         "--source",
-        choices=["registry", "commoncrawl", "workable", "curated", "hn", "yc", "startups", "all"],
+        choices=[
+            "registry",
+            "catalog",
+            "commoncrawl",
+            "workable",
+            "curated",
+            "hn",
+            "yc",
+            "startups",
+            "all",
+        ],
         default="all",
     )
     dp.set_defaults(func=cmd_discover)

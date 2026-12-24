@@ -3,6 +3,8 @@
 1. `discover` gathers leads (a hiring system + a company slug) from public lists into
    `data/state/leads.json.gz`. Leads are never shown to users.
    - career-ops employer registry (CC BY 4.0, credited in THIRD_PARTY.md)
+   - Brian's Job Search catalog (CC BY 4.0, credited in THIRD_PARTY.md): Oracle and Zoho
+     Recruit boards, and the boards it places in India
    - Common Crawl's URL index: board pages seen on the open web
    - Workable's public feed: companies on Workable with a recent job in India
    - Hacker News "Ask HN: Who is hiring?" threads: founders posting their own jobs
@@ -216,6 +218,54 @@ def registry_leads(client: PoliteClient) -> list[Lead]:
                         sources=["career-ops"],
                     )
                 )
+    return out
+
+
+# ---- source: Brian's Job Search catalog ----------------------------------------------
+
+# Board ids compiled by Brian Batt (CC BY 4.0, credited in THIRD_PARTY.md). Only the board
+# ids, names and countries are read, and only to know which boards to ask: `check` decides.
+CATALOG = (
+    "https://raw.githubusercontent.com/elearningplugins/briansjobsearch-mcp/main/"
+    "data/catalog/boards-v1.json.gz"
+)
+CATALOG_SOURCE = "briansjobsearch"
+# Its other systems are either ones we cannot read or already come from the lists above, so
+# of those only the companies it places in India are taken.
+CATALOG_ALL = ("oracle", "zoho_recruit")
+CATALOG_NAMES = {"zoho": "zoho_recruit"}
+_ORACLE = re.compile(r"^([\w.-]+\.oraclecloud\.com):([\w-]+)$")
+_ZOHO = re.compile(r"^([a-z0-9-]+)(?::(in|eu))?$", re.I)
+
+
+def catalog_slug(ats: str, token: str) -> str | None:
+    """The catalog's board id as ours: "acme:in" -> "acme.zohorecruit.in", and
+    "x.fa.oraclecloud.com:CX_1" -> "x.fa.oraclecloud.com/CX_1"."""
+    if ats == "oracle":
+        m = _ORACLE.match(token)
+        return f"{m[1]}/{m[2]}" if m else None
+    if ats == "zoho_recruit":
+        m = _ZOHO.match(token)
+        return f"{m[1].lower()}.zohorecruit.{(m[2] or 'com').lower()}" if m else None
+    return token if good_slug(token) else None
+
+
+def catalog_leads(client: PoliteClient) -> list[Lead]:
+    resp = client.get(CATALOG, cache=False)
+    if resp.status != 200:
+        raise RuntimeError(f"HTTP {resp.status}")
+    data = json.loads(gzip.decompress(resp.content))
+    at = {name: i for i, name in enumerate(data["fields"])}
+    out = []
+    for row in data["rows"]:
+        ats = CATALOG_NAMES.get(row[at["source"]], row[at["source"]])
+        india = (row[at["country"]] or "").lower() == "india"
+        if ats not in SUPPORTED or not (india or ats in CATALOG_ALL):
+            continue
+        slug = catalog_slug(ats, row[at["token"]])
+        if slug:
+            tags = [CATALOG_SOURCE, *(["india:catalog"] if india else [])]
+            out.append(Lead(ats=ats, slug=slug, name=row[at["name"]] or None, sources=tags))
     return out
 
 
@@ -995,12 +1045,14 @@ def _india(lead: Lead) -> bool:
 
 
 def _priority(lead: Lead) -> tuple[int, str]:
-    """India first (its sources, hiring systems and names), then leads with a known website,
-    then founder posts, then the rest."""
-    if _india(lead):
+    """India first (a source that says so, then its hiring systems and names), then leads with
+    a known website, then founder posts, then the rest."""
+    if any(s in INDIA_SOURCES or s.startswith("india:") for s in lead.sources):
         return (0, lead.key)
+    if _india(lead):
+        return (1, lead.key)
     hn = any(s.startswith("hn:") for s in lead.sources)
-    return (1 if lead.website else 2 if hn else 3, lead.key)
+    return (2 if lead.website else 3 if hn else 4, lead.key)
 
 
 @dataclass

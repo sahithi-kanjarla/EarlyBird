@@ -25,6 +25,9 @@ have in mind. Tick items off here as they are done.
   matter only for a job whose stated foreign pay is close to your floor.
 - [ ] LinkedIn/X search links follow today's URL format; if LinkedIn changes it, the
   link still opens a search but loses the "latest / 24h" filter.
+- [x] **Search links ignored roles after the fourth.** Every role, place and level now counts.
+- [ ] **Few founder's office jobs on careers pages**: 1 fitting one in 15,171 jobs on
+  2026-12-24. Most are posted on LinkedIn, so the search links matter most for this role.
 
 ## Startups (Phase 5)
 
@@ -80,8 +83,9 @@ have in mind. Tick items off here as they are done.
 
 ## Phase 6: Opportunities and tech news
 
-- [ ] **LFX, MLH Fellowship and Season of KDE have no automatic dates.** LFX is a JS app
-  on a host the cloud blocks; the others have no stable dated page. Fix: find a JSON
+- [ ] **Many programs show "Not confirmed"**: their pages state no date or status we can read.
+- [ ] **LFX and MLH Fellowship have no automatic dates.** LFX is a JS app
+  on a host the cloud blocks; the other has no stable dated page. Fix: find a JSON
   endpoint for LFX terms, or read each program's announcement post.
 - [ ] **Outreachy dates are loose words** ("early February"). Exact dates appear only on
   the page during a round; the reader should pick them up then (check in late January).
@@ -97,8 +101,14 @@ have in mind. Tick items off here as they are done.
 - [x] **News ranking was simple and Indian startup news crowded out the rest.** Rebuilt: AI
   releases first, more sources, stories merged, 7 days grouped by day.
 - [x] **Feed summaries could be cut mid-thought.** Only whole sentences are shown now.
-- [ ] **News kinds are read by rules**, so a story can land under the wrong label. Without an AI
-  key, headlines are the publisher's own, and some stories have no summary.
+- [x] **News was not about jobs, and had bare headlines.** Rebuilt on 2026-12-24 around hiring,
+  offices, funding and tools, each with a description.
+- [x] **The daily run wiped older news and "New" marks**, because it did not restore them first.
+- [ ] **News kinds are read by rules**, so a story can land under the wrong label, and some days
+  have only a few useful stories. Without an AI key only the words are made simpler, not the
+  sentences.
+- [ ] **No Indian newspaper feed for layoffs and campus hiring yet.** ET Tech, Mint and Indian
+  Express were blocked from the cloud, so they are not checked and not added.
 - [ ] **Anthropic has no feed.** Its news page is read instead; if the layout changes, the run
   says "Anthropic: read but no items found".
 - [ ] **The MLH season URL is worked out from the date** (the season starting in July is
@@ -114,9 +124,10 @@ have in mind. Tick items off here as they are done.
   AI is set. Write 3-5 pitches for the role types you apply to.
 - [ ] **Tailoring on the site works from the saved snippet** unless you paste the full job
   description (the browser can't fetch hiring systems because of CORS).
-- [ ] **No PDF in the browser.** Without AI, the page length is estimated and weaker lines are
-  left out. The estimate matched pdflatex on 18 test resumes, but other fonts or margins
-  differ, so check in Overleaf. The AI mode has no estimate.
+- [ ] **No PDF in the browser.** The page is estimated, with or without AI. It matched pdflatex on
+  24 of 24 test resumes with 3 templates, but unusual fonts differ, so check in Overleaf.
+- [ ] **People need two files to tailor** (projects.yaml and a LaTeX template). Next step: build
+  them from a form or from a resume PDF.
 - [ ] **Must-have detection depends on headings** like "Requirements" or "What you'll
   need". Jobs without headings use the most-named skills as must-haves.
 - [ ] **Non-English job descriptions** (one Korean job in the feed) match only the
@@ -204,6 +215,10 @@ have in mind. Tick items off here as they are done.
 - [ ] **No reply tracking for startups you write to.** Add them to the tracker by hand.
 
 ## Companies found on 2026-12-22
+
+- [ ] **5,942 Oracle and Zoho boards from the Brian's Job Search catalog wait to be checked**
+  (added 2026-12-24). Both hosts were blocked from the cloud session, so none is on the list yet.
+  The daily run checks up to 1,500 a day, companies placed in India first.
 
 - [ ] **About 3,400 leads are still pending in the saved list** (2026-12-23). 5,000 leads were
   checked that day in test runs, which do not save the list, so the daily run (up to 1,500 a day)

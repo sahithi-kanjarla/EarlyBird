@@ -16,6 +16,8 @@ uv run python -m pipeline news            # -> data/news.json (add --no-llm to s
 | Outreachy | `https://www.outreachy.org/apply/project-selection/` | HTML: "Applications are currently closed" + round-dates table worded loosely ("early February") | 404 (allowed) |
 | MLH | `https://www.mlh.com/seasons/2027/events` | HTML cards with schema.org `Event` markup: `startDate`, `endDate`, online/in-person, city, country | allows `/` |
 | GitHub | `https://api.github.com/search/issues` | Issue search; the query must include `is:issue`. 10 requests/min without a token; the workflow passes its own read-only token | API |
+| Entrackr | `https://entrackr.com/rss` | RSS, 50 items (2026-12-24) | allowed |
+| Indian Startup News | `https://indianstartupnews.com/rss` | RSS, 50 items (2026-12-24) | allowed |
 | TechCrunch | `https://techcrunch.com/feed/` | RSS, 20 items | allowed |
 | Inc42 | `https://inc42.com/feed/` | RSS, 24 items | allowed |
 | YourStory | `https://yourstory.com/feed` | RSS, 20 items | allowed |
@@ -52,20 +54,50 @@ uv run python -m pipeline news            # -> data/news.json (add --no-llm to s
   Mphasis are read daily for a deadline.
 - **Not stated.** `who`, `cost` and `pay` hold only what the organiser says. An empty one shows "Not stated".
 - **Hidden by default:** programs for enrolled students only (`grad_ok: false`), closed to India, hackathons in person abroad, and beginner issues for skills not in the profile. A checkbox shows them.
-- **Order:** closing within 14 days, then new in the last 7 days, then open, upcoming and undated. Lists to browse come last.
+- **Sections:** Open now, Coming up, Not confirmed, Closed. Inside each: what fits the profile's
+  roles, then skills and cities, then what closes soonest. Lists to browse come last.
+- **Status** comes only from the official page or list. A future deadline, or the words
+  "applications are open", means open. "Applications are closed", or only a past deadline, means
+  closed. A page that says both, or neither, is **Not confirmed**, and the card says why. "Open"
+  with no date is claimed for 7 days after the page was last read, then becomes Not confirmed.
+- **`always: true`** marks things with nothing to apply for in time (free courses). They count as
+  open while their page answers.
+- **A site that is down for a run** keeps its last confirmed answer for up to 7 days.
+- **Students:** programs for enrolled students show when the graduation year is still ahead.
 - **New** comes from `data/state/opportunities_seen.json` on the `data` branch. Nothing counts as new on the first run.
 
 ## Rules
 
 - **No guessed dates.** `data/opportunities.yaml` holds no dates. Real dates come only from a reader, and Outreachy's loose wording ("early February") is shown as written, with a note.
 - **Status as of today.** The browser works out open, upcoming or closed again from the dates, so a file that is a day old is still right. "Closing soon" means the deadline is within 14 days.
-- **Fit reasons** come from the profile: the issue's language matches your skills, a hackathon is in India or online when you prefer India, or a program is paid when you want internships. In-person hackathons abroad are hidden for an India profile; a button shows them.
-- **News sources.** AI labs (OpenAI, Anthropic, Google DeepMind, Google AI, Hugging Face), developer tools (GitHub), press (TechCrunch, The Verge, Ars Technica), Simon Willison's blog, Hacker News, and Inc42 and YourStory for India. All are the publishers' own feeds or APIs except Anthropic, which has no feed: its public news page is read, and its robots.txt allows everything. robots.txt is checked again on every run.
-- **Kinds and ranking.** Each story is an AI release, AI, developer tools, tech or India. Points: 70, 35, 25, 15 and 0; plus up to 45 from Hacker News points, 14 for every other source that has the story, and 12 for an official announcement; minus 20 for funding and stock news. Shopping, reviews and TV pieces are left out.
-- **Days.** The last 7 days, up to 25 stories a day, at most 3 Indian startup stories a day and 6 from one source (10 from Hacker News). A run adds to the last file, so a story stays after it leaves its feed.
-- **One story, one entry.** Stories are merged when they share a link, most of the important headline words, or the same model name and version ("Claude Opus 5.6") within 2 days. The official source leads, and the others are listed as "Also on".
-- **Summaries.** One or two whole sentences from the publisher's feed. A sentence that is cut off is dropped, never shown. When a feed gives none (Hacker News gives only titles), the linked page's own description is used if its robots.txt allows. If an LLM is set, it writes a plain headline and summary; an answer with a number or name that is not in the source is thrown away.
+- **Fit reasons** come from the profile: roles (`web/src/lib/interests.ts` maps each role to broad topics, and a role it does not know is matched by its own words), skills, cities, and paid programs. In-person hackathons abroad are hidden for an India profile; a checkbox shows them.
+
+## News
+
+- **Sources.** Startup news from India (Entrackr, Indian Startup News, Inc42, YourStory), press (TechCrunch, The Verge, Ars Technica), AI labs (OpenAI, Anthropic, Google DeepMind, Google AI, Hugging Face), GitHub, Simon Willison's blog and Hacker News. All are the publishers' own feeds or APIs except Anthropic, whose public news page is read. robots.txt is checked on every run.
+- **What is kept.** Only stories a job seeker can use: hiring, job cuts and shutdowns, new offices, funding and deals, AI and tool launches, and skills. Opinion, gadgets, politics, IPOs and results, roundups, senior appointments and consumer brands are dropped. The rules are in `kind_of` in `pipeline/technews.py`.
+- **Order.** Points by kind (hiring 60, office 55, job cuts 50, launch 40, funding 35, skills 30), plus India, fresher and official-launch bonuses. The site adds 15 for stories that fit the reader's roles. At most 12 a day, 5 of them funding and 4 from one source.
+- **Today** is the reader's own day, by the browser's clock, and is always shown first, even when empty.
+- **Headlines** are the publisher's with jargon swapped for plain words from a fixed list (`pipeline/plainwords.py`); funding headlines are rebuilt from their own facts ("Acme raises ₹25 crore (seed round)"). The original shows on hover.
+- **Descriptions** are one or two whole sentences from the publisher's feed or page, in the same plainer words. A story with none is left out.
+- **Why it matters** is a fixed line for the kind of news. When the source does not support one (a company buying another), there is none.
+- **One story, one entry.** Two reports of a raise are one story when the company is the same. Others are merged by link, headline words, or model name and version.
+- **With an AI key**, the headline and description are written by it; an answer with a number or name that is not in the source is thrown away.
 
 ## Weak spots
 
 These are listed in [weaknesses.md](weaknesses.md).
+
+## Checked on 2026-12-24
+
+The cloud session that made these changes could open few official pages. Everything else is
+**not checked from there**; the scheduled GitHub run can open them.
+
+| Result | Programs |
+| --- | --- |
+| Read, open | Y Combinator, Hugging Face courses, FOSS United city groups |
+| Read, says nothing clear | Microsoft Research India fellow, FOSS United grants, Anthropic researcher access |
+| Confirmed by the GitHub run that morning | GSoC (opens March 2027), Outreachy (closed), Season of KDE (14 Jan 2027), all dated lists |
+| New, not read yet (no dates claimed) | Young India Fellowship, Microsoft Imagine Cup, Entrepreneurs First |
+| Never opened (they refuse automated visits) | TCS, Infosys, Cognizant, Wipro, HCLTech, Persistent, IBM |
+| Not checked (blocked from the cloud) | the rest |

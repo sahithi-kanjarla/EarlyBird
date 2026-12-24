@@ -31,7 +31,7 @@ uv run python -m pipeline jobs --fresh 24   # fetch jobs -> data/jobs.json, prin
 uv run python -m pipeline match --top 20    # rank them against profile/profile.yaml
 uv run python -m pipeline startups          # hidden startups -> data/startups.json (docs/startups.md)
 uv run python -m pipeline opportunities     # programs, hackathons, good first issues -> data/opportunities.json
-uv run python -m pipeline news              # 10 tech headlines -> data/news.json
+uv run python -m pipeline news              # news for job seekers -> data/news.json
 uv run python -m pipeline tailor --job <id>  # resume + letters for one job (docs/tailoring.md)
 uv run python -m pipeline serve             # local API for the Tailor button
 uv run python -m pipeline alerts --dry-run  # strong new matches (Telegram: docs/alerts.md)
@@ -63,9 +63,10 @@ SEC filings. Sources, rules and weak spots: [docs/startups.md](docs/startups.md)
 The Opportunities page lists paid programs (GSoC, Outreachy, LFX and more, kept by hand
 in `data/opportunities.yaml`), upcoming MLH hackathons, and good first issues in a short
 list of known projects. Dates come from each official site, never guessed, and anything
-closing within 14 days is flagged on Today. The Tech news page has ten headlines a day
-from TechCrunch, Inc42, YourStory and the Hacker News front page, each with one line from
-the publisher (or a short AI line if an LLM is set). Both refresh daily with the startups.
+closing within 14 days is flagged on Today. Open ones come first and closed ones last, and
+anything we could not confirm says so. The News page shows today first: hiring, job cuts, new
+offices, funding and new tools, each with a plain headline, a short description from the
+publisher's own text and why it matters. Opportunities refresh twice a day, news every 3 hours.
 Details: [docs/opportunities-and-news.md](docs/opportunities-and-news.md).
 
 ## Tracker and alerts
@@ -88,8 +89,8 @@ waits in "From your inbox" for you. It keeps no email text. Setup:
 Put your project bank (`profile/projects.yaml`), your LaTeX resume
 (`profile/resume-template.tex`) and your writing rules in `profile/` (gitignored; see
 `profile.example/`). For any job, JobScoop picks the 2-3 projects that fit best, orders
-bullets and skills by what the job asks for (spelled its way), keeps it to one page by
-cutting the weakest line, and lists the must-haves you don't meet. It writes a cover
+bullets and skills by what the job asks for (spelled its way), makes it exactly one well
+used page from your own material, and lists the must-haves you don't meet. It writes a cover
 letter, cold email and LinkedIn note from the same facts. It never invents: an AI (if
 set) may reword lines, and any line with a new number, skill or tool is thrown away.
 Use the Tailor button with `python -m pipeline serve` running, or on the public site

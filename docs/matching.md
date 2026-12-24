@@ -153,6 +153,9 @@ No scraping and no requests to LinkedIn or X from our code.
   use `https://x.com/search?q=...&f=live`. These addresses were not opened from the
   cloud session (by design); if LinkedIn changes them the links still open a search,
   just without the filters.
+- Every role in the profile gets its own row: LinkedIn, LinkedIn at your level (freshers,
+  interns), and X. All places are used, and "Founder's Office" is also searched as "Founders
+  Office". There is no cap on roles.
 - "Paste a post" reads the pasted text (or a post link: LinkedIn post links carry words
   of the post in their path). It finds job board links (Greenhouse, Lever, Ashby,
   Keka, Workable, SmartRecruiters), company websites, "X is hiring" / "at X" names, X
