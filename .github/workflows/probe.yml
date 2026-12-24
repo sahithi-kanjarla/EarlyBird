@@ -2,7 +2,7 @@ name: Probe (throwaway)
 on:
   push:
     branches: [claude/adoring-archimedes-0i4q6b]
-    paths: [probe.txt]
+    paths: [probe.py]
 permissions:
   contents: read
 jobs:
