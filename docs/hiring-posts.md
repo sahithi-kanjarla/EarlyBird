@@ -25,6 +25,10 @@ A source without its key is skipped. A failing source never stops the others. Ca
 `data/post_queries.yaml`; counts are kept in `data/state/posts_state.json` on the `data`
 branch, and a search is counted before it is sent.
 
+**Looked at on 2026-12-24 and not used.** Bluesky's open search (`api.bsky.app`) answers without a key,
+but of the 24 newest posts for "hiring india" nearly all were bots linking to job boards, plus news; one or
+two were by someone hiring. Mastodon's `#hiring` and `#fedihire` answer too and were not judged further.
+
 ## May results be stored and shown? (checked 2026-12-22)
 
 The build environment could not open these sites, so this comes from a web search over each

@@ -1397,6 +1397,16 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-21T15:26:56.456064Z'
+- id: aciworldwide.com
+  name: ACI Worldwide
+  website: https://aciworldwide.com/
+  ats: oracle
+  ats_slug: ebwg.fa.us2.oraclecloud.com/CX
+  ats_linked: true
+  sources:
+  - briansjobsearch
+  - discovered
+  first_seen_at: '2026-12-24T19:45:30.624267Z'
 - id: ackermanngroup.com
   name: Ackermann Group
   website: https://ackermanngroup.com/
@@ -2094,6 +2104,17 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-21T15:26:56.456064Z'
+- id: adopt.ai
+  name: Adopt AI
+  website: https://adopt.ai/
+  careers_url: https://www.adopt.ai/careers
+  ats: careers_list
+  ats_slug: www.adopt.ai/careers
+  ats_linked: true
+  sources:
+  - curated
+  - discovered
+  first_seen_at: '2026-12-24T19:49:26.916442Z'
 - id: adoreal.com
   name: Adoreal
   website: https://adoreal.com/
@@ -13335,6 +13356,16 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-22T05:19:26.441410Z'
+- id: blackbox.com
+  name: Black Box
+  website: https://blackbox.com/
+  ats: oracle
+  ats_slug: eoje.fa.us2.oraclecloud.com/CX_1001
+  ats_linked: true
+  sources:
+  - briansjobsearch
+  - discovered
+  first_seen_at: '2026-12-24T19:45:30.624267Z'
 - id: blackboxstrategies.ai
   name: BlackBox Strategies
   website: https://blackboxstrategies.ai/
@@ -15458,6 +15489,16 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-21T15:28:31.019412Z'
+- id: bristlecone.com
+  name: Bristlecone
+  website: https://bristlecone.com/
+  ats: oracle
+  ats_slug: iaagiz.fa.ocs.oraclecloud.com/bristlecone-careers
+  ats_linked: true
+  sources:
+  - briansjobsearch
+  - discovered
+  first_seen_at: '2026-12-24T19:45:30.624267Z'
 - id: bristleconecompanies.com
   name: Bristlecone Companies
   website: https://bristleconecompanies.com/
@@ -19191,6 +19232,16 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-21T15:28:31.019412Z'
+- id: chubb.com
+  name: Chubb
+  website: https://chubb.com/
+  ats: oracle
+  ats_slug: fa-ewgu-saasfaprod1.fa.ocs.oraclecloud.com/CX_2001
+  ats_linked: true
+  sources:
+  - briansjobsearch
+  - discovered
+  first_seen_at: '2026-12-24T19:45:30.624267Z'
 - id: churchdesk.com
   name: ChurchDesk
   website: https://churchdesk.com/
@@ -19563,6 +19614,15 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-21T15:28:31.019412Z'
+- id: citco.com
+  name: Citco
+  website: https://citco.com/
+  ats: oracle
+  ats_slug: fa-euxc-saasfaprod1.fa.ocs.oraclecloud.com/CX
+  sources:
+  - briansjobsearch
+  - discovered
+  first_seen_at: '2026-12-24T19:45:30.624267Z'
 - id: citi.com
   name: Citi
   website: https://citi.com/
@@ -20028,6 +20088,15 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-21T15:28:31.019412Z'
+- id: cleanharbors.com
+  name: Clean Harbors
+  website: https://cleanharbors.com/
+  ats: oracle
+  ats_slug: epyc.fa.us2.oraclecloud.com/CX_1
+  sources:
+  - briansjobsearch
+  - discovered
+  first_seen_at: '2026-12-24T19:45:30.624267Z'
 - id: cleanlaundry.com
   name: Clean Laundry
   website: https://cleanlaundry.com/
@@ -23354,6 +23423,17 @@
   - commoncrawl:CC-MAIN-2026-30
   - discovered
   first_seen_at: '2026-12-23T12:12:21.079845Z'
+- id: corover.ai
+  name: CoRover
+  website: https://corover.ai/
+  careers_url: https://corover.ai/company/careers
+  ats: careers_list
+  ats_slug: corover.ai/company/careers
+  ats_linked: true
+  sources:
+  - curated
+  - discovered
+  first_seen_at: '2026-12-24T19:49:26.916442Z'
 - id: corpaxe.com
   name: Corpaxe
   website: https://corpaxe.com/
@@ -25361,6 +25441,16 @@
   - commoncrawl:CC-MAIN-2026-51
   - discovered
   first_seen_at: '2026-12-22T05:19:26.441410Z'
+- id: cytel.com
+  name: Cytel
+  website: https://cytel.com/
+  ats: oracle
+  ats_slug: iblyjb.fa.ocs.oraclecloud.com/cytel
+  ats_linked: true
+  sources:
+  - briansjobsearch
+  - discovered
+  first_seen_at: '2026-12-24T19:45:30.624267Z'
 - id: cytix.io
   name: Cytix
   website: https://cytix.io/
@@ -28877,6 +28967,16 @@
   - commoncrawl:CC-MAIN-2026-51
   - discovered
   first_seen_at: '2026-12-22T05:19:26.441410Z'
+- id: dtcc.com
+  name: DTCC
+  website: https://dtcc.com/
+  ats: oracle
+  ats_slug: ebxr.fa.us2.oraclecloud.com/CX_1
+  ats_linked: true
+  sources:
+  - briansjobsearch
+  - discovered
+  first_seen_at: '2026-12-24T19:45:30.624267Z'
 - id: dtid.workable
   name: Digital Technology Institute for Development (DTID)
   ats: workable
@@ -29522,6 +29622,15 @@
   - commoncrawl:CC-MAIN-2026-51
   - discovered
   first_seen_at: '2026-12-22T05:19:26.441410Z'
+- id: ebcs.fa.em2.oraclecloud.com-cx.oracle
+  name: Arcadis
+  ats: oracle
+  ats_slug: ebcs.fa.em2.oraclecloud.com/CX
+  sources:
+  - briansjobsearch
+  - discovered
+  - no-website
+  first_seen_at: '2026-12-24T19:45:30.624267Z'
 - id: ebury.com
   name: Ebury
   website: https://ebury.com/
@@ -29711,6 +29820,15 @@
   - commoncrawl:CC-MAIN-2026-51
   - discovered
   first_seen_at: '2026-12-23T09:09:14.018419Z'
+- id: edbz.fa.us2.oraclecloud.com-cx-1.oracle
+  name: Texas Instruments
+  ats: oracle
+  ats_slug: edbz.fa.us2.oraclecloud.com/CX_1
+  sources:
+  - briansjobsearch
+  - discovered
+  - no-website
+  first_seen_at: '2026-12-24T19:45:30.624267Z'
 - id: edelmanfinancialenginesllc.greenhouse
   name: Edelman Financial Engines
   ats: greenhouse
@@ -29921,6 +30039,33 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-22T05:19:26.441410Z'
+- id: eeih.fa.us2.oraclecloud.com-cx.oracle
+  name: The Hackett Group
+  ats: oracle
+  ats_slug: eeih.fa.us2.oraclecloud.com/CX
+  sources:
+  - briansjobsearch
+  - discovered
+  - no-website
+  first_seen_at: '2026-12-24T19:45:30.624267Z'
+- id: eetz.fa.us6.oraclecloud.com-cx-1.oracle
+  name: GP Strategies
+  ats: oracle
+  ats_slug: eetz.fa.us6.oraclecloud.com/CX_1
+  sources:
+  - briansjobsearch
+  - discovered
+  - no-website
+  first_seen_at: '2026-12-24T19:45:30.624267Z'
+- id: efds.fa.em5.oraclecloud.com-ford-model-e.oracle
+  name: Ford Model-e U.S.
+  ats: oracle
+  ats_slug: efds.fa.em5.oraclecloud.com/Ford-Model-e
+  sources:
+  - briansjobsearch
+  - discovered
+  - no-website
+  first_seen_at: '2026-12-24T19:45:30.624267Z'
 - id: effectiveschoolsolutions.com
   name: Effective School Solutions
   website: https://effectiveschoolsolutions.com/
@@ -29932,6 +30077,15 @@
   - commoncrawl:CC-MAIN-2026-51
   - discovered
   first_seen_at: '2026-12-22T05:19:26.441410Z'
+- id: effx.fa.ca2.oraclecloud.com-cx.oracle
+  name: Alithya
+  ats: oracle
+  ats_slug: effx.fa.ca2.oraclecloud.com/CX
+  sources:
+  - briansjobsearch
+  - discovered
+  - no-website
+  first_seen_at: '2026-12-24T19:45:30.624267Z'
 - id: egahvets.com
   name: East Greenbush Animal Hospital
   website: https://egahvets.com/
@@ -30003,6 +30157,24 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-21T15:28:31.019412Z'
+- id: ehpv.fa.em2.oraclecloud.com-cx-1.oracle
+  name: DP World
+  ats: oracle
+  ats_slug: ehpv.fa.em2.oraclecloud.com/CX_1
+  sources:
+  - briansjobsearch
+  - discovered
+  - no-website
+  first_seen_at: '2026-12-24T19:45:30.624267Z'
+- id: eibd.fa.em2.oraclecloud.com-cx-3003.oracle
+  name: Adani Group
+  ats: oracle
+  ats_slug: eibd.fa.em2.oraclecloud.com/CX_3003
+  sources:
+  - briansjobsearch
+  - discovered
+  - no-website
+  first_seen_at: '2026-12-24T19:45:30.624267Z'
 - id: eichholtz.com
   name: Eichholtz
   website: https://eichholtz.com/
@@ -30061,6 +30233,33 @@
   location: New York City, NY, USA; New York, NY, USA; Remote
   sources:
   - yc:Summer 2015
+- id: eiyi.fa.ap1.oraclecloud.com-cx-3001.oracle
+  name: IKS Health
+  ats: oracle
+  ats_slug: eiyi.fa.ap1.oraclecloud.com/cx_3001
+  sources:
+  - briansjobsearch
+  - discovered
+  - no-website
+  first_seen_at: '2026-12-24T19:45:30.624267Z'
+- id: ejgk.fa.em2.oraclecloud.com-cx-3.oracle
+  name: KPMG Services
+  ats: oracle
+  ats_slug: ejgk.fa.em2.oraclecloud.com/CX_3
+  sources:
+  - briansjobsearch
+  - discovered
+  - no-website
+  first_seen_at: '2026-12-24T19:45:30.624267Z'
+- id: ejta.fa.us6.oraclecloud.com-cx.oracle
+  name: Fortive
+  ats: oracle
+  ats_slug: ejta.fa.us6.oraclecloud.com/CX
+  sources:
+  - briansjobsearch
+  - discovered
+  - no-website
+  first_seen_at: '2026-12-24T19:45:30.624267Z'
 - id: ekacare.co
   name: Ekacare
   website: https://ekacare.co/
@@ -30801,6 +31000,15 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-22T05:19:26.441410Z'
+- id: emit.fa.ca3.oraclecloud.com-cx-2001.oracle
+  name: WSP
+  ats: oracle
+  ats_slug: emit.fa.ca3.oraclecloud.com/CX_2001
+  sources:
+  - briansjobsearch
+  - discovered
+  - no-website
+  first_seen_at: '2026-12-24T19:45:30.624267Z'
 - id: emittechnologies.com
   name: EMIT Technologies, Inc.
   website: https://emittechnologies.com/
@@ -33564,6 +33772,69 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-23T09:09:14.018419Z'
+- id: fa-elxu-saasfaprod1.fa.ocs.oraclecloud.com-cx-1001.oracle
+  name: NMIMS
+  ats: oracle
+  ats_slug: fa-elxu-saasfaprod1.fa.ocs.oraclecloud.com/CX_1001
+  sources:
+  - briansjobsearch
+  - discovered
+  - no-website
+  first_seen_at: '2026-12-24T19:45:30.624267Z'
+- id: fa-espx-saasfaprod1.fa.ocs.oraclecloud.com-cx.oracle
+  name: Cummins
+  ats: oracle
+  ats_slug: fa-espx-saasfaprod1.fa.ocs.oraclecloud.com/CX
+  sources:
+  - briansjobsearch
+  - discovered
+  - no-website
+  first_seen_at: '2026-12-24T19:45:30.624267Z'
+- id: fa-etbm-saasfaprod1.fa.ocs.oraclecloud.com-cx-1.oracle
+  name: IBS Software
+  ats: oracle
+  ats_slug: fa-etbm-saasfaprod1.fa.ocs.oraclecloud.com/CX_1
+  sources:
+  - briansjobsearch
+  - discovered
+  - no-website
+  first_seen_at: '2026-12-24T19:45:30.624267Z'
+- id: fa-etqd-saasfaprod1.fa.ocs.oraclecloud.com-cx.oracle
+  name: Perficient
+  ats: oracle
+  ats_slug: fa-etqd-saasfaprod1.fa.ocs.oraclecloud.com/CX
+  sources:
+  - briansjobsearch
+  - discovered
+  - no-website
+  first_seen_at: '2026-12-24T19:45:30.624267Z'
+- id: fa-etqo-saasfaprod1.fa.ocs.oraclecloud.com-cx-1.oracle
+  name: Hexaware Technologies
+  ats: oracle
+  ats_slug: fa-etqo-saasfaprod1.fa.ocs.oraclecloud.com/CX_1
+  sources:
+  - briansjobsearch
+  - discovered
+  - no-website
+  first_seen_at: '2026-12-24T19:45:30.624267Z'
+- id: fa-euzi-saasfaprod1.fa.ocs.oraclecloud.com-cx-1.oracle
+  name: Novotech
+  ats: oracle
+  ats_slug: fa-euzi-saasfaprod1.fa.ocs.oraclecloud.com/CX_1
+  sources:
+  - briansjobsearch
+  - discovered
+  - no-website
+  first_seen_at: '2026-12-24T19:45:30.624267Z'
+- id: fa-extu-saasfaprod1.fa.ocs.oraclecloud.com-cx.oracle
+  name: Akamai
+  ats: oracle
+  ats_slug: fa-extu-saasfaprod1.fa.ocs.oraclecloud.com/CX
+  sources:
+  - briansjobsearch
+  - discovered
+  - no-website
+  first_seen_at: '2026-12-24T19:45:30.624267Z'
 - id: fab2.com
   name: fab2
   website: https://fab2.com/
@@ -34216,6 +34487,15 @@
   - commoncrawl:CC-MAIN-2026-51
   - discovered
   first_seen_at: '2026-12-22T05:19:26.441410Z'
+- id: fda.fa.us1.oraclecloud.com-cx.oracle
+  name: The Manitowoc Company
+  ats: oracle
+  ats_slug: fda.fa.us1.oraclecloud.com/CX
+  sources:
+  - briansjobsearch
+  - discovered
+  - no-website
+  first_seen_at: '2026-12-24T19:45:30.624267Z'
 - id: feastables.com
   name: Feastables
   website: https://feastables.com/
@@ -38604,6 +38884,16 @@
   location: Pittsburgh, PA, USA; Austin, TX, USA
   sources:
   - yc:Winter 2016
+- id: geeksforgeeks.org
+  name: GeeksforGeeks
+  website: https://geeksforgeeks.org/
+  ats: zoho_recruit
+  ats_slug: geeksforgeeks.zohorecruit.in
+  ats_linked: true
+  sources:
+  - curated
+  - discovered
+  first_seen_at: '2026-12-24T19:49:26.916442Z'
 - id: geeksoftconsulting.com
   name: GeekSoft Consulting
   website: https://geeksoftconsulting.com/
@@ -40778,6 +41068,15 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-21T15:28:31.019412Z'
+- id: goldmansachs.com
+  name: Goldman Sachs
+  website: https://goldmansachs.com/
+  ats: oracle
+  ats_slug: hdpc.fa.us2.oraclecloud.com/CampusHiring
+  sources:
+  - briansjobsearch
+  - discovered
+  first_seen_at: '2026-12-24T19:45:30.624267Z'
 - id: goldmantax.de
   name: Goldmantax
   website: https://goldmantax.de/
@@ -43411,6 +43710,24 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-21T15:28:31.019412Z'
+- id: hccz.fa.em3.oraclecloud.com-cx-1.oracle
+  name: Pearson
+  ats: oracle
+  ats_slug: hccz.fa.em3.oraclecloud.com/CX_1
+  sources:
+  - briansjobsearch
+  - discovered
+  - no-website
+  first_seen_at: '2026-12-24T19:45:30.624267Z'
+- id: hcmn.fa.ap1.oraclecloud.com-cx.oracle
+  name: MUFG Intime India
+  ats: oracle
+  ats_slug: hcmn.fa.ap1.oraclecloud.com/CX
+  sources:
+  - briansjobsearch
+  - discovered
+  - no-website
+  first_seen_at: '2026-12-24T19:45:30.624267Z'
 - id: hcompany.ai
   name: H
   website: https://hcompany.ai/
@@ -43432,6 +43749,33 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-22T05:19:26.441410Z'
+- id: hcwp.fa.us2.oraclecloud.com-cx-2004.oracle
+  name: Coherent Corp. US
+  ats: oracle
+  ats_slug: hcwp.fa.us2.oraclecloud.com/cx_2004
+  sources:
+  - briansjobsearch
+  - discovered
+  - no-website
+  first_seen_at: '2026-12-24T19:45:30.624267Z'
+- id: hdhl.fa.us6.oraclecloud.com-cx-1.oracle
+  name: Stantec
+  ats: oracle
+  ats_slug: hdhl.fa.us6.oraclecloud.com/CX_1
+  sources:
+  - briansjobsearch
+  - discovered
+  - no-website
+  first_seen_at: '2026-12-24T19:45:30.624267Z'
+- id: hdid.fa.us2.oraclecloud.com-cx.oracle
+  name: Jefferies
+  ats: oracle
+  ats_slug: hdid.fa.us2.oraclecloud.com/CX
+  sources:
+  - briansjobsearch
+  - discovered
+  - no-website
+  first_seen_at: '2026-12-24T19:45:30.624267Z'
 - id: hdvi.com
   name: HDVI
   website: https://hdvi.com/
@@ -46028,6 +46372,34 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-21T15:28:31.019412Z'
+- id: iaarcp.fa.ocs.oraclecloud.com-cx-1.oracle
+  name: Apraava Energy
+  ats: oracle
+  ats_slug: iaarcp.fa.ocs.oraclecloud.com/CX_1
+  sources:
+  - briansjobsearch
+  - discovered
+  - no-website
+  first_seen_at: '2026-12-24T19:45:30.624267Z'
+- id: iaaxiz.fa.ocs.oraclecloud.com-cx-1.oracle
+  name: Opus
+  ats: oracle
+  ats_slug: iaaxiz.fa.ocs.oraclecloud.com/CX_1
+  sources:
+  - briansjobsearch
+  - discovered
+  - no-website
+  first_seen_at: '2026-12-24T19:45:30.624267Z'
+- id: iaceiz.fa.ocs.oraclecloud.com-cx.oracle
+  name: Digitide Solutions Limited
+  ats: oracle
+  ats_slug: iaceiz.fa.ocs.oraclecloud.com/CX
+  sources:
+  - briansjobsearch
+  - india:catalog
+  - discovered
+  - no-website
+  first_seen_at: '2026-12-24T19:45:30.624267Z'
 - id: iambic.ai
   name: Iambic Therapeutics
   website: https://iambic.ai/
@@ -46071,6 +46443,15 @@
   - commoncrawl:CC-MAIN-2026-51
   - discovered
   first_seen_at: '2026-12-22T05:19:26.441410Z'
+- id: iaziqy.fa.ocs.oraclecloud.com-cx-1.oracle
+  name: Uber
+  ats: oracle
+  ats_slug: iaziqy.fa.ocs.oraclecloud.com/CX_1
+  sources:
+  - briansjobsearch
+  - discovered
+  - no-website
+  first_seen_at: '2026-12-24T19:45:30.624267Z'
 - id: ib-eversmann.de
   name: Eversmann - beratende Ingenieure
   website: https://ib-eversmann.de/
@@ -46125,6 +46506,15 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-21T15:28:31.019412Z'
+- id: ibwujb.fa.ocs.oraclecloud.com-cx.oracle
+  name: Ralliant
+  ats: oracle
+  ats_slug: ibwujb.fa.ocs.oraclecloud.com/CX
+  sources:
+  - briansjobsearch
+  - discovered
+  - no-website
+  first_seen_at: '2026-12-24T19:45:30.624267Z'
 - id: icapitalnetwork.com
   name: iCapital
   website: https://icapitalnetwork.com/
@@ -52489,6 +52879,15 @@
   - discovered
   - no-website
   first_seen_at: '2026-12-23T12:12:21.079845Z'
+- id: kroll.com
+  name: Kroll
+  website: https://kroll.com/
+  ats: oracle
+  ats_slug: hcxs.fa.us2.oraclecloud.com/CX_1
+  sources:
+  - briansjobsearch
+  - discovered
+  first_seen_at: '2026-12-24T19:45:30.624267Z'
 - id: kruzeconsulting.com
   name: Kruze Consulting
   website: https://kruzeconsulting.com/
@@ -64252,6 +64651,16 @@
   - commoncrawl:CC-MAIN-2026-51
   - discovered
   first_seen_at: '2026-12-22T05:19:26.441410Z'
+- id: nov.com
+  name: NOV
+  website: https://nov.com/
+  ats: oracle
+  ats_slug: egay.fa.us6.oraclecloud.com/CX_2001
+  ats_linked: true
+  sources:
+  - briansjobsearch
+  - discovered
+  first_seen_at: '2026-12-24T19:45:30.624267Z'
 - id: novacatclinic.com
   name: NOVA Cat Clinic
   website: https://novacatclinic.com/
@@ -66821,6 +67230,17 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-21T15:28:31.019412Z'
+- id: opsverse.io
+  name: OpsVerse
+  website: https://opsverse.io/
+  careers_url: https://opsverse.io/careers
+  ats: careers_list
+  ats_slug: opsverse.io/careers
+  ats_linked: true
+  sources:
+  - curated
+  - discovered
+  first_seen_at: '2026-12-24T19:49:26.916442Z'
 - id: opswat.com
   name: OPSWAT
   website: https://opswat.com/
@@ -67989,6 +68409,17 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-22T18:51:38.936090Z'
+- id: ozonetel.com
+  name: Ozonetel
+  website: https://ozonetel.com/
+  careers_url: https://ozonetel.com/careers
+  ats: careers_page
+  ats_slug: ozonetel.com/careers
+  ats_linked: true
+  sources:
+  - curated
+  - discovered
+  first_seen_at: '2026-12-24T19:49:26.916442Z'
 - id: p1travel.com
   name: P1 Travel
   website: https://p1travel.com/
@@ -74161,6 +74592,17 @@
   sources:
   - career-ops
   first_seen_at: '2026-12-23T17:26:25.198594Z'
+- id: pw.live
+  name: Physics Wallah
+  website: https://pw.live/
+  careers_url: https://www.pw.live/pwskills/jobs
+  ats: careers_list
+  ats_slug: www.pw.live/pwskills/jobs
+  ats_linked: true
+  sources:
+  - curated
+  - discovered
+  first_seen_at: '2026-12-24T19:49:26.916442Z'
 - id: pwc.com
   name: PwC Acceleration Centers
   website: https://pwc.com/
@@ -82608,6 +83050,17 @@
   - commoncrawl:CC-MAIN-2026-51
   - discovered
   first_seen_at: '2026-12-22T18:51:38.936090Z'
+- id: shiprocket.in
+  name: Shiprocket
+  website: https://shiprocket.in/
+  careers_url: https://careers.shiprocket.in/
+  ats: careers_list
+  ats_slug: careers.shiprocket.in
+  ats_linked: true
+  sources:
+  - curated
+  - discovered
+  first_seen_at: '2026-12-24T19:49:26.916442Z'
 - id: shipthis.co
   name: Shipthis
   website: https://shipthis.co/
@@ -88253,6 +88706,17 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-22T05:19:26.441410Z'
+- id: supervity.ai
+  name: Supervity
+  website: https://supervity.ai/
+  careers_url: https://supervity.ai/careers
+  ats: careers_list
+  ats_slug: supervity.ai/careers
+  ats_linked: true
+  sources:
+  - curated
+  - discovered
+  first_seen_at: '2026-12-24T19:49:26.916442Z'
 - id: supio.com
   name: Supio
   website: https://supio.com/
@@ -93920,6 +94384,15 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-22T18:51:38.936090Z'
+- id: trinet.com
+  name: TriNet
+  website: https://trinet.com/
+  ats: oracle
+  ats_slug: fa-etgw-saasfaprod1.fa.ocs.oraclecloud.com/cx_1
+  sources:
+  - briansjobsearch
+  - discovered
+  first_seen_at: '2026-12-24T19:45:30.624267Z'
 - id: trinityhunt.com
   name: Trinity Hunt Partners
   website: https://trinityhunt.com/
@@ -95272,6 +95745,16 @@
   sources:
   - by hand
   first_seen_at: '2026-12-23T12:11:35Z'
+- id: ulsolutions.com
+  name: UL Solutions
+  website: https://ulsolutions.com/
+  ats: oracle
+  ats_slug: fa-eups-saasfaprod1.fa.ocs.oraclecloud.com/ULSolutionsCareers
+  ats_linked: true
+  sources:
+  - briansjobsearch
+  - discovered
+  first_seen_at: '2026-12-24T19:45:30.624267Z'
 - id: ultahost.keka
   name: Ultahost
   ats: keka
@@ -97865,6 +98348,16 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-21T15:28:31.019412Z'
+- id: vertiv.com
+  name: Vertiv
+  website: https://vertiv.com/
+  ats: oracle
+  ats_slug: egup.fa.us2.oraclecloud.com/CX
+  ats_linked: true
+  sources:
+  - briansjobsearch
+  - discovered
+  first_seen_at: '2026-12-24T19:45:30.624267Z'
 - id: verto.co
   name: Verto
   website: https://verto.co/
@@ -99311,6 +99804,16 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-22T05:19:26.441410Z'
+- id: wadhwaniai.org
+  name: Wadhwani AI
+  website: https://wadhwaniai.org/
+  ats: zoho_recruit
+  ats_slug: wadhwaniai.zohorecruit.in
+  ats_linked: true
+  sources:
+  - curated
+  - discovered
+  first_seen_at: '2026-12-24T19:49:26.916442Z'
 - id: wadhwaniaiglobal.com
   name: Wadhwani AI Global
   website: https://wadhwaniaiglobal.com/
@@ -101794,6 +102297,15 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-22T18:51:38.936090Z'
+- id: wtwco.com
+  name: WTW
+  website: https://wtwco.com/
+  ats: oracle
+  ats_slug: eedu.fa.em3.oraclecloud.com/CX
+  sources:
+  - briansjobsearch
+  - discovered
+  first_seen_at: '2026-12-24T19:45:30.624267Z'
 - id: wundercapital.com
   name: Wunder
   website: https://wundercapital.com/

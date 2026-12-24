@@ -241,7 +241,7 @@ Workable job: 172,545 jobs, 145 MB packed. It answers 403 "compressed download r
 |---|---|
 | Trakstar Hire (was Recruiterbox) | `GET https://jsapi.recruiterbox.com/v1/openings?client_name=<slug>&limit=100` answers JSON without a key and robots.txt allows it. But most of the 206 boards the catalog places in India are adverts left behind by companies that stopped using it years ago, and the answer has no posting date to tell them apart. A handful look alive (Exotel, Easebuzz, FarMart, Cybrilla, CrelioHealth) |
 | GoHire | `https://jobs.gohire.io/<token>` lists the jobs in HTML and robots.txt allows it. Of 168 boards in India 158 have open jobs, 416 in all; only 37 job pages give a date we can read, and 1 of those is from the last month |
-| Breezy HR | `https://<slug>.breezy.hr/json` answers JSON with `published_date` and robots.txt allows it. Only 18 boards are placed in India, and 2 of them had a job from this December or late October |
+| Breezy HR | `https://<slug>.breezy.hr/json` answers JSON with `published_date` and robots.txt allows it. All 5,320 boards of the catalog were read once (42,827 jobs): about 15 were recent software or data jobs in India or open worldwide. Too few for a reader now; the first to add if more is wanted |
 | Uber | robots.txt closes `/api/`, which the job search needs |
 | Bluesky, Mastodon | see docs/hiring-posts.md |
 
