@@ -2,7 +2,7 @@
 // our fixed id, and tells that extension which page they come from. Every reply is checked too.
 import { HELPER_ID } from '../../../shared/helperId'
 import { jobKey } from '../../../shared/job'
-import { checkReply, recordKey, type Answered, type AppRecord, type JobPack, type OpenQuestions, type Refused, type Replies, type Request } from '../../../shared/messages'
+import { checkReply, recordKey, type Answered, type AppRecord, type Group, type JobPack, type OpenQuestions, type Refused, type Replies, type Request } from '../../../shared/messages'
 
 interface Runtime {
   sendMessage(id: string, message: unknown, reply: (r: unknown) => void): void
@@ -46,6 +46,9 @@ export async function findHelper(): Promise<HelperInfo | null> {
 }
 
 export const sendJob = async (job: JobPack): Promise<boolean> => (await send<'job'>({ v: 1, type: 'job', job })) !== null
+
+/** Show these jobs in the helper's own window. It starts nothing. */
+export const sendGroup = async (group: Group): Promise<boolean> => (await send<'group'>({ v: 1, type: 'group', group })) !== null
 
 /** Applications the user marked in the helper. `keep` stores one; only then is it cleared there. */
 export async function pullRecords(keep: (r: AppRecord) => Promise<void>): Promise<AppRecord[]> {

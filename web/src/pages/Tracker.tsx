@@ -183,6 +183,9 @@ export function Tracker({ tracker, now, feed, saved, openJob, initial = 'all' }:
         sub="Jobs you saved and jobs you applied to, in one place. Kept in this browser; export it to move to another device."
         actions={
           <div className="flex flex-wrap gap-2">
+            <a href="#/group" className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-line px-3 text-[13px] font-medium text-ink hover:bg-subtle">
+              Apply to a group
+            </a>
             <button
               type="button"
               onClick={() =>

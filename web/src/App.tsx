@@ -31,6 +31,7 @@ import { applyEvents, fetchEvents, readLink, saveLink, type Change } from './lib
 import { saveMailJobs, useMailJobs } from './lib/mailJobs'
 import { notifyMail, notifyNew } from './lib/notify'
 import { move, rememberApplyClick, syncSaved, takePendingApply, useTracker, type JobSnapshot } from './lib/tracker'
+import { Group } from './pages/Group'
 import { MailAlerts } from './pages/MailAlerts'
 import { Tracker } from './pages/Tracker'
 import type { Feed, Job } from './types'
@@ -322,6 +323,7 @@ export default function App() {
     else if (route.page === 'startups') body = <Startups {...props} profileStore={profileStore} />
     else if (route.page === 'programs') body = <Programs {...props} />
     else if (route.page === 'news') body = <News {...props} />
+    else if (route.page === 'group') body = <Group {...props} />
     else body = <Tracker key={hash} {...props} initial={route.filters.show === 'saved' ? 'saved' : 'all'} />
   }
 
