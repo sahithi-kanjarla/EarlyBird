@@ -78,29 +78,32 @@ export interface Fit {
   short: string
 }
 
+const copyEntry = (e: Chosen): Chosen => ({ ...e, bullets: [...e.bullets], ...(e.from && { from: [...e.from] }) })
 const copy = (c: Content): Content => ({
   summary: c.summary,
   skills: c.skills.map(([g, items]) => [g, [...items]]),
-  experience: c.experience.map((e) => ({ ...e, bullets: [...e.bullets] })),
-  projects: c.projects.map((e) => ({ ...e, bullets: [...e.bullets] })),
+  experience: c.experience.map(copyEntry),
+  projects: c.projects.map(copyEntry),
   achievements: [...c.achievements],
 })
 
 const name = (e: BankEntry) => e.title ?? `${e.role ?? ''} at ${e.org ?? ''}`
 
 /** Cut or fill the content until it is one full page. `score` says how related an entry is to
- *  the job; bullets are expected best first; achievements in `always` go last. */
-export function fitPage(bank: Bank, start: Content, extras: Extras, score: (e: BankEntry) => number, page: PageSize = A4): Fit {
+ *  the job; bullets are expected best first; achievements in `always` go last. `measure` replaces
+ *  the estimate where the real height is known (resumePdf.ts), in the unit of `page.lines`. */
+export function fitPage(bank: Bank, start: Content, extras: Extras, score: (e: BankEntry) => number, page: PageSize = A4, measure?: (c: Content) => number): Fit {
   const c = copy(start)
   const cut: string[] = []
   const always = new Set((bank.achievements ?? []).filter((a) => a.include === 'always').map((a) => a.text))
-  const size = () => estimateLines(bank, c, page)
+  const size = () => (measure ? measure(c) : estimateLines(bank, c, page))
 
   const dropBullet = (keep: number) => {
     const pool = [...c.experience, ...c.projects].filter((p) => p.bullets.length > keep)
     if (!pool.length) return false
     const p = pool.reduce((a, b) => (score(b.entry) / b.bullets.length < score(a.entry) / a.bullets.length ? b : a))
     cut.push(p.bullets.pop()!)
+    p.from?.pop()
     return true
   }
   const dropAchievement = (keep: number, optional = false) => {
@@ -153,7 +156,15 @@ export function fitPage(bank: Bank, start: Content, extras: Extras, score: (e: B
     }
     for (const b of extras.bullets) {
       const owner = [...c.experience, ...c.projects].find((e) => e.entry.id === b.id)
-      if (owner && owner.bullets.length < MAX_BULLETS) attempt(push(owner.bullets, b.text))
+      if (!owner || owner.bullets.length >= MAX_BULLETS) continue
+      attempt(() => {
+        owner.bullets.push(b.text)
+        owner.from?.push(owner.entry.bullets.indexOf(b.text)) // `from` keeps step with `bullets`
+        return () => {
+          owner.bullets.pop()
+          owner.from?.pop()
+        }
+      })
     }
     const project = (p: Chosen) => c.projects.length < MAX_PROJECTS && attempt(push(c.projects, { ...p, bullets: [...p.bullets] }))
     extras.related.forEach(project)

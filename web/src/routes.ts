@@ -1,4 +1,5 @@
 import { Award, Briefcase, LayoutGrid, ListChecks, MailSearch, Megaphone, Newspaper, Rocket, UserRound, type LucideIcon } from 'lucide-react'
+import { systemOf } from '../../shared/job'
 import { DEFAULT_FILTERS, type Filters, type Section, type TypeFilter, type Window } from './lib/filter'
 
 export type Page = 'today' | 'jobs' | 'posts' | 'alerts' | 'startups' | 'programs' | 'news' | 'tracker' | 'profile'
@@ -26,6 +27,8 @@ export const PAGES: PageInfo[] = [
 export interface Route {
   page: Page
   filters: Filters
+  /** "#/tracker?answers=<job id>": the Apply Helper asks for answers to a form's questions. */
+  answersFor?: string
 }
 
 const TYPES: TypeFilter[] = ['all', 'full_time', 'internship', 'new_grad']
@@ -43,8 +46,10 @@ export function parseRoute(hash: string): Route {
   const hours = Number(params.get('hours')) as Window
   const type = params.get('type') as TypeFilter
   const section = params.get('companies') as Section
+  const answers = params.get('answers')
   return {
     page,
+    ...(answers && systemOf(answers) && { answersFor: answers }),
     filters: {
       ...DEFAULT_FILTERS,
       query: params.get('q') ?? '',

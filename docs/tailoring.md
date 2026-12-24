@@ -18,12 +18,18 @@ uv run python -m pipeline tailor --jd jd.txt --title "AI Engineer" --company "Ac
 uv run python -m pipeline serve                                        # Tailor button, local
 ```
 
-**On the public site.** On the Profile page, press **Import files** once and choose `profile.yaml`, `projects.yaml` and `resume-template.tex` together. They stay in that browser. Then **Tailor** works on any job:
+**On the public site.** On the Profile page, press **Import files** once and choose `profile.yaml`, `projects.yaml` and (if you have one) `resume-template.tex` together. They stay in that browser. Then **Tailor and apply** works on any job ([apply-helper.md](apply-helper.md)). It first reads the full
+description from the hiring system, when that is Greenhouse, Lever or Ashby:
 
 - **Without an AI key** (`web/src/lib/tailorRules.ts`): the same choices as below, using your own bullets word for word. The page is estimated from your template's paper, margins and font size, then cut or filled to one page.
 - **With an AI key** (optional, `web/src/lib/byok.ts`): the browser calls the provider directly with your key, which rewords bullets in the job's terms and writes a fresh summary and letters. Every line is checked against your files.
 
-There is no PDF in the browser: use "Open in Overleaf".
+**The PDF.** The site makes a real one-page PDF itself (`web/src/lib/resumePdf.ts`, with
+[pdf-lib](https://github.com/Hopding/pdf-lib), MIT). The text can be selected and read by hiring systems. It looks
+close to the LaTeX one, not the same: Times instead of Latin Modern. Lines are measured with the code that
+draws them, so it cannot run onto a second page. The name and contact line come from your template, or from
+your profile when you have no template. Letters the font lacks (like Hindi) are listed on the screen, not dropped quietly.
+Sample with made-up data: [samples/tailored-resume.pdf](samples/tailored-resume.pdf). "Open in Overleaf" is still there.
 
 ## How it decides
 

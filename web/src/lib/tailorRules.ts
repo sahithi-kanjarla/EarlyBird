@@ -214,7 +214,7 @@ export function tailorRules(job: { title: string; company: string; text: string 
   }
   const { content: c, cut, full, short } = fitPage(bank, first, extrasFor(bank, jd, first), scorer(jd), pageSize(template))
   const shownProjects = c.projects.map((x) => pickEntry(x.entry, jd, jdWords))
-  const tex = renderTex(template, bank, c)
+  const tex = template ? renderTex(template, bank, c) : ''
   const facts = `${bankFacts(bank)}\n${entriesOf(bank).flatMap((e) => e.fits ?? []).join('\n')}`
   const plain = `${[c.summary, ...c.skills.flatMap(([, i]) => i)].join(' ')} ${[...c.experience, ...c.projects].map((x) => entryTex(x, 'project')).join(' ')}`
   const top = [...jd.skills].slice(0, 10)
@@ -228,6 +228,7 @@ export function tailorRules(job: { title: string; company: string; text: string 
   return {
     mode: 'rules',
     tex,
+    content: c,
     notes: [
       `Projects: ${shownProjects.map((p) => `${p.entry.title} (${p.matched.slice(0, 3).join(', ') || 'closest fit'})`).join('; ')}.`,
       `Keywords covered: ${shown.join(', ') || 'none of its named skills'}${leftOff.length ? `; you have but left off: ${leftOff.join(', ')}` : ''}.`,

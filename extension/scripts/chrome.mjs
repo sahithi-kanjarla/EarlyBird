@@ -13,12 +13,13 @@ export const DETAILS = {
   github: 'https://github.com/asha-example', portfolio: 'https://asha.example.com', college: 'Example College',
   degree: 'B.Tech', fieldOfStudy: 'Computer Science', gradYear: '2026', cgpa: '8.4', currentCompany: 'Example Labs',
   currentTitle: 'Intern', yearsExperience: '0', noticePeriod: 'Immediate', currentPay: '', expectedPay: '10 LPA',
-  workCountries: 'India', relocate: 'Yes',
+  workCountries: 'India', relocate: 'Yes', skills: 'Python, React, SQL',
 }
 
 /** `extraSites`: a test-only copy of the extension that may also open these sites. A person gives
- *  that permission by clicking the toolbar icon, which a test cannot do. */
-export async function open(extraSites = []) {
+ *  that permission by clicking the toolbar icon, which a test cannot do. `offline`: pages come only
+ *  from the test itself; anything else, favicons included, goes to a closed door. */
+export async function open(extraSites = [], { offline = false } = {}) {
   let dist = built
   if (extraSites.length) {
     dist = mkdtempSync(join(tmpdir(), 'apply-helper-dist-'))
@@ -28,8 +29,9 @@ export async function open(extraSites = []) {
     writeFileSync(join(dist, 'manifest.json'), JSON.stringify(manifest))
   }
   const context = await chromium.launchPersistentContext(mkdtempSync(join(tmpdir(), 'apply-helper-')), {
-    channel: 'chromium', headless: true, viewport: { width: 1100, height: 900 },
-    args: [`--disable-extensions-except=${dist}`, `--load-extension=${dist}`],
+    ...(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : { channel: 'chromium' }),
+    headless: true, viewport: { width: 1100, height: 900 }, deviceScaleFactor: Number(process.env.SCALE ?? 1),
+    args: [`--disable-extensions-except=${dist}`, `--load-extension=${dist}`, ...(offline ? ['--proxy-server=127.0.0.1:9'] : [])],
   })
   const worker = context.serviceWorkers()[0] ?? (await context.waitForEvent('serviceworker', { timeout: 15000 }))
   await worker.evaluate((s) => chrome.storage.local.set(s), {

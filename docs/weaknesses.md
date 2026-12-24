@@ -122,12 +122,12 @@ have in mind. Tick items off here as they are done.
   fixes this, under the fact check.
 - [ ] **The summary is chosen from your `summaries:` list**, not written fresh, unless an
   AI is set. Write 3-5 pitches for the role types you apply to.
-- [ ] **Tailoring on the site works from the saved snippet** unless you paste the full job
-  description (the browser can't fetch hiring systems because of CORS).
-- [ ] **No PDF in the browser.** The page is estimated, with or without AI. It matched pdflatex on
-  24 of 24 test resumes with 3 templates, but unusual fonts differ, so check in Overleaf.
-- [ ] **People need two files to tailor** (projects.yaml and a LaTeX template). Next step: build
-  them from a form or from a resume PDF.
+- [x] **Tailoring on the site worked from the saved snippet.** It now reads the full description from
+  Greenhouse, Lever and Ashby. Jobs on other systems still use the snippet.
+- [x] **No PDF in the browser.** The site makes a one-page PDF. It uses Times, so it is close to the LaTeX
+  look, not the same. It cannot show scripts such as Hindi and says so.
+- [ ] **People need projects.yaml to tailor.** The LaTeX template is now optional. Next step: build
+  projects.yaml from a form or from a resume PDF.
 - [ ] **Must-have detection depends on headings** like "Requirements" or "What you'll
   need". Jobs without headings use the most-named skills as must-haves.
 - [ ] **Non-English job descriptions** (one Korean job in the feed) match only the
@@ -142,6 +142,8 @@ have in mind. Tick items off here as they are done.
 
 - [ ] **The tracker lives in one browser.** Export and import move it, but there is no sync
   between phone and laptop. Phase 9 (Gmail) can update stages from hiring-system emails.
+- [ ] **Pages on the same github.io site share JobScoop's storage** (see apply-security.md). An address of its
+  own would fix it.
 - [ ] **"Did you apply?" depends on the click.** An apply started from somewhere else (an
   email, the company site) has to be added by hand from Saved.
 - [ ] **Alerts see a job at the next hourly run.** GitHub can delay scheduled runs at busy

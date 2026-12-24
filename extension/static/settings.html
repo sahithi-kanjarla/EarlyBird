@@ -21,21 +21,32 @@
       <section>
         <h2>Resume</h2>
         <p id="resume-now"></p>
+        <p>This one is used when JobScoop has not made a resume for that job.</p>
         <input id="resume" type="file" accept=".pdf,.doc,.docx" aria-label="Resume file" />
+        <h2>Resumes made for one job</h2>
+        <ul id="packs"></ul>
       </section>
 
       <form id="details"></form>
 
       <section>
         <h2>Saved answers</h2>
-        <p>When you answer a new question on a form, the side panel offers to save it. Saved answers are always marked “please check”.</p>
+        <p>When you answer a new question on a form, the side panel offers to save it. An answer that may be about one company is marked “please check”.</p>
         <ul id="answers"></ul>
       </section>
 
       <section>
+        <h2>Start by itself</h2>
+        <label class="check"><input id="autoStart" type="checkbox" /> <span>Fill as soon as an application form opens, while the side panel is open</span></label>
+        <p>It still never submits. Some sites save what is typed before you press Submit, so leave this off if you like to look at forms first.</p>
+      </section>
+
+      <section>
         <h2>Your data</h2>
+        <p>Download a copy of your details and saved answers, or choose such a file to put them back. Resumes are not in the copy.</p>
         <div class="row">
           <button id="export" type="button">Download a copy</button>
+          <label class="file"><input id="import" type="file" accept=".json" aria-label="Copy from before" /></label>
           <button id="delete" type="button" class="danger">Delete everything</button>
         </div>
       </section>

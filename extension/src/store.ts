@@ -1,10 +1,86 @@
-import { EMPTY, type Store } from './types.ts'
+import { jobKey } from '../../shared/job.ts'
+import { checkRecord, recordKey, type Answered, type AppRecord, type JobPack, type OpenQuestions } from '../../shared/messages.ts'
+import { EMPTY, type Settings, type Store } from './types.ts'
 
-/** Everything lives in this browser (`chrome.storage.local`) and is never sent anywhere. */
-export async function load(): Promise<Store> {
-  const s = (await chrome.storage.local.get(['details', 'resume', 'answers'])) as Partial<Store>
+/** Everything lives in this browser (`chrome.storage.local`). Each job has keys of its own, so
+ *  two parts of the helper never overwrite each other's work. */
+type Mine = Pick<Store, 'details' | 'resume' | 'answers'>
+export const DEFAULTS: Settings = { autoStart: false }
+const PACK = 'pack:'
+const RECORD = 'record:'
+const OPEN = 'open:'
+const APPROVED = 'approved:'
+const MAX_PACKS = 40
+const DAYS_30 = 30 * 86_400_000
+
+export async function load(): Promise<Mine> {
+  const s = (await chrome.storage.local.get(['details', 'resume', 'answers'])) as Partial<Mine>
   return { details: { ...EMPTY, ...s.details }, resume: s.resume ?? null, answers: s.answers ?? {} }
 }
-
-export const save = (part: Partial<Store>): Promise<void> => chrome.storage.local.set(part)
+export const save = (part: Partial<Mine>): Promise<void> => chrome.storage.local.set(part)
 export const clear = (): Promise<void> => chrome.storage.local.clear()
+
+export async function settings(): Promise<Settings> {
+  const { settings: s } = await chrome.storage.local.get('settings')
+  return { ...DEFAULTS, ...(s as Partial<Settings> | undefined) }
+}
+export const saveSettings = async (part: Partial<Settings>): Promise<void> =>
+  chrome.storage.local.set({ settings: { ...(await settings()), ...part } })
+
+async function all<T>(prefix: string): Promise<[string, T][]> {
+  return Object.entries(await chrome.storage.local.get(null)).filter(([k]) => k.startsWith(prefix)) as [string, T][]
+}
+
+// ---- One job's resume and approved answers ----
+
+export const packs = async (): Promise<JobPack[]> =>
+  (await all<JobPack>(PACK)).map(([, p]) => p).sort((a, b) => b.madeAt.localeCompare(a.madeAt))
+export async function getPack(id: string): Promise<JobPack | null> {
+  const key = PACK + jobKey(id)
+  return ((await chrome.storage.local.get(key))[key] as JobPack | undefined) ?? null
+}
+export async function putPack(p: JobPack, now = Date.now()): Promise<void> {
+  await chrome.storage.local.set({ [PACK + jobKey(p.id)]: p })
+  // Keep the newest; a resume nobody used for 30 days is not needed any more.
+  const old = (await packs()).filter((x, i) => i >= MAX_PACKS || now - Date.parse(x.madeAt) > DAYS_30)
+  if (old.length) await chrome.storage.local.remove(old.map((x) => PACK + jobKey(x.id)))
+}
+export const dropPack = (id: string): Promise<void> => chrome.storage.local.remove(PACK + jobKey(id))
+
+export async function approvedFor(id: string): Promise<Answered[]> {
+  const key = APPROVED + jobKey(id)
+  return ((await chrome.storage.local.get(key))[key] as Answered[] | undefined) ?? []
+}
+export async function approve(id: string, list: Answered[]): Promise<void> {
+  const fresh = list.map((a) => a.question)
+  const kept = (await approvedFor(id)).filter((a) => !fresh.includes(a.question))
+  await chrome.storage.local.set({ [APPROVED + jobKey(id)]: [...kept, ...list] })
+}
+export const approvedKey = (id: string): string => APPROVED + jobKey(id)
+
+export const putOpen = (o: OpenQuestions): Promise<void> => chrome.storage.local.set({ [OPEN + jobKey(o.id)]: o })
+export async function getOpen(id: string): Promise<OpenQuestions | null> {
+  const key = OPEN + jobKey(id)
+  return ((await chrome.storage.local.get(key))[key] as OpenQuestions | undefined) ?? null
+}
+
+// ---- Applications waiting for the Tracker ----
+
+/** Keep what was sent until the web app has it. Checked first, so one bad value cannot block
+ *  the others. Without room for the file, the rest is kept. */
+export async function addRecord(r: AppRecord): Promise<void> {
+  const good = checkRecord(r)
+  const key = RECORD + recordKey(good)
+  try {
+    await chrome.storage.local.set({ [key]: good })
+  } catch {
+    await chrome.storage.local.set({ [key]: { ...good, resume: null } })
+  }
+}
+export const records = async (): Promise<AppRecord[]> =>
+  (await all<AppRecord>(RECORD)).map(([, r]) => r).sort((a, b) => a.appliedAt.localeCompare(b.appliedAt)).slice(0, 100)
+/** The web app has these now: remove them, and what was only needed to apply. */
+export async function clearRecords(keys: string[]): Promise<void> {
+  const mine = (await records()).filter((r) => keys.includes(recordKey(r)))
+  await chrome.storage.local.remove(mine.flatMap((r) => [RECORD + recordKey(r), PACK + jobKey(r.id), OPEN + jobKey(r.id), APPROVED + jobKey(r.id)]))
+}

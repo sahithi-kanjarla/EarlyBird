@@ -15,7 +15,7 @@ const PAGES = {
   'https://jobs.lever.co/embedded': '<h1>A company page</h1><iframe width="900" height="800" src="https://job-boards.greenhouse.io/embed/job_app?for=example"></iframe>',
   'https://jobs.lever.co/nothing': '<h1>No form here</h1><form><input type="email"></form>',
 }
-const { context, id, panelFor, fill } = await open()
+const { context, id, panelFor, fill } = await open([], { offline: true })
 const strays = []
 await context.route(/^https?:/, (r) => {
   const body = PAGES[r.request().url()]
@@ -39,14 +39,14 @@ try {
     assert.equal(await page.$eval('[name="resume"]', (e) => e.files[0].name), 'Asha Example.pdf')
     assert.equal(get(res, 'What gender do you identify as?').group, 'Only you can answer')
     assert.equal(await page.locator('input:checked').count(), 0)
-    // An answer typed on the page can be saved, and is reused as "please check".
+    // An answer typed on the page can be saved and reused; it names no company, so it is green.
     await page.fill('[name="urls[Twitter]"]', 'none')
     await panel.getByRole('button', { name: 'Save answer' }).last().waitFor({ timeout: 5000 })
     await panel.locator('li', { hasText: 'Twitter URL' }).getByRole('button', { name: 'Save answer' }).click()
     await panel.locator('li', { hasText: 'Twitter URL' }).getByText('Saved', { exact: true }).waitFor()
     await page.reload()
     const again = await fill(panel)
-    assert.deepEqual([get(again, 'Twitter URL').group, get(again, 'Twitter URL').value], ['Please check', 'none'])
+    assert.deepEqual([get(again, 'Twitter URL').group, get(again, 'Twitter URL').value], ['Filled', 'none'])
   }
   { // Ashby and Greenhouse saved copies: nothing breaks without the sites' own code
     for (const url of ['https://jobs.ashbyhq.com/example/1/application', 'https://job-boards.greenhouse.io/example/jobs/1']) {

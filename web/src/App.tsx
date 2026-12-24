@@ -1,5 +1,5 @@
 import { CircleAlert } from 'lucide-react'
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { JobDrawer } from './components/JobDrawer'
 import { UndoToast } from './components/NotForMe'
 import { MobileBar, Sidebar, type NavInfo } from './components/Sidebar'
@@ -22,7 +22,11 @@ import { Programs } from './pages/Programs'
 import { Startups } from './pages/Startups'
 import { Today } from './pages/Today'
 import { PAGES, parseRoute } from './routes'
+import { AnswerQuestions } from './components/AnswerQuestions'
 import { ApplyPrompt } from './components/ApplyPrompt'
+import { feedId, pullRecords } from './lib/helper'
+import { readPosting } from './lib/postings'
+import { keepRecord, markSent } from './lib/vault'
 import { applyEvents, fetchEvents, readLink, saveLink, type Change } from './lib/inbox'
 import { saveMailJobs, useMailJobs } from './lib/mailJobs'
 import { notifyMail, notifyNew } from './lib/notify'
@@ -194,6 +198,45 @@ export default function App() {
     }
   }, [snapshots, tracker.data.items])
 
+  // Applications the user marked in the Apply Helper: keep what was sent, and move the job to
+  // Applied. Asked on load and whenever the tab is back.
+  const latest = useRef({ snapshots, tracked: tracker.data.items })
+  useEffect(() => {
+    latest.current = { snapshots, tracked: tracker.data.items }
+  }, [snapshots, tracker.data.items])
+  const feedReady = !!readyFeed
+  useEffect(() => {
+    if (!feedReady) return
+    let busy = false
+    const pull = async () => {
+      if (busy || document.visibilityState !== 'visible') return
+      busy = true
+      try {
+        await pullRecords(async (r) => {
+          const { snapshots: known, tracked } = latest.current
+          const id = feedId(r.id, [...known.keys(), ...Object.keys(tracked)])
+          const s = known.get(id) ?? { id, title: r.title, company: r.company, apply_url: r.applyUrl }
+          const posting = r.description ? null : await readPosting(id)
+          await keepRecord({ ...r, id, title: s.title, company: s.company, description: r.description || (posting?.state === 'open' ? posting.text : '') }, new Date())
+          updateTracker((t) => ((t.items[id]?.stage ?? 'saved') === 'saved' ? move(t, id, 'applied', new Date(r.appliedAt), s) : t))
+          setAskApplied((a) => (a?.id === id ? null : a))
+          takePendingApply(new Date(), 0, id)
+        })
+      } catch (e) {
+        console.warn('Apply Helper:', (e as Error).message)
+      } finally {
+        busy = false
+      }
+    }
+    void pull()
+    window.addEventListener('focus', pull)
+    document.addEventListener('visibilitychange', pull)
+    return () => {
+      window.removeEventListener('focus', pull)
+      document.removeEventListener('visibilitychange', pull)
+    }
+  }, [feedReady, updateTracker])
+
   // Gmail tracking: read the user's Apps Script events on load, on return (30+ min) and right after linking.
   useEffect(() => {
     let last = 0
@@ -302,12 +345,14 @@ export default function App() {
         scored={open ? scored.get(open.id) : undefined}
         skills={profileStore.profile?.skills}
       />
+      {route.answersFor && <AnswerQuestions key={route.answersFor} id={route.answersFor} onClose={() => (window.location.hash = '#/tracker')} />}
       {undo && <UndoToast item={undo} onClose={closeUndo} onUndo={() => (notForMe.remove(undo.id), setUndo(null))} />}
       {askApplied && (
         <ApplyPrompt
           job={askApplied}
           onYes={() => {
             tracker.update((t) => move(t, askApplied.id, 'applied', new Date(), askApplied))
+            void markSent(askApplied.id, new Date()).catch(() => undefined)
             setAskApplied(null)
           }}
           onNo={() => setAskApplied(null)}

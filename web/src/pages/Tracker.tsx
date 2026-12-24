@@ -1,5 +1,9 @@
 import { ArrowUpRight, Download, ListChecks, Upload, X } from 'lucide-react'
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
+import { SentCopy } from '../components/SentCopy'
+import { Badge } from '../components/ui'
+import { checkOpen, readChecks } from '../lib/postings'
+import { allSaved, dropSaved, mergeSaved, savedIds } from '../lib/vault'
 import { EmptyState, PageHeader } from '../components/Page'
 import { CompanyLogo } from '../components/CompanyLogo'
 import { Card, CardHeader } from '../components/ui'
@@ -36,13 +40,17 @@ interface ItemProps {
   now: Date
   /** Still in the job list, so its details can open here. */
   listed: boolean
+  /** The company's own site says the job is gone. */
+  closed: boolean
+  /** We hold a copy of what was sent. */
+  kept: boolean
   onOpen: () => void
   onStage: (stage: Stage) => void
   onRemove: () => void
   tracker: TrackerStore
 }
 
-function Item({ it, now, listed, onOpen, onStage, onRemove, tracker }: ItemProps) {
+function Item({ it, now, listed, closed, kept, onOpen, onStage, onRemove, tracker }: ItemProps) {
   const applied = daysSince(it.applied_at, now)
   const [note, setText] = useState(it.note ?? '')
   const steps = NEXT_STEPS[it.stage]
@@ -50,7 +58,7 @@ function Item({ it, now, listed, onOpen, onStage, onRemove, tracker }: ItemProps
     it.company,
     it.location,
     applied !== null && `Applied ${applied === 0 ? 'today' : `${applied} day${applied === 1 ? '' : 's'} ago`}`,
-    !listed && 'No longer listed',
+    !listed && !closed && 'No longer in the list',
   ].filter(Boolean)
   return (
     <li className="px-4 py-4 sm:px-5">
@@ -65,7 +73,14 @@ function Item({ it, now, listed, onOpen, onStage, onRemove, tracker }: ItemProps
             ) : (
               <p className="text-sm font-semibold break-words text-ink">{it.title}</p>
             )}
-            <p className="mt-0.5 text-[13px] break-words text-muted">{facts.join(' · ')}</p>
+            <p className="mt-0.5 text-[13px] break-words text-muted">
+              {closed && (
+                <span className="mr-1.5 align-middle">
+                  <Badge tone="outline">Job closed</Badge>
+                </span>
+              )}
+              {facts.join(' · ')}
+            </p>
             {!!it.history?.length && (
               <ul className="mt-2 space-y-0.5 border-l-2 border-line pl-2 text-xs text-muted">
                 {it.history.slice(-3).map((h) => (
@@ -77,6 +92,7 @@ function Item({ it, now, listed, onOpen, onStage, onRemove, tracker }: ItemProps
                 ))}
               </ul>
             )}
+            {kept && <SentCopy key={it.applied_at} id={it.id} />}
             <details className="mt-2 text-[13px]">
               <summary className="cursor-pointer font-medium text-ink-2 select-none">
                 Next steps{' '}
@@ -137,15 +153,27 @@ export function Tracker({ tracker, now, feed, saved, openJob, initial = 'all' }:
   const total = Object.keys(tracker.data.items).length
   const { sent, week, answered } = progress(tracker.data, now)
   const [msg, setMsg] = useState('')
+  const [kept, setKept] = useState<Set<string>>(new Set())
+  const [checks, setChecks] = useState(readChecks)
+  const items = tracker.data.items
+  useEffect(() => {
+    void savedIds().then(setKept).catch(() => undefined)
+  }, [items])
+  // Jobs that left our list may be closed: ask the company's own hiring system, once a day.
+  const unlisted = useMemo(() => Object.keys(items).filter((id) => !jobs.has(id) && items[id].stage !== 'rejected').join('\n'), [items, jobs])
+  useEffect(() => {
+    if (unlisted) void checkOpen(unlisted.split('\n')).then(setChecks)
+  }, [unlisted])
   // The bookmark and the Saved stage are the same thing, so they change together.
   const setStage = (it: Tracked, stage: Stage) => {
     if (stage === 'saved' && !saved.items.has(it.id)) saved.toggle(it.id)
     tracker.update((t) => move(t, it.id, stage, new Date()))
   }
   const drop = (it: Tracked) => {
-    if ((it.stage !== 'saved' || it.note) && !window.confirm(`Remove "${it.title}" from the tracker? Its note and history go too.`)) return
+    if ((it.stage !== 'saved' || it.note || kept.has(it.id)) && !window.confirm(`Remove "${it.title}" from the tracker? Its note, history and the copy of what you sent go too.`)) return
     if (saved.items.has(it.id)) saved.toggle(it.id)
     tracker.update((t) => remove(t, it.id))
+    void dropSaved(it.id).catch(() => undefined)
   }
   const stages = STAGES.filter((s) => (shown === 'all' ? groups[s].length > 0 : s === shown))
   return (
@@ -157,7 +185,14 @@ export function Tracker({ tracker, now, feed, saved, openJob, initial = 'all' }:
           <div className="flex flex-wrap gap-2">
             <button
               type="button"
-              onClick={() => download('jobscoop-tracker.json', exportTracker(tracker.data), 'application/json')}
+              onClick={() =>
+                void allSaved()
+                  .catch(() => [])
+                  .then((sent) => {
+                    download('jobscoop-tracker.json', exportTracker(tracker.data, sent), 'application/json')
+                    setMsg(sent.length ? `Saved with ${sent.length} ${sent.length === 1 ? 'application' : 'applications'}. The file holds your resumes and answers, so keep it private.` : 'Saved.')
+                  })
+              }
               className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-line px-3 text-[13px] font-medium text-ink hover:bg-subtle"
             >
               <Download className="size-4" aria-hidden /> Export
@@ -170,9 +205,10 @@ export function Tracker({ tracker, now, feed, saved, openJob, initial = 'all' }:
                 aria-label="Import tracker"
                 className="sr-only"
                 onChange={(e) =>
-                  e.target.files?.[0]?.text().then((text) => {
+                  e.target.files?.[0]?.text().then(async (text) => {
                     try {
-                      const data = importTracker(text)
+                      const { applications, ...data } = importTracker(text)
+                      await mergeSaved(applications)
                       tracker.update(() => data)
                       setMsg(`Imported ${Object.keys(data.items).length} items.`)
                     } catch (err) {
@@ -245,6 +281,8 @@ export function Tracker({ tracker, now, feed, saved, openJob, initial = 'all' }:
                     it={it}
                     now={now}
                     listed={jobs.has(it.id)}
+                    closed={!jobs.has(it.id) && checks[it.id]?.state === 'closed'}
+                    kept={kept.has(it.id)}
                     onOpen={() => openJob(jobs.get(it.id)!)}
                     onStage={(stage) => setStage(it, stage)}
                     onRemove={() => drop(it)}

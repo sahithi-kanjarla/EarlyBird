@@ -1,0 +1,62 @@
+<!doctype html>
+<!-- A made-up application page that behaves like a hiring system's: it checks the required
+     questions and answers a submit. The part after # picks what happens:
+     ok | reject | unclear | captcha | latecaptcha | consent | personal | unknown | login | closed | two -->
+<meta charset="utf-8" />
+<title>Apply | Practice Company</title>
+<style>
+  body { font: 15px/1.5 system-ui; padding: 24px; } .field { margin: 0 0 16px; max-width: 520px; } label, legend { display: block; font-weight: 600; }
+  input:not([type=radio],[type=checkbox]), textarea, select { width: 100%; padding: 8px; box-sizing: border-box; } fieldset { border: 0; padding: 0; } .error { color: #b00; }
+  .practice { background: #fef3c7; padding: 8px 12px; border-radius: 6px; max-width: 520px; }
+</style>
+<p class="practice">Practice page. Nothing here goes to a company.</p>
+<div id="app"></div>
+<script>
+  // What reached the "company", for the tests: every submit with its answers and file.
+  window.received = []
+  const mode = location.hash.slice(1) || 'ok'
+  const app = document.getElementById('app')
+  const field = (id, label, extra = '') => `<div class="field"><label for="${id}">${label}</label><input id="${id}" name="${id}" ${extra} /></div>`
+  const yesNo = (name, label, required) => `<fieldset class="field"><legend>${label}${required ? ' *' : ''}</legend>
+    <label><input type="radio" name="${name}" value="yes" ${required ? 'required' : ''} /> Yes</label><label><input type="radio" name="${name}" value="no" /> No</label></fieldset>`
+  function form() {
+    app.innerHTML = `<h1>Apply for this job</h1><form id="form" novalidate>
+      ${field('first', 'First Name *', 'required')}${field('last', 'Last Name *', 'required')}
+      ${field('email', 'Email *', 'type="email" required')}${field('phone', 'Phone *', 'type="tel" required')}
+      ${field('cv', 'Resume/CV *', 'type="file" required')}${field('letter', 'Cover Letter', 'type="file"')}
+      ${field('linkedin', 'LinkedIn Profile')}
+      <div class="field"><label for="year">Graduation year *</label><select id="year" name="year" required><option value="">Select</option><option>2025</option><option>2026</option></select></div>
+      ${field('heard', 'How did you hear about us? *', 'required')}
+      ${mode === 'ok' ? '<div class="field"><label for="why">Why do you want to work here?</label><textarea id="why" name="why"></textarea></div>' : ''}
+      ${mode === 'unknown' ? field('fav', 'What is your favourite database? *', 'required') : ''}
+      ${mode === 'consent' ? '<div class="field"><label><input type="checkbox" id="agree" required /> I agree to the privacy policy *</label></div>' : ''}
+      ${mode === 'personal' ? yesNo('disabled', 'Do you have a disability?', true) : yesNo('disabled', 'Do you have a disability?', false)}
+      ${mode === 'captcha' ? '<div class="h-captcha" style="width:300px;height:74px;border:1px solid #999">I am human</div>' : ''}
+      <p class="error" role="alert" id="error"></p>
+      <button type="submit">Submit application</button>
+      ${mode === 'two' ? '<button type="submit">Submit and join our talent pool</button>' : ''}</form>`
+    document.getElementById('form').addEventListener('submit', (e) => {
+      e.preventDefault()
+      const f = e.target
+      window.received.push({ ...Object.fromEntries([...new FormData(f)].map(([k, v]) => [k, v instanceof File ? v.name : v])), bytes: f.cv.files[0]?.size ?? 0 })
+      if (!f.checkValidity()) return void (document.getElementById('error').textContent = 'Please fill in all required fields.')
+      setTimeout(() => {
+        if (mode === 'reject') document.getElementById('error').textContent = 'This email address is not valid here.'
+        else if (mode === 'latecaptcha') f.insertAdjacentHTML('beforeend', '<iframe title="hCaptcha challenge" src="about:blank#hcaptcha" style="width:400px;height:300px"></iframe>')
+        else if (mode !== 'unclear') app.innerHTML = '<h1>Thank you for applying!</h1><p>Your application has been submitted.</p>'
+      }, 400)
+    })
+  }
+  function login() {
+    app.innerHTML = `<h1>Create an account to apply</h1><form id="account">
+      ${field('name', 'Full name')}${field('mail', 'Email', 'type="email"')}${field('tel', 'Phone', 'type="tel"')}
+      ${field('pw', 'Password', 'type="password"')}${field('code', 'Verification code')}
+      <div class="field"><label><input type="checkbox" id="terms" /> I accept the terms</label></div>
+      <button>Create account</button></form>`
+    window.accounts = 0
+    document.getElementById('account').addEventListener('submit', (e) => { e.preventDefault(); window.accounts++; form() })
+  }
+  if (mode === 'closed') app.innerHTML = '<h1>This job is no longer available</h1>'
+  else if (mode === 'login') login()
+  else form()
+</script>

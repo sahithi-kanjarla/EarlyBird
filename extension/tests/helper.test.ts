@@ -22,7 +22,7 @@ const questions = (name: string): Question[] => {
 const ask = (label: string, extra: Partial<Question> = {}): Question => ({
   id: label, label, kind: 'text', required: true, options: [], controls: [], box: document.body, ...extra,
 })
-const answer = (label: string, d = ASHA, saved = {}) => answerFor(ask(label), d, saved, true)
+const answer = (label: string, d = ASHA, saved = {}, extra: Partial<Question> = {}) => answerFor(ask(label, extra), { details: d, answers: saved, company: 'Now Co' }, { resume: true })
 const store: Store = { details: ASHA, resume: null, answers: {} }
 const rowOf = (rows: Row[], label: string): Row => rows.find((r) => r.label === label)!
 
@@ -101,9 +101,64 @@ describe('choosing answers', () => {
     expect(answer('Are you authorized to work in India?', { ...ASHA, workCountries: '' }).do).toBe('leave')
   })
 
-  it('reuses a saved answer, marked please check', () => {
-    const saved = { [questionKey('How did you hear about us?')]: { question: 'How did you hear about us?', answer: 'JobScoop' } }
-    expect(answer('How did you hear about us', ASHA, saved)).toMatchObject({ value: 'JobScoop', sure: false })
+  it.each([
+    ['How did you hear about us?', 'JobScoop', 'Old Co', true],
+    ['How did you hear about us?', 'A friend at Old Co', 'Old Co', false],
+    ['What is your PIN code?', '500001', 'Old Co', true],
+    ['What is your PIN code?', '500001', undefined, false], // saved by the first version
+    ['Why this role?', 'I like it', 'Old Co', false],
+    ['What do you build?', 'Things like Now Co makes', 'Old Co', false],
+    ['What do you build?', 'Tools for Old Co', 'Old Co', false],
+    ['Have you worked here before?', 'No', 'Old Co', false],
+    ['Your story', 'word '.repeat(60), 'Old Co', false],
+  ])('a saved answer to "%s" (%s, saved at %s) is sure: %s', (question, text, company, sure) => {
+    const saved = { [questionKey(question)]: { question, answer: text, company } }
+    expect(answer(question, ASHA, saved)).toMatchObject({ value: text, sure })
+  })
+
+  it('uses the job\'s country only when JobScoop knows it', () => {
+    const at = (label: string, jobCountry: string) => answerFor(ask(label), { details: ASHA, answers: {}, jobCountry }, { resume: true })
+    expect(at('Do you require visa sponsorship?', '').do).toBe('leave')
+    expect(at('Do you require visa sponsorship?', 'India')).toMatchObject({ value: 'No', sure: false })
+    expect(at('Are you authorized to work in the country where this role is based?', 'India')).toMatchObject({ value: 'Yes', sure: false })
+    expect(at('Will you need H-1B sponsorship?', 'India').do).toBe('leave')
+    expect(at('Are you authorized to work in the EU?', 'India').do).toBe('leave')
+    expect(at('Do you need sponsorship to work in the United States?', 'India')).toMatchObject({ value: 'Yes' })
+  })
+
+  it.each([
+    ['What state do you live in?', 'Telangana'], ['PIN Code', '500001'], ['Preferred First Name', 'Asha'], ['How did you hear about this job?', 'Company website'], ['What city and state do you live in?', 'Hyderabad, Telangana'],
+  ])('%s', (label, value) => {
+    expect(answer(label, { ...ASHA, state: 'Telangana', postalCode: '500001', heardFrom: 'Company website' })).toMatchObject({ do: 'fill', value })
+  })
+  it.each(['Are you at least 18 years old?', 'Have you served in the military?', 'May we send you SMS updates?', 'I certify this is true and correct'])('left to the user: %s', (label) => expect(answer(label).do).toBe('yours'))
+
+  it('uses an answer approved for this job, but never for a personal or legal question', () => {
+    const with_ = (label: string) => answerFor(ask(label), { details: ASHA, answers: {}, approved: { [questionKey(label)]: 'Mine' } }, { resume: true })
+    expect(with_('Why us?')).toMatchObject({ value: 'Mine', sure: true })
+    for (const l of ['Gender', 'Do you agree to our terms and conditions?', 'Are you bound by a non-compete?', 'Have you ever been convicted?', 'Are you related to anyone here?', 'What is your caste?', 'Nationality']) expect(with_(l).do).toBe('yours')
+  })
+
+  it.each([
+    ['Do you have 3+ years of experience in Python?', 'No'], ['Do you have at least 2 years of professional experience?', 'No'],
+    ['Do you have experience with Python?', 'Yes'], ['Have you used React and SQL?', 'Yes'], ['Are you based in Hyderabad?', 'Yes'],
+    ['Are you currently located in the United States?', 'No'], ['Are you currently living in India?', 'Yes'],
+  ])('answers truthfully, please check: %s %s', (label, value) => {
+    expect(answer(label, { ...ASHA, skills: 'Python, React, SQL' }, {}, { kind: 'radio', options: ['Yes', 'No'] })).toMatchObject({ do: 'fill', value, sure: false })
+  })
+  it.each([
+    'Do you have experience with Kafka?', 'Have you used Python and Kafka?', 'Do you have professional experience with Python?', 'Do you have strong Python experience in production?',
+    'Do you have 1-3 years of experience?', 'Are you proficient in Go?', 'Are you based in Pune?', 'Do you have experience leading a team?',
+  ])('never says yes just to pass: %s', (label) => {
+    expect(answer(label, { ...ASHA, skills: 'Python, React, SQL' }, {}, { kind: 'radio', options: ['Yes', 'No'] }).do).toBe('leave')
+  })
+  it('does not call all your years "years of one skill"', () => {
+    const three = { ...ASHA, yearsExperience: '3', skills: 'Python' }
+    const yn = { kind: 'radio' as const, options: ['Yes', 'No'] }
+    expect(answer('Do you have 2+ years of experience?', three, {}, yn)).toMatchObject({ value: 'Yes', sure: false })
+    expect(answer('Do you have 2+ years of experience in Python?', three, {}, yn).do).toBe('leave')
+    expect(answer('Do you have more than 3 years of experience?', three, {}, yn).do).toBe('leave')
+    expect(answer('Do you have 2+ years of experience?', { ...ASHA, yearsExperience: '' }, {}, yn).do).toBe('leave')
   })
 
   it('leaves a question empty when the detail is missing', () => {

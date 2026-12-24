@@ -1,10 +1,10 @@
 /** What the user tells the helper about themself. Every value is plain text; '' = not given. */
 export const DETAIL_KEYS = [
-  'firstName', 'lastName', 'preferredName', 'email', 'phone', 'city', 'country',
+  'firstName', 'lastName', 'preferredName', 'email', 'phone', 'city', 'state', 'country', 'address', 'postalCode',
   'linkedin', 'github', 'portfolio',
   'college', 'degree', 'fieldOfStudy', 'gradYear', 'cgpa',
   'currentCompany', 'currentTitle', 'yearsExperience', 'noticePeriod', 'currentPay', 'expectedPay',
-  'workCountries', 'relocate',
+  'workCountries', 'relocate', 'skills', 'heardFrom',
 ] as const
 export type DetailKey = (typeof DETAIL_KEYS)[number]
 export type Details = Record<DetailKey, string>
@@ -16,13 +16,28 @@ export interface Resume {
   base64: string
 }
 
-/** Answers the user saved, by `questionKey(label)`. */
-export type SavedAnswers = Record<string, { question: string; answer: string }>
+/** Answers the user saved, by `exactKey(label)`. `company`: where it was saved. */
+export type SavedAnswers = Record<string, { question: string; answer: string; company?: string }>
 
+export interface Settings {
+  /** Fill by itself when a form opens next to the open panel. Off unless the user turns it on. */
+  autoStart: boolean
+}
+
+/** What one fill uses. `resume` is this job's own resume when `job` is set, else the common one. */
 export interface Store {
   details: Details
   resume: Resume | null
   answers: SavedAnswers
+  /** The job this fill is for. The page must be about it from start to end. */
+  job?: { id: string; applyUrl: string } | null
+  letter?: { text: string; file: Resume } | null
+  /** Answers the user approved for this job only, by `exactKey(label)`. */
+  approved?: Record<string, string>
+  /** The company of this form, when known. */
+  company?: string
+  /** The country this job is in, when JobScoop knows. */
+  jobCountry?: string
 }
 
 /** combo = a search box with a list; lookup = Lever's place search; yesno = Ashby's two buttons. */
@@ -55,4 +70,6 @@ export interface Row {
   value: string
   /** The user may save this answer for next time. */
   canSave: boolean
+  /** A written question the user could draft in the web app. */
+  open: boolean
 }
