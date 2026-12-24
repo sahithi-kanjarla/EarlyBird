@@ -1,17 +1,19 @@
-"""Tech news: what people in tech are talking about, above all AI.
+"""Tech news a student or new graduate looking for work can use.
 
 Sources are official feeds and APIs (docs/opportunities-and-news.md has each one and its
-robots.txt): AI labs, developer tools, tech press, and Hacker News. Each run:
+robots.txt): startup news from India, tech press, AI labs, developer tools and Hacker News.
+Each run:
 
 1. reads every source and keeps the last `KEEP_DAYS` days, adding earlier runs' items;
-2. merges stories told by several sources into one, led by the official announcement;
-3. sorts each story into a kind (release, ai, dev, tech, india) and scores it, so major AI
-   releases come first and Indian funding news stays small;
-4. keeps the best `PER_DAY` stories of each day (India time).
+2. keeps only stories of a useful kind: hiring, job cuts, new offices, funding and deals, AI and
+   tool launches, and skills. Opinion, gadgets, politics, results and roundups are dropped;
+3. merges stories told by several sources into one, led by the official announcement;
+4. scores each story and keeps the best `PER_DAY` of each day (India time).
 
-Summaries are the publisher's own whole sentences, never cut. With an LLM set, it writes a
-plain headline and one or two sentences, and an answer with a number or a name that is not
-in the source is thrown away.
+Every story shown has a short description: one or two whole sentences of the publisher's, in
+plainer words (pipeline/plainwords.py). A story with none is left out. `why` is a fixed line for
+its kind, so it never claims anything about the company. With an LLM set, it writes the headline
+and description, and an answer with a number or a name that is not in the source is thrown away.
 """
 
 from __future__ import annotations
@@ -31,11 +33,13 @@ from pydantic import BaseModel, Field
 
 from pipeline.http import PoliteClient
 from pipeline.llm import LLM
+from pipeline.plainwords import headline, plain
+from pipeline.startups import extract
 from pipeline.startups.rss import parse_feed
 from pipeline.text import html_to_text
 
 Group = Literal["lab", "dev", "press", "people", "india", "hn"]
-Kind = Literal["release", "ai", "dev", "tech", "india"]
+Kind = Literal["hiring", "layoffs", "office", "funding", "launch", "skills"]
 
 FEEDS: dict[str, tuple[Group, str]] = {
     "OpenAI": ("lab", "https://openai.com/news/rss.xml"),
@@ -47,6 +51,8 @@ FEEDS: dict[str, tuple[Group, str]] = {
     "The Verge": ("press", "https://www.theverge.com/rss/index.xml"),
     "Ars Technica": ("press", "https://feeds.arstechnica.com/arstechnica/index"),
     "Simon Willison": ("people", "https://simonwillison.net/atom/entries/"),
+    "Entrackr": ("india", "https://entrackr.com/rss"),
+    "Indian Startup News": ("india", "https://indianstartupnews.com/rss"),
     "Inc42": ("india", "https://inc42.com/feed/"),
     "YourStory": ("india", "https://yourstory.com/feed"),
 }
@@ -58,9 +64,9 @@ GROUPS |= {"Anthropic": "lab", "Hacker News": "hn"}
 
 IST = timezone(timedelta(hours=5, minutes=30))
 KEEP_DAYS = 7
-PER_DAY = 25
-PER_SOURCE_DAY = 6  # no single source fills a day
-INDIA_DAY = 3
+PER_DAY = 12  # a day's news in a few minutes
+PER_SOURCE_DAY = 4  # no single source fills a day
+PER_KIND_DAY = {"funding": 5, "launch": 4, "skills": 2}  # the rest are rare: no limit
 DESCRIBE = 25  # pages asked for their own description, per run
 
 
@@ -72,12 +78,14 @@ class NewsItem(BaseModel):
     published: datetime | None = None
     summary: str = ""
     summary_by: str = ""  # "feed", "page" or "llm"
-    kind: Kind = "tech"
+    kind: Kind | None = None
+    why: str = ""  # why it matters when looking for a job: a fixed line per kind
+    company: str = ""  # who it is about, when the headline makes it clear
     also: list[dict[str, str]] = Field(default_factory=list)  # other sources of the story
     points: int | None = None  # Hacker News only
     comments: int | None = None
     discussion: str | None = None  # HN thread
-    headline: str | None = None  # a plainer headline, from the LLM only
+    headline: str | None = None  # a plainer headline, when it differs from the title
     score: float = 0
 
 
@@ -87,7 +95,7 @@ def item_id(url: str, title: str) -> str:
 
 # ---------- summaries ----------
 
-SUMMARY_MAX = 300
+SUMMARY_MAX = 220
 _JUNK = re.compile(
     r"The post .{0,200}? (?:appeared|first appeared) .*$|(?:Continue reading|Read more|Read the "
     r"full (?:story|article)|Read full article|Comments?)\b[^.]{0,80}$|\[(?:…|\.\.\.|&hellip;)\]",
@@ -122,7 +130,7 @@ def clean_summary(text: str, title: str = "") -> str:
             continue  # "By Jane Doe.", or the headline again
         if out and (len(out) + len(s) > SUMMARY_MAX or out.count(" ") > 30):
             break
-        if len(s) > SUMMARY_MAX + 100:
+        if len(s) > SUMMARY_MAX + 60:
             break
         out = f"{out} {s}".strip()
     return out
@@ -312,7 +320,8 @@ MODEL = re.compile(
 )
 LAUNCH = _rx(
     r"\b(?:introduc|releas|launch|announc|unveil|debut|ship(?:s|ped)\b|roll(?:s|ed|ing)? out|"
-    r"open[- ]sourc|now (?:generally )?available|is here\b|available (?:today|now))",
+    r"open[- ]sourc|\bbrings\b.{0,50}\bto\b|now (?:generally )?available|is here\b|"
+    r"available (?:today|now))",
 )
 AI = _rx(
     r"\bai\b",
@@ -331,31 +340,59 @@ DEV = _rx(
     r"javascript|golang|java|react|node\.?js|linux|kernel|compiler|database|api|sdk|cli|"
     r"open[- ]source|programming|developers?|git|vs ?code|webassembly|wasm|framework|debug\w*)\b"
 )
-FUNDING = _rx(
-    r"\brais(?:es|ed|ing)\b",
-    r"\bfunding\b",
-    r"\bseries [a-f]\b",
-    r"\bseed round\b",
-    r"\bipo\b|\bdrhp\b",
-    r"\bvaluation\b",
-    r"\b(?:fy\d\d|q[1-4])\b.*\b(?:loss|profit|revenue)\b|\b(?:loss|profit|revenue)\b.*\bfy\d\d\b",
-    r"\b(?:stock|shares?)\b.*\b(?:falls?|rises?|surge|slump|tank|jump)",
-    r"\bacqui(?:re|res|red|sition)\b",
+DEAL = _rx(r"\b(?:to )?acquires?\b", r"\bacquired\b", r"\bacquisition of\b", r"\b(?:to buy|buys)\b")
+LAYOFFS = _rx(
+    r"\blay(?:s|ing)?[- ]?offs?\b|\blaid off\b|\bjob cuts?\b|\bpink slips?\b|\bretrench\w*",
+    r"\bcut(?:s|ting)? (?:[\w,.%~]+ ){0,4}"
+    r"(?:jobs|staff|roles|employees|workers|workforce|headcount)\b",
 )
-# Shopping, reviews and culture pieces the general tech press also runs.
+SHUTDOWN = _rx(
+    r"\b(?:halts?|shuts?|suspends?|ends?|winds? (?:up|down)) (?:down )?(?:its )?"
+    r"(?:operations|services|business)\b",
+)
+_PLACE_WORK = (
+    r"(?:office|campus|hub|gcc|(?:engineering|tech\w*|development|innovation|research|r&d|"
+    r"capability|delivery|ai) cent(?:er|re)s?)"
+)
+OFFICE = _rx(
+    rf"\b(?:open(?:s|ed|ing)?|launch(?:es|ed|ing)?|set(?:s|ting)? up|inaugurat\w+|"
+    rf"expand(?:s|ed|ing)?|new)\b.{{0,60}}\b{_PLACE_WORK}\b",
+)
+HIRING = _rx(
+    r"\bhir(?:es?|ing|ings)\b|\brecruit(?:s|ing|ment)?\b|\bfreshers?\b|\bplacements?\b",
+    r"\binternships?\b|\binterns\b|\bjob (?:market|openings?|offers?|seekers?|postings?)\b",
+    r"\b(?:add|create|adds|creates|new|tech|ai|entry[- ]level|thousands of) (?:[\w,]+ ){0,2}jobs\b",
+    r"\bentry[- ]level\b|\bcampus (?:hiring|drive)|\bGCCs?\b|\bheadcount\b",
+    r"\bsalar(?:y|ies)\b|\btalent (?:war|crunch|gap|pool)\b|\bskills? (?:gap|shortage)\b",
+)
+# "X hires former Y executive as CFO" is about one senior person.
+ONE_PERSON = _rx(
+    r"\bhires?\b.{0,60}\b(?:ceo|cfo|cto|coo|cpo|chief|head|president|vp|executives?|boss|veteran|"
+    r"former|ex-)\b"
+)
+RESULTS = _rx(
+    r"\bipo\b|\bdrhp\b|\bpre-ipo\b",
+    r"\b(?:fy\s?\d\d|q[1-4])\b",
+    r"\b(?:stock|shares?)\b.*\b(?:falls?|rises?|surge|slump|tank|jump)",
+    r"\b(?:revenue|profit|loss(?:es)?)\b.*\b(?:grows?|rises?|widens?|falls?|jumps?|crosses|narrows?)\b",
+)
+# Not news to act on: shopping, reviews, culture, opinion, roundups, politics and space.
 OFF_TOPIC = _rx(
     r"\bdeals?\b.*(?:\$|\boff\b|\bbest\b|\bsale\b)|\bbest\b.*\bdeals?\b|\$\d+ off\b|\bon sale\b",
-    r"\bgift (?:guide|ideas)\b|\bgifts? for\b",
-    r"\breview:|\breview$|^review\b",
+    r"\bgift (?:guide|ideas)\b|\bgifts? for\b|\breview:|\breview$|^review\b",
     r"\b(?:movie|trailer|season \d|episode|netflix|disney|hbo|marvel|star wars|box office)\b",
-    r"\bhow to watch\b|\bhoroscope\b|\bwordle\b|\bweekly (?:roundup|digest)\b",
-    r"\bthis day in\b|\bpodcast\b|& more$|\band more$",
-    r"\b(?:supercar|coupe|sedan|race car|styling|test drive)\b",
+    r"\bhow to watch\b|\bhoroscope\b|\bwordle\b|\bpodcast\b|\bthis day in\b",
+    r";|& more$|\band more$|\b(?:weekly|monthly|daily) (?:\w+ )?(?:roundup|digest|wrap)\b",
+    r"\(yc \w\d\d\) is hiring",  # Y Combinator's job ads on Hacker News
+    r"^\d+ (?:founders|startups|indian|most|best|top|things|of (?:our|the))\b|^(?:top|best) \d+\b",
+    r"\b(?:supercar|coupe|sedan|race car|test drive|stove|fridge|tv|earbuds|headphones|pendant)\b",
     r"\bmy (?:new )?favou?rite\b|\baccessor(?:y|ies)\b|\bhands[- ]on\b|\bwe tested\b",
+    r"\b(?:starship|starlink|rocketry|rocket|nasa|congress\w*|senate|trump|lawsuit|sues|court|judge|"
+    r"indictment|election)\b",
 )
-# General outlets also cover cars, health, food and politics; keep what is about technology.
+# A deal between two companies counts only when it is about technology.
 TECH = _rx(
-    r"\b(?:software|tech|app|apps|platform|fintech|insurtech|healthtech|edtech|saas|cloud|cyber\w*|"
+    r"\b(?:ai|software|security|networks|tech|app|apps|platform|fintech|insurtech|healthtech|edtech|saas|cloud|cyber\w*|"
     r"data cent(?:er|re)s?|semiconductors?|chips?|upi|payments?|isro|satellite|robot\w*|drones?|"
     r"internet|broadband|5g|quantum|digital|online|engineers?|browsers?|web|websites?|computers?|"
     r"computing|phones?|laptops?|encrypt\w*|hack\w*|malware|vulnerabilit\w+|privacy|passwords?|"
@@ -363,14 +400,38 @@ TECH = _rx(
     r"tsmc|qualcomm|tesla|spacex|samsung|ibm|oracle|netflix|spotify|tiktok|instagram|whatsapp|"
     r"youtube|android|ios|iphone|windows|macos|bing|search engines?)\b"
 )
-HN_ANY_TOPIC = 300
-# Lab blogs mix news with customer stories ("How Brex is testing ...", "Qodo reviews ...").
-ANNOUNCES = _rx(
-    r"^(?:introducing|announcing|launching|meet)\b",
-    r"\b(?:releas(?:e|es|ed|ing)|now available|open[- ]sourc(?:e|ing)|next generation|"
-    r"updat(?:e|es|ed|ing))\b",
+# Funding for shops and household brands is left out: the reader wants tech, AI and startups.
+CONSUMER = _rx(
+    r"\b(?:brands?|d2c|ice cream|hair|skin ?care|beauty|body care|baby|fashion|apparel|jewell?ery|"
+    r"dairy|snacks?|beverages?|restaurants?|textile|steel|furniture|footwear|cafe|coffee|tea|"
+    r"hygiene|kitchenware|cookware|dessert|consumer products)\b"
 )
-KIND_POINTS = {"release": 70, "ai": 35, "dev": 25, "tech": 15, "india": 0}
+STUDENT = _rx(r"\bfreshers?\b|\bgraduates?\b|\binterns?(?:hips?)?\b|\bcampus\b|\bentry[- ]level\b")
+INDIA = _rx(
+    r"\bindia(?:n|'s|’s)?\b|\b(?:bengaluru|bangalore|hyderabad|mumbai|pune|gurugram|gurgaon|delhi|"
+    r"noida|chennai|kolkata|ahmedabad|kochi|jaipur)\b"
+)
+# Something a developer can learn or use now, not a story about developers.
+SKILLS = _rx(
+    r"\bhighlights from\b|\bwhat(?:'|’)?s new\b|\bhow to\b|\bguide\b|\btutorial\b|\bcheat ?sheet\b",
+    r"\bv?\d+\.\d+\b.*\b(?:released?|out|available)\b|\breleas(?:es|ed)\b.*\d+\.\d+",
+    r"\bfree (?:course|certificat\w+|training)\b|\blearn (?:how|to)\b|\bskills\b",
+)
+# Lab blogs mix news with customer stories ("How Brex is testing ...", "Qodo reviews ...").
+ANNOUNCES = re.compile(r"^(?:introducing|announcing|launching|meet)\s+", re.I)
+KIND_POINTS = {
+    "hiring": 60,
+    "office": 55,
+    "layoffs": 50,
+    "launch": 40,
+    "funding": 35,
+    "skills": 30,
+}
+WHY = {
+    "layoffs": "Job cuts: check that a role there is still open before you apply.",
+    "office": "A new office can mean new jobs there.",
+    "funding": "New money often goes into hiring. Look at their open roles.",
+}
 
 
 def model_key(title: str) -> str:
@@ -382,35 +443,91 @@ def model_key(title: str) -> str:
     return m["family"].lower().replace("-", "") + version.group(0).replace(".", "")
 
 
-def kind_of(it: NewsItem) -> Kind:
-    group = GROUPS.get(it.source, "press")
-    text = f"{it.title} {it.summary}"
-    named = model_key(it.title)
-    if named and (LAUNCH.search(text) or (group in ("lab", "hn") and len(it.title.split()) <= 6)):
-        return "release"
-    if group == "lab" and re.match(r"(?:introducing|announcing)\b", it.title, re.I):
-        return "release" if MODEL.search(text) else "ai"
-    if AI.search(it.title) or (group == "lab" and AI.search(text)):
-        return "ai"
-    if group == "india":
-        return "india"
-    if group == "dev" or DEV.search(it.title):
-        return "dev"
-    return "ai" if group == "lab" else "tech"
+LAB_NAME = {"OpenAI": "OpenAI", "Anthropic": "Anthropic", "GitHub": "GitHub"}
+LAB_NAME |= {"Google DeepMind": "Google", "Google AI": "Google"}
+
+
+def kind_of(it: NewsItem) -> Kind | None:
+    """What a job seeker gets from the story, or None when it is not useful to one."""
+    title, group = it.title, GROUPS.get(it.source, "press")
+    if OFF_TOPIC.search(title):
+        return None
+    if LAYOFFS.search(title) or SHUTDOWN.search(title):
+        return "layoffs"
+    if OFFICE.search(title) and not re.search(r"\bfamily office\b", title, re.I):
+        return "office"
+    if HIRING.search(title) and not ONE_PERSON.search(title):
+        return "hiring"
+    if RESULTS.search(title):
+        return None
+    if extract.from_title(title):
+        return None if CONSUMER.search(f"{title} {it.summary}") else "funding"
+    if DEAL.search(title) and group in ("press", "india") and TECH.search(title):
+        return "funding"
+    named = model_key(title)
+    if named and (LAUNCH.search(title) or (group in ("lab", "hn") and len(title.split()) <= 6)):
+        return "launch"
+    if group == "lab" and ANNOUNCES.search(title):
+        return "launch"
+    told = group in ("press", "india", "dev")
+    if told and LAUNCH.search(title) and (AI.search(title) or DEV.search(title)):
+        return None if re.search(r"\bfund\b", title, re.I) else "launch"
+    if (group == "dev" or DEV.search(title)) and SKILLS.search(title):
+        return "skills"
+    return None
+
+
+def why(it: NewsItem) -> str:
+    """One line on why it matters, only where the source supports it. Never about the company
+    beyond what kind of news it is."""
+    if it.kind == "hiring":
+        if re.search(
+            r"\bto hire\b|\bis hiring\b|\bplans? to (?:hire|add)\b|\bwill hire\b", it.title, re.I
+        ):
+            return "They say they are hiring. Check their careers page."
+        return "It shows where the jobs are right now."
+    if it.kind == "layoffs" and not LAYOFFS.search(it.title):
+        return "Services have stopped. Be careful before you apply there."
+    if it.kind == "launch":
+        if model_key(it.title):
+            return "Try it. It gives you something to talk about in interviews."
+        return "Good to know if you apply for AI jobs." if AI.search(it.title) else ""
+    if it.kind == "funding" and DEAL.search(it.title):
+        return ""
+    if it.kind == "skills":
+        tool = DEV.search(it.title)
+        return f"Useful if {tool[0]} is on your resume." if tool else ""
+    return WHY.get(it.kind or "", "")
+
+
+def about(it: NewsItem) -> tuple[str, str]:
+    """(plain headline, company). The company is only given when the headline is clear."""
+    found = extract.from_title(it.title) if it.kind == "funding" else None
+    if found:
+        return headline(it.title, found), found.name
+    lab = LAB_NAME.get(it.source, "")
+    if ANNOUNCES.search(it.title):
+        new = ANNOUNCES.sub("", it.title)
+        said = lab and not new.startswith(lab)  # not "OpenAI launches OpenAI Voyager"
+        return (f"{lab} launches {new}" if said else f"New: {new}"), lab
+    return headline(it.title), lab
 
 
 def score(it: NewsItem) -> float:
-    """How much of tech is talking about it. Age is not scored: each day is its own list."""
-    group = GROUPS.get(it.source, "press")
-    points = KIND_POINTS[it.kind] + min(45, (it.points or 0) / 15) + 14 * len(it.also)
-    if group == "lab" and it.kind != "release":
-        points += 25 if ANNOUNCES.search(it.title) else -12
-    elif group == "lab":
+    """How useful it is to a job seeker. Age is not scored: each day is its own list."""
+    text = f"{it.title} {it.summary}"
+    points = KIND_POINTS[it.kind] + min(20, (it.points or 0) / 30) + 10 * len(it.also)
+    if STUDENT.search(text) and it.kind in ("hiring", "office", "skills"):
+        points += 25
+    if INDIA.search(text) or GROUPS.get(it.source) == "india":
         points += 12
-    if it.kind == "release" and re.search(r"\bhow\b|\bwhy\b|\bwith\b.*\busing\b", it.title, re.I):
-        points -= 25  # a story about using the model, not its release
-    if FUNDING.search(it.title):
-        points -= 20
+    if it.kind == "launch" and model_key(it.title) and GROUPS.get(it.source) == "lab":
+        points += 25
+    if it.kind == "funding":
+        points += 8 if AI.search(text) else 0
+        points -= 10 if DEAL.search(it.title) else 0
+    if it.kind == "launch" and re.search(r"\bhow\b|\bwhy\b|\bwith\b.*\busing\b", it.title, re.I):
+        points -= 25  # a story about using it, not its launch
     return round(points, 1)
 
 
@@ -429,7 +546,7 @@ TIERS = re.compile(r"\b(?:opus|sonnet|haiku|fable|gemini|gemma|gpt|sora|veo|grok
 def one_launch(official: NewsItem, press: NewsItem) -> bool:
     """A lab's own release and a story about it that gives no version: "Anthropic releases
     new Sonnet and Opus models"."""
-    if official.kind != "release" or GROUPS.get(official.source) != "lab":
+    if official.kind != "launch" or GROUPS.get(official.source) != "lab":
         return False
     lab = official.source.split()[0].lower()  # "Google DeepMind", "Google AI" -> google
     named = lab in press.title.lower() and LAUNCH.search(press.title)
@@ -440,6 +557,12 @@ def one_launch(official: NewsItem, press: NewsItem) -> bool:
     return bool(theirs) and theirs <= ours
 
 
+def raiser(it: NewsItem) -> str:
+    """The company raising money, as the headline names it."""
+    found = extract.from_title(it.title) if it.kind == "funding" else None
+    return found.name.lower() if found else ""
+
+
 def is_same(a: NewsItem, b: NewsItem) -> bool:
     if plain_url(a.url) == plain_url(b.url) and "ycombinator" not in a.url:
         return True
@@ -447,12 +570,14 @@ def is_same(a: NewsItem, b: NewsItem) -> bool:
         return False
     if abs(a.published - b.published) > timedelta(days=2):
         return False
+    if raiser(a) and raiser(b):  # raises are worded alike, so only the company counts
+        return raiser(a) == raiser(b)
     if same_story(title_words(a.title), title_words(b.title)):
         return True
     if one_launch(a, b) or one_launch(b, a):
         return True
     key = model_key(a.title)
-    return bool(key) and key == model_key(b.title) and a.kind == b.kind == "release"
+    return bool(key) and key == model_key(b.title) and a.kind == b.kind == "launch"
 
 
 def merge(items: list[NewsItem]) -> list[NewsItem]:
@@ -487,8 +612,8 @@ def day_of(it: NewsItem) -> str:
     return f"{it.published.astimezone(IST):%Y-%m-%d}"
 
 
-def rank(items: list[NewsItem], now: datetime) -> list[NewsItem]:
-    """Newest day first; inside a day the biggest stories first."""
+def stories(items: list[NewsItem], now: datetime) -> list[NewsItem]:
+    """The useful stories of the last `KEEP_DAYS` days, merged and scored, best first."""
     fresh = []
     for it in items:
         if not it.title or not it.published or not it.url:
@@ -497,31 +622,37 @@ def rank(items: list[NewsItem], now: datetime) -> list[NewsItem]:
         if age > timedelta(days=KEEP_DAYS) or age < timedelta(hours=-12):
             continue
         it.published = min(it.published, now)
-        if OFF_TOPIC.search(it.title):
-            continue
         it.kind = kind_of(it)
-        # Hacker News decides for itself what is worth talking about.
-        off_topic = it.kind in ("india", "tech") and not TECH.search(f"{it.title} {it.summary}")
-        if off_topic and (it.points or 0) < HN_ANY_TOPIC:
-            continue
-        fresh.append(it)
-    days: dict[str, list[NewsItem]] = {}
-    for it in merge(fresh):
+        if it.kind:
+            fresh.append(it)
+    out = merge(fresh)
+    for it in out:
         it.score = score(it)
-        days.setdefault(day_of(it), []).append(it)
+        it.why = why(it)
+        text, it.company = about(it)
+        if it.summary_by != "llm":
+            it.headline = text if text != it.title else None
+    return sorted(out, key=lambda i: -i.score)
+
+
+def rank(items: list[NewsItem]) -> list[NewsItem]:
+    """Newest day first; inside a day the most useful stories first, with a few from each source
+    and kind. Stories without a description are left out."""
+    days: dict[str, list[NewsItem]] = {}
+    for it in sorted(items, key=lambda i: -i.score):
+        if it.summary:
+            days.setdefault(day_of(it), []).append(it)
     out = []
     for day in sorted(days, reverse=True):
-        per: Counter[str] = Counter()
-        kept = 0
-        for it in sorted(days[day], key=lambda i: -i.score):
-            group = "india" if GROUPS.get(it.source) == "india" else it.source
-            cap = INDIA_DAY if group == "india" else PER_SOURCE_DAY
-            if it.source == "Hacker News":
-                cap = 10
-            if per[group] >= cap or kept >= PER_DAY:
+        sources: Counter[str] = Counter()
+        kinds: Counter[str] = Counter()
+        for it in days[day]:
+            full = kinds[it.kind] >= PER_KIND_DAY.get(it.kind, PER_DAY)
+            if full or sources[it.source] >= PER_SOURCE_DAY or sum(kinds.values()) >= PER_DAY:
                 continue
-            per[group] += 1
-            kept += 1
+            sources[it.source] += 1
+            kinds[it.kind] += 1
+            it.summary = plain(it.summary) if it.summary_by != "llm" else it.summary
             out.append(it)
     return out
 
@@ -568,10 +699,11 @@ def describe(client: PoliteClient, items: list[NewsItem]) -> None:
 # ---------- LLM (optional) ----------
 
 SYSTEM = (
-    "You write a tech news digest for software engineers, in plain simple English. For each "
+    "You write a news digest for students looking for tech and startup jobs, in very simple "
+    "English a 12-year-old can read. For each "
     "numbered item write a headline (at most 12 words, no hype) and a summary of one or two "
-    "short sentences: what happened and why it matters. Use only facts in the item's title and "
-    "text. If the text does not say why it matters, say only what happened. No opinions. "
+    "short sentences on what happened, in your own words. Use only facts in the item's title and "
+    "text. No opinions. "
     'Answer with a JSON list of {"i": number, "headline": string, "summary": string}.'
 )
 BATCH = 12
@@ -655,7 +787,8 @@ def load(path: Path) -> list[NewsItem]:
     if not path.exists():
         return []
     rows = json.loads(path.read_text(encoding="utf-8")).get("items", [])
-    return [NewsItem(**{k: v for k, v in r.items() if k in NewsItem.model_fields}) for r in rows]
+    known = set(NewsItem.model_fields) - {"kind"}  # worked out again; older files had other kinds
+    return [NewsItem(**{k: v for k, v in r.items() if k in known}) for r in rows]
 
 
 def refresh(items: list[NewsItem], old: list[NewsItem]) -> list[NewsItem]:

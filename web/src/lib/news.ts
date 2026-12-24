@@ -1,8 +1,10 @@
 import { useDataFile, type DataState } from './datafile'
+import { interests, roleFor } from './interests'
+import type { Profile } from './profile'
 
-export type NewsKind = 'release' | 'ai' | 'dev' | 'tech' | 'india'
+export type NewsKind = 'hiring' | 'layoffs' | 'office' | 'funding' | 'launch' | 'skills'
 
-export const KIND_LABEL: Record<NewsKind, string> = { release: 'AI release', ai: 'AI', dev: 'Developer tools', tech: 'Tech', india: 'India' }
+export const KIND_LABEL: Record<NewsKind, string> = { hiring: 'Hiring', layoffs: 'Job cuts', office: 'New office', funding: 'Funding', launch: 'Launch', skills: 'Skills' }
 
 export interface NewsItem {
   id: string
@@ -17,7 +19,9 @@ export interface NewsItem {
   discussion?: string
   kind?: NewsKind
   also?: { source: string; url: string }[]
-  headline?: string // a plainer headline, when the pipeline has an AI set
+  headline?: string // a plainer headline, when it differs from the publisher's
+  why?: string // why it matters when looking for a job
+  company?: string
   score: number
 }
 
@@ -34,18 +38,9 @@ export type NewsState = DataState<NewsFile>
 const SAMPLE_URL = new URL('../../sample-data/news.json', import.meta.url).href
 export const useNews = () => useDataFile<NewsFile>('news.json', SAMPLE_URL)
 
-export function hostOf(url: string): string {
-  try {
-    return new URL(url).hostname.replace(/^www\./, '')
-  } catch {
-    return ''
-  }
-}
-
-/** "TechCrunch · 3h ago" or "Hacker News · 820 points · 3h ago". */
+/** "TechCrunch · 3h ago". */
 export function newsMeta(it: NewsItem, now: Date): string {
   const parts = [it.source]
-  if (it.points) parts.push(`${it.points} points`)
   if (it.published) {
     const h = Math.max(0, Math.round((now.getTime() - new Date(it.published).getTime()) / 3_600_000))
     parts.push(h < 1 ? 'just now' : h < 24 ? `${h}h ago` : `${Math.round(h / 24)}d ago`)
@@ -61,23 +56,35 @@ export interface NewsDay {
 
 const dayKey = (d: Date) => `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`
 
-/** Stories by the reader's own day, newest day first, keeping the pipeline's order inside it. */
-export function byDay(items: NewsItem[], now: Date): NewsDay[] {
-  const days = new Map<string, NewsDay & { time: number }>()
-  const yesterday = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1)
+/** Stories about the reader's roles first: 15 points is about one step of usefulness. */
+const FIT = 15
+export function newsFit(it: NewsItem, profile: Profile | null): string | null {
+  return roleFor([it.title, it.headline, it.summary].join(' '), interests(profile))
+}
+function ranked(items: NewsItem[], profile: Profile | null): NewsItem[] {
+  const points = new Map(items.map((i) => [i, i.score + (newsFit(i, profile) ? FIT : 0)]))
+  return [...items].sort((a, b) => points.get(b)! - points.get(a)!)
+}
+
+/** Stories by the reader's own day. Today always comes first, even when it is empty; then the
+ *  other days, newest first. Inside a day, the most useful to the reader first. */
+export function byDay(items: NewsItem[], now: Date, profile: Profile | null = null): NewsDay[] {
+  const today = dayKey(now)
+  const yesterday = dayKey(new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1))
+  const days = new Map<string, NewsDay & { time: number }>([[today, { key: today, label: 'Today', items: [], time: Infinity }]])
   for (const it of items) {
     if (!it.published) continue
     const d = new Date(it.published)
-    const key = dayKey(d)
-    const label = key === dayKey(now) ? 'Today' : key === dayKey(yesterday) ? 'Yesterday' : d.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' })
+    const key = d > now ? today : dayKey(d)
+    const label = key === yesterday ? 'Yesterday' : d.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' })
     if (!days.has(key)) days.set(key, { key, label, items: [], time: new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime() })
     days.get(key)!.items.push(it)
   }
-  return [...days.values()].sort((a, b) => b.time - a.time).map(({ time: _t, ...d }) => ({ ...d, items: d.items.sort((a, b) => b.score - a.score) }))
+  return [...days.values()].sort((a, b) => b.time - a.time).map((d) => ({ key: d.key, label: d.label, items: ranked(d.items, profile) }))
 }
 
-/** The biggest stories of the last 36 hours, for the Overview page. */
-export function topNews(items: NewsItem[], now: Date, n: number): NewsItem[] {
+/** The most useful stories of the last 36 hours, for the Overview page. */
+export function topNews(items: NewsItem[], now: Date, n: number, profile: Profile | null = null): NewsItem[] {
   const recent = items.filter((i) => i.published && now.getTime() - new Date(i.published).getTime() < 36 * 3_600_000)
-  return [...(recent.length ? recent : items)].sort((a, b) => b.score - a.score).slice(0, n)
+  return ranked(recent.length ? recent : items, profile).slice(0, n)
 }

@@ -377,8 +377,9 @@ def cmd_news(args: argparse.Namespace) -> int:
         if not items:
             print(f"No source answered ({report.problems}). Kept the previous file.")
             return 1
-        top = technews.rank(technews.refresh(items, technews.load(args.out)), now)
-        technews.describe(client, top)
+        found = technews.stories(technews.refresh(items, technews.load(args.out)), now)
+        technews.describe(client, found)
+    top = technews.rank(found)
     technews.summarize(top, llm)
     technews.write(args.out, top, report, now)
     print(f"Fetched: {report.fetched}; kept {len(top)}")

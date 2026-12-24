@@ -37,7 +37,7 @@ jobs:
           python-version: "3.11"
       - run: uv sync --locked
       - name: Restore what was seen before
-        run: .github/scripts/data-branch.sh restore "$SEEN"
+        run: .github/scripts/data-branch.sh restore "$SEEN" "$OPPORTUNITIES"
       - name: Collect
         env:
           JOBSCOOP_CONTACT: ${{ vars.JOBSCOOP_CONTACT || vars.EARLYBIRD_CONTACT }}

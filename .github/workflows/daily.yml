@@ -23,6 +23,7 @@ env:
   STARTUPS: data/startups.json
   STARTUPS_OLDER: data/startups_older.json
   OPPORTUNITIES: data/opportunities.json
+  SEEN: data/state/opportunities_seen.json
   NEWS: data/news.json
   PYTHONUNBUFFERED: "1"
 
@@ -43,8 +44,12 @@ jobs:
 
       # Job history gives open roles per company; the startups files are the archive that
       # this run adds to.
-      - name: Restore job history and startups
-        run: .github/scripts/data-branch.sh restore "$STATE" "$STARTUPS" "$STARTUPS_OLDER"
+      # The last opportunities and news are needed too: without them the "New" marks, the last
+      # confirmed deadlines and the older days of news were lost once a day.
+      - name: Restore job history, startups, opportunities and news
+        run: >
+          .github/scripts/data-branch.sh restore "$STATE" "$STARTUPS" "$STARTUPS_OLDER"
+          "$OPPORTUNITIES" "$SEEN" "$NEWS"
 
       - name: Find startups
         if: ${{ !cancelled() }}
@@ -79,7 +84,7 @@ jobs:
         if: ${{ !cancelled() && github.ref == 'refs/heads/main' }}
         run: |
           files=()
-          for f in "$STARTUPS" "$STARTUPS_OLDER" "$OPPORTUNITIES" "$NEWS"; do
+          for f in "$STARTUPS" "$STARTUPS_OLDER" "$OPPORTUNITIES" "$SEEN" "$NEWS"; do
             if [ -f "$f" ]; then files+=("$f"); fi
           done
           if [ ${#files[@]} -gt 0 ]; then .github/scripts/data-branch.sh save "${files[@]}"; fi

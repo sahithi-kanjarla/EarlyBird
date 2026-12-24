@@ -64,53 +64,115 @@ def test_anthropic_page_gives_dated_cards():
     assert len(items) >= 4
 
 
+def rank(items: list[t.NewsItem], now: datetime = NOW) -> list[t.NewsItem]:
+    """Stories without a description are left out, so the short test items get one."""
+    for i in items:
+        i.summary = i.summary or "The story in one plain sentence."
+    return t.rank(t.stories(items, now))
+
+
 def test_days_are_newest_first_and_ranked_inside():
-    top = t.rank(all_items() + t.from_anthropic(read("anthropic_news.html")), NOW)
+    top = rank(all_items() + t.from_anthropic(read("anthropic_news.html")))
     days = [t.day_of(i) for i in top]
-    assert days == sorted(days, reverse=True) and len(top) > 10
+    assert days == sorted(days, reverse=True) and len(top) >= 3
     for day in set(days):
         scores = [i.score for i in top if t.day_of(i) == day]
         assert scores == sorted(scores, reverse=True) and len(scores) <= t.PER_DAY
-        assert sum(t.GROUPS[i.source] == "india" for i in top if t.day_of(i) == day) <= t.INDIA_DAY
-    assert next(i for i in top if t.day_of(i) == "2026-12-21").title.startswith(
-        "Introducing Claude Opus 5.6"
-    )
-    assert t.rank(all_items(), datetime(2027, 2, 1, tzinfo=UTC)) == []
+    assert "Anthropic launches Claude Opus 5.6 and Claude Sonnet 5.6" in [i.headline for i in top]
+    assert rank(all_items(), datetime(2027, 2, 1, tzinfo=UTC)) == []
 
 
-def test_a_model_release_beats_popular_talk_and_funding():
-    top = t.rank(
+def test_jobs_news_comes_first_and_talk_is_left_out():
+    top = rank(
         [
-            item("Fintech startup raises $40M Series B", "Inc42"),
-            item("How a tiffin brand found its market", "YourStory"),  # not about tech
             item("Some clever hack", "Hacker News", points=900),
+            item("How a tiffin brand found its market", "YourStory"),
+            item("Fintech startup Fooly raises $40M Series B", "Inc42"),
             item("Introducing GPT-6", "OpenAI"),
-        ],
-        NOW,
+            item("Zoho to hire 500 freshers in Chennai", "YourStory"),
+        ]
     )
-    assert [i.source for i in top] == ["OpenAI", "Hacker News", "Inc42"]
-    assert [i.kind for i in top] == ["release", "tech", "india"]
+    assert [i.kind for i in top] == ["hiring", "launch", "funding"]
 
 
 @pytest.mark.parametrize(
     ("title", "source", "kind"),
     [
-        ("Kimi K3.2 Flash", "Hacker News", "release"),
-        ("OpenAI launches GPT-6 for everyone", "The Verge", "release"),
-        ("Introducing Claude Conjectures", "Anthropic", "ai"),
-        ("Copilot can now review pull requests", "GitHub", "ai"),
-        ("SQLite gets a new query planner", "Hacker News", "dev"),
-        ("Zepto cuts delivery time", "Inc42", "india"),
-        ("Why Claude Opus 5.6 is good at tests", "Hacker News", "ai"),
+        ("Zoho to hire 500 freshers in Chennai", "YourStory", "hiring"),
+        ("Why entry-level tech jobs are changing", "TechCrunch", "hiring"),
+        ("Acme hires former Google executive as CFO", "Inc42", None),
+        ("Ola lays off 200 employees", "Inc42", "layoffs"),
+        ("Acme cuts 10% of its workforce", "TechCrunch", "layoffs"),
+        ("Ride Hailing Startup Shoffr Halts Services", "Inc42", "layoffs"),
+        ("Stripe opens engineering centre in Bengaluru", "Inc42", "office"),
+        ("Fooly raises $4M seed round", "Entrackr", "funding"),
+        ("Ice cream maker Hocco raises Rs 460 crore from Sofina", "Entrackr", None),
+        ("Palo Alto Networks to acquire Terra Security", "TechCrunch", "funding"),
+        ("Acko files DRHP for Rs 1,250 Cr fresh issue", "Entrackr", None),
+        ("INDmoney revenue grows 63% to Rs 269 Cr in FY26", "Entrackr", None),
+        ("Two graduates take their company public after IPO", "Entrackr", None),
+        ("Kimi K3.2 Flash", "Hacker News", "launch"),
+        ("OpenAI launches GPT-6 for everyone", "The Verge", "launch"),
+        ("Introducing Claude Conjectures", "Anthropic", "launch"),
+        ("Highlights from Git 2.98", "GitHub", "skills"),
+        ("OneText (YC W23) Is Hiring an Engineering Leader", "Hacker News", None),
+        ("SpaceX details its restrictions on Starlink", "Ars Technica", None),
+        ("Startup news and updates: daily roundup", "YourStory", None),
+        ("Why Claude Opus 5.6 is good at tests", "Hacker News", None),
     ],
 )
 def test_kinds(title, source, kind):
     assert t.kind_of(item(title, source)) == kind
 
 
+def test_headlines_are_plain_and_why_is_only_given_when_supported():
+    def one(title: str, source: str = "Entrackr") -> tuple[str, str]:
+        (i,) = rank([item(title, source)])
+        return i.headline or i.title, i.why
+
+    assert one("[Update] Fooly bags INR 25 Cr in Series A led by Peak XV")[0] == (
+        "Fooly raises ₹25 crore (Series A round)"
+    )
+    head, why = one("Zoho to hire 500 freshers in Chennai")
+    assert head == "Zoho to hire 500 freshers in Chennai" and why.startswith("They say they are")
+    assert (
+        one("Why entry-level tech jobs are changing")[1] == "It shows where the jobs are right now."
+    )
+    assert one("Acme unveils AI coding tool amid rivalry", "TechCrunch")[0] == (
+        "Acme launches AI coding tool during rivalry"
+    )
+    # A purchase says nothing about jobs, so nothing is claimed.
+    assert one("Palo Alto Networks to acquire Terra Security", "TechCrunch") == (
+        "Palo Alto Networks to buy Terra Security",
+        "",
+    )
+
+
+def test_two_reports_of_one_raise_are_one_story():
+    got = rank(
+        [
+            item("Bounce raises $27 Mn led by Sofina, Eicher Motors joins the round", "Entrackr"),
+            item("Bounce bags $27M from Sofina, Eicher Motors and others", "YourStory"),
+            item("Fooly raises $27 Mn led by Sofina", "Entrackr"),
+        ]
+    )
+    assert sorted(len(i.also) for i in got) == [0, 1]
+
+
+def test_a_story_without_a_description_is_left_out():
+    assert t.rank(t.stories([item("Zoho to hire 500 freshers in Chennai")], NOW)) == []
+
+
+def test_older_files_with_other_kinds_still_load(tmp_path):
+    row = item("Introducing GPT-6", "OpenAI", summary="A new model.").model_dump(mode="json")
+    (tmp_path / "news.json").write_text(json.dumps({"items": [row | {"kind": "release"}]}))
+    (got,) = t.load(tmp_path / "news.json")
+    assert got.title == "Introducing GPT-6" and got.kind is None
+
+
 def test_one_release_told_by_four_sources_is_one_story():
     url = "https://openai.com/index/gpt-6"
-    got = t.rank(
+    got = t.stories(
         [
             item("GPT-6 is here", "TechCrunch", summary="OpenAI released GPT-6 today."),
             item("OpenAI launches GPT-6 with longer memory", "The Verge"),
@@ -132,13 +194,13 @@ def test_a_story_about_the_launch_joins_the_official_post():
     official = item("Introducing Claude Opus 5.6 and Claude Sonnet 5.6", "Anthropic", hours=20)
     press = item("Anthropic releases new Sonnet and Opus models with 3D skills", "TechCrunch")
     other = item("Anthropic releases new Haiku tutorials", "TechCrunch")
-    got = t.rank([official, press, other], NOW)
+    got = rank([official, press, other])
     assert {i.title: len(i.also) for i in got} == {official.title: 1, other.title: 0}
 
 
 def test_shopping_and_reviews_are_left_out():
-    assert t.rank([item("The best laptop deals: $200 off today", "The Verge")], NOW) == []
-    assert t.rank([item("Pixel 12 review: fine", "The Verge")], NOW) == []
+    assert rank([item("The best laptop deals: $200 off today", "The Verge")]) == []
+    assert rank([item("Pixel 12 review: fine", "The Verge")]) == []
 
 
 def test_earlier_runs_keep_stories_and_written_summaries():

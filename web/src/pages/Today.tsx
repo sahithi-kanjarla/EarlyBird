@@ -196,13 +196,13 @@ function ClosingSoon({ opportunities, now, profile }: Pick<PageProps, 'opportuni
   )
 }
 
-function TechToday({ news, now }: Pick<PageProps, 'news' | 'now'>) {
+function TechToday({ news, now, profile }: Pick<PageProps, 'news' | 'now' | 'profile'>) {
   if (news.status !== 'ready' || !news.data.items.length) return null
   return (
     <Card>
       <CardHeader
-        title="Tech today"
-        sub={news.sample ? 'Sample data' : 'The biggest stories, AI first'}
+        title="News"
+        sub={news.sample ? 'Sample data' : 'Hiring, funding and new tools'}
         action={
           <a href="#/news" className="text-[13px] font-semibold text-brand hover:underline">
             See all
@@ -210,7 +210,7 @@ function TechToday({ news, now }: Pick<PageProps, 'news' | 'now'>) {
         }
       />
       <ol className="pb-2">
-        {topNews(news.data.items, now, 8).map((it) => (
+        {topNews(news.data.items, now, 5, profile).map((it) => (
           <NewsRow key={it.id} it={it} now={now} compact />
         ))}
       </ol>
@@ -381,7 +381,7 @@ export function Today({ feed, now, saved, hidden, openJob, profile, scored, star
           <FollowUps tracker={tracker} now={now} name={profile?.name ?? ''} />
           <ClosingSoon opportunities={opportunities} now={now} profile={profile} />
           <HiddenStartups startups={startups} profile={profile} />
-          <TechToday news={news} now={now} />
+          <TechToday news={news} now={now} profile={profile} />
         </div>
       </div>
     </div>

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import newsSample from '../../sample-data/news.json'
 import sample from '../../sample-data/opportunities.json'
-import { newsMeta, hostOf, type NewsFile } from './news'
+import { newsMeta, type NewsFile } from './news'
 import { canEnter, isNew, closingSoon, daysLeft, farAway, fitReasons, nextDate, rankOpportunities, statusAt, type OpportunitiesFile, type Opportunity } from './opportunities'
 import { EMPTY_PROFILE, type Profile } from './profile'
 
@@ -82,11 +82,9 @@ describe('who can enter, and what is new', () => {
 })
 
 describe('news', () => {
-  it('formats the meta line with points for Hacker News', () => {
+  it('says where a story is from and how old it is', () => {
     const items = (newsSample as NewsFile).items
-    expect(newsMeta(items[0], new Date('2026-12-22T06:00:00Z'))).toBe('Hacker News · 640 points · 3h ago')
-    expect(newsMeta(items[1], new Date('2026-12-24T06:00:00Z'))).toBe('Example Daily · 2d ago')
-    expect(hostOf('https://www.example.com/a')).toBe('example.com')
-    expect(hostOf('not a url')).toBe('')
+    expect(newsMeta(items[0], new Date('2026-12-22T06:00:00Z'))).toBe('Example Daily · 3h ago')
+    expect(newsMeta(items[1], new Date('2026-12-24T06:00:00Z'))).toBe('Example Startups · 2d ago')
   })
 })
