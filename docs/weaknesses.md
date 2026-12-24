@@ -210,6 +210,11 @@ have in mind. Tick items off here as they are done.
 
 ## Privacy
 
+- [x] **Independent security review of sign-in, keys and setup** (2026-12-24): 15 findings, fixed with tests
+  (`web/src/lib/*.test.ts`, `web/e2e/tabs.cjs`). The worst: a second open tab could delete synced jobs, and
+  switching Google accounts could mix two people's data.
+- [ ] **The browser checks in `web/e2e/` run by hand**, not in CI.
+- [ ] **Two edits in two tabs within the same few thousandths of a second** can still lose one of them.
 - [ ] **Older commits show the owner's own email address** as their author. New ones can hide it: GitHub > Settings >
   Emails > Keep my email addresses private.
 - [ ] **A few job ads in the saved job history hold a recruiter's email or phone**, as the company published them.

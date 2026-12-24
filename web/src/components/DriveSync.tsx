@@ -72,25 +72,25 @@ export function DriveSync({ sync }: { sync: Sync }) {
       {!on && step === 'choose' && (
         <div className="mt-2 space-y-3 text-sm text-ink-2">
           <p>
-            <b className="text-ink">This browser and that Google account both have JobScoop data.</b> What should we do?
+            <b className="text-ink">This browser already has JobScoop data.</b> Is it yours, and should it go into that Google account?
           </p>
           <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap">
             <button type="button" disabled={busy} onClick={() => void run(async () => (await sync.choose('join'), setStep('closed')))} className={main}>
-              Put both together
+              Yes, put both together
             </button>
             <button
               type="button"
               disabled={busy}
-              onClick={() => confirm('Delete the JobScoop data in this browser and use the copy from that Google account?') && void run(async () => (await sync.choose('drive'), setStep('closed')))}
+              onClick={() => confirm('Delete ALL JobScoop data in this browser, also the AI key and Gmail link, and use only what is in that Google account?') && void run(async () => (await sync.choose('drive'), setStep('closed')))}
               className={quiet}
             >
-              Use only the Google copy
+              No, use only the Google copy
             </button>
             <button type="button" disabled={busy} onClick={() => void run(async () => (await sync.choose('cancel'), setStep('closed')))} className={quiet}>
               Cancel
             </button>
           </div>
-          <p className="text-[13px] text-muted">On a shared computer, if the data here belongs to someone else, choose Cancel.</p>
+          <p className="text-[13px] text-muted">On a shared computer, if the data here belongs to someone else and they still need it, choose Cancel.</p>
         </div>
       )}
 
@@ -128,7 +128,7 @@ export function DriveSync({ sync }: { sync: Sync }) {
       {sync.conflicts.length > 0 && (
         <details open className="mt-4 rounded-lg border border-line-strong p-3 text-sm">
           <summary className="cursor-pointer font-semibold text-ink">Changed on two devices: {sync.conflicts.length}</summary>
-          <p className="mt-1 text-[13px] text-muted">We kept the newer one. Here is the other, in case you want it back.</p>
+          <p className="mt-1 text-[13px] text-muted">We kept one. Here is the other, in case you want it back.</p>
           <ul className="mt-2 space-y-2 text-[13px]">
             {sync.conflicts.map((c, i) => (
               <li key={i} className="break-words">

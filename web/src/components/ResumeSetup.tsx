@@ -1,10 +1,11 @@
 import { CircleCheck, FileUp, Loader2, PencilLine, Plus, Trash2, TriangleAlert } from 'lucide-react'
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
-import { loadBank, saveBank } from '../lib/byok'
+import { loadBank, saveBank, type Bank } from '../lib/byok'
 import { cx } from '../lib/cx'
 import { EMPTY_PROFILE, type ProfileStore } from '../lib/profile'
-import { bankFrom, draftFrom, draftFromSaved, emptyDraft, emptyEntry, problems, profileFrom, type Draft, type DraftEntry } from '../lib/resumeDraft'
+import { bankFrom, draftFrom, draftFromSaved, emptyDraft, emptyEntry, onTopOf, problems, profileFrom, type Draft, type DraftEntry } from '../lib/resumeDraft'
 import { loadContact, saveContact } from '../lib/resumeHeader'
+import { combine, stable, type Json } from '../lib/syncDoc'
 import { TagInput } from './TagInput'
 import { Card } from './ui'
 
@@ -68,7 +69,7 @@ function Entries({ value, onChange, job }: { value: DraftEntry[]; onChange: (v: 
           {e.unsure && <Unsure />}
           <div className="grid gap-3 sm:grid-cols-2">
             <Text label={job ? 'Your role' : 'Project name'} value={e.title} onChange={(title) => set(i, { title })} placeholder={job ? 'Software Intern' : 'Bus tracker'} />
-            {job ? <Text label="Company" value={e.org} onChange={(org) => set(i, { org })} /> : <Text label="Link (optional)" type="url" value={e.link} onChange={(link) => set(i, { link })} placeholder="https://github.com/…" />}
+            {job ? <Text label="Company" value={e.org} onChange={(org) => set(i, { org })} /> : <Text label="Link to the code or a live demo (optional)" type="url" value={e.link} onChange={(link) => set(i, { link })} placeholder="https://github.com/…" />}
             <Text label="When" value={e.dates} onChange={(dates) => set(i, { dates })} placeholder="May 2025 - Jul 2025" />
             {job && <Text label="Place (optional)" value={e.location} onChange={(location) => set(i, { location })} />}
           </div>
@@ -113,7 +114,7 @@ function Editor({ draft, setDraft, fromPdf, replaces, onSave, onCancel }: { draf
         <p className="text-sm text-ink-2">
           {fromPdf ? 'These words are copied from your PDF. A program read it, so it can be wrong. Correct each part, then tick it.' : 'Write only what is true. Leave a box empty if you have nothing for it, then tick each part.'} Nothing is saved until you press Save.
         </p>
-        {fromPdf && replaces && <p className="rounded-lg border border-ink p-3 text-[13px] font-semibold text-ink">Saving replaces the jobs, projects and skills you added before.</p>}
+        {fromPdf && replaces && <p className="rounded-lg border border-ink p-3 text-[13px] font-semibold text-ink">Saving replaces what you had: jobs, projects or skills that are not in this PDF go away. Parts the PDF does not have are kept and shown below.</p>}
         {d.left.length > 0 && (
           <details open className="rounded-lg border border-line-strong p-3 text-sm">
             <summary className="cursor-pointer font-semibold text-ink">{d.left.length} lines we did not know where to put</summary>
@@ -214,6 +215,8 @@ const DRAFT = 'jobscoop:resume-draft'
 interface Open {
   draft: Draft
   fromPdf: boolean
+  /** What was saved when the form was opened. */
+  base: Bank | null
 }
 function readOpen(): Open | null {
   try {
@@ -247,7 +250,8 @@ export function ResumeSetup({ store }: { store: ProfileStore }) {
     setMsg('')
     try {
       const { readResume } = await import('../lib/resumeText')
-      setOpen({ draft: draftFrom(await readResume(f)), fromPdf: true })
+      const read = draftFrom(await readResume(f))
+      setOpen({ draft: onTopOf(read, draftFromSaved(bank, store.profile, loadContact())), fromPdf: true, base: bank })
     } catch (e) {
       setMsg((e as Error).message)
     } finally {
@@ -257,10 +261,14 @@ export function ResumeSetup({ store }: { store: ProfileStore }) {
   const byHand = () => {
     const d = draftFromSaved(bank, store.profile, loadContact())
     setMsg('')
-    setOpen({ draft: bank ? d : { ...emptyDraft(), ...d, projects: [emptyEntry()], education: [{ degree: store.profile?.degree ?? '', school: '', dates: '', detail: '' }], skills: [{ group: 'Skills', items: store.profile?.skills ?? [] }] }, fromPdf: false })
+    setOpen({ draft: bank ? d : { ...emptyDraft(), ...d, projects: [emptyEntry()], education: [{ degree: store.profile?.degree ?? '', school: '', dates: '', detail: '' }], skills: [{ group: 'Skills', items: store.profile?.skills ?? [] }] }, fromPdf: false, base: bank })
   }
   const save = () => {
-    const next = bankFrom(open!.draft, bank)
+    const base = open!.base ?? null
+    let next = bankFrom(open!.draft, base)
+    // Another tab or device added something while the form was open: keep that too.
+    const now = loadBank()
+    if (now && stable(now) !== stable(base)) next = combine((base ?? undefined) as Json | undefined, now as unknown as Json, next as unknown as Json, '', []) as unknown as Bank
     saveBank(next)
     saveContact({ email: open!.draft.email.trim(), phone: open!.draft.phone.trim() })
     store.save(profileFrom(open!.draft, store.profile ?? EMPTY_PROFILE))

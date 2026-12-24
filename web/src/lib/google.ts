@@ -39,14 +39,30 @@ export function loadGoogle(): Promise<void> {
   return loading
 }
 
-/** The pass, while it is still good. It is kept for this tab only, so a reload does not ask again. */
-export function pass(now = Date.now()): string | null {
+interface Pass {
+  token: string
+  until: number
+  /** The Google account it belongs to, once we asked. */
+  account?: string
+}
+function stored(now: number): Pass | null {
   try {
-    const p = JSON.parse(sessionStorage.getItem(PASS) ?? 'null') as { token: string; until: number } | null
-    return p && now < p.until ? p.token : null
+    const p = JSON.parse(sessionStorage.getItem(PASS) ?? 'null') as Pass | null
+    return p && now < p.until ? p : null
   } catch {
     return null
   }
+}
+/** The pass, while it is still good. It is kept for this tab only, so a reload does not ask again. */
+export const pass = (now = Date.now()): string | null => stored(now)?.token ?? null
+/** The pass, only if it is for this account. Tabs can be signed in to different ones. */
+export const passFor = (account: string, now = Date.now()): string | null => {
+  const p = stored(now)
+  return p && p.account === account ? p.token : null
+}
+export function setPassAccount(account: string) {
+  const p = stored(Date.now())
+  if (p) sessionStorage.setItem(PASS, JSON.stringify({ ...p, account }))
 }
 export const dropPass = () => sessionStorage.removeItem(PASS)
 

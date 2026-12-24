@@ -65,10 +65,13 @@ calls and the browser access rules (CORS) were checked against Google's live API
 - Everything is split into small parts: each job, each note, your profile, your resume facts. Each part counts the changes
   every device made, so the clocks do not matter.
 - Different parts changed on two devices: both changes are kept. The same job or list: joined. The same single
-  line, such as your lowest pay: the later sync wins and the other text is shown on the Profile page. Both notes are kept.
+  line, such as your lowest pay: one is kept and the other text is shown on the
+  Profile page. When a browser joins for the first time, what is already in Drive is kept. Both notes are kept.
 - A change beats a deletion.
 - A sync never overwrites a file. It writes a new one, then deletes those it has read. Two devices saving in the same
   second leave two files, and the next sync joins them.
+- Several tabs share one copy: each takes over what another stored, and a sync always reads what is stored.
+- A pass is used only for the account that is signed in. On a shared computer you are asked before data goes to another account.
 - If a browser suddenly has none of its jobs, that counts as a cleared browser, not as deletions.
 - If the Drive copy is deleted, other devices stop and ask. They never put it back by themselves.
 - Never sent: the AI key, the Gmail link, Google's pass, hidden jobs and what was learned from them.

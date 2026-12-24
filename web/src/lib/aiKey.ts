@@ -1,6 +1,7 @@
 // Where the AI key lives. Never in plain text in localStorage, which every page on the same
 // address (user.github.io) can read, now or years later.
-// - Default: sessionStorage. Gone when the tab closes.
+// - Default: sessionStorage. Gone when the tab closes (a browser that reopens a closed tab can bring
+//   it back).
 // - "Remember it": localStorage, locked with a passphrase (PBKDF2 + AES-GCM from the browser).
 // - Never in an export, in Google Drive, or in a message to the Apply Helper.
 // What this cannot stop is written down in docs/ai-key.md.
@@ -17,6 +18,7 @@ export const BROWSER_AI = 'browser:'
 const KEY = 'jobscoop.byok'
 const LOCKED = 'jobscoop.byok.locked'
 const BROWSER = 'jobscoop:browser-ai'
+const FROM_LOCK = 'jobscoop:key-from-lock'
 const MOVED = 'jobscoop:key-moved'
 export const MIN_PASSPHRASE = 12
 const ROUNDS = 600_000 // OWASP's advice for PBKDF2 with SHA-256
@@ -50,8 +52,13 @@ export function loadSettings(): ByokSettings | null {
   return localStorage.getItem(BROWSER) === 'on' && 'LanguageModel' in globalThis ? { baseUrl: BROWSER_AI, model: '', apiKey: '' } : null
 }
 
+/** The key open in this tab is the one remembered under the passphrase. */
+export const isLockedKey = () => !!loadSettings()?.apiKey && !!lockedFor() && sessionStorage.getItem(FROM_LOCK) === '1'
+
 /** Keep a key until this tab closes. null: forget it. */
-export function saveSettings(s: ByokSettings | null) {
+export function saveSettings(s: ByokSettings | null, fromLock = false) {
+  if (s && fromLock) sessionStorage.setItem(FROM_LOCK, '1')
+  else sessionStorage.removeItem(FROM_LOCK)
   if (s) sessionStorage.setItem(KEY, JSON.stringify(s))
   else sessionStorage.removeItem(KEY)
   changed()
@@ -119,7 +126,7 @@ export async function lockKey(s: ByokSettings, passphrase: string): Promise<void
   const locked: Locked = { v: 1, ...head, salt: b64(salt), iv: b64(iv), data: b64(new Uint8Array(data)) }
   localStorage.setItem(LOCKED, JSON.stringify(locked))
   sessionStorage.removeItem(MOVED)
-  saveSettings(s)
+  saveSettings(s, true)
 }
 
 export async function unlockKey(passphrase: string): Promise<void> {
@@ -132,7 +139,7 @@ export async function unlockKey(passphrase: string): Promise<void> {
   } catch {
     throw new Error('That passphrase does not open it.')
   }
-  saveSettings({ baseUrl: l.baseUrl, model: l.model, apiKey })
+  saveSettings({ baseUrl: l.baseUrl, model: l.model, apiKey }, true)
 }
 
 export function forgetLocked() {

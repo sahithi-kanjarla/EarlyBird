@@ -13,7 +13,7 @@ JobScoop works fully without AI. If you want it, in this order:
 
 | | Before | Now |
 |---|---|---|
-| Normal | Plain text, for ever, readable by every page on `sahithi-kanjarla.github.io` | This tab only. Gone when you close it |
+| Normal | Plain text, for ever, readable by every page on `sahithi-kanjarla.github.io` | This tab only. Gone when you close it, unless your browser brings back a closed tab |
 | Remembered | | Locked with your passphrase (PBKDF2-SHA-256, 600,000 rounds, AES-256-GCM, from the browser itself) |
 
 An old plain key is moved out of the shared storage the next time you open JobScoop, and the page tells you. Another
@@ -30,7 +30,8 @@ A key is never in an export, in Google Drive, or sent to the Apply Helper.
   short one is not.
 - **Your browser.** Anyone using it, or an extension allowed on all sites, can see what you see.
 
-A **security policy** in the page blocks code from other places and sending data to unknown addresses. A policy inside
+A **security policy** in the page blocks code from other places and makes it much harder to send data to unknown
+addresses. It is not a wall: the allowed addresses include `script.google.com`, for Gmail tracking. A policy inside
 the page (GitHub Pages allows no headers) cannot forbid other sites to frame JobScoop, so JobScoop refuses to start in a
 frame. New AI services must be added to `web/site.config.json`; the policy is made from that list.
 

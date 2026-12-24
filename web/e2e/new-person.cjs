@@ -1,4 +1,7 @@
-// New person, phone + desktop, with a fake Google. Every request is answered here.
+// A new person on a phone and a laptop, with a fake Google and OpenRouter. Every request is
+// answered here, and all data is made up. Build first:
+//   VITE_GOOGLE_CLIENT_ID=123-fake.apps.googleusercontent.com npx vite build --outDir <folder>
+// Usage: node e2e/new-person.cjs <build folder> <screenshot folder>
 const {chromium}=require('playwright'); const fs=require('fs'),path=require('path'),assert=require('assert')
 const S='https://sahithi-kanjarla.github.io/JobScoop/', DIST=process.argv[2]+'/', W=__dirname+'/../', OUT=process.argv[3]+'/'
 fs.mkdirSync(OUT,{recursive:true})

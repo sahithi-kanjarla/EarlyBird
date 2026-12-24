@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it } from 'vitest'
 import type { Bank } from './byok'
 import { Missing, openDrive, SignedOut, type Drive } from './drive'
 import { EMPTY_PROFILE, type Profile } from './profile'
-import { Emptied, emptyDrive, syncOnce, type Here, type Memory } from './sync'
+import { Emptied, emptyDrive, Stopped, syncOnce, type Here, type Memory } from './sync'
 import { combine, fromParts, readDoc, stamp, toParts, writeDoc, type Conflict, type Doc, type LocalData } from './syncDoc'
 import { emptyTracker, importTracker, move, remove, setNote, syncSaved, type TrackerData } from './tracker'
 import { allSaved, dropSaved, putSaved, type Saved } from './vault'
@@ -53,7 +53,10 @@ class Device {
   }
   here: Here = {
     read: () => ({ profile: this.profile, bank: this.bank, template: this.template, contact: this.contact, saved: [...this.saved], tracker: this.tracker }),
-    write: (d) => {
+    write: (d, found) => {
+      this.conflicts.push(...found)
+      const contact = d.contact as { email: string; phone: string } | null
+      this.contact = contact ?? { email: '', phone: '' }
       const { applications: _, ...t } = importTracker(d.trackerFile)
       this.profile = d.profile as unknown as Profile | null
       this.bank = d.bank as unknown as Bank | null
@@ -79,7 +82,6 @@ class Device {
     const r = await syncOnce(this.drive, this.here, this.memory, this.name, () => this.drive.clock)
     this.apps = await allSaved()
     this.memory = r.memory
-    this.conflicts.push(...r.conflicts)
     this.drive.clock += 1000
   }
 }
@@ -269,6 +271,73 @@ describe('two devices and one Drive', () => {
     drive.clock += 2 * DAY
     await a.sync()
     expect(count()).toBe(1)
+  })
+
+  it('does not let old data in a joining browser win', async () => {
+    a.profile = { ...EMPTY_PROFILE, pay_floor: '9 LPA' }
+    a.save('1')
+    a.tracker = move(a.tracker, '1', 'interview', a.now())
+    await a.sync()
+    b.profile = { ...EMPTY_PROFILE, pay_floor: '5 LPA' }
+    b.tracker = move(b.tracker, '1', 'applied', new Date('2026-11-01T00:00:00Z'), job('1'))
+    drive.clock += DAY
+    await rounds()
+    expect(b.tracker.items['1'].stage).toBe('interview')
+    expect(b.profile.pay_floor).toBe('9 LPA')
+    expect(a.tracker).toEqual(b.tracker)
+  })
+
+  it('passes on a deleted email and a follow-up time set back to the default', async () => {
+    a.contact = { email: 'a@example.com', phone: '1' }
+    a.tracker = { ...a.tracker, followUpDays: 10 }
+    await rounds()
+    expect(b.contact.email).toBe('a@example.com')
+    expect(b.tracker.followUpDays).toBe(10)
+    b.contact = { email: '', phone: '' }
+    b.tracker = { ...b.tracker, followUpDays: 7 }
+    b.save('1')
+    await rounds()
+    expect(a.contact.email).toBe('')
+    expect(a.tracker.followUpDays).toBe(7)
+  })
+
+  it('has told the person about a conflict even when saving to Drive then fails', async () => {
+    a.profile = { ...EMPTY_PROFILE, pay_floor: '5 LPA' }
+    await rounds()
+    a.profile = { ...a.profile, pay_floor: '6 LPA' }
+    await a.sync()
+    b.profile = { ...b.profile!, pay_floor: '8 LPA' }
+    drive.beforeCreate = async () => Promise.reject(new Error('offline'))
+    await expect(b.sync()).rejects.toThrow('offline')
+    expect(b.conflicts).toHaveLength(1)
+  })
+
+  it('writes nothing anywhere once the person signed out', async () => {
+    a.save('1')
+    await a.sync()
+    const before = [...drive.files.keys()]
+    a.save('2')
+    await expect(syncOnce(drive, a.here, a.memory, a.name, Date.now, () => false)).rejects.toBeInstanceOf(Stopped)
+    expect([...drive.files.keys()]).toEqual(before)
+  })
+
+  it('does not take emptied storage for a deleted profile', async () => {
+    a.profile = { ...EMPTY_PROFILE, name: 'Asha' }
+    a.contact = { email: 'a@example.com', phone: '' }
+    await rounds()
+    a.profile = null
+    a.contact = { email: '', phone: '' }
+    await rounds()
+    expect(b.profile?.name).toBe('Asha')
+    expect(a.profile).toEqual(b.profile)
+  })
+
+  it('keeps a file here that the other device removed to save space', async () => {
+    a.apps = [app('lever:x:1', T)]
+    await rounds()
+    b.apps = [{ ...b.apps[0], resume: null, updatedAt: '2026-12-24T09:30:00.000Z' }]
+    await rounds()
+    expect(a.apps[0].resume).not.toBeNull()
   })
 
   it('stops, and puts nothing back, when the copy in Drive was deleted', async () => {

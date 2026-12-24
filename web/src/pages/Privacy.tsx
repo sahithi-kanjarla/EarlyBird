@@ -15,9 +15,9 @@ function Part({ title, children }: { title: string; children: ReactNode }) {
 }
 const GOES: [string, string, string][] = [
   ['Opening the site', 'GitHub', 'Your internet address, as with any website. GitHub hosts the page.'],
-  ['Reading a full job description', "The company's hiring system (Greenhouse, Lever or Ashby)", 'Which job you opened.'],
-  ['Google Drive, if you turn it on', 'Google, in your own account', 'Your profile, resume facts, email and phone, saved jobs, tracker, saved resumes and job descriptions.'],
-  ['Gmail tracking, if you turn it on', 'Your own Google script', 'A request for the list the script made. JobScoop never sees the text of an email.'],
+  ['Reading a full job description', "The company's hiring system (Greenhouse, Lever or Ashby)", 'Which job you opened, and up to 10 saved jobs a day when you open the Tracker, to see if they are still open.'],
+  ['Google Drive, if you turn it on', 'Google, in your own account', 'Your profile, resume facts, email and phone, saved jobs, tracker, saved resumes and job descriptions. With Gmail tracking on, also the subject lines in your tracker.'],
+  ['Gmail tracking, if you turn it on', 'Your own Google script', 'A request for the list the script made: company, role, date, subject line and a link. Never the text of an email.'],
   ['AI from a service, if you turn it on', 'The AI service you picked', 'The job text and your resume facts, only when you press an AI button. Free services may keep it.'],
   ['AI in your browser, if you turn it on', 'Nobody', 'It runs on your computer.'],
   ['Open in Overleaf, if you press it', 'Overleaf', 'That resume.'],

@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import siteConfig from '../../site.config.json'
 import policySource from '../../vite.config.ts?raw'
-import { forgetLocked, keyWasMoved, loadSettings, lockedFor, lockKey, moveOldKey, saveSettings, unlockKey } from './aiKey'
+import { forgetLocked, isLockedKey, keyWasMoved, loadSettings, lockedFor, lockKey, moveOldKey, saveSettings, unlockKey } from './aiKey'
 import { callLlm, jsonIn } from './byok'
 import { googleClientId } from './config'
 import { challengeOf, connectUrl, finishConnect, returnedCode } from './openRouter'
@@ -75,6 +75,19 @@ describe('the AI key', () => {
     local.setItem('jobscoop.byok', '{broken')
     expect(moveOldKey()).toBe(false)
     expect(local.m.size).toBe(0)
+  })
+  it('knows whether the open key is the locked one', async () => {
+    await lockKey(S, 'correct horse battery')
+    expect(isLockedKey()).toBe(true)
+    saveSettings({ ...S, apiKey: 'another' })
+    expect(isLockedKey()).toBe(false)
+  })
+  it('uses a Google pass only for the account it belongs to', async () => {
+    const { pass, passFor, setPassAccount } = await import('./google')
+    tab.setItem('jobscoop:google-pass', JSON.stringify({ token: 't', until: Date.now() + 1000 }))
+    expect(passFor('x')).toBeNull()
+    setPassAccount('x')
+    expect([pass(), passFor('x'), passFor('y')]).toEqual(['t', 't', null])
   })
   it('is never in an export', () => {
     saveSettings(S)

@@ -1,6 +1,6 @@
 import { ChevronDown, Lock } from 'lucide-react'
 import { useEffect, useState, type FormEvent, type ReactNode } from 'react'
-import { BROWSER_AI, forgetLocked, forgetMoved, keyWasMoved, loadSettings, lockedFor, lockKey, MIN_PASSPHRASE, saveSettings, unlockKey, useBrowserAi as chooseBrowserAi } from '../lib/aiKey'
+import { BROWSER_AI, forgetLocked, forgetMoved, isLockedKey, keyWasMoved, loadSettings, lockedFor, lockKey, MIN_PASSPHRASE, saveSettings, unlockKey, useBrowserAi as chooseBrowserAi } from '../lib/aiKey'
 import { browserAiState, prepareBrowserAi, type BrowserAiState } from '../lib/browserAi'
 import { AI_PROVIDERS } from '../lib/config'
 import { connectUrl } from '../lib/openRouter'
@@ -67,6 +67,7 @@ export function AiSetup() {
   const [settings, setSettings] = useState(loadSettings)
   const [locked, setLocked] = useState(lockedFor)
   const [moved, setMoved] = useState(keyWasMoved)
+  const [fromLock, setFromLock] = useState(isLockedKey)
   const [browser, setBrowser] = useState<BrowserAiState>('unavailable')
   const [msg, setMsg] = useState('')
   const [remember, setRemember] = useState(false)
@@ -77,6 +78,7 @@ export function AiSetup() {
       setSettings(loadSettings())
       setLocked(lockedFor())
       setMoved(keyWasMoved())
+      setFromLock(isLockedKey())
     }
     window.addEventListener('jobscoop:ai', reload)
     return () => window.removeEventListener('jobscoop:ai', reload)
@@ -106,9 +108,9 @@ export function AiSetup() {
           <p className="font-semibold text-ink">{own ? 'AI is on: the one in this browser' : `AI is on: ${nameOf(settings.baseUrl)}`}</p>
           {!own && (
             <>
-              <p className="text-[13px]">{locked ? 'The key is open in this tab. It locks again when you close the tab.' : 'The key is kept only until you close this tab.'} When you use AI, the job text and your resume facts go to {nameOf(settings.baseUrl)}.</p>
+              <p className="text-[13px]">{fromLock ? 'The key is open in this tab. It locks again when you close the tab.' : 'The key is kept only until you close this tab.'} On a shared computer, also press {fromLock ? 'Lock now' : 'Remove the key'}, because some browsers bring back a closed tab. When you use AI, the job text and your resume facts go to {nameOf(settings.baseUrl)}.</p>
               {moved && <p className="text-[13px] font-semibold text-ink">An older JobScoop kept this key without a lock, so another page on this address could have read it. The safest is to delete it at {nameOf(settings.baseUrl)} and make a new one.</p>}
-              {!locked &&
+              {!fromLock &&
                 (remember ? (
                   <Passphrase
                     repeat
@@ -121,7 +123,7 @@ export function AiSetup() {
                   />
                 ) : (
                   <button type="button" onClick={() => setRemember(true)} className={quiet}>
-                    <Lock className="mr-2 size-4" aria-hidden /> Remember it with a passphrase
+                    <Lock className="mr-2 size-4" aria-hidden /> Remember it with a passphrase{locked ? ', instead of the old one' : ''}
                   </button>
                 ))}
             </>
@@ -137,14 +139,14 @@ export function AiSetup() {
             }}
             className={quiet}
           >
-            {own ? 'Turn off' : locked ? 'Lock now' : 'Remove the key'}
+            {own ? 'Turn off' : fromLock ? 'Lock now' : 'Remove the key'}
           </button>
         </div>
       )}
 
       {locked && (
         <Option title={settings ? 'A key is remembered here' : 'Your AI key is locked'}>
-          {(!settings || own) && <Passphrase label={`Passphrase for ${nameOf(locked)}`} button="Unlock for this tab" onDone={unlockKey} />}
+          {!fromLock && <Passphrase label={`Passphrase for ${nameOf(locked)}`} button="Unlock for this tab" onDone={unlockKey} />}
           <button type="button" onClick={() => confirm('Forget the remembered key?') && forgetLocked()} className="text-[13px] font-semibold underline underline-offset-2">
             Forget it {settings ? '' : '(also if you lost the passphrase)'}
           </button>

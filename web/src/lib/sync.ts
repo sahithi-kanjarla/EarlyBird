@@ -12,7 +12,8 @@ import { allSaved, checkSaved, dropSaved, getSaved, putSaved, type Saved } from 
 /** The parts other than the applications, read and written where they live now. */
 export interface Here {
   read: () => Omit<LocalData, 'apps'>
-  write: (d: ReturnType<typeof fromParts>) => void
+  /** `conflicts`: to be kept now, because once written the other text is nowhere else. */
+  write: (d: ReturnType<typeof fromParts>, conflicts: Conflict[]) => void
 }
 export interface Memory {
   /** What this browser and Drive last had in common. */
@@ -21,6 +22,8 @@ export interface Memory {
   /** Applications that Drive has and we could not fetch yet. */
   owed: string[]
 }
+/** Signed out, or signed in as someone else, while a sync was running. */
+export class Stopped extends Error {}
 /** Someone deleted the copy in Drive. Putting it back unasked would be wrong. */
 export class Emptied extends Error {}
 
@@ -60,7 +63,10 @@ async function fetchApp(drive: Drive, file: string, id: string): Promise<Saved |
   }
 }
 
-export async function syncOnce(drive: Drive, here: Here, memory: Memory | null, dev: string, now: () => number = Date.now): Promise<{ memory: Memory; conflicts: Conflict[] }> {
+export async function syncOnce(drive: Drive, here: Here, memory: Memory | null, dev: string, now: () => number = Date.now, still: () => boolean = () => true): Promise<{ memory: Memory; conflicts: Conflict[] }> {
+  const check = () => {
+    if (!still()) throw new Stopped('Stopped.')
+  }
   const files = await drive.list()
   const heads = await readHeads(drive, files, memory)
   if (memory && !heads.size) throw new Emptied('The JobScoop copy in your Drive was deleted.')
@@ -72,10 +78,12 @@ export async function syncOnce(drive: Drive, here: Here, memory: Memory | null, 
   for (const [id, a] of mine) {
     const ref = version(a)
     const known = [base, ...heads.values()].map((d) => d?.get(`app:${id}`)).find((p) => p && !p.d && sameVersion(p.v as unknown as AppRef, ref))
+    if (!known) check()
     ref.f = known ? (known.v as unknown as AppRef).f : await drive.create('app-', JSON.stringify(a))
     apps.set(id, ref)
   }
 
+  check()
   // From here to `here.write` nothing waits, so the person cannot change anything in between.
   const parts = toParts({ ...here.read(), apps })
   const wiped = looksWiped(base, parts)
@@ -90,7 +98,7 @@ export async function syncOnce(drive: Drive, here: Here, memory: Memory | null, 
   let doc = stamp(base, parts, dev, now(), (k) => wiped(k) || (k.startsWith('app:') && owed.has(k.slice(4))))
   for (const head of heads.values()) doc = mergeDocs(doc, head, base, dev, conflicts)
   const merged = fromParts(doc)
-  here.write(merged)
+  here.write(merged, conflicts)
 
   const stillOwed: string[] = []
   /** Still what we read at the start. If not, the next sync looks at the change. */
@@ -102,11 +110,16 @@ export async function syncOnce(drive: Drive, here: Here, memory: Memory | null, 
     if (sameVersion(apps.get(id), ref)) continue
     const a = await fetchApp(drive, ref.f, id)
     if (!a) stillOwed.push(id)
-    else if (await untouched(id)) await putSaved(a)
+    else if (await untouched(id)) {
+      // The other device may have removed an old file to save space. This one can keep it.
+      const own = mine.get(id)
+      await putSaved(!a.resume && own?.resume && own.state === a.state ? { ...a, resume: own.resume } : a)
+    }
   }
   for (const id of mine.keys()) if (doc.get(`app:${id}`)?.d && (await untouched(id))) await dropSaved(id)
 
   let head = [...heads.keys()].at(-1) ?? ''
+  check()
   if (heads.size !== 1 || !sameDoc(doc, heads.get(head)!)) head = await drive.create(`state-${now()}`, writeDoc(doc, now()))
   for (const id of heads.keys()) if (id !== head) await drive.remove(id)
   // Files of older versions. A new one may belong to a device that is syncing right now.

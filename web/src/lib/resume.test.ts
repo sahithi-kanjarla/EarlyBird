@@ -4,7 +4,7 @@ import twoColumns from '../../test-files/resume-two-columns.pdf?url'
 import bankYaml from '../../../profile.example/projects.yaml?raw'
 import type { Bank } from './byok'
 import { EMPTY_PROFILE } from './profile'
-import { bankFrom, draftFrom, draftFromSaved, emptyDraft, emptyEntry, headingOf, problems, profileFrom, splitList } from './resumeDraft'
+import { bankFrom, draftFrom, draftFromSaved, emptyDraft, emptyEntry, headingOf, onTopOf, problems, profileFrom, splitList } from './resumeDraft'
 import { readResume } from './resumeText'
 import { tailorRules } from './tailorRules'
 
@@ -88,5 +88,49 @@ describe('the form', () => {
     const p = { ...EMPTY_PROFILE, skills: ['Excel'], grad_year: 2025, home_city: 'Pune' }
     const out = profileFrom({ ...emptyDraft(), name: 'Asha', year: '2026', skills: [{ group: 'S', items: ['excel', 'Python'] }], links: ['github.com/asha'] }, p)
     expect(out).toMatchObject({ skills: ['Excel', 'Python'], grad_year: 2026, home_city: 'Pune', links: { github: 'https://github.com/asha' } })
+  })
+  it('changes nothing in the saved facts when nothing was edited', () => {
+    const old = {
+      person: { name: 'Asha' },
+      education: [{ degree: 'B.Tech', school: 'X', dates: 2026 as unknown as string, extra: 1 }],
+      projects: [{ id: 'p', title: 'P', dates: 2024 as unknown as string, links: { live: 'p.example.com', github: 'https://github.com/a/p' }, bullets: ['Did a thing\n'], note: 'n' }],
+      experience: [{ id: 'j', role: 'Intern', org: 'Acme', dates: '2022 -- 2023', location: 'Pune', when: ['PHP'], bullets: ['One\ntwo'] }],
+      achievements: [{ text: 'Won a prize\n', include: 'always', tags: ['AI'] }],
+      summaries: [{ text: 'Line one\nline two\n', fits: ['web'] }],
+      skills: { A: ['X'] },
+    } as unknown as Bank
+    const again = bankFrom(draftFromSaved(old, null, NONE), old)
+    expect(again).toMatchObject(old)
+    expect(again.projects![0].links).toEqual(old.projects![0].links)
+  })
+  it('keeps the tags of a text whose words were corrected, and the links it does not show', () => {
+    const old = { projects: [{ id: 'p', title: 'P', links: { live: 'https://a.example', github: 'https://github.com/a/p' }, bullets: ['b'] }], achievements: [{ text: 'Wonn', include: 'always' }, { text: 'Two' }] } as Bank
+    const d = draftFromSaved(old, null, NONE)
+    d.achievements[0] = 'Won'
+    d.projects[0].link = 'https://b.example'
+    const out = bankFrom(d, old)
+    expect(out.achievements).toEqual([{ text: 'Won', include: 'always' }, { text: 'Two' }])
+    expect(out.projects![0].links).toEqual({ live: 'https://b.example', github: 'https://github.com/a/p' })
+  })
+  it('joins skill groups with the same name', () => {
+    expect(bankFrom({ ...emptyDraft(), skills: [{ group: 'Skills', items: ['Python'] }, { group: ' ', items: ['React', 'Python'] }] }, null).skills).toEqual({ Skills: ['Python', 'React'] })
+  })
+  it('a newer PDF keeps what it does not have', () => {
+    const old = { projects: [{ id: 'ask', title: 'AskDocs', fits: ['RAG'], note: 'n', links: { github: 'https://github.com/a/ask' }, tech: ['Python'], bullets: ['old'] }], achievements: [{ text: 'Prize', include: 'always' }] } as Bank
+    const pdf = { ...emptyDraft(), name: 'Asha', projects: [{ ...emptyEntry(), title: 'AskDocs', bullets: ['new'] }] }
+    const d = onTopOf(pdf, draftFromSaved(old, { ...EMPTY_PROFILE, links: { github: 'https://github.com/a' } }, { email: 'a@example.com', phone: '1' }))
+    expect(d).toMatchObject({ email: 'a@example.com', phone: '1', links: ['https://github.com/a'] })
+    expect(bankFrom(d, old)).toMatchObject({ projects: [{ id: 'ask', fits: ['RAG'], note: 'n', tech: ['Python'], bullets: ['new'] }], achievements: old.achievements })
+  })
+  it('takes a hidden link only when it names exactly this project', () => {
+    const lines = ['Asha Example', 'Projects', 'Chat\t2024', '• Made it'].map((text) => ({ text, indent: 0 }))
+    const link = (l: string) => draftFrom({ lines, links: [l] }).projects[0].link
+    expect(link('https://github.com/x/whatsapp-chat-bot')).toBe('')
+    expect(link('https://github.com/x/chat')).toBe('https://github.com/x/chat')
+  })
+  it('is not slowed down by a strange file', () => {
+    const start = Date.now()
+    for (const text of ['a.'.repeat(100_000), '1-'.repeat(100_000), ' ,'.repeat(100_000), 'a@'.repeat(100_000)]) draftFrom({ lines: ['Projects', text, 'Skills', text].map((t) => ({ text: t, indent: 0 })), links: [] })
+    expect(Date.now() - start).toBeLessThan(2000)
   })
 })

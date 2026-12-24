@@ -59,6 +59,8 @@ const join = (a: Part['s'], b: Part['s']) => {
 
 // ---- this browser <-> parts ----
 
+/** Left out while it is the default, so that a new browser does not argue about it. */
+const DAYS = 'tracker:followUpDays'
 const TRACKER_OWN = new Set(['jobscoop_tracker', 'items', 'inbox', 'seenMail', 'applications'])
 
 /** The AI key, the Gmail link and Google's token are never part of this. */
@@ -116,10 +118,15 @@ export function stamp(base: Doc | null, now: Map<string, Json>, dev: string, at:
   const next = (b?: Part) => ({ s: { ...b?.s, [dev]: (b?.s[dev] ?? 0) + 1 }, t: Math.max(at, (b?.t ?? 0) + 1) })
   for (const [k, v] of now) {
     const b = base?.get(k)
-    out.set(k, b && !b.d && same(b.v, v) ? b : { ...next(b), v })
+    const part = b && !b.d && same(b.v, v) ? b : { ...next(b), v }
+    // A browser that joins may hold old data. We only know how old a tracked job is; for the rest
+    // what is already in Drive counts as newer.
+    out.set(k, base ? part : { ...part, t: k.startsWith('item:') && plain(v) ? Date.parse(String(v.updated_at)) || 0 : 0 })
   }
+  const days = base?.get(DAYS)
+  if (days && !days.d && !now.has(DAYS)) out.set(DAYS, same(days.v, DEFAULT_FOLLOW_UP_DAYS) ? days : { ...next(days), v: DEFAULT_FOLLOW_UP_DAYS })
   for (const [k, b] of base ?? []) {
-    if (now.has(k)) continue
+    if (now.has(k) || k === DAYS) continue
     out.set(k, b.d || keep(k) || k.startsWith('tracker:') ? b : { ...next(b), d: 1 })
   }
   return out
@@ -127,6 +134,8 @@ export function stamp(base: Doc | null, now: Map<string, Json>, dev: string, at:
 
 /** Everything of a kind is gone at once: more likely a cleared browser than many deletions. */
 export function looksWiped(base: Doc | null, now: Map<string, Json>): (key: string) => boolean {
+  // The whole storage was emptied: the profile or the resume facts are gone, and so is all the rest.
+  if (base && ['profile', 'bank', 'contact'].some((k) => base.get(k)?.d !== 1 && base.has(k)) && ![...now.keys()].some((k) => !k.startsWith('app:'))) return () => true
   const gone = ['item:', 'saved:', 'app:'].filter((p) => {
     const had = base ? live(base, p).length : 0
     return had >= 3 && ![...now.keys()].some((k) => k.startsWith(p))

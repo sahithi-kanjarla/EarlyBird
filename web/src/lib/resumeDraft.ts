@@ -164,7 +164,10 @@ function entry(b: Block, kind: 'job' | 'project', links: string[]): DraftEntry {
     e.bullets = [...texts, ...e.bullets]
     e.unsure = !e.title || !e.org
   }
-  if (!e.link && kind === 'project') e.link = links.find((l) => e.title.length > 3 && l.toLowerCase().replace(/[^a-z0-9]/g, '').includes(e.title.toLowerCase().replace(/[^a-z0-9]/g, ''))) ?? ''
+  // A link hidden behind a word like "GitHub": only when its last part is exactly the project's name.
+  const plain = (s: string) => s.toLowerCase().replace(/[^a-z0-9]/g, '')
+  const name = plain(e.title.split(':')[0])
+  if (!e.link && kind === 'project' && name) e.link = links.find((l) => plain(l.replace(/\/+$/, '').split('/').at(-1) ?? '') === name) ?? ''
   return e
 }
 
@@ -207,7 +210,12 @@ function items(lines: Line[]): string[] {
   return lines.map((l) => l.text.replace(/\t/g, ' '))
 }
 
-export function draftFrom({ lines, links }: ResumeText): Draft {
+const MAX_LINES = 600
+const MAX_LINE = 1000
+
+export function draftFrom({ lines: all, links }: ResumeText): Draft {
+  // Far more than any resume. A strange file must not keep the page busy.
+  const lines = all.slice(0, MAX_LINES).map((l) => ({ ...l, text: l.text.slice(0, MAX_LINE) }))
   const d = emptyDraft()
   const parts: Record<Section, Line[]> = { education: [], experience: [], projects: [], skills: [], achievements: [], summary: [], other: [] }
   const top: string[] = []
@@ -261,33 +269,68 @@ export function draftFrom({ lines, links }: ResumeText): Draft {
 
 // ---- the form <-> what is saved ----
 
-const text = (v: unknown) => (typeof v === 'string' ? v : '')
+/** As the form shows it: one line, and a year written as a number is text too. */
+const text = (v: unknown) => (typeof v === 'string' || typeof v === 'number' ? String(v).replace(/\s+/g, ' ').trim() : '')
+const datesOf = (v: unknown) => text(v).replace(/ -- /g, ' - ')
+const linkKey = (links: Record<string, string> | undefined) => Object.keys(links ?? {})[0]
 
 export function draftFromSaved(bank: Bank | null, p: Profile | null, c: Contact): Draft {
   const to = (e: BankEntry, job: boolean): DraftEntry => ({
     id: e.id,
     title: text(job ? e.role : e.title),
     org: text(e.org),
-    dates: text(e.dates).replace(/ -- /g, ' - '),
+    dates: datesOf(e.dates),
     location: text(e.location),
     link: text(Object.values(e.links ?? {})[0]),
-    tech: e.tech ?? [],
-    bullets: e.bullets,
+    tech: (e.tech ?? []).map(text),
+    bullets: e.bullets.map(text),
   })
   return {
     ...emptyDraft(),
-    name: bank?.person?.name || p?.name || '',
+    name: text(bank?.person?.name) || (p?.name ?? ''),
     email: c.email,
     phone: c.phone,
     city: p?.home_city ?? '',
     links: Object.values((p?.links ?? {}) as Record<string, unknown>).filter((x): x is string => typeof x === 'string'),
     year: p?.grad_year ? String(p.grad_year) : '',
-    education: (bank?.education ?? []).map((e) => ({ degree: text(e.degree), school: text(e.school), dates: text(e.dates).replace(/ -- /g, ' - '), detail: text(e.detail) })),
+    education: (bank?.education ?? []).map((e) => ({ degree: text(e.degree), school: text(e.school), dates: datesOf(e.dates), detail: text(e.detail) })),
     experience: (bank?.experience ?? []).map((e) => to(e, true)),
     projects: (bank?.projects ?? []).map((e) => to(e, false)),
-    skills: Object.entries(bank?.skills ?? {}).map(([group, items]) => ({ group, items })),
-    achievements: (bank?.achievements ?? []).map((a) => a.text),
-    summaries: (bank?.summaries ?? []).map((s) => s.text),
+    skills: Object.entries(bank?.skills ?? {}).map(([group, items]) => ({ group, items: items.map(text) })),
+    achievements: (bank?.achievements ?? []).map((a) => text(a.text)),
+    summaries: (bank?.summaries ?? []).map((s) => text(s.text)),
+  }
+}
+
+const like = (a: string, b: string) => a.toLowerCase().replace(/[^\p{L}\d]/gu, '') === b.toLowerCase().replace(/[^\p{L}\d]/gu, '')
+
+/** A newer PDF on top of what is saved: parts the PDF does not have stay, and a job or project with
+ *  the same name keeps what the PDF cannot say about it (tags, notes). All of it is shown to check. */
+export function onTopOf(pdf: Draft, saved: Draft): Draft {
+  const same = (list: DraftEntry[], old: DraftEntry[]) => {
+    const free = [...old]
+    return list.map((e) => {
+      const i = free.findIndex((o) => like(o.title.split(':')[0], e.title.split(':')[0]) && like(o.org, e.org))
+      if (i < 0) return e
+      const [o] = free.splice(i, 1)
+      return { ...e, id: o.id, link: e.link || o.link, tech: e.tech.length ? e.tech : o.tech }
+    })
+  }
+  const or = <T extends string | unknown[]>(a: T, b: T): T => (a.length ? a : b)
+  return {
+    name: or(pdf.name, saved.name),
+    email: or(pdf.email, saved.email),
+    phone: or(pdf.phone, saved.phone),
+    city: or(pdf.city, saved.city),
+    links: or(pdf.links, saved.links),
+    year: or(pdf.year, saved.year),
+    education: or(pdf.education, saved.education),
+    experience: or(same(pdf.experience, saved.experience), saved.experience),
+    projects: or(same(pdf.projects, saved.projects), saved.projects),
+    skills: or(pdf.skills, saved.skills),
+    achievements: or(pdf.achievements, saved.achievements),
+    summaries: or(pdf.summaries, saved.summaries),
+    left: pdf.left,
   }
 }
 
@@ -317,21 +360,44 @@ export function bankFrom(d: Draft, old: Bank | null): Bank {
     let id = was?.id ?? slug(job ? e.org || e.title : e.title)
     for (let n = 2; used.has(id) || (!was && before.has(id)); n++) id = `${slug(job ? e.org || e.title : e.title)}-${n}`
     used.add(id)
-    const url = e.link.trim() && withHttps(e.link.trim())
-    const wasUrl = Object.values(was?.links ?? {})[0]
-    const links = url === wasUrl ? was?.links : url ? { [linkName(url)]: url } : undefined
-    const out: BankEntry = { ...was, id, bullets: full(e.bullets), tech: full(e.tech), dates: e.dates.trim(), ...(job ? { role: e.title.trim(), org: e.org.trim(), location: e.location.trim() } : { title: e.title.trim() }) }
-    if (links) out.links = links
+    // The form shows only the first link. The others are not touched.
+    const links = { ...was?.links }
+    const shown = linkKey(was?.links)
+    if (e.link.trim() !== text(links[shown])) {
+      const url = e.link.trim() && withHttps(e.link.trim())
+      if (url) links[shown ?? linkName(url)] = url
+      else delete links[shown]
+    }
+    const keep = (key: 'title' | 'org' | 'role' | 'location', now: string) => (was && text(was[key]) === now.trim() ? was[key] : now.trim())
+    const bullets = full(e.bullets).map((b) => was?.bullets.find((o) => text(o) === b) ?? b)
+    const dates = was && datesOf(was.dates) === e.dates.trim() ? was.dates : e.dates.trim()
+    const out: BankEntry = { ...was, id, bullets, tech: full(e.tech), dates, ...(job ? { role: keep('role', e.title), org: keep('org', e.org), location: keep('location', e.location) } : { title: keep('title', e.title) }) }
+    if (Object.keys(links).length) out.links = links
     else delete out.links
     return out
   }
   const some = (e: DraftEntry) => e.title.trim() || e.org.trim() || full(e.bullets).length
-  const keepText = <T extends { text: string }>(texts: string[], olds: T[] | undefined): (T | { text: string })[] => full(texts).map((t) => olds?.find((o) => o.text === t) ?? { text: t })
+  /** Each text keeps the tags it had: found by its words, or by its place when only the words changed. */
+  const keepText = <T extends { text: string }>(texts: string[], olds: T[] = []): (T | { text: string })[] => {
+    const now = full(texts)
+    const exact = now.map((t) => olds.find((o) => text(o.text) === text(t)))
+    return now.map((t, i) => exact[i] ?? (now.length === olds.length && !exact.includes(olds[i]) ? { ...olds[i], text: t } : { text: t }))
+  }
+  const skills: Record<string, string[]> = {}
+  for (const g of d.skills) {
+    const name = g.group.trim() || 'Skills'
+    const items = [...new Set([...(skills[name] ?? []), ...full(g.items)])]
+    if (items.length) skills[name] = items
+  }
+  const school = (e: DraftSchool) => {
+    const was = old?.education?.find((o) => text(o.degree) === e.degree.trim() && text(o.school) === e.school.trim())
+    return { ...was, degree: e.degree.trim(), school: e.school.trim(), dates: was && datesOf(was.dates) === e.dates.trim() ? was.dates : e.dates.trim(), detail: e.detail.trim() }
+  }
   return {
     ...old,
     person: { ...old?.person, name: d.name.trim() },
-    education: d.education.map((e) => ({ degree: e.degree.trim(), school: e.school.trim(), dates: e.dates.trim(), detail: e.detail.trim() })).filter((e) => e.degree || e.school),
-    skills: Object.fromEntries(d.skills.map((g) => [g.group.trim() || 'Skills', full(g.items)] as const).filter(([, l]) => l.length)),
+    education: d.education.map(school).filter((e) => e.degree || e.school),
+    skills,
     summaries: keepText(d.summaries, old?.summaries),
     experience: d.experience.filter(some).map((e) => make(e, true)),
     projects: d.projects.filter(some).map((e) => make(e, false)),

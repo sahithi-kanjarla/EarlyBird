@@ -53,7 +53,7 @@ export function Guide() {
               </li>
             )}
             <li>
-              <b className="text-ink">An AI key</b>, if you use one, is forgotten when you close the tab, or locked with your passphrase.
+              <b className="text-ink">An AI key</b>, if you use one, is kept for the open tab only, or locked with your passphrase.
             </li>
           </ul>
           <p>

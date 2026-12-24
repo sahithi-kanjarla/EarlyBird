@@ -1,19 +1,25 @@
 // Google Drive sync for the app: when it runs, and what the screens show about it.
+//
+// Several tabs share localStorage and one memory of the last sync, but each has its own copy in
+// React and its own Google pass. So a sync always reads what is stored, never this tab's copy; every tab
+// takes over what another one stored; and a pass is used only for the account that is signed in.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { flushSync } from 'react-dom'
 import { loadBank, loadTemplate, saveBank, saveTemplate, clearBank, type Bank } from './byok'
 import { googleClientId } from './config'
 import { openDrive, SignedOut } from './drive'
-import { askGoogle, dropPass, pass, revoke } from './google'
+import { askGoogle, dropPass, pass, passFor, revoke, setPassAccount } from './google'
 import { loadStoredProfile, normalizeProfile, type ProfileStore } from './profile'
 import { loadContact, saveContact } from './resumeHeader'
 import type { StoredSet } from './store'
-import { emptyDrive, Emptied, forgetMemory, readMemory, syncOnce, writeMemory, type Here } from './sync'
-import { stable, type Conflict } from './syncDoc'
-import { emptyTracker, importTracker, readTracker, type TrackerStore } from './tracker'
-import { allSaved, dropSaved } from './vault'
-import { tellOtherTabs } from './wipe'
+import { emptyDrive, Emptied, forgetMemory, readMemory, Stopped, syncOnce, writeMemory, type Here } from './sync'
+import { combine, stable, type Conflict, type Json } from './syncDoc'
+import { importTracker, readTracker, type TrackerData, type TrackerStore } from './tracker'
+import { allSaved } from './vault'
+import { alone, wipeBrowser } from './wipe'
 
 const MARK = 'jobscoop:sync'
+const LAST = 'jobscoop:sync-last'
 const CONFLICTS = 'jobscoop:sync-conflicts'
 const SOON = 4000
 const OFTEN = 5 * 60_000
@@ -32,7 +38,7 @@ export interface Sync {
   error: string
   at: string | null
   conflicts: Conflict[]
-  /** 'choose': this browser and that Drive both have data, and the person must say what to do. */
+  /** 'choose': the data here may not belong in that account, so the person must say what to do. */
   signIn: () => Promise<'done' | 'choose'>
   choose: (how: 'join' | 'drive' | 'cancel') => Promise<void>
   resume: () => Promise<void>
@@ -49,19 +55,41 @@ function read<T>(key: string): T | null {
     return null
   }
 }
-const drive = openDrive(pass)
+const storedSaved = () => new Set(read<string[]>('jobscoop:saved') ?? [])
+/** For questions right after signing in; a sync uses the pass of its own account only. */
+const anyDrive = openDrive(pass)
 
-export function useSync({ profile, saved, tracker, ready }: { profile: ProfileStore; saved: StoredSet; tracker: TrackerStore; ready: boolean }): Sync {
+interface Stores {
+  profile: ProfileStore
+  saved: StoredSet
+  tracker: TrackerStore
+}
+
+/** Put these values into the app's own state, which then stores them. `was`: what this tab had, so
+ *  that a change made here in the same moment is kept. */
+function adopt(s: Stores, next: { profile?: Json | null; saved: Set<string>; tracker: TrackerData }) {
+  if (next.profile !== undefined && stable(next.profile) !== stable(s.profile.profile)) {
+    if (next.profile) s.profile.save(normalizeProfile(next.profile).profile)
+    else s.profile.clear()
+  }
+  for (const id of new Set([...next.saved, ...s.saved.items])) if (next.saved.has(id) !== s.saved.items.has(id)) s.saved.toggle(id)
+  const was = s.tracker.data
+  if (stable({ ...was, ...next.tracker }) !== stable(was)) {
+    s.tracker.update((cur) => (cur === was ? { ...cur, ...next.tracker } : (combine(was as unknown as Json, { ...was, ...next.tracker } as unknown as Json, cur as unknown as Json, '', []) as unknown as TrackerData)))
+  }
+}
+
+export function useSync({ profile, saved, tracker, ready }: Stores & { ready: boolean }): Sync {
   const offered = useMemo(() => !!googleClientId(), [])
   const [mark, setMark] = useState<Mark | null>(() => (offered ? read<Mark>(MARK) : null))
-  const [state, setState] = useState<SyncState>(() => (mark ? (pass() ? 'idle' : 'paused') : 'off'))
+  const [state, setState] = useState<SyncState>(() => (mark ? (passFor(mark.account) ? 'idle' : 'paused') : 'off'))
   const [error, setError] = useState('')
   const [conflicts, setConflicts] = useState<Conflict[]>(() => read<Conflict[]>(CONFLICTS) ?? [])
-  const stores = useRef({ profile, saved, tracker })
+  const stores = useRef<Stores>({ profile, saved, tracker })
   useEffect(() => {
     stores.current = { profile, saved, tracker }
   })
-  const account = useRef(mark?.account ?? '')
+  const asked = useRef('') // the account being signed in to
 
   const keepMark = useCallback((m: Mark | null) => {
     if (m) localStorage.setItem(MARK, JSON.stringify(m))
@@ -74,20 +102,12 @@ export function useSync({ profile, saved, tracker, ready }: { profile: ProfileSt
     setConflicts(c)
   }, [])
 
-  /** The app's own state, through the app's own functions. */
   const here = useMemo<Here>(
     () => ({
-      read: () => {
-        const s = stores.current
-        return { profile: s.profile.profile, bank: loadBank(), template: loadTemplate(), contact: loadContact(), saved: [...s.saved.items], tracker: s.tracker.data }
-      },
-      write: (d) => {
-        const s = stores.current
-        const t = importTracker(d.trackerFile) // throws before anything is changed
-        if (stable(d.profile) !== stable(s.profile.profile)) {
-          if (d.profile) s.profile.save(normalizeProfile(d.profile).profile)
-          else s.profile.clear()
-        }
+      read: () => ({ profile: loadStoredProfile(), bank: loadBank(), template: loadTemplate(), contact: loadContact(), saved: [...storedSaved()], tracker: readTracker() }),
+      write: (d, found) => {
+        const { applications: _, ...data } = importTracker(d.trackerFile) // throws before anything is changed
+        if (found.length) keepConflicts([...found, ...(read<Conflict[]>(CONFLICTS) ?? [])].slice(0, 50))
         const files = [loadBank(), loadTemplate()]
         if (stable(d.bank) !== stable(files[0])) {
           if (d.bank) saveBank(d.bank as unknown as Bank)
@@ -95,18 +115,18 @@ export function useSync({ profile, saved, tracker, ready }: { profile: ProfileSt
         }
         if (d.template !== files[1]) saveTemplate(d.template)
         if (stable(files) !== stable([loadBank(), loadTemplate()])) window.dispatchEvent(new Event('jobscoop:tailor-files'))
-        const c = d.contact as { email?: string; phone?: string } | null
-        if (c && stable(c) !== stable(loadContact())) saveContact({ email: String(c.email ?? ''), phone: String(c.phone ?? '') })
-        const want = new Set(d.saved)
-        for (const id of new Set([...want, ...s.saved.items])) if (want.has(id) !== s.saved.items.has(id)) s.saved.toggle(id)
-        const { applications: _, ...data } = t
-        if (stable({ ...s.tracker.data, ...data }) !== stable(s.tracker.data)) s.tracker.update((cur) => ({ ...cur, ...data }))
+        const c = (d.contact ?? {}) as { email?: string; phone?: string }
+        const contact = { email: String(c.email ?? ''), phone: String(c.phone ?? '') }
+        if (stable(contact) !== stable(loadContact())) saveContact(contact)
+        // At once, so that it is stored before we remember that this browser has it.
+        flushSync(() => adopt(stores.current, { profile: d.profile, saved: new Set(d.saved), tracker: data }))
       },
     }),
-    [],
+    [keepConflicts],
   )
 
   const failed = useCallback((e: unknown) => {
+    if (e instanceof Stopped) return
     if (e instanceof SignedOut) {
       dropPass()
       setState('paused')
@@ -124,21 +144,22 @@ export function useSync({ profile, saved, tracker, ready }: { profile: ProfileSt
       try {
         do {
           again.current = false
-          const m = read<Mark>(MARK)
-          if (!m) return
-          if (!pass()) return setState('paused')
-          setState('busy')
-          const work = async () => {
-            const done = await syncOnce(drive, here, await readMemory(m.account), m.dev)
-            if (!read<Mark>(MARK)) return // signed out meanwhile
+          await alone(async () => {
+            const m = read<Mark>(MARK)
+            if (!m) return setState('off')
+            if (!passFor(m.account)) return setState('paused')
+            setState('busy')
+            const still = () => {
+              const cur = read<Mark>(MARK)
+              return cur?.account === m.account && cur.dev === m.dev
+            }
+            const done = await syncOnce(openDrive(() => passFor(m.account)), here, await readMemory(m.account), m.dev, Date.now, still)
+            if (!still()) return
             await writeMemory(m.account, done.memory)
-            if (done.conflicts.length) keepConflicts([...done.conflicts, ...(read<Conflict[]>(CONFLICTS) ?? [])].slice(0, 50))
             keepMark({ ...m, at: new Date().toISOString() })
-          }
-          // One tab at a time: they share one memory of the last sync.
-          await (navigator.locks ? navigator.locks.request('jobscoop-sync', work) : work())
-          setState('idle')
-          setError('')
+            setState('idle')
+            setError('')
+          })
         } while (again.current)
       } catch (e) {
         failed(e)
@@ -147,7 +168,45 @@ export function useSync({ profile, saved, tracker, ready }: { profile: ProfileSt
       }
     })()
     return busy.current
-  }, [here, failed, keepConflicts, keepMark])
+  }, [here, failed, keepMark])
+
+  // Take over what another tab stored, whether or not anyone is signed in. Otherwise this tab
+  // would write its old copy back with its next change, and a sync would see that as deletions.
+  useEffect(() => {
+    let timer = 0
+    const refresh = () => {
+      adopt(stores.current, { profile: loadStoredProfile() as unknown as Json | null, saved: storedSaved(), tracker: readTracker() })
+      if (!offered) return
+      const m = read<Mark>(MARK)
+      setMark((old) => (stable(old) === stable(m) ? old : m))
+      setConflicts(read<Conflict[]>(CONFLICTS) ?? [])
+      if (m && pass() && !passFor(m.account)) dropPass()
+      setState((s) => (!m ? 'off' : s === 'off' ? (passFor(m.account) ? 'idle' : 'paused') : s))
+    }
+    // The other tab writes the tracker last, so then all is there. Before that, wait for it: a
+    // saved list without its tracker would be taken for a job that was just saved or unsaved.
+    const onStorage = (e: StorageEvent) => {
+      if (e.key && !['jobscoop:tracker', 'jobscoop:saved', 'jobscoop:profile', MARK, CONFLICTS].includes(e.key)) {
+        if (e.key === 'jobscoop.bank' || e.key === 'jobscoop.template') window.dispatchEvent(new Event('jobscoop:tailor-files'))
+        return
+      }
+      clearTimeout(timer)
+      if (e.key === 'jobscoop:tracker') refresh()
+      else timer = window.setTimeout(refresh, 200)
+    }
+    const back = () => document.visibilityState === 'visible' && refresh()
+    window.addEventListener('storage', onStorage)
+    window.addEventListener('pageshow', back)
+    window.addEventListener('focus', back)
+    document.addEventListener('visibilitychange', back)
+    return () => {
+      clearTimeout(timer)
+      window.removeEventListener('storage', onStorage)
+      window.removeEventListener('pageshow', back)
+      window.removeEventListener('focus', back)
+      document.removeEventListener('visibilitychange', back)
+    }
+  }, [offered])
 
   // Sync a little after every change, now and then, and when the person comes back.
   const on = !!mark && ready && state !== 'emptied'
@@ -172,32 +231,11 @@ export function useSync({ profile, saved, tracker, ready }: { profile: ProfileSt
     }
   }, [on, run])
 
-  // Two tabs of JobScoop: take over what the other one changed, so this one does not undo it.
-  useEffect(() => {
-    if (!on) return
-    const other = (e: StorageEvent) => {
-      const s = stores.current
-      if (e.key === 'jobscoop:tracker') s.tracker.update(readTracker)
-      else if (e.key === 'jobscoop:profile') {
-        const stored = loadStoredProfile()
-        if (stored) s.profile.save(stored)
-        else s.profile.clear()
-      } else if (e.key === 'jobscoop:saved') {
-        const want = new Set(JSON.parse(e.newValue ?? '[]') as string[])
-        for (const id of new Set([...want, ...s.saved.items])) if (want.has(id) !== s.saved.items.has(id)) s.saved.toggle(id)
-      } else if (e.key === MARK) {
-        const m = read<Mark>(MARK)
-        setMark(m)
-        if (!m) setState('off')
-      }
-    }
-    window.addEventListener('storage', other)
-    return () => window.removeEventListener('storage', other)
-  }, [on])
-
+  const newMark = (who: string): Mark => ({ account: who, dev: crypto.randomUUID().slice(0, 8) })
   const begin = async (who: string) => {
-    await forgetMemory()
-    keepMark({ account: who, dev: crypto.randomUUID().slice(0, 8) })
+    await alone(forgetMemory)
+    localStorage.removeItem(LAST)
+    keepMark(newMark(who))
     setError('')
     await run()
   }
@@ -214,67 +252,72 @@ export function useSync({ profile, saved, tracker, ready }: { profile: ProfileSt
     conflicts,
     signIn: async () => {
       await askGoogle('select_account')
-      const who = await drive.who()
-      account.current = who
-      const there = (await drive.list()).some((f) => f.name.startsWith('state-'))
-      if (there && (await hasData())) return 'choose'
+      const who = await anyDrive.who()
+      setPassAccount(who)
+      asked.current = who
+      const there = (await anyDrive.list()).some((f) => f.name.startsWith('state-'))
+      const before = localStorage.getItem(LAST)
+      if ((there || (before && before !== who)) && (await hasData())) return 'choose'
       await begin(who)
       return 'done'
     },
     choose: async (how) => {
       if (how === 'cancel') return dropPass()
-      if (how === 'drive') {
-        const s = stores.current
-        s.profile.clear()
-        s.saved.clear()
-        s.tracker.update(emptyTracker)
-        clearBank()
-        saveTemplate(null)
-        saveContact({ email: '', phone: '' })
-        for (const a of await allSaved()) await dropSaved(a.id)
-        await new Promise((ok) => setTimeout(ok, 50)) // let the app take the empty state
-      }
-      await begin(account.current)
+      if (how === 'join') return begin(asked.current)
+      // Nothing of what was here may reach the account: delete all of it and start again.
+      const kept = sessionStorage.getItem('jobscoop:google-pass')
+      await wipeBrowser()
+      if (kept) sessionStorage.setItem('jobscoop:google-pass', kept)
+      localStorage.setItem(MARK, JSON.stringify(newMark(asked.current)))
+      window.location.reload()
+      await new Promise(() => undefined) // the page is going away
     },
     resume: async () => {
       const m = read<Mark>(MARK)
       await askGoogle('')
-      if (m && (await drive.who()) !== m.account) {
+      const who = await anyDrive.who()
+      if (m && who !== m.account) {
         dropPass()
         throw new Error('That is a different Google account. Choose the one you used before, or sign out first.')
       }
-      if (state === 'emptied') await forgetMemory() // put the copy back, now that the person asked
+      setPassAccount(who)
+      if (state === 'emptied') await alone(forgetMemory) // put the copy back, now that the person asked
       setState('idle')
       await run()
     },
     syncNow: () => void run(),
     signOut: async () => {
-      if (pass() && state !== 'emptied') await run()
+      if (mark && passFor(mark.account) && state !== 'emptied') await run()
+      if (mark) localStorage.setItem(LAST, mark.account)
       keepMark(null)
       keepConflicts([])
       setState('off')
       dropPass()
-      await forgetMemory()
+      await alone(forgetMemory)
     },
     deleteCopy: async () => {
-      if (!pass()) await askGoogle('')
-      if (mark && (await drive.who()) !== mark.account) {
-        dropPass()
-        throw new Error('That is a different Google account. Nothing was deleted.')
+      if (!mark) return
+      if (!passFor(mark.account)) {
+        await askGoogle('')
+        const who = await anyDrive.who()
+        if (who !== mark.account) {
+          dropPass()
+          throw new Error('That is a different Google account. Nothing was deleted.')
+        }
+        setPassAccount(who)
       }
-      keepMark(null) // no sync may put it back
-      await busy.current
+      const token = passFor(mark.account)
+      keepMark(null) // a sync that is running, here or in another tab, sees this and stops
       try {
-        await emptyDrive(drive)
+        await alone(() => emptyDrive(openDrive(() => token)))
       } catch (e) {
         keepMark(mark)
         throw e
       }
       setState('off')
       keepConflicts([])
-      await forgetMemory()
+      await alone(forgetMemory)
       await revoke()
-      tellOtherTabs('signed-out')
     },
     dismissConflicts: () => keepConflicts([]),
   }
