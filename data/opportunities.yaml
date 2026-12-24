@@ -6,6 +6,9 @@
 # - Never put a date here. `check: page` reads the deadline off the official page every day
 #   and shows the page's own sentence; other `check` names are readers of their own.
 #   `check_url` names another official page to read it from.
+#   Without a deadline, the page must say that it is open or closed; if it says neither, the
+#   site shows "Not confirmed". `always: true` marks things with nothing to apply for in time,
+#   such as a free course: they count as open while their page answers.
 #   `check: link` means the site refuses automated visits: a link only, never opened.
 # - `who`, `cost`, `pay`: only what the organiser says. Leave out what you are not sure of;
 #   the site then says "not stated".
@@ -105,6 +108,7 @@ programs:
     what: "The official job site. Look for fresher and associate software engineer roles."
     tags: [india, jobs]
     india_ok: true
+    check: page
   - id: ltm-careers
     name: LTM (LTIMindtree) careers
     org: LTM
@@ -113,6 +117,7 @@ programs:
     what: "The official careers page. Look for graduate and trainee roles."
     tags: [india, jobs]
     india_ok: true
+    check: page
   - id: mphasis-campus
     name: Mphasis campus programs
     org: Mphasis
@@ -130,6 +135,7 @@ programs:
     what: "The official job site. Look for trainee roles."
     tags: [india, jobs]
     india_ok: true
+    check: page
   - id: persistent-campus
     name: Persistent early careers campus program
     org: Persistent Systems
@@ -183,6 +189,7 @@ programs:
     cost: Free
     tags: [paid, remote]
     india_ok: true
+    check: page
   - id: mlh-fellowship
     name: MLH Fellowship
     org: Major League Hacking
@@ -191,6 +198,7 @@ programs:
     what: Remote fellowship working on open-source or production projects in a small group.
     tags: [remote]
     india_ok: true
+    check: page
   - id: c4gt
     name: Code for GovTech (C4GT)
     org: C4GT
@@ -336,6 +344,7 @@ programs:
     kind: research
     what: Open community where researchers and beginners learn and work on projects together.
     tags: [remote, ai]
+    check: page
   - id: eleutherai
     name: EleutherAI community projects
     org: EleutherAI
@@ -343,6 +352,7 @@ programs:
     kind: research
     what: Open research on language models, run in public on Discord.
     tags: [remote, ai]
+    always: true
   - id: iisc-openings
     name: Project positions at IISc
     org: Indian Institute of Science, Bengaluru
@@ -383,6 +393,7 @@ programs:
     tags: [india]
     grad_ok: true
     india_ok: true
+    check: page
   - id: foss-united-grants
     name: FOSS United grants
     org: FOSS United
@@ -394,6 +405,7 @@ programs:
     tags: [india, open_source]
     grad_ok: true
     india_ok: true
+    check: page
   - id: anthropic-researcher-access
     name: Anthropic external researcher access
     org: Anthropic
@@ -401,6 +413,7 @@ programs:
     kind: grant
     what: Free API credits for AI safety and alignment research.
     tags: [ai]
+    check: page
   - id: z-fellows
     name: Z Fellows
     org: Z Fellows
@@ -408,6 +421,7 @@ programs:
     kind: fellowship
     what: One week with other technical builders to work on a side project or startup idea.
     tags: [startup]
+    check: page
   - id: sbi-youth-for-india
     name: SBI Youth for India Fellowship
     org: SBI Foundation
@@ -425,6 +439,7 @@ programs:
     what: Large conference for women in technology, in Bengaluru, with a career fair and scholarships.
     tags: [india]
     india_ok: true
+    check: page
   - id: nsp
     name: National Scholarship Portal
     org: Government of India
@@ -453,6 +468,16 @@ programs:
     tags: [masters]
     grad_ok: true
     india_ok: true
+    check: page
+  - id: young-india-fellowship
+    name: Young India Fellowship
+    org: Ashoka University
+    url: https://www.ashoka.edu.in/yif-admissions
+    kind: fellowship
+    what: One-year residential postgraduate program across many subjects, useful for business, strategy and founder's office roles.
+    tags: [india]
+    india_ok: true
+    check: page
 
   # ---- startup programs ----
   - id: nidhi-eir
@@ -466,6 +491,7 @@ programs:
     tags: [paid, india]
     grad_ok: true
     india_ok: true
+    check: page
   - id: t-hub
     name: T-Hub programs
     org: T-Hub, Hyderabad
@@ -474,6 +500,7 @@ programs:
     what: Startup programs and events at Hyderabad's incubator.
     tags: [india, hyderabad]
     india_ok: true
+    check: page
   - id: we-hub
     name: WE Hub programs
     org: WE Hub, Hyderabad
@@ -483,6 +510,7 @@ programs:
     who: Women entrepreneurs
     tags: [india, hyderabad]
     india_ok: true
+    check: page
   - id: yc-apply
     name: Y Combinator
     org: Y Combinator
@@ -502,6 +530,26 @@ programs:
     tags: [online]
     grad_ok: true
     india_ok: true
+    always: true
+  - id: imagine-cup
+    name: Microsoft Imagine Cup
+    org: Microsoft
+    url: https://imaginecup.microsoft.com/
+    kind: startup
+    what: Worldwide competition for student startups that build with Microsoft's AI and cloud.
+    who: Student founders
+    tags: [ai, startup, online]
+    grad_ok: false
+    check: page
+  - id: entrepreneurs-first
+    name: Entrepreneurs First
+    org: Entrepreneurs First
+    url: https://apply.joinef.com/
+    kind: startup
+    what: Full-time program to find a co-founder and start a company; it runs in Bengaluru too.
+    tags: [startup, bengaluru]
+    india_ok: true
+    check: page
 
   # ---- free courses and certificates ----
   - id: hf-learn
@@ -515,6 +563,7 @@ programs:
     tags: [ai, online]
     grad_ok: true
     india_ok: true
+    always: true
   - id: kaggle-learn
     name: Kaggle Learn
     org: Kaggle
@@ -526,6 +575,7 @@ programs:
     tags: [ai, python, sql, online]
     grad_ok: true
     india_ok: true
+    always: true
   - id: anthropic-academy
     name: Anthropic Academy
     org: Anthropic
@@ -535,6 +585,7 @@ programs:
     tags: [ai, online]
     grad_ok: true
     india_ok: true
+    always: true
   - id: deeplearning-ai
     name: DeepLearning.AI short courses
     org: DeepLearning.AI
@@ -544,6 +595,7 @@ programs:
     tags: [ai, online]
     grad_ok: true
     india_ok: true
+    always: true
   - id: google-skills
     name: Google Cloud Skills Boost
     org: Google Cloud
@@ -554,6 +606,7 @@ programs:
     tags: [cloud, ai, online]
     grad_ok: true
     india_ok: true
+    always: true
   - id: aws-skill-builder
     name: AWS Skill Builder
     org: Amazon Web Services
@@ -564,6 +617,7 @@ programs:
     tags: [cloud, aws, online]
     grad_ok: true
     india_ok: true
+    always: true
   - id: ms-learn
     name: Microsoft Learn and Applied Skills
     org: Microsoft
@@ -573,6 +627,7 @@ programs:
     tags: [cloud, ai, online]
     grad_ok: true
     india_ok: true
+    always: true
   - id: nptel
     name: NPTEL and SWAYAM courses
     org: IITs and IISc
@@ -584,6 +639,7 @@ programs:
     tags: [online, india]
     grad_ok: true
     india_ok: true
+    always: true
   - id: freecodecamp
     name: freeCodeCamp certifications
     org: freeCodeCamp
@@ -595,6 +651,7 @@ programs:
     tags: [python, javascript, sql, online]
     grad_ok: true
     india_ok: true
+    always: true
 
   # ---- events and communities ----
   - id: gdg
@@ -621,6 +678,7 @@ programs:
     what: Volunteer-run open source groups that meet in cities across India.
     tags: [india]
     india_ok: true
+    always: true
   - id: pyconf-hyderabad
     name: Hyderabad Python User Group
     org: HydPy
@@ -645,6 +703,7 @@ programs:
     kind: earn
     what: Rewards for security bugs in Google products and open source projects, with free lessons.
     tags: [paid, remote, security]
+    always: true
   - id: hackerone
     name: HackerOne bug bounties
     org: HackerOne
@@ -659,6 +718,7 @@ programs:
     kind: earn
     what: Technical tutorials written with DigitalOcean's editors.
     tags: [writing, remote]
+    check: page
 
 # Beginner-friendly issues (GitHub search, newest first), by the skill they need. The site
 # shows the groups that match the skills in the profile.

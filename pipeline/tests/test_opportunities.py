@@ -208,13 +208,31 @@ def test_foss_united_events():
     ],
 )
 def test_deadline_from_a_page(page, day):
-    found, quote, _shut = deadlines.read_page(page, NOW)
-    assert (found.date().isoformat() if found else None) == day
-    assert bool(quote) == bool(day)
+    got = deadlines.read_page(page, NOW)
+    assert (got.deadline.date().isoformat() if got.deadline else None) == day
+    assert not day or (got.quote and got.state == "open")
 
 
-def test_a_page_that_says_closed():
-    assert deadlines.read_page("<p>Applications are currently closed.</p>", NOW)[2]
+@pytest.mark.parametrize(
+    ("page", "state"),
+    [
+        ("<p>Applications are currently closed.</p>", "closed"),
+        ("<p>The deadline was 3 May 2026.</p>", "closed"),
+        ("<p>Applications are now open.</p>", "open"),
+        ("<p>We review applications on a rolling basis.</p>", "open"),
+        ("<p>YC is accepting applications for Spring 2027. Apply by February 22.</p>", "open"),
+        ("<p>We are not accepting applications.</p>", "closed"),
+        ("<p>Applications will open soon.</p>", "unknown"),
+        ("<p>Applications open in March.</p>", "unknown"),
+        ("<p>Welcome to our program.</p>", "unknown"),
+        # Two tracks that disagree: we can't tell which one is meant.
+        ("<p>Track A applications are closed.</p><p>Applications are now open.</p>", "unknown"),
+    ],
+)
+def test_status_comes_only_from_what_the_page_says(page, state):
+    got = deadlines.read_page(page, NOW)
+    assert got.state == state and got.deadline is None
+    assert bool(got.quote) == (state != "unknown")
 
 
 def test_new_items_are_remembered(tmp_path):
@@ -239,5 +257,46 @@ def test_a_link_only_program_is_kept_and_never_opened(tmp_path):
     report = orun.Report()
     # No client at all: opening the page would fail.
     got = orun.check_page(None, curated.programs[0], curated, report, NOW)
-    assert got == curated.programs[0]
+    assert got.status == "unknown" and got.checked_at is None and got.unconfirmed == orun.BLOCKS
     assert not report.problems
+
+
+def _site(status: int, text: str = "") -> PoliteClient:
+    def handler(req: httpx.Request) -> httpx.Response:
+        return httpx.Response(404 if req.url.path == "/robots.txt" else status, text=text)
+
+    return PoliteClient("x", transport=httpx.MockTransport(handler), sleep=lambda _: None)
+
+
+def test_unconfirmed_says_why_and_all_year_things_need_a_page_that_answers():
+    p = base("x")
+    curated = orun.Curated([p], {}, {}, {})
+
+    def check(o, status, text=""):
+        return orun.check_page(_site(status, text), o, curated, orun.Report(), NOW)
+
+    assert check(p, 200, "<p>Hello.</p>").unconfirmed == orun.NO_DATE
+    refused = check(p, 403)
+    assert refused.unconfirmed == orun.NO_ANSWER and refused.checked_at is None
+    course = p.model_copy(update={"always": True})
+    assert check(course, 200).status == "open"
+    assert check(course, 403).status == "unknown"  # not confirmed, so not called open
+
+
+def test_a_failed_check_keeps_the_last_answer_for_a_week():
+    day = timedelta(days=1)
+    due = NOW + 20 * day
+    old = base("x").model_copy(
+        update={"status": "open", "deadline": due, "checked_at": NOW - 2 * day}
+    )
+    listed = old.model_copy(update={"id": "ml:https://a"})
+    failed = base("x").model_copy(update={"unconfirmed": orun.NO_ANSWER})
+    down = orun.Report(problems=["ML Contests: HTTP 500"])
+    got = orun.keep_last([failed], [old, listed], down, NOW)
+    assert [(o.id, o.deadline) for o in got] == [("x", due), ("ml:https://a", due)]
+    # The list answered and the item is not on it any more: it stays out.
+    assert len(orun.keep_last([failed], [old, listed], orun.Report(), NOW)) == 1
+    # Too old to trust, or a page that answered today and no longer says it is open.
+    assert orun.keep_last([failed], [old], down, NOW + 8 * day)[0].status == "unknown"
+    today = base("x").model_copy(update={"checked_at": NOW, "unconfirmed": orun.NO_DATE})
+    assert orun.keep_last([today], [old], down, NOW)[0].status == "unknown"

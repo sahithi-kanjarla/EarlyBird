@@ -58,7 +58,10 @@ class Opportunity(BaseModel):
     grad_ok: bool | None = None
     india_ok: bool | None = None
     first_seen_at: datetime | None = None
-    deadline_text: str = ""  # the official page's own sentence a deadline was read from
+    deadline_text: str = ""  # the official page's own sentence behind the deadline or status
+    # Nothing to apply for in time: a course or a bounty board that is there all year.
+    always: bool = False
+    unconfirmed: str = ""  # why the status could not be confirmed, in plain words
     note: str = ""  # e.g. "dates are approximate, as the site words them"
     source: str = ""  # where the dates came from
-    checked_at: datetime | None = None
+    checked_at: datetime | None = None  # when the official page last answered

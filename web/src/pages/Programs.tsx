@@ -15,15 +15,19 @@ import {
   KIND_LABEL,
   nextDate,
   rankOpportunities,
+  SECTIONS,
   shortDate,
   statusAt,
   STATUS_LABEL,
   type Opportunity,
   type OpportunitiesState,
 } from '../lib/opportunities'
+import { wantedRoles } from '../lib/posts'
 import type { Profile } from '../lib/profile'
 
 const PAGE = 24
+/** Coming up, not confirmed and closed start short, so the page is not one long scroll. */
+const SMALL = 6
 
 /** "Apply by 13 Jan 2027 · 22 days left", "25 – 27 Jan 2027", "Opens 15 Mar 2027". */
 function when(o: Opportunity, now: Date): string | null {
@@ -52,14 +56,14 @@ function OppCard({ o, now, profile }: { o: Opportunity; now: Date; profile: Prof
   const status = statusAt(o, now)
   const reasons = fitReasons(o, profile)
   const list = isList(o)
-  const undated = o.kind === 'course' || o.kind === 'issue' || o.kind === 'earn' || o.kind === 'community'
+  const undated = o.always || o.kind === 'course' || o.kind === 'issue' || o.kind === 'earn' || o.kind === 'community'
   return (
     <Card className="flex flex-col p-5">
       <div className="flex flex-wrap gap-1.5">
         {closingSoon(o, now) && <Badge tone="fresh">Closing soon</Badge>}
         {isNew(o, now) && <Badge tone="fresh">New</Badge>}
         <Badge tone="outline">{KIND_LABEL[o.kind]}</Badge>
-        {status !== 'unknown' && !closingSoon(o, now) && o.kind !== 'issue' && <Badge tone="outline">{STATUS_LABEL[status]}</Badge>}
+        {!closingSoon(o, now) && o.kind !== 'issue' && <Badge tone="outline">{STATUS_LABEL[status]}</Badge>}
         {o.grad_ok === false && <Badge tone="outline">Not for graduates</Badge>}
       </div>
       <h3 className="mt-2.5 text-[15px] leading-snug font-semibold text-ink">
@@ -70,6 +74,7 @@ function OppCard({ o, now, profile }: { o: Opportunity; now: Date; profile: Prof
       </h3>
       {o.org && <p className="mt-0.5 text-[13px] text-muted">{o.org}</p>}
       {o.what && <p className="mt-2 text-sm text-ink-2">{o.what}</p>}
+      {status === 'unknown' && <p className="mt-2 text-[13px] text-muted">{o.unconfirmed || 'We could not confirm if it is open.'}</p>}
       {list ? (
         <p className="mt-3 text-[13px] text-muted">A list to look through on its own site{o.cost ? `. ${o.cost}.` : '.'}</p>
       ) : (
@@ -83,7 +88,7 @@ function OppCard({ o, now, profile }: { o: Opportunity; now: Date; profile: Prof
       )}
       {(!!o.milestones?.length || o.deadline_text) && (
         <details className="mt-3 text-xs text-muted">
-          <summary className="cursor-pointer font-medium text-ink-2">{o.milestones?.length ? 'Key dates' : 'Where this date comes from'}</summary>
+          <summary className="cursor-pointer font-medium text-ink-2">{o.milestones?.length ? 'Key dates' : 'Where this comes from'}</summary>
           {o.deadline_text && <p className="mt-1">The official page says: "{o.deadline_text}"</p>}
           <ul className="mt-1 space-y-0.5">
             {o.milestones?.map((m) => (
@@ -95,7 +100,12 @@ function OppCard({ o, now, profile }: { o: Opportunity; now: Date; profile: Prof
           {o.note && <p className="mt-1">{o.note}</p>}
         </details>
       )}
-      {reasons.length > 0 && <p className="mt-auto pt-3 text-xs text-muted">Fits you: {reasons.join(' · ')}</p>}
+      {(reasons.length > 0 || o.checked_at) && (
+        <p className="mt-auto pt-3 text-xs text-muted">
+          {reasons.length > 0 && <span className="block text-ink-2">Fits you: {reasons.join(' · ')}</span>}
+          {o.checked_at && <span className="block">Checked {sinceLabel(o.checked_at, now)}</span>}
+        </p>
+      )}
     </Card>
   )
 }
@@ -104,13 +114,9 @@ export function Programs({ opportunities, now, profile }: { opportunities: Oppor
   const [group, setGroup] = useState('all')
   const [everyone, setEveryone] = useState(false)
   const [query, setQuery] = useState('')
-  const [limit, setLimit] = useState(PAGE)
-  const live = useMemo(() => {
-    if (opportunities.status !== 'ready') return []
-    // Yearly programs stay listed when closed; everything else goes once it is over.
-    return opportunities.data.items.filter((o) => statusAt(o, now) !== 'closed' || o.kind === 'open_source' || o.kind === 'fellowship' || o.kind === 'scholarship' || o.kind === 'research')
-  }, [opportunities, now])
-  const open = useMemo(() => live.filter((o) => everyone || canEnter(o, profile)), [live, everyone, profile])
+  const [limits, setLimits] = useState<Record<string, number>>({})
+  const all = useMemo(() => (opportunities.status === 'ready' ? opportunities.data.items : []), [opportunities])
+  const open = useMemo(() => all.filter((o) => everyone || canEnter(o, profile, now)), [all, everyone, profile, now])
   const shown = useMemo(() => {
     const kinds = GROUPS.find((g) => g.id === group)?.kinds
     const words = query.toLowerCase().split(/\s+/).filter(Boolean)
@@ -125,18 +131,31 @@ export function Programs({ opportunities, now, profile }: { opportunities: Oppor
   if (opportunities.status === 'loading') return <PageHeader title="Opportunities" sub="Loading…" />
   if (opportunities.status === 'error') return <PageHeader title="Opportunities" sub={`Couldn't load: ${opportunities.message}`} />
   const file = opportunities.data
-  const hiddenCount = live.filter((o) => !canEnter(o, profile)).length
+  const hiddenCount = all.filter((o) => !canEnter(o, profile, now)).length
+  const roles = wantedRoles(profile)
   const pick = (id: string) => {
     setGroup(id)
-    setLimit(PAGE)
+    setLimits({})
   }
   return (
     <div className="space-y-5">
       <PageHeader
         eyebrow={opportunities.sample ? 'Sample data' : `Checked ${sinceLabel(file.generated_at, now)}`}
         title="Opportunities"
-        sub="Useful things to do while you apply. Closing soon and new ones come first. Details come from the organisers, and what they don't say is marked."
+        sub="Programs, contests and free courses. Open ones first, closed ones at the bottom. Checked twice a day."
       />
+      <p className="text-[13px] text-ink-2">
+        {profile ? (
+          <>
+            Sorted for you by {roles.length ? <>your roles ({roles.join(', ')})</> : 'your profile'}, then skills and cities.{' '}
+          </>
+        ) : (
+          'Add your roles and skills to sort this for you. '
+        )}
+        <a href="#/profile" className="font-semibold text-ink underline underline-offset-2">
+          {profile ? 'Change' : 'Open Profile'}
+        </a>
+      </p>
       <div role="group" aria-label="Type" className="flex flex-wrap gap-2">
         {[{ id: 'all', label: 'All', kinds: null }, ...GROUPS].map((g) => {
           const n = g.kinds ? open.filter((o) => g.kinds!.includes(o.kind)).length : open.length
@@ -171,18 +190,31 @@ export function Programs({ opportunities, now, profile }: { opportunities: Oppor
         )}
       </div>
       {shown.length ? (
-        <>
-          <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-            {shown.slice(0, limit).map((o) => (
-              <OppCard key={o.id} o={o} now={now} profile={profile} />
-            ))}
-          </div>
-          {shown.length > limit && (
-            <button type="button" onClick={() => setLimit((l) => l + PAGE)} className="block w-full rounded-xl border border-line bg-surface py-3 text-[13px] font-semibold text-ink-2 hover:bg-subtle">
-              Show {Math.min(PAGE, shown.length - limit)} more
-            </button>
-          )}
-        </>
+        <div className="space-y-8">
+          {SECTIONS.map((sec) => {
+            const items = shown.filter((o) => statusAt(o, now) === sec.status)
+            if (!items.length) return null
+            const limit = limits[sec.status] ?? (sec.status === 'open' ? PAGE : SMALL)
+            return (
+              <section key={sec.status} aria-label={sec.title}>
+                <h2 className="text-lg font-semibold text-ink">
+                  {sec.title} <span className="text-sm font-normal text-muted">{items.length}</span>
+                </h2>
+                <p className="mt-0.5 mb-3 text-[13px] text-muted">{sec.sub}</p>
+                <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+                  {items.slice(0, limit).map((o) => (
+                    <OppCard key={o.id} o={o} now={now} profile={profile} />
+                  ))}
+                </div>
+                {items.length > limit && (
+                  <button type="button" onClick={() => setLimits((l) => ({ ...l, [sec.status]: limit + PAGE }))} className="mt-4 block w-full rounded-xl border border-line bg-surface py-3 text-[13px] font-semibold text-ink-2 hover:bg-subtle">
+                    Show {Math.min(PAGE, items.length - limit)} more
+                  </button>
+                )}
+              </section>
+            )
+          })}
+        </div>
       ) : (
         <Card>
           <EmptyState icon={<SearchX className="size-6" />} title="Nothing here right now">

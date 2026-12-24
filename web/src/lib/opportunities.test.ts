@@ -81,6 +81,34 @@ describe('who can enter, and what is new', () => {
   })
 })
 
+describe('active first, closed last', () => {
+  const now = new Date('2026-12-24T10:00:00Z')
+  const o = (p: Partial<Opportunity>): Opportunity => ({ id: 'x', name: 'X', url: 'https://x', kind: 'program', tags: [], status: 'unknown', ...p })
+  it('never calls an unconfirmed or long unchecked one open', () => {
+    expect(statusAt(o({}), now)).toBe('unknown')
+    expect(statusAt(o({ status: 'open', always: true, checked_at: '2026-12-24T02:00:00Z' }), now)).toBe('open')
+    expect(statusAt(o({ status: 'open', always: true, checked_at: '2026-12-10T02:00:00Z' }), now)).toBe('unknown')
+    expect(statusAt(o({ status: 'open', deadline: '2026-12-23T00:00:00Z' }), now)).toBe('closed')
+    expect(statusAt(o({ status: 'upcoming', starts_at: '2026-12-24T00:00:00Z', ends_at: '2026-12-25T00:00:00Z' }), now)).toBe('open')
+  })
+  it('orders open, coming up, not confirmed, closed', () => {
+    const list = [o({ id: 'closed', status: 'closed' }), o({ id: 'maybe', first_seen_at: '2026-12-24T00:00:00Z' }), o({ id: 'later', opens_at: '2027-01-10T00:00:00Z', status: 'upcoming' }), o({ id: 'open', status: 'open', deadline: '2027-06-01T00:00:00Z' })]
+    expect(rankOpportunities(list, india, now).map((x) => x.id)).toEqual(['open', 'later', 'maybe', 'closed'])
+  })
+  it("follows the roles in the profile, Founder's Office included", () => {
+    const due = { status: 'open' as const, deadline: '2027-06-01T00:00:00Z' }
+    const list = [o({ id: 'hack', kind: 'hackathon', ...due }), o({ id: 'startup', kind: 'startup', ...due })]
+    const top = (role: string) => rankOpportunities(list, profile({ roles: { primary: [role], also_fine: [], only_if_fresher_friendly: [] } }), now)[0].id
+    expect(top("Founder's Office")).toBe('startup')
+    expect(top('Backend Engineer')).toBe('hack')
+  })
+  it('shows student-only programs to students', () => {
+    const only = o({ grad_ok: false })
+    expect(canEnter(only, profile({ grad_year: 2028 }), now)).toBe(true)
+    expect(canEnter(only, profile({ grad_year: 2026 }), now)).toBe(false)
+  })
+})
+
 describe('news', () => {
   it('says where a story is from and how old it is', () => {
     const items = (newsSample as NewsFile).items

@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import json
 import sys
+from collections import Counter
 from datetime import UTC, datetime
 from pathlib import Path
 
@@ -346,12 +347,15 @@ def cmd_opportunities(args: argparse.Namespace) -> int:
     token = os.getenv("GITHUB_TOKEN", "").strip()
     with PoliteClient(settings.user_agent, cache_dir=CACHE_DIR / "http", timeout=30) as client:
         items, report = orun.collect(client, OPPORTUNITIES_LIST, now, token)
+    items = orun.keep_last(items, orun.load(args.out), report, now)
     orun.mark_new(items, args.seen, now)
     orun.write(args.out, items, report, now)
     kinds: dict[str, int] = {}
     for o in items:
         kinds[o.kind] = kinds.get(o.kind, 0) + 1
     print(f"Opportunities: {len(items)} ({', '.join(f'{n} {k}' for k, n in kinds.items())})")
+    count = Counter("unconfirmed" if o.status == "unknown" else o.status for o in items)
+    print(f"Status: {', '.join(f'{n} {k}' for k, n in count.most_common())}")
     print(f"Checked: {', '.join(report.checked) or 'nothing'}")
     for p in report.problems:
         print(f"  problem: {p}")
