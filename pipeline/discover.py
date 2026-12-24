@@ -262,7 +262,8 @@ def catalog_slug(ats: str, token: str) -> str | None:
 # together with "career": "Global Payments" and "SITE Centers" are names.
 _SITE_WORDS = re.compile(
     r"\s*[-–|,]?\s*(?:\||\([^)]*\)|(?:(?:external|global|internal) )*(?:careers?|"
-    r"candidate experience)(?: opportunities| sites?)?|recommended jobs?|(?:lateral|campus) hiring)\s*$",
+    r"candidate experience)(?: opportunities| sites?)?|"
+    r"recommended jobs?|(?:lateral|campus) hiring)\s*$",
     re.I,
 )
 
