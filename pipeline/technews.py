@@ -11,8 +11,9 @@ Each run:
 4. scores each story and keeps the best `PER_DAY` of each day (India time).
 
 Every story shown has a short description: one or two whole sentences of the publisher's, in
-plainer words (pipeline/plainwords.py). A story with none is left out. `why` is a fixed line for
-its kind, so it never claims anything about the company. With an LLM set, it writes the headline
+plainer words (pipeline/plainwords.py). A story with none is left out, and so is one whose
+headline still does not say who did what (pipeline/headlines.py). `why` is a fixed line for its
+kind, or the hiring plan the source itself reports. With an LLM set, it writes the headline
 and description, and an answer with a number or a name that is not in the source is thrown away.
 """
 
@@ -31,9 +32,10 @@ from typing import Literal
 
 from pydantic import BaseModel, Field
 
+from pipeline import headlines
 from pipeline.http import PoliteClient
 from pipeline.llm import LLM
-from pipeline.plainwords import headline, plain
+from pipeline.plainwords import plain
 from pipeline.startups import extract
 from pipeline.startups.rss import parse_feed
 from pipeline.text import html_to_text
@@ -66,7 +68,7 @@ IST = timezone(timedelta(hours=5, minutes=30))
 KEEP_DAYS = 7
 PER_DAY = 12  # a day's news in a few minutes
 PER_SOURCE_DAY = 4  # no single source fills a day
-PER_KIND_DAY = {"funding": 5, "launch": 4, "skills": 2}  # the rest are rare: no limit
+PER_KIND_DAY = {"funding": 4, "launch": 4, "skills": 2}  # the rest are rare: no limit
 DESCRIBE = 25  # pages asked for their own description, per run
 
 
@@ -86,6 +88,8 @@ class NewsItem(BaseModel):
     comments: int | None = None
     discussion: str | None = None  # HN thread
     headline: str | None = None  # a plainer headline, when it differs from the title
+    what: str = ""  # what the company is, in the source's words
+    city: str = ""  # where it is based, when the source says
     score: float = 0
 
 
@@ -111,6 +115,7 @@ _ABBREV = re.compile(
 def sentences(text: str) -> list[str]:
     """Whole sentences only; a cut-off last one is left out."""
     text = " ".join(_JUNK.sub("", text).split())
+    text = re.sub(r"(?<=\d)(?=(?:in|from|for|to|and|at)\b)", " ", text)  # "$350,000in a round"
     out: list[str] = []
     for m in _SENTENCE.finditer(text):
         s = m.group(0).strip()
@@ -340,7 +345,12 @@ DEV = _rx(
     r"javascript|golang|java|react|node\.?js|linux|kernel|compiler|database|api|sdk|cli|"
     r"open[- ]source|programming|developers?|git|vs ?code|webassembly|wasm|framework|debug\w*)\b"
 )
-DEAL = _rx(r"\b(?:to )?acquires?\b", r"\bacquired\b", r"\bacquisition of\b", r"\b(?:to buy|buys)\b")
+DEAL = _rx(
+    r"\b(?:to )?acquires?\b",
+    r"\bacquired\b",
+    r"\bacquisition of\b",
+    r"^(?:\S+ ){1,4}to buy\b|\bbuys\b",
+)
 LAYOFFS = _rx(
     r"\blay(?:s|ing)?[- ]?offs?\b|\blaid off\b|\bjob cuts?\b|\bpink slips?\b|\bretrench\w*",
     r"\bcut(?:s|ting)? (?:[\w,.%~]+ ){0,4}"
@@ -348,7 +358,7 @@ LAYOFFS = _rx(
 )
 SHUTDOWN = _rx(
     r"\b(?:halts?|shuts?|suspends?|ends?|winds? (?:up|down)) (?:down )?(?:its )?"
-    r"(?:operations|services|business)\b",
+    r"(?:operations|services|business)\b|\bshuts? shop\b",
 )
 _PLACE_WORK = (
     r"(?:office|campus|hub|gcc|(?:engineering|tech\w*|development|innovation|research|r&d|"
@@ -379,6 +389,7 @@ RESULTS = _rx(
 # Not news to act on: shopping, reviews, culture, opinion, roundups, politics and space.
 OFF_TOPIC = _rx(
     r"\bdeals?\b.*(?:\$|\boff\b|\bbest\b|\bsale\b)|\bbest\b.*\bdeals?\b|\$\d+ off\b|\bon sale\b",
+    r"^the best\b|\bcompanies wanted me\b",
     r"\bgift (?:guide|ideas)\b|\bgifts? for\b|\breview:|\breview$|^review\b",
     r"\b(?:movie|trailer|season \d|episode|netflix|disney|hbo|marvel|star wars|box office)\b",
     r"\bhow to watch\b|\bhoroscope\b|\bwordle\b|\bpodcast\b|\bthis day in\b",
@@ -430,7 +441,7 @@ KIND_POINTS = {
 WHY = {
     "layoffs": "Job cuts: check that a role there is still open before you apply.",
     "office": "A new office can mean new jobs there.",
-    "funding": "New money often goes into hiring. Look at their open roles.",
+    "funding": "New money often goes into hiring. Look for open jobs there.",
 }
 
 
@@ -444,6 +455,7 @@ def model_key(title: str) -> str:
 
 
 LAB_NAME = {"OpenAI": "OpenAI", "Anthropic": "Anthropic", "GitHub": "GitHub"}
+LAB_NAME |= {"Hugging Face": "Hugging Face"}
 LAB_NAME |= {"Google DeepMind": "Google", "Google AI": "Google"}
 
 
@@ -485,32 +497,83 @@ def why(it: NewsItem) -> str:
             r"\bto hire\b|\bis hiring\b|\bplans? to (?:hire|add)\b|\bwill hire\b", it.title, re.I
         ):
             return "They say they are hiring. Check their careers page."
-        return "It shows where the jobs are right now."
+        if re.search(r"\bGCCs?\b", it.title):
+            return "These offices hire in India. Look at their own careers pages."
+        return "It is about how companies hire. Good to know before you apply."
     if it.kind == "layoffs" and not LAYOFFS.search(it.title):
         return "Services have stopped. Be careful before you apply there."
     if it.kind == "launch":
+        lab = GROUPS.get(it.source) == "lab"
         if model_key(it.title):
             return "Try it. It gives you something to talk about in interviews."
-        return "Good to know if you apply for AI jobs." if AI.search(it.title) else ""
+        return "Good to know if you apply for AI jobs." if AI.search(it.title) or lab else ""
     if it.kind == "funding" and DEAL.search(it.title):
         return ""
+    if it.kind == "funding":
+        if plan := headlines.hiring_plan(it.title, it.summary):
+            return f"It plans to {plan}. Look for open jobs there."
+        if it.city:
+            return f"Based in {it.city}. New money often goes into hiring, so look for open jobs."
     if it.kind == "skills":
         tool = DEV.search(it.title)
         return f"Useful if {tool[0]} is on your resume." if tool else ""
     return WHY.get(it.kind or "", "")
 
 
-def about(it: NewsItem) -> tuple[str, str]:
-    """(plain headline, company). The company is only given when the headline is clear."""
+def describe_company(it: NewsItem) -> None:
+    """Fill `company`, `what` and `city` from the story's own title and description."""
     found = extract.from_title(it.title) if it.kind == "funding" else None
     if found:
-        return headline(it.title, found), found.name
-    lab = LAB_NAME.get(it.source, "")
-    if ANNOUNCES.search(it.title):
-        new = ANNOUNCES.sub("", it.title)
-        said = lab and not new.startswith(lab)  # not "OpenAI launches OpenAI Voyager"
-        return (f"{lab} launches {new}" if said else f"New: {new}"), lab
-    return headline(it.title), lab
+        it.company = found.name
+    elif not it.company:
+        it.company = LAB_NAME.get(it.source, "")
+        if not it.company and (m := re.match(r"((?:[A-Z][\w.]+ ){1,3}?)(?=[a-z])", it.title)):
+            it.company = m[1].strip()
+    if it.source not in LAB_NAME and it.company:
+        it.what = (
+            headlines.what_is(it.company, found.what if found else "", it.summary, it.title)
+            or it.what
+        )
+        it.city = (
+            headlines.city_of(it.company, it.summary, found.location if found else "") or it.city
+        )
+
+
+def about(it: NewsItem, common: frozenset[str] = frozenset()) -> str:
+    """A headline that says who did what. The story is dropped when it is not `clear`."""
+    title, lab = it.title, LAB_NAME.get(it.source, "")
+    found = extract.from_title(title) if it.kind == "funding" else None
+    if found:
+        return headlines.funding(found, it.what, title, it.summary) if it.what else ""
+    if it.kind == "launch" and (ANNOUNCES.search(title) or len(title.split()) <= 6):
+        thing = ANNOUNCES.sub("", title)
+        if not LAUNCH.search(thing):
+            thing, _, told = thing.partition(": ")
+            what = told or headlines.gloss(thing, it.summary, lab)
+            named = ANNOUNCES.search(title) or len(thing.split()) <= 4
+            if not what and model_key(thing) and lab and named:
+                what = "a new AI model"
+            if not what:
+                return ""
+            if not lab:
+                return f"{thing} is out: {what}"
+            thing = re.sub(rf"^{lab} (?=[A-Z])", "", thing)
+            if re.match(r"(?:an?|its) ", what) and not re.search(r"s$", what.split(" for ")[0]):
+                thing = thing.split(" and ")[0]  # the description is of the first of them
+            return plain(f"{lab} launches {thing}, {what}")
+    if text := headlines.new_version(title):
+        return text
+    if it.kind == "office" and (text := headlines.first_sentence(it.summary, title)):
+        return text
+    title = headlines.sentence_case(title, common, it.company, it.summary)
+    text = headlines.plain_headline(title)
+    if it.kind == "funding":
+        return headlines.deal(text)
+    if it.what and it.company and text.startswith(f"{it.company} "):
+        known = GROUPS.get(it.source) != "india"  # a name world news does not explain
+        if not known and not it.what.startswith(("a ", "an ", "the ")):
+            text = headlines.named(it.company, it.what) + text[len(it.company) :]
+    return text
 
 
 def score(it: NewsItem) -> float:
@@ -604,12 +667,24 @@ def merge(items: list[NewsItem]) -> list[NewsItem]:
             lead.points, lead.comments, lead.discussion = it.points, it.comments, it.discussion
         if not lead.summary and it.summary:
             lead.summary, lead.summary_by = it.summary, it.summary_by
+        lead.what = lead.what or it.what
+        lead.city = lead.city or it.city
     return out
 
 
 def day_of(it: NewsItem) -> str:
     assert it.published
     return f"{it.published.astimezone(IST):%Y-%m-%d}"
+
+
+def tell(items: list[NewsItem], common: frozenset[str]) -> None:
+    """The score, headline and "why it matters" of each story."""
+    for it in items:
+        describe_company(it)
+        it.score = score(it)
+        it.why = why(it)
+        if it.summary_by != "llm" or not it.headline:
+            it.headline = about(it, common)
 
 
 def stories(items: list[NewsItem], now: datetime) -> list[NewsItem]:
@@ -624,23 +699,19 @@ def stories(items: list[NewsItem], now: datetime) -> list[NewsItem]:
         it.published = min(it.published, now)
         it.kind = kind_of(it)
         if it.kind:
+            describe_company(it)
             fresh.append(it)
     out = merge(fresh)
-    for it in out:
-        it.score = score(it)
-        it.why = why(it)
-        text, it.company = about(it)
-        if it.summary_by != "llm":
-            it.headline = text if text != it.title else None
+    tell(out, headlines.common_words([i.summary for i in items]))
     return sorted(out, key=lambda i: -i.score)
 
 
 def rank(items: list[NewsItem]) -> list[NewsItem]:
     """Newest day first; inside a day the most useful stories first, with a few from each source
-    and kind. Stories without a description are left out."""
+    and kind. Stories without a description or a clear headline are left out."""
     days: dict[str, list[NewsItem]] = {}
     for it in sorted(items, key=lambda i: -i.score):
-        if it.summary:
+        if it.summary and headlines.clear(it.headline or ""):
             days.setdefault(day_of(it), []).append(it)
     out = []
     for day in sorted(days, reverse=True):
@@ -694,6 +765,8 @@ def describe(client: PoliteClient, items: list[NewsItem]) -> None:
 
     with ThreadPoolExecutor(6) as pool:
         list(pool.map(one, todo))
+    # What the page says may tell what the company is.
+    tell(todo, headlines.common_words([i.summary for i in items]))
 
 
 # ---------- LLM (optional) ----------
@@ -701,7 +774,8 @@ def describe(client: PoliteClient, items: list[NewsItem]) -> None:
 SYSTEM = (
     "You write a news digest for students looking for tech and startup jobs, in very simple "
     "English a 12-year-old can read. For each "
-    "numbered item write a headline (at most 12 words, no hype) and a summary of one or two "
+    "numbered item write a headline (at most 14 words, no hype) that says who did what, and what "
+    "the company is if the text says so, and a summary of one or two "
     "short sentences on what happened, in your own words. Use only facts in the item's title and "
     "text. No opinions. "
     'Answer with a JSON list of {"i": number, "headline": string, "summary": string}.'
@@ -743,7 +817,7 @@ def summarize(items: list[NewsItem], llm: LLM | None) -> None:
             source = f"{it.title} {it.summary} {it.source}"
             text = str(row.get("summary") or "").strip()
             headline = str(row.get("headline") or "").strip().rstrip(".")
-            if headline and len(headline) <= 110 and supported(headline, source):
+            if len(headline) <= 110 and headlines.clear(headline) and supported(headline, source):
                 it.headline = headline
             if text and len(text) <= 400 and sentences(text) and supported(text, source):
                 it.summary, it.summary_by = text, "llm"
