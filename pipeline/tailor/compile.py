@@ -24,6 +24,16 @@ class Compiled:
     pdf: bytes | None
     pages: int | None
     error: str = ""
+    full: float | None = None  # how much of the last page is used, 0 to 1
+
+
+# Asks LaTeX how far down the last page it got. It prints to the log only, so the PDF is the same.
+FILL = r"\par\typeout{JOBSCOOP-FILL \the\pagetotal\space\the\pagegoal}"
+
+
+def read_fill(log: str) -> float | None:
+    m = re.search(r"JOBSCOOP-FILL ([\d.]+)pt ([\d.]+)pt", log)
+    return min(1.0, float(m[1]) / float(m[2])) if m and float(m[2]) else None
 
 
 def find_engine() -> tuple[str, list[str]] | None:
@@ -48,7 +58,8 @@ def compile_tex(tex: str, timeout: int = 90) -> Compiled:
     name, cmd = engine
     with tempfile.TemporaryDirectory() as tmp:
         work = Path(tmp)
-        (work / "main.tex").write_text(tex, encoding="utf-8")
+        body, end, rest = tex.rpartition("\\end{document}")
+        (work / "main.tex").write_text(f"{body}{FILL}\n{end}{rest}", encoding="utf-8")
         try:
             run = subprocess.run(cmd, cwd=work, capture_output=True, text=True, timeout=timeout)
         except subprocess.TimeoutExpired:
@@ -64,4 +75,5 @@ def compile_tex(tex: str, timeout: int = 90) -> Compiled:
         pdf = pdf_path.read_bytes()
         log = (work / "main.log").read_text(errors="ignore") if (work / "main.log").exists() else ""
         m = re.search(r"Output written on \S+ \((\d+) pages?", log + run.stdout + run.stderr)
-        return Compiled(name, pdf, int(m.group(1)) if m else count_pages(pdf))
+        pages = int(m.group(1)) if m else count_pages(pdf)
+        return Compiled(name, pdf, pages, full=read_fill(log + run.stdout))

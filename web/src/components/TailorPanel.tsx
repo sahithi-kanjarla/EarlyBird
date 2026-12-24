@@ -2,6 +2,7 @@ import { Copy, Download, ExternalLink, FileText, Laptop, KeyRound, Loader2, Wand
 import { useState } from 'react'
 import { loadBank, loadSettings, loadTemplate, tailorByok } from '../lib/byok'
 import { cx } from '../lib/cx'
+import { Badge } from './ui'
 import { download, openInOverleaf, pdfBlob, tailorLocal, useLocalApi, type TailorResult } from '../lib/tailor'
 import { tailorRules } from '../lib/tailorRules'
 import type { Job } from '../types'
@@ -34,11 +35,31 @@ function Result({ r, slug }: { r: TailorResult; slug: string }) {
   const [tab, setTab] = useState<Tab>('resume')
   return (
     <div className="space-y-4">
-      <ul className="space-y-1 rounded-lg border border-line p-3 text-sm text-ink-2">
-        {r.notes.map((n) => (
-          <li key={n}>{n}</li>
-        ))}
-      </ul>
+      <div className="rounded-lg border border-line p-3 text-sm text-ink-2">
+        <p className="font-semibold text-ink">{r.gaps.length ? 'This job asks for things your profile does not show' : 'Nothing missing that we could find'}</p>
+        {r.gaps.length > 0 && (
+          <>
+            <ul className="mt-2 flex flex-wrap gap-1.5">
+              {r.gaps.map((g) => (
+                <li key={g}>
+                  <Badge tone="outline">{g}</Badge>
+                </li>
+              ))}
+            </ul>
+            <p className="mt-2 text-[13px] text-muted">Not added to your resume. If you do have one, add it to projects.yaml and tailor again.</p>
+          </>
+        )}
+        {r.short && <p className="mt-2 border-t border-line pt-2 text-[13px]">{r.short}</p>}
+      </div>
+      <details className="text-sm text-ink-2">
+        <summary className="cursor-pointer font-medium">What we chose and why</summary>
+        <ul className="mt-1 space-y-1 text-[13px] text-muted">
+          {r.notes.slice(0, 2).map((n) => (
+            <li key={n}>{n}</li>
+          ))}
+          {!!r.cut?.length && <li>Left out to fit one page: {r.cut.length} {r.cut.length === 1 ? 'line' : 'lines'}.</li>}
+        </ul>
+      </details>
       <div role="tablist" className="flex flex-wrap gap-1 border-b border-line">
         {TABS.map((t) => (
           <button
@@ -57,11 +78,11 @@ function Result({ r, slug }: { r: TailorResult; slug: string }) {
         <div className="space-y-3">
           <p className="text-sm text-muted">
             {r.pages === 1
-              ? `One page, compiled with ${r.engine}.${r.cut?.length ? ` Cut ${r.cut.length} weaker line(s) to fit.` : ''}`
+              ? 'One page. We checked the PDF.'
               : r.pages
                 ? `${r.pages} pages: cut a line in Overleaf.`
                 : r.mode !== 'local'
-                  ? `Written to fit one page.${r.cut?.length ? ` Left out ${r.cut.length} weaker line(s).` : ''} Open it in Overleaf to see the PDF and check.`
+                  ? 'Made to fit one page. Open it in Overleaf to see the PDF.'
                   : `Not compiled: ${r.compile_error || 'no LaTeX engine'}. Open it in Overleaf.`}
           </p>
           <div className="flex flex-wrap gap-2">

@@ -54,6 +54,39 @@ def skills_in(text: str, rules: Rules | None = None) -> set[str]:
     return {k for k, pat in rules.skills.items() if pat.search(text)}
 
 
+# Words that raise what someone did. They need the same word (or its family) in the source.
+CLAIMS = {
+    "leading people": r"\b(?:led|leads?|leading|leadership|headed|managed|managing|manager|"
+    r"supervised|mentored|head of|president|captain)\b",
+    "seniority": r"\b(?:senior|expert|expertise|seasoned|specialist|principal|architect(?:ed)?)\b",
+    "years of experience": r"\byears?\b|\bexperienced\b",
+    "an award": r"\b(?:award\w*|won|winner|prize|ranked|first place|honou?rs?)\b",
+    "a certificate": r"\bcertifi\w+\b",
+    "a publication": r"\bpublished\b|\bpatent\w*\b",
+    "production use": r"\bproduction\b|\bat scale\b|\bcustomers?\b|\bclients?\b",
+}
+
+
+def claims_in(text: str) -> set[str]:
+    return {name for name, pat in CLAIMS.items() if re.search(pat, text, re.I)}
+
+
+def names_in(text: str) -> set[str]:
+    """Capitalised words that do not start a sentence, and words such as "GraphQL"."""
+    text = text.replace("**", "")
+    found = re.findall(r"(?<=[a-z0-9,;:)] )[A-Z][\w+#-]+|\b[a-z]*[A-Z]+[a-z]+[A-Z]\w*", text)
+    return {w.lower() for w in found}
+
+
+def unsupported(new: str, source: str, rules: Rules | None = None) -> list[str]:
+    """The strict check for resume lines: on top of `invented`, no name (tool, company, place)
+    and no bigger claim ("led", "award", "production") that the source does not make."""
+    known = set(re.findall(r"[\w+#-]+", source.lower()))
+    out = invented(new, source, rules)
+    out += [f"name {n}" for n in sorted(names_in(new) - known) if n.rstrip("s") not in known]
+    return out + [f"claim: {c}" for c in sorted(claims_in(new) - claims_in(source))]
+
+
 def invented(new: str, source: str, rules: Rules | None = None) -> list[str]:
     """What `new` claims that `source` does not hold: numbers, skills and tools."""
     rules = rules or load_rules()

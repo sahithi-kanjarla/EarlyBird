@@ -2,7 +2,9 @@
 // stay in this browser (localStorage). One LLM call picks and rewords; every line is then
 // checked against the bank here, and anything that fails falls back to the bank's words.
 import { RULES } from './rules'
-import { escapeTex, invented, noDashes, splitTemplate, type TailorResult } from './tailor'
+import { fitPage, pageSize } from './onePage'
+import { escapeTex, invented, noDashes, splitTemplate, unsupported, type TailorResult } from './tailor'
+import { asJobSays, extrasFor, readJd, scorer } from './tailorRules'
 
 export interface BankEntry {
   id: string
@@ -132,6 +134,7 @@ export async function callLlm(s: ByokSettings, user: string, fetcher: typeof fet
 export interface Chosen {
   entry: BankEntry
   bullets: string[]
+  from?: number[] // the bank bullets these are reworded from
 }
 
 /** What goes on the page, chosen by the rules (tailorRules.ts) or by an AI (check below). */
@@ -152,12 +155,11 @@ export function check(bank: Bank, a: Answer, jobText: string, jobName = '') {
       const entry = list.find((e) => e.id === w.id)
       if (!entry || out.some((c) => c.entry.id === entry.id)) continue
       const source = (i: number) => `${entry.bullets[i]}\n${(entry.tech ?? []).join(' ')}`
-      const bullets = (w.bullets ?? [])
-        .filter((b) => Number.isInteger(b.from) && entry.bullets[b.from] !== undefined)
-        .slice(0, 4)
+      const used = (w.bullets ?? []).filter((b, i, all) => Number.isInteger(b.from) && entry.bullets[b.from] !== undefined && all.findIndex((x) => x.from === b.from) === i).slice(0, 4)
+      const bullets = used
         .map((b) => {
           const text = noDashes(String(b.text ?? '').trim())
-          const bad = invented(text, source(b.from))
+          const bad = unsupported(text, source(b.from))
           const original = entry.bullets[b.from]
           if (!text || bad.length || text.length > original.length * 1.4 + 40) {
             if (bad.length) refused.push(`kept original bullet (${bad.join(', ')})`)
@@ -165,7 +167,7 @@ export function check(bank: Bank, a: Answer, jobText: string, jobName = '') {
           }
           return text
         })
-      out.push({ entry, bullets: bullets.length ? bullets : entry.bullets.slice(0, 2) })
+      out.push(bullets.length ? { entry, bullets, from: used.map((b) => b.from) } : { entry, bullets: entry.bullets.slice(0, 2) })
     }
     if (always) for (const e of list) if (e.include === 'always' && !out.some((c) => c.entry.id === e.id)) out.push({ entry: e, bullets: e.bullets.slice(0, 3) })
     return out
@@ -174,22 +176,20 @@ export function check(bank: Bank, a: Answer, jobText: string, jobName = '') {
   let projects = pick(bank.projects ?? [], a.projects, false).slice(0, 4)
   if (projects.length < 2) projects = [...projects, ...(bank.projects ?? []).filter((p) => !projects.some((c) => c.entry.id === p.id)).slice(0, 2 - projects.length).map((entry) => ({ entry, bullets: entry.bullets.slice(0, 3) }))]
 
-  // Skills: each must be a bank skill (the job's spelling is allowed for the same skill).
-  const bankSkills = Object.values(bank.skills ?? {}).flat()
-  const sameSkill = (x: string, y: string) => x.toLowerCase() === y.toLowerCase() || Object.values(RULES.skills).some((re) => re.test(x) && re.test(y))
-  const skills: [string, string[]][] = []
-  for (const g of a.skills ?? []) {
-    const items = (g.items ?? []).filter((s) => {
-      const ok = bankSkills.some((b) => sameSkill(s, b))
-      if (!ok) refused.push(`dropped skill "${s}" (not in your profile)`)
-      return ok
-    })
-    if (items.length) skills.push([g.group, [...new Set(items)].slice(0, 8)])
+  // Skills: each must be a bank skill, under the bank's own group. The job's spelling is kept
+  // only when it is the same skill written another way.
+  const groups = Object.entries(bank.skills ?? {})
+  const found = new Map<string, string[]>()
+  for (const s of (a.skills ?? []).flatMap((g) => g.items ?? []).map(String)) {
+    const home = groups.find(([, names]) => names.some((b) => asJobSays(b, s) === s))
+    if (!home) refused.push(`dropped skill "${s}" (not in your profile)`)
+    else if (!found.get(home[0])?.includes(s)) found.set(home[0], [...(found.get(home[0]) ?? []), s])
   }
+  const skills: [string, string[]][] = [...found].map(([g, items]) => [g, items.slice(0, 8)])
 
   const facts = bankFacts(bank)
   let summary = noDashes(String(a.summary ?? '').trim())
-  const badSummary = invented(summary, facts)
+  const badSummary = unsupported(summary, `${facts}\n${jobName}`)
   if (!summary || badSummary.length) {
     if (summary) refused.push(`kept a profile summary (${badSummary.join(', ')})`)
     summary = bank.summaries?.[0]?.text ?? '[summary]'
@@ -249,20 +249,25 @@ export async function tailorByok(
 ): Promise<TailorResult> {
   const answer = await callLlm(settings, prompt(bank, job), fetcher)
   const c = check(bank, answer, job.text, `${job.title} ${job.company}`)
-  const tex = renderTex(template, bank, c)
+  const jd = readJd(job.title, job.text, bank)
+  const fit = fitPage(bank, c, extrasFor(bank, jd, c), scorer(jd), pageSize(template))
+  const tex = renderTex(template, bank, fit.content)
   const name = bank.person?.name ?? '[your name]'
   const shown = Object.entries(RULES.skills).filter(([, re]) => re.test(job.text) && re.test(tex)).map(([k]) => k)
   return {
     mode: 'byok',
     tex,
     notes: [
-      `Projects: ${c.projects.map((p) => p.entry.title).join('; ')}.${c.why ? ` ${c.why.slice(0, 200)}` : ''}`,
+      `Projects: ${fit.content.projects.map((p) => p.entry.title).join('; ')}.${c.why ? ` ${c.why.slice(0, 200)}` : ''}`,
       `Keywords covered: ${shown.join(', ') || 'none of its named skills'}.`,
       `Must-haves you don't meet: ${c.gaps.join(', ') || 'none found in the description'}.`,
     ],
-    projects: c.projects.map((p) => p.entry.title ?? p.entry.id),
+    projects: fit.content.projects.map((p) => p.entry.title ?? p.entry.id),
     gaps: c.gaps,
     refused: c.refused,
+    cut: fit.cut,
+    full: fit.full,
+    short: fit.short,
     pages: null,
     cover_letter: c.letters(answer.cover_letter, `[cover letter: the AI's draft didn't pass the fact check]\n\n${name}`),
     email_subject: `${job.title}: ${name}`,

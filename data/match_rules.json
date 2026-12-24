@@ -118,6 +118,27 @@
     "selenium": "Selenium/Playwright"
   },
 
+  "same_skill": [
+    ["postgres", "postgresql"],
+    ["mongo", "mongodb"],
+    ["golang", "go"],
+    ["js", "javascript"],
+    ["ts", "typescript"],
+    ["k8s", "kubernetes"],
+    ["llm", "llms", "large language models", "large language model"],
+    ["ml", "machine learning"],
+    ["nlp", "natural language processing"],
+    ["rag", "retrieval-augmented generation"],
+    ["mcp", "model context protocol"],
+    ["ocr", "optical character recognition"],
+    ["aws", "amazon web services"],
+    ["gcp", "google cloud", "google cloud platform"],
+    ["rest apis", "rest api", "restful apis", "restful api"],
+    ["ci/cd", "ci / cd"],
+    ["scikit-learn", "sklearn", "scikit learn"],
+    ["huggingface", "hugging face"]
+  ],
+
   "domains": {
     "ai": {
       "label": "AI-native",

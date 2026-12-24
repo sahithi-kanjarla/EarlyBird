@@ -417,6 +417,8 @@ def cmd_tailor(args: argparse.Namespace) -> int:
         print(f"  wrote {path}")
     pages = f"{result.pages} page(s) with {result.engine}" if result.pages else result.compile_error
     print(f"Resume: {pages or 'not compiled'}; cut {len(result.tailored.cut)} line(s) to fit")
+    if result.short:
+        print(f"  {result.short}")
     for line in result.notes:
         print(f"  {line}")
     for line in result.refused:

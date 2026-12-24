@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest'
 import bankYaml from '../../../profile.example/projects.yaml?raw'
 import template from '../../../profile.example/resume-template.tex?raw'
 import { check, renderTex, tailorByok, type Bank } from './byok'
-import { escapeTex, invented, noDashes, numbersIn, splitTemplate } from './tailor'
+import { escapeTex, unsupported, invented, noDashes, numbersIn, splitTemplate } from './tailor'
 
 const bank = parse(bankYaml) as Bank
 const JD = 'AI Engineer. Build RAG pipelines in Python with embeddings. Requirements: Python, RAG, Kubernetes. 2+ years of experience.'
@@ -34,6 +34,12 @@ const answer = {
 }
 
 describe('fact checks', () => {
+  it('refuses names and bigger claims in resume lines', () => {
+    const src = 'Built a RAG search over 1,200 pages with FastAPI'
+    expect(unsupported('Built RAG search with FastAPI over 1,200 pages', src)).toEqual([])
+    expect(unsupported('Led a team that built a RAG search', src)).toEqual(['claim: leading people'])
+    expect(unsupported('Built a RAG search for Stripe', src)).toEqual(['name stripe'])
+  })
   it('finds invented numbers and skills', () => {
     expect(invented('over 1200 pages', 'over 1,200 pages')).toEqual([])
     expect(invented('5,000 users on Kubernetes', 'RAG search over 1,200 pages')).toEqual(['number 5000', 'skill Kubernetes'])
