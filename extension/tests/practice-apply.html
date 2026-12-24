@@ -39,6 +39,7 @@
       e.preventDefault()
       const f = e.target
       window.received.push({ ...Object.fromEntries([...new FormData(f)].map(([k, v]) => [k, v instanceof File ? v.name : v])), bytes: f.cv.files[0]?.size ?? 0 })
+      console.log('RECEIVED ' + JSON.stringify(window.received.at(-1)))
       if (!f.checkValidity()) return void (document.getElementById('error').textContent = 'Please fill in all required fields.')
       setTimeout(() => {
         if (mode === 'reject') document.getElementById('error').textContent = 'This email address is not valid here.'

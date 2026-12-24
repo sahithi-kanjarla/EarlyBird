@@ -67,7 +67,7 @@ describe('filling with one job\'s files', () => {
 })
 
 describe('what is kept', () => {
-  const row = (label: string, value: string, extra: Partial<Row> = {}): Row => ({ id: label, label, kind: 'text', required: true, status: 'filled', note: '', value, canSave: true, open: false, ...extra })
+  const row = (label: string, value: string, extra: Partial<Row> = {}): Row => ({ id: label, label, kind: 'text', required: true, status: 'filled', note: '', value, canSave: true, open: false, reusable: false, ...extra })
   const where = { url: 'https://jobs.lever.co/acme/1/apply', title: 'Acme' }
   const now = new Date('2026-12-24T11:00:00Z')
   it('keeps the exact files and answers, but no personal answer', () => {

@@ -1,0 +1,228 @@
+// Auto apply in a real browser, on the practice form only: this is the one place where the helper
+// really presses Submit. Every stop rule that needs a page is tried. No request leaves this machine.
+// The parts run side by side, each in a browser of its own. Needs `npm run build` in web/ first.
+import assert from 'node:assert/strict'
+import { existsSync, mkdirSync, readFileSync } from 'node:fs'
+import { extname } from 'node:path'
+import { fileURLToPath } from 'node:url'
+import { open } from './chrome.mjs'
+
+const at = (p) => fileURLToPath(new URL(`../${p}`, import.meta.url))
+const SITE = 'https://sahithi-kanjarla.github.io/JobScoop/'
+const WEB = at('../web/dist/')
+const SHOTS = at('test-results/')
+mkdirSync(SHOTS, { recursive: true })
+const practice = readFileSync(at('tests/practice-apply.html'), 'utf8')
+const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.woff2': 'font/woff2' }
+const HEARD = { 'how did you hear about us': { question: 'How did you hear about us?', answer: 'JobScoop', company: '' } }
+const JD = `Build web apps with React and TypeScript.\n${'You will work with a small team on tools people use every day. '.repeat(12)}`
+
+async function browser(name) {
+  const b = await open([], { offline: true })
+  b.context.setDefaultTimeout(10_000)
+  const strays = []
+  const received = []
+  b.context.on('console', (m) => {
+    if (m.text().startsWith('RECEIVED ')) received.push({ url: m.page().url(), ...JSON.parse(m.text().slice(9)) })
+  })
+  await b.context.route(/^https?:/, (r) => {
+    const url = new URL(r.request().url())
+    const send = (contentType, body, status = 200) => r.fulfill({ status, contentType, body, headers: { 'access-control-allow-origin': '*' } })
+    if (r.request().method() !== 'GET') return strays.push(`${r.request().method()} ${url}`), r.abort()
+    if (url.href.startsWith(SITE)) {
+      const file = WEB + (url.pathname.slice('/JobScoop/'.length) || 'index.html')
+      return url.pathname.includes('/data/') || !existsSync(file) ? send('text/plain', 'missing', 404) : send(TYPES[extname(file)] ?? 'application/octet-stream', readFileSync(file))
+    }
+    if (url.host === 'api.lever.co') return send('application/json', JSON.stringify({ descriptionPlain: JD }))
+    // jobs.lever.co/<what should happen>/<number>/apply
+    if (url.host === 'jobs.lever.co') return send('text/html; charset=utf-8', practice.replace("location.hash.slice(1) || 'ok'", JSON.stringify(url.pathname.split('/')[1])))
+    if (url.host !== '127.0.0.1:8765') strays.push(`GET ${url}`)
+    return r.abort()
+  })
+  await b.worker.evaluate((answers) => chrome.storage.local.set({ answers }), HEARD)
+  const store = () => b.worker.evaluate(() => chrome.storage.local.get(null))
+  /** Give the helper a resume for each kind of page, and a group of them. */
+  const group = (modes, { on = true, applied = [], score = 80 } = {}) => b.worker.evaluate(async ([ms, isOn, done, points]) => {
+    const jobs = ms.map((m) => ({ id: `lever:${m}:1`, score: points }))
+    for (const m of ms) {
+      await chrome.storage.local.set({ [`pack:lever:${m}:1`]: { id: `lever:${m}:1`, title: `Job ${m}`, company: `Co ${m}`, applyUrl: `https://jobs.lever.co/${m}/1`, country: '', description: 'JD', letter: null, madeAt: new Date().toISOString(), resume: { name: `for-${m}.pdf`, type: 'application/pdf', base64: btoa(`%PDF-1.4 ${m}`.padEnd(24)) } } })
+    }
+    for (const a of done) await chrome.storage.local.set({ [`applied:${a.id}`]: a })
+    await chrome.storage.local.set({ settings: { autoStart: false, auto: { on: isOn, perDay: 10, perCompany: 2, minScore: 60 } }, group: { jobs, paused: [] } })
+  }, [modes, on, applied, score])
+  const start = async () => {
+    const run = await b.context.newPage()
+    await run.setViewportSize({ width: 480, height: 820 })
+    await run.goto(`chrome-extension://${b.id}/run.html`)
+    return run
+  }
+  const list = (run) => run.$$eval('#lists section', (ss) => Object.fromEntries(ss.flatMap((s) => [...s.querySelectorAll('ul.jobs > li')].map((li) => [li.querySelector('.title').textContent.split(' ')[1], { in: s.querySelector('h2').textContent.replace(/ \(.*/, ''), why: [...li.querySelectorAll(':scope > .note')].map((n) => n.textContent).join(' | ') }]))))
+  const done = (run, ms = 60_000) => run.getByText(/^Done\./).waitFor({ timeout: ms })
+  const shot = (page, n, fullPage = false) => page.screenshot({ path: `${SHOTS}${name}-${n}.png`, fullPage })
+  return { ...b, strays, received, store, group, start, list, done, shot }
+}
+
+const parts = {
+  /** A normal submit, a rejected form, and what it must leave to the user. */
+  async sends(b) {
+    await b.group(['ok', 'reject', 'consent', 'personal', 'unknown'], { on: false })
+    const run = await b.start()
+    assert.ok(await run.locator('#start').isHidden(), 'no Start while it is off')
+    assert.ok(await run.locator('#turnOn').isDisabled())
+    await b.shot(run, 'off', true)
+    await run.locator('#understood').check()
+    await run.locator('#turnOn').click()
+    await run.locator('#start').click()
+    await run.locator('#countdown').waitFor()
+    assert.equal(b.received.length, 0, 'nothing is sent during the countdown')
+    const form = b.context.pages().find((p) => p.url().includes('jobs.lever.co/ok'))
+    await b.shot(form, 'form')
+    await b.shot(run, 'countdown', true)
+    await b.done(run)
+    await b.shot(run, 'done', true)
+    const l = await b.list(run)
+    assert.equal(l.ok.in, 'Sent')
+    assert.match(l.reject.why, /did not accept it: This email address is not valid here/)
+    assert.match(l.consent.why, /Only you can answer “I agree/)
+    assert.match(l.personal.why, /Only you can answer “Do you have a disability/)
+    assert.match(l.unknown.why, /Needs your answer: “What is your favourite database/)
+    assert.deepEqual(b.received.map((r) => [r.url.split('/')[3], r.cv, r.heard]), [['ok', 'for-ok.pdf', 'JobScoop'], ['reject', 'for-reject.pdf', 'JobScoop']])
+    const s = await b.store()
+    assert.deepEqual(['ok', 'reject'].map((m) => s[`applied:lever:${m}:1`].state), ['sent', 'rejected'])
+    const records = Object.entries(s).filter(([k]) => k.startsWith('record:')).map(([, r]) => r)
+    assert.deepEqual(records.map((r) => [r.id, r.tailored, r.resume.name]), [['lever:ok:1', true, 'for-ok.pdf']])
+    assert.ok(records[0].answers.some((a) => a.question === 'Email' && a.answer === 'asha@example.com'))
+    // The same group again: neither is ever sent a second time.
+    await run.close()
+    await b.group(['ok', 'reject'])
+    const again = await b.start()
+    await again.locator('#start').click()
+    await b.done(again)
+    const l2 = await b.list(again)
+    assert.match(l2.ok.why, /already applied/)
+    assert.match(l2.reject.why, /did not accept it last time/)
+    assert.equal(b.received.length, 2)
+  },
+
+  /** An unclear result is never tried again; captchas stop it before and after. */
+  async unclear(b) {
+    await b.group(['unclear', 'latecaptcha', 'captcha', 'two'])
+    const run = await b.start()
+    await run.locator('#start').click()
+    await b.done(run, 80_000)
+    const l = await b.list(run)
+    assert.match(l.unclear.why, /could not see if it was sent/)
+    assert.match(l.latecaptcha.why, /prove you are a person/)
+    assert.match(l.captcha.why, /prove you are a person/)
+    assert.match(l.two.why, /more than one Submit button/)
+    assert.deepEqual(b.received.map((r) => r.url.split('/')[3]), ['unclear', 'latecaptcha'])
+    await run.close()
+    await b.group(['unclear', 'latecaptcha'])
+    const again = await b.start()
+    await again.locator('#start').click()
+    await b.done(again)
+    for (const x of Object.values(await b.list(again))) assert.match(x.why, /may already have been sent/)
+    assert.equal(b.received.length, 2)
+    assert.ok(!Object.keys(await b.store()).some((k) => k.startsWith('record:')), 'an unclear one is not marked as applied')
+  },
+
+  /** Cancel in the window, Cancel on the page, Stop, a closed job, a login, and the limits. */
+  async stops(b) {
+    await b.group(['a', 'b', 'closed', 'login', 'c', 'd'])
+    const run = await b.start()
+    await run.locator('#start').click()
+    await run.getByText(/Sending Job a .* in 8 seconds/).waitFor({ timeout: 15_000 })
+    await run.locator('#cancel').click()
+    await run.getByText(/Sending Job b .* in 9 seconds/).waitFor({ timeout: 15_000 })
+    // The page's own Cancel sits in a closed box at the top middle of the page.
+    const form = b.context.pages().find((p) => p.url().includes('jobs.lever.co/b/'))
+    await form.keyboard.press('Tab')
+    const { x, y } = await form.evaluate(() => ({ x: innerWidth / 2, y: 30 }))
+    for (let dx = 120; dx <= 330 && !(await run.locator('#countdown').isHidden()); dx += 30) await form.mouse.click(x + dx, y)
+    await run.getByText(/Sending Job c /).waitFor({ timeout: 60_000 })
+    await run.locator('#stop').click()
+    await b.done(run)
+    const l = await b.list(run)
+    assert.match(l.a.why, /You cancelled it/)
+    assert.match(l.b.why, /You cancelled it/)
+    assert.match(l.closed.why, /may be closed/)
+    assert.match(l.login.why, /log in first/)
+    assert.match(l.c.why, /pressed Stop/)
+    assert.equal(l.d.in, 'Next')
+    await run.close()
+    const today = Array.from({ length: 10 }, (_, i) => ({ id: `lever:x${i}:1`, title: 'T', company: `X${i}`, at: new Date().toISOString(), how: 'auto', state: 'sent' }))
+    await b.group(['e'], { score: 40 })
+    let next = await b.start()
+    await next.locator('#start').click()
+    await b.done(next)
+    assert.match((await b.list(next)).e.why, /40 of 100/)
+    await next.close()
+    await b.group(['f'], { applied: today })
+    next = await b.start()
+    await next.locator('#start').click()
+    await b.done(next)
+    assert.match((await b.list(next)).f.why, /limit of 10/)
+    assert.deepEqual(b.received, [], 'nothing was sent')
+  },
+
+  /** From the web app: a favourite company, a look at the resume, then the helper's own window. */
+  async site(b) {
+    const site = await b.context.newPage()
+    await site.goto(`${SITE}#/profile`)
+    await site.locator('input[type="file"][multiple]').first().setInputFiles(['profile.yaml', 'projects.yaml', 'resume-template.tex'].map((f) => at(`../profile.example/${f}`)))
+    await site.getByText(/Imported .*projects/).waitFor({ state: 'attached' })
+    await site.evaluate(() => localStorage.setItem('jobscoop:saved', JSON.stringify(['lever:quillmark:f9ebdacc-0cb1-e29c-658c-da1495e60af5'])))
+    await site.goto(`${SITE}#/group`)
+    await site.reload()
+    const box = site.getByRole('checkbox', { name: /Realtime Collaboration/ })
+    assert.equal(await box.isChecked(), false, 'a saved job is not ticked by itself')
+    await box.check()
+    await site.getByRole('button', { name: 'Make 1 resume' }).click()
+    await site.getByText('Look at each resume').waitFor()
+    const open_ = site.getByRole('button', { name: /in the Apply Helper/ })
+    assert.ok(await open_.isDisabled(), 'each resume is ticked by the user')
+    await site.getByRole('checkbox', { name: /Realtime Collaboration at/ }).check()
+    await b.shot(site, 'group', true)
+    const [run] = await Promise.all([b.context.waitForEvent('page'), open_.click()])
+    await run.getByText('1 job from JobScoop. Nothing is sent until you press Start.').waitFor()
+    await site.getByText(/Ready in the Auto apply window/).waitFor()
+    assert.ok(await run.locator('#off').isVisible(), 'auto apply is off until the user turns it on')
+    // No message can turn it on or start it.
+    for (const m of [{ v: 1, type: 'start' }, { v: 1, type: 'settings', auto: { on: true } }]) {
+      const r = await site.evaluate(([id, msg]) => new Promise((ok) => chrome.runtime.sendMessage(id, msg, ok)), [b.id, m])
+      assert.equal(r.ok, false)
+    }
+    assert.ok(!(await b.store()).settings?.auto?.on)
+    await b.worker.evaluate(() => chrome.storage.local.set({ settings: { autoStart: false, auto: { on: true, perDay: 10, perCompany: 2, minScore: 0 } } }))
+    await run.reload()
+    await run.locator('#start').click()
+    await b.done(run)
+    // The practice page knows no such kind of page, so it accepts the form.
+    assert.equal((await b.list(run))['Engineer,'].in, 'Sent')
+    assert.equal(b.received.length, 1)
+    assert.equal(b.received[0].cv, 'Alex Example - Quillmark - Resume.pdf')
+    await site.goto(`${SITE}#/tracker`)
+    await site.reload()
+    await site.getByText('What you sent').click()
+    await site.getByRole('button', { name: b.received[0].cv }).waitFor()
+  },
+}
+
+const only = process.argv.slice(2)
+const results = await Promise.allSettled(Object.entries(parts).filter(([n]) => !only.length || only.includes(n)).map(async ([name, part]) => {
+  const b = await browser(`auto-${name}`)
+  try {
+    await part(b)
+    assert.deepEqual(b.strays, [], 'nothing may be sent anywhere')
+    console.log(`${name}: passed`)
+  } catch (e) {
+    for (const [i, p] of b.context.pages().entries()) await p.screenshot({ path: `${SHOTS}auto-${name}-failed-${i}.png` }).catch(() => undefined)
+    throw new Error(`${name}: ${e.message}\n${e.stack?.split('\n').find((l) => l.includes('auto-test.mjs'))}`)
+  } finally {
+    await b.context.close()
+  }
+}))
+const bad = results.filter((r) => r.status === 'rejected')
+for (const r of bad) console.error(r.reason.message)
+if (bad.length) process.exit(1)
+console.log('Auto apply test passed')
