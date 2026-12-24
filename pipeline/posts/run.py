@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 from collections import Counter
@@ -62,6 +63,7 @@ class Report:
     dropped: Counter[str] = field(default_factory=Counter)
     search_dropped: Counter[str] = field(default_factory=Counter)  # the same, searches only
     searches: list[dict] = field(default_factory=list)  # what each search brought back
+    serial: dict[str, str] = field(default_factory=dict)  # serial sharers (hashed) -> last seen
 
 
 def search_time(config: dict, now: datetime) -> bool:
@@ -169,7 +171,7 @@ def assemble(
             continue
         post.found_at = first_found.get(post.id, now)
         rows.append((post, note))
-    rows = _without_serial_sharers(rows, report)
+    rows = _without_serial_sharers(rows, report, now)
     rows.sort(key=lambda r: r[0].posted_at, reverse=True)
     out, ids, prints = [], set(), set()
     for post, fp in rows:
@@ -185,17 +187,36 @@ def assemble(
 SERIAL = 3  # someone who passed on this many posts in two weeks collects followers
 
 
-def _without_serial_sharers(rows: list[tuple[Post, str]], report: Report):
-    """Drop posts passed on by people who do it again and again, for one company after another."""
+def _who(url: str) -> str:
+    """A short hash of the writer's handle: enough to know them again, not to name them."""
+    name = author_of(url)
+    return hashlib.sha256(name.encode()).hexdigest()[:12] if name else ""
+
+
+def _without_serial_sharers(
+    rows: list[tuple[Post, str]], report: Report, now: datetime
+) -> list[tuple[Post, str]]:
+    """Drop posts passed on by people who do it again and again, for one company after another.
+    They are remembered (`report.serial`), or the next run would count from zero again."""
     ids: dict[str, set[str]] = {}
     for p, _fp in rows:
-        if p.by == "shared" and (who := author_of(p.url)):
+        if p.by == "shared" and (who := _who(p.url)):
             ids.setdefault(who, set()).add(p.id)
-    serial = {who for who, posts in ids.items() if len(posts) >= SERIAL}
-    keep = [(p, fp) for p, fp in rows if p.by != "shared" or author_of(p.url) not in serial]
+    since = (now - DEFAULT_AGE).isoformat()
+    report.serial = {who: seen for who, seen in report.serial.items() if seen >= since}
+    for who, posts in ids.items():
+        if len(posts) >= SERIAL or who in report.serial:
+            report.serial[who] = now.isoformat(timespec="seconds")
+    keep = [(p, fp) for p, fp in rows if p.by != "shared" or _who(p.url) not in report.serial]
     if len(keep) < len(rows):
         report.dropped["serial sharer"] += len(rows) - len(keep)
     return keep
+
+
+def load_serial(path: Path) -> dict[str, str]:
+    if not path.exists():
+        return {}
+    return json.loads(path.read_text(encoding="utf-8")).get("serial", {})
 
 
 def load(path: Path) -> list[tuple[Post, str]]:
@@ -216,6 +237,7 @@ def write(path: Path, rows: list[tuple[Post, str]], report: Report, now: datetim
         "sources": report.status,
         "searches": report.searches,
         "search_dropped": dict(report.search_dropped.most_common()),
+        "serial": report.serial,
         "posts": [
             p.model_dump(mode="json", exclude_none=True, exclude_defaults=True)
             | {"by": p.by, "fp": fp}

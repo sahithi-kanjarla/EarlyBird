@@ -156,6 +156,7 @@ def test_jobs_of_a_board_that_failed_for_days_close_and_come_back():
     late = T0 + timedelta(days=3)
     assert run(s, [], late, status="error").closed == ["ashby:acme:1"]
     back = late + timedelta(days=1)
-    r = run(s, [job("1", now=back)], back)
+    r = run(s, [job("1", now=back), job("2", now=back)], back)  # "2": same title, really new
+    assert r.reposts == []
     again = s.jobs["ashby:acme:1"]
     assert r.reopened == ["ashby:acme:1"] and again.first_seen_at == T0 and not again.closed_at

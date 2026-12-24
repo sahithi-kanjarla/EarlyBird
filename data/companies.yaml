@@ -30058,7 +30058,7 @@
   - no-website
   first_seen_at: '2026-12-24T19:45:30.624267Z'
 - id: efds.fa.em5.oraclecloud.com-ford-model-e.oracle
-  name: Ford Model-e U.S.
+  name: Ford Motor Company
   ats: oracle
   ats_slug: efds.fa.em5.oraclecloud.com/Ford-Model-e
   sources:
@@ -43750,7 +43750,7 @@
   - discovered
   first_seen_at: '2026-12-22T05:19:26.441410Z'
 - id: hcwp.fa.us2.oraclecloud.com-cx-2004.oracle
-  name: Coherent Corp. US
+  name: Coherent
   ats: oracle
   ats_slug: hcwp.fa.us2.oraclecloud.com/cx_2004
   sources:

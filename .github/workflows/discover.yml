@@ -150,7 +150,11 @@ jobs:
           git show HEAD:data/companies.yaml > "$RUNNER_TEMP/base.yaml"
           cp data/companies.yaml "$RUNNER_TEMP/mine.yaml"
           for attempt in 1 2 3 4 5; do
-            git fetch --quiet origin main && git reset --quiet --hard origin/main
+            if ! { git fetch --quiet origin main && git reset --quiet --hard origin/main; }; then
+              echo "Could not read main (attempt $attempt); retrying." >&2
+              sleep $((attempt * 10))
+              continue # never go on from our own unpushed commit: it would look finished
+            fi
             added=$(uv run python -m pipeline merge-companies --base "$RUNNER_TEMP/base.yaml" --mine "$RUNNER_TEMP/mine.yaml")
             git diff --quiet -- data/companies.yaml && exit 0
             git commit -q -m "Discover: add $added companies (run ${{ github.run_id }})" -- data/companies.yaml

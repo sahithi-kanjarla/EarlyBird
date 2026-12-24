@@ -552,6 +552,7 @@ def cmd_posts(args: argparse.Namespace) -> int:
             raws, report = run.collect(client, http, run.Keys.from_env(), config, budget, now)
         finally:
             budget.save(POSTS_STATE)  # even after a crash: those searches were used
+    report.serial = run.load_serial(args.out)
     rows = run.assemble(raws, run.load(args.out), now, report, config.get("sites"))
     if not rows and "ok" not in report.status.values():
         print(f"No source answered: {report.status}. Kept the previous file.")

@@ -505,7 +505,7 @@ def test_a_company_page_posting_its_own_job_is_the_hirer():
     assert read(raw, NOW)[0].by == "hirer"
 
 
-def test_serial_sharers_leave_and_old_names_are_tidied():
+def test_serial_sharers_leave_and_old_names_are_tidied(tmp_path):
     rows = []
     for n, slug in enumerate(["ravi-k_acme-is-hiring"] * 3 + ["mina_kitepay-careers-update"]):
         text = f"Company{n} is hiring a Data Analyst in Pune {n}"
@@ -515,8 +515,15 @@ def test_serial_sharers_leave_and_old_names_are_tidied():
         )
         rows.append((post, fp))
     rows[-1][0].company = "Hyderabad. RIDDHI"
-    got = run.assemble([], rows, NOW, run.Report(status={"hn": "ok"}))
+    report = run.Report(status={"hn": "ok"})
+    got = run.assemble([], rows, NOW, report)
     assert [p.company for p, _ in got] == ["RIDDHI"]
+    # Remembered: one more post by the same person at the next run is not shown either.
+    run.write(tmp_path / "posts.json", got, report, NOW)
+    text = (tmp_path / "posts.json").read_text()
+    later = run.Report(status={"hn": "ok"}, serial=run.load_serial(tmp_path / "posts.json"))
+    assert len(report.serial) == 1 and "ravi" not in text
+    assert run.assemble([], [rows[0]], NOW + timedelta(hours=6), later) == []
 
 
 def test_a_wide_range_of_hours_and_new_grads_are_kept():
@@ -524,3 +531,31 @@ def test_a_wide_range_of_hours_and_new_grads_are_kept():
     assert post and post.remote
     post, _ = read(hn("Acme | REMOTE (Worldwide) | New grads + Principal Engineers"), NOW)
     assert post.level == "fresher"
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "Acme | AI Engineer | REMOTE (UTC+8 to UTC-3)",
+        "Acme | AI Engineer | Remote worldwide: we are async-first and hire in every country",
+        "Acme | Backend Engineer | Remote (Worldwide)<p>We build volunteer management software",
+    ],
+)
+def test_posts_open_to_india_stay(text):
+    post, why = read(hn(text), NOW)
+    assert post, why
+
+
+def test_words_that_only_look_like_something_else():
+    post, _ = read(
+        hn("Acme | Staff Engineer, Principal Engineer | Remote (Global) | no interns"), NOW
+    )
+    assert post.level == "senior"
+    text = "We are hiring backend engineers, Pune. We bring sales leads to business partners"
+    assert roles_in(text) == ["Backend Engineer"]
+    url = li_url(NOW - timedelta(hours=2), "jobin-thomas_im-hiring")
+    raw = RawPost(site="linkedin", via="tavily", url=url, text="I'm hiring a data analyst, Pune")
+    assert read(raw, NOW)[0].by == "hirer"
+    assert (
+        read(hn("Acme | AI Engineer | REMOTE (GMT+8 to GMT+12)"), NOW)[1] == "another region only"
+    )

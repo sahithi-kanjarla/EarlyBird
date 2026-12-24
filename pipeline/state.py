@@ -160,10 +160,14 @@ def _merge_job(state, job, first_fetch, closed_by_title, report, now) -> None:
 
 
 def _recently_closed(state: State, now: datetime) -> dict[tuple[str, str], Job]:
-    """Jobs closed in the last 30 days, by (company, normalized title): repost candidates."""
+    """Jobs closed in the last 30 days, by (company, normalized title): repost candidates.
+    Not those of a board that is failing: they were closed because nobody could look, so a job
+    of the same name when it comes back is no repost."""
+    failing = {key for key, b in state.boards.items() if b.misses >= FAILING}
     found: dict[tuple[str, str], Job] = {}
     for job in state.jobs.values():
-        if job.closed_at and now - job.closed_at <= REPOST_WINDOW:
+        lost = job.id.rsplit(":", 1)[0] in failing
+        if job.closed_at and not lost and now - job.closed_at <= REPOST_WINDOW:
             key = (job.company_id, norm_title(job.title))
             if key not in found or job.first_seen_at < found[key].first_seen_at:
                 found[key] = job

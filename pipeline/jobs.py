@@ -217,27 +217,34 @@ def feed(
 
 def without_twins(jobs: list[Job], companies: dict[str, Company]) -> list[Job]:
     """One employer listed twice ("coupang.com", "coupang.jobs") shows each job once. Two companies
-    are twins when at least two jobs, and half of what the smaller one has, share their title and
-    places. The copy stays with the company whose website links its board, then the bigger one."""
+    are twins when at least two jobs, and half of what the smaller one has, share title, places
+    and either the text or the company's name: two startups that both want a "Software Engineer"
+    in Bengaluru are not twins. The copy stays with the company whose website links its board,
+    then the bigger one."""
+
+    def key(j: Job) -> tuple[str, tuple[str, ...]]:
+        return norm_title(j.title), tuple(sorted(j.locations))
+
+    def same_name(a: str, b: str) -> bool:
+        one, two = (re.sub(r"[^a-z0-9]", "", companies[i].name.lower()) for i in (a, b))
+        return min(len(one), len(two)) >= 4 and (one.startswith(two) or two.startswith(one))
+
     size = Counter(j.company_id for j in jobs)
-    where: dict[tuple[str, tuple[str, ...]], set[str]] = {}
+    groups: dict[tuple, dict[str, str]] = {}  # title and places -> company -> start of the text
     for j in jobs:
-        where.setdefault((norm_title(j.title), tuple(sorted(j.locations))), set()).add(j.company_id)
+        text = " ".join((j.description or "").lower().split())[:300]
+        groups.setdefault(key(j), {}).setdefault(j.company_id, text)
     shared: Counter[tuple[str, str]] = Counter()
-    for ids in where.values():
-        if len(ids) <= 4:  # more: a common title in a big city, not one employer
-            shared.update(combinations(sorted(ids), 2))
+    for texts in groups.values():
+        if len(texts) <= 4:  # more: a common title in a big city, not one employer
+            for a, b in combinations(sorted(texts), 2):
+                shared[(a, b)] += bool(texts[a] and texts[a] == texts[b]) or same_name(a, b)
     better: dict[str, set[str]] = {}
     for (a, b), n in shared.items():
         if n >= 2 and 2 * n >= min(size[a], size[b]):
             first, second = sorted((a, b), key=lambda i: (not companies[i].ats_linked, -size[i], i))
             better.setdefault(second, set()).add(first)
-    return [
-        j
-        for j in jobs
-        if not better.get(j.company_id, set())
-        & where[(norm_title(j.title), tuple(sorted(j.locations)))]
-    ]
+    return [j for j in jobs if not better.get(j.company_id, set()) & groups[key(j)].keys()]
 
 
 def shard_of(job_id: str) -> int:

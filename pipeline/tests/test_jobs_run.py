@@ -381,12 +381,13 @@ def test_an_employer_listed_twice_shows_each_job_once():
             source="lever",
         )
 
-    names = ("coupang.com", "coupang.jobs", "other.com")
-    listed = {n: Company(id=n, name=n, ats="lever", ats_slug=n) for n in names}
+    names = {"coupang.com": "Coupang", "coupang.jobs": "Coupang Jobs", "other.com": "Other"}
+    listed = {i: Company(id=i, name=n, ats="lever", ats_slug=n) for i, n in names.items()}
     listed["coupang.com"].ats_linked = True
     found = [job("coupang.com", n, t) for n, t in enumerate(("Data Engineer", "SDE", "Buyer"))]
     found += [job("coupang.jobs", n, t) for n, t in enumerate(("Data Engineer", "SDE", "Cook"))]
-    found += [job("other.com", n, t) for n, t in enumerate(("SDE", "Nurse", "Driver"))]
+    # Not a twin: other startups want the same people in the same city
+    found += [job("other.com", n, t) for n, t in enumerate(("SDE", "Data Engineer"))]
     got = [(j.company_id, j.title) for j in jobs.without_twins(found, listed)]
-    assert len(got) == 7 and ("coupang.jobs", "Cook") in got and ("other.com", "SDE") in got
+    assert len(got) == 6 and ("coupang.jobs", "Cook") in got and ("other.com", "SDE") in got
     assert ("coupang.jobs", "SDE") not in got

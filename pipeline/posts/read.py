@@ -80,7 +80,8 @@ CLOSED = _rx(
 UNPAID = _rx(
     r"\bunpaid\b",
     r"\bequity[- ]only\b",
-    r"\b(?:volunteer|campus ambassador)\b",
+    r"\bvolunteer (?:role|position|basis|opportunit\w+)\b|\b(?:a|as) volunteers?\b",
+    r"\bhiring (?:\w+ )?campus ambassadors?\b",
     r"\bno (?:pay|salary|stipend)\b",
     r"\bcommission[- ]only\b",
 )
@@ -112,7 +113,7 @@ _SLUG_FIRST = re.compile(
 # only repost job ads ("jobs-and-careers", "fresheroffcampus").
 _AGENT = re.compile(r"hr$|(?:^|-)hr-|recruit|staffing|talent-|hiring|consultan|manpower", re.I)
 _AD_PAGE = re.compile(
-    r"jobs?(?:-|$)|(?:^|-)jobs?|jobs(?:app|alert|update)|careers|internship|off-?campus|"
+    r"jobs?(?:-|$)|(?:^|-)jobs|jobs(?:app|alert|update)|careers|internship|off-?campus|"
     r"freshers?|himalayasapp|placement",
     re.I,
 )
@@ -201,7 +202,7 @@ REGION_ONLY = re.compile(
 WORLD_LIST = re.compile(r"\bworld-?wide\s*:([^|)\n]{4,80})", re.I)
 # "GMT-8 to GMT+2": India is at GMT+5:30.
 HOURS = re.compile(
-    r"\b(?:GMT|UTC)\s*[+-]\s*\d{1,2}(?::\d\d)?\s*(?:to|and|through|-|–)\s*(?:GMT|UTC)?\s*([+-]\s*\d{1,2})",
+    r"\b(?:GMT|UTC)\s*([+-]\s*\d{1,2})(?::\d\d)?\s*(?:to|and|through|-|–)\s*(?:GMT|UTC)?\s*([+-]\s*\d{1,2})",
     re.I,
 )
 
@@ -209,10 +210,17 @@ HOURS = re.compile(
 def shuts_out_india(text: str) -> bool:
     """The post gives a list of places or a range of time zones that leaves India out."""
     places = WORLD_LIST.search(text)
-    if places and not re.search(r"india|asia|apac|anywhere", places.group(1), re.I):
+    if (
+        places
+        and FOREIGN.search(places.group(1))
+        and not re.search(r"india|asia|apac|anywhere", places.group(1), re.I)
+    ):
         return True
     hours = HOURS.search(text)
-    return bool(hours) and int(hours.group(1).replace(" ", "")) < 5
+    if not hours:
+        return False
+    low, high = sorted(int(h.replace(" ", "")) for h in hours.groups())
+    return not low <= 5 <= high  # India is at +5:30, inside a range that ends at +5 or +6
 
 
 FOREIGN = re.compile(
@@ -258,7 +266,7 @@ _KIND = (
 OTHER_ROLE = re.compile(
     rf"(?<![\w/])((?:(?:{_KIND})[\s/&,-]+){{1,3}}(?:managers?|associates?|executives?|analysts?|"
     r"interns?(?:hips?)?|designers?|writers?|editors?|strategists?|specialists?|"
-    r"coordinators?|partners?|marketers?|leads?|accountants?|testers?|recruiters?|assistants?|"
+    r"coordinators?|marketers?|accountants?|testers?|recruiters?|assistants?|"
     r"representatives?|generalists?|researchers?)|"
     r"(?:graphic |product |ui/ux )?designers?|copywriters?|recruiters?|accountants?|"
     r"video editors?|business development(?: (?:associate|executive|manager|intern))?|"
@@ -272,6 +280,7 @@ FRESHER = _rx(
     r"\bbatch (?:of )?2026\b", r"\bentry[- ]level\b", r"\b0\s?[-–]\s?[12]\s?(?:years?|yrs?)",
     r"\bno experience (?:needed|required)\b",
 )  # fmt: skip
+NEW_GRADS = _rx(r"\bnew[- ]grads?\b|\brecent graduates?\b|\bfreshers?\b")
 _CAPITALS = "ai ml sde swe nlp llm ii iii hr ui ux ui/ux ux/ui qa seo sdr bdr bde apm"
 _UPPER = {w: w.upper() for w in _CAPITALS.split()}
 _CASED = _UPPER | {
@@ -509,7 +518,10 @@ def read(raw: RawPost, now: datetime) -> tuple[Post | None, str]:
         return None, "outside India"
 
     years = min_years(whole)
-    if thread and FRESHER.search(head):  # "New grads who have shipped AI features"
+    grads = (
+        thread and NEW_GRADS.search(head) and not re.search(r"\bno (?:new|recent)\b", head, re.I)
+    )
+    if grads:  # "New grads who have shipped AI features + Principal engineers"
         level = "fresher"
     elif not open_roles or (years is not None and years >= 3):
         level = "senior"
