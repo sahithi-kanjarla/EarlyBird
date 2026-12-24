@@ -2,14 +2,14 @@ import { jobKey } from '../../shared/job.ts'
 import type { Group } from '../../shared/messages.ts'
 import { fillTab, openAndFill, type Filled, type Item, type Opened } from './openform.ts'
 import { formFrame, run } from './page.ts'
-import { sentFrom, toRecord, type Sent } from './record.ts'
+import { sameForm, sentFrom, toRecord, type Sent } from './record.ts'
 import { addRecord, applied, getPack } from './store.ts'
 import type { Row } from './types.ts'
 
 /** "I'll review and submit": fills every ticked form and leaves it open. This file and everything
  *  it uses have no way to press Submit (tests/review-mode.test.ts checks what gets built). */
 
-const forms = new Map<string, Filled>()
+const forms = new Map<string, Filled & { gone?: true; missed?: number }>()
 /** The side panel keeps the same note for a tab, so the user can also confirm there. */
 const keep = (tabId: number, s: Sent): Promise<void> => chrome.storage.session.set({ [`sent:${tabId}`]: s })
 
@@ -64,10 +64,16 @@ export async function followForms(items: Item[]): Promise<boolean> {
       changed = true
     } else if (item.state === 'ready') {
       const f = forms.get(item.id)
-      const pack = await getPack(item.id)
-      const values = f && (await run<Record<string, string>>(f.at, 'values').catch(() => null))
-      // After Submit the form is gone; what was last seen stays.
-      if (!f || !pack || !values || !f.rows.some((r) => r.id in values)) continue
+      if (!f || f.gone) continue
+      const seen = await run<{ url: string; values: Record<string, string> }>(f.at, 'values').catch(() => null)
+      if (!seen) continue
+      const { values } = seen
+      // The form is gone for good (a site may redraw it for a moment), or the tab shows something
+      // else: what was last seen is what was sent.
+      const here = f.rows.some((r) => r.id in values)
+      f.missed = here ? 0 : (f.missed ?? 0) + 1
+      if (!sameForm(seen.url, f.where, f.pack) || f.missed >= 3) f.gone = true
+      if (f.gone || !here) continue
       let moved = false
       for (const r of f.rows) {
         const now = values[r.id]
@@ -76,7 +82,7 @@ export async function followForms(items: Item[]): Promise<boolean> {
         if (r.status !== 'yours') r.status = now ? 'kept' : r.required ? 'needs' : 'optional'
         moved = true
       }
-      const sent = moved && sentFrom(f.where, pack, null, f.rows)
+      const sent = moved && sentFrom(f.where, f.pack, null, f.rows)
       if (!sent) continue
       f.sent = sent
       Object.assign(item, { why: left(f.rows), answers: sent.answers })
@@ -90,10 +96,9 @@ export async function followForms(items: Item[]): Promise<boolean> {
 
 /** The user says they pressed Submit and it was accepted. */
 export async function confirmSent(item: Item): Promise<void> {
-  const pack = await getPack(item.id)
   const f = forms.get(item.id)
-  if (!pack || !f) throw new Error('The form is not open any more. Mark it as applied in your JobScoop Tracker.')
-  await addRecord(toRecord(f.sent, pack, null, new Date()))
+  if (!f) throw new Error('The form is not open any more. Mark it as applied in your JobScoop Tracker.')
+  await addRecord(toRecord(f.sent, new Date()))
   await chrome.storage.session.remove(`sent:${f.at.tabId}`)
   forms.delete(item.id)
   Object.assign(item, { state: 'sent', why: ['You submitted this one'] })

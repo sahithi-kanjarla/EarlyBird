@@ -172,7 +172,7 @@ export function namesCompany(a: SavedAnswers[string], now = ''): boolean {
 const wholeMatch = (re: RegExp, s: string): boolean => new RegExp(`^(?:${re.source})$`).test(s)
 const LETTER = /^(your |upload |attach |add )*(cover|motivation) ?letter\b/
 
-const ONLY_MINE = /\b(dob|age|pan(?! india)|obc|ews|sc ?\/ ?st|social category)\b|^category$/i
+const ONLY_MINE = /\b(dob|age|pan(?! india)|obc|ews|sc ?\/ ?st|social category)\b|^category$|^(title \(mr|salutation|prefix$|mr\.? ?\/ ?(mrs|ms))/i
 const TELLING = /\b(non[- ]?binary|transgender|obc|hispanic|latino|veteran|disabilit\w+|heterosexual|(prefer|choose|wish) not to (say|answer|disclose|self[- ]?identify)|decline to (say|answer|self[- ]?identify|state))\b/i
 /** About the person themself, by its words or by what the list offers ("Male", "Female"). */
 export function isPersonal(q: Question): boolean {

@@ -209,6 +209,18 @@ const parts = {
     assert.equal(s['applied:lever:ok:1'].how, 'you')
     l = await b.list(run)
     assert.equal(l.ok.in, 'Sent')
+    // The tab goes to another job's form with other answers: the record stays this job's.
+    await page('personal').goto('https://jobs.lever.co/other/2/apply')
+    const wrong = b.context.pages().find((p) => p.url().includes('jobs.lever.co/other/'))
+    const wp = await b.panelFor(wrong)
+    await b.fill(wp)
+    await wrong.fill('#linkedin', 'https://www.linkedin.com/in/for-the-other-job')
+    await run.waitForTimeout(3500)
+    await run.locator('li', { hasText: 'Job personal' }).getByRole('button', { name: 'I submitted it' }).click()
+    await run.waitForFunction(() => document.querySelectorAll('#lists section li').length && [...document.querySelectorAll('.note')].filter((n) => n.textContent === 'You submitted this one').length === 2)
+    const mine = (await b.store())[Object.keys(await b.store()).find((k) => k.startsWith('record:lever:personal'))]
+    assert.equal(mine.resume.name, 'for-personal.pdf')
+    assert.ok(!JSON.stringify(mine).includes('for-the-other-job'), 'nothing of another job in the record')
   },
 
   /** From the web app: a favourite company, a look at the resume, then the helper's own window. */
@@ -231,7 +243,7 @@ const parts = {
     await b.shot(site, 'group', true)
     const [run] = await Promise.all([b.context.waitForEvent('page'), open_.click()])
     await run.getByText('1 job from JobScoop. Nothing is sent until you press Start.').waitFor()
-    await site.getByText(/Ready in the Auto apply window/).waitFor()
+    await site.getByText(/Ready in the helper’s own window/).waitFor()
     assert.ok(await run.locator('input[value="review"]').isChecked(), 'reviewing is the first choice')
     assert.ok(await run.locator('#off').isHidden())
     await run.locator('input[value="submit"]').check()

@@ -57,3 +57,7 @@ needs a server; there are no analytics and no remote code.
 A security review on 2026-12-24 found six gaps, all fixed, each with a test (`extension/tests/review.test.ts` and
 `auto.test.ts`): look-alike questions such as C++ and C#, work-permission answers reused in another country, Submit after
 the resume was gone, code boxes named only by a title, short personal questions such as "DOB", and wording here.
+
+A second review the same day covered the group window, Keka and Zoho Recruit, resume rules and old files. It found no way for
+"I'll review and submit" to submit. It found four gaps in what gets saved (another job's answers, a later resume, and drafts or
+imports replacing what was sent) and four smaller ones. All are fixed, with tests.

@@ -38,6 +38,8 @@ export interface Filled {
   where: { url: string; key: string | null; title: string }
   rows: Row[]
   sent: Sent
+  /** The files that were used, whatever JobScoop makes later. */
+  pack: JobPack
 }
 export type Opened = { form: Filled } | { why: string; /** The form may still come, after the user does something. */ later?: true; stopped?: true }
 
@@ -48,8 +50,8 @@ export async function fillTab(tabId: number, frameId: number, pack: JobPack): Pr
   const { store, pack: found } = await storeFor(where?.url ?? '')
   if (!where || !found || jobKey(found.id) !== jobKey(pack.id)) return { why: 'The page is not about this job' }
   const rows = await run<Row[]>(at, 'fill', store)
-  const sent = rows && sentFrom(where, pack, null, rows)
-  return rows && sent ? { form: { at, where, rows, sent } } : { why: 'The form went away while filling' }
+  const sent = rows && sentFrom(where, found, null, rows)
+  return rows && sent ? { form: { at, where, rows, sent, pack: found } } : { why: 'The form went away while filling' }
 }
 
 export async function openAndFill(item: Item, pack: JobPack, stopped: () => boolean): Promise<Opened> {

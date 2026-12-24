@@ -80,6 +80,10 @@ describe('stop rules for a form', () => {
   })
 })
 
+it('Keka and Zoho Recruit are never submitted, whatever the page shows', () => {
+  for (const id of ['keka:a:1', 'zoho_recruit:a.zohorecruit.in:1']) expect(whyNotThisForm(rows, fine, { ...pack, id }).join()).toMatch(/only you/)
+})
+
 describe('the page', () => {
   const job = { id: pack.id, applyUrl: pack.applyUrl }
   const URL_ = `${pack.applyUrl}/apply`

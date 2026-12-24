@@ -2,11 +2,11 @@ import { keyFromUrl } from '../../shared/job.ts'
 import type { JobPack } from '../../shared/messages.ts'
 import { byId, el } from './dom.ts'
 import { packFor, storeFor } from './forJob.ts'
-import { sentFrom, slugOf, toRecord, type Sent } from './record.ts'
+import { sameForm, sentFrom, slugOf, toRecord, type Sent } from './record.ts'
 import { formFrame, run } from './page.ts'
 import { exactKey } from './scan.ts'
 import { SITE } from './site.ts'
-import { addRecord, approvedKey, getPack, load, putOpen, save, settings } from './store.ts'
+import { addRecord, approvedKey, load, putOpen, save, settings } from './store.ts'
 import type { Row, Status } from './types.ts'
 
 const GROUPS: { title: string; has: Status[]; dot: string; open: boolean }[] = [
@@ -114,7 +114,7 @@ async function askSent(): Promise<void> {
   const done = async (): Promise<void> => {
     await remember()
     const now = ((await chrome.storage.session.get(key))[key] as Sent | undefined) ?? sent
-    await addRecord(toRecord(now, await getPack(now.id), (await load()).resume, new Date()))
+    await addRecord(toRecord(now, new Date(), (await load()).resume))
     await chrome.storage.session.remove(key)
     box.replaceChildren(
       el('p', { text: 'Saved: the resume, your answers and the job. JobScoop moves it to Applied.' }),
@@ -192,8 +192,11 @@ async function follow(): Promise<void> {
   const at = current
   if (!at) return watch()
   if ((await activeTab()) !== at.tabId) return
-  const values = await run<Record<string, string>>(at, 'values').catch(() => null)
-  if (!values || current !== at) return
+  const seen = await run<{ url: string; values: Record<string, string> }>(at, 'values').catch(() => null)
+  if (!seen || current !== at) return
+  // Some sites go to another job without loading a page: that is another form.
+  if (!sameForm(seen.url, at.where, at.pack)) return reset()
+  const { values } = seen
   let changed = false
   for (const r of at.rows) {
     const value = values[r.id]

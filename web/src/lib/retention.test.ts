@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { keepOnly } from './apply'
 import { keepFiles, removalDate, tidyFiles } from './retention'
 import { emptyTracker, exportTracker, importTracker, type Stage, type TrackerData } from './tracker'
-import { allSaved, dropSaved, getSaved, keepRecord, noteApplied, putMade, putSaved, type Saved } from './vault'
+import { allSaved, dropSaved, getSaved, keepRecord, mergeSaved, noteApplied, putMade, putSaved, type Saved } from './vault'
 
 const D = 86_400_000
 const T0 = new Date('2026-01-01T00:00:00Z')
@@ -78,6 +78,35 @@ describe('keeping a copy', () => {
     const { state: _s, updatedAt: _u, resumeText: _t, ...record } = app()
     await keepRecord(record, T0)
     expect(await getSaved('lever:a:1')).toMatchObject({ state: 'sent', resumeText: 'My words' })
+  })
+  it('a draft made after the hand-over never becomes what was sent', async () => {
+    const first = app({ state: 'ready' })
+    const draft = app({ state: 'made', resume: { ...pdf, base64: btoa('%PDF-1.4 two') }, resumeText: 'Later words', letter: 'Later' })
+    await putMade(first)
+    await putMade(draft)
+    await putMade(draft)
+    expect((await getSaved('lever:a:1'))!.resumeText).toBe('Later words') // the draft is what the user finds
+    await noteApplied({ id: 'lever:a:1', title: 'E', company: 'A', apply_url: '' }, T0)
+    expect(await getSaved('lever:a:1')).toMatchObject({ state: 'sent', resumeText: 'My words', letter: 'L', resume: pdf })
+    await dropSaved('lever:a:1')
+    await putMade(first)
+    await putMade(draft)
+    const { state: _s, updatedAt: _u, resumeText: _t, ...record } = app()
+    await keepRecord(record, T0)
+    expect((await getSaved('lever:a:1'))!.resumeText).toBe('My words')
+    await keepRecord({ ...record, resume: { ...pdf, base64: btoa('%PDF-1.4 my own file') } }, T0)
+    expect((await getSaved('lever:a:1'))!.resumeText).toBeUndefined()
+  })
+  it('an import never replaces what was sent with a draft, nor drops a file or "keep for good"', async () => {
+    const later = at(900).toISOString()
+    await putSaved(app({ keepFile: true }))
+    expect(await mergeSaved([app({ state: 'made', resumeText: 'Draft', updatedAt: later })])).toBe(0)
+    await mergeSaved([app({ resume: null, resumeText: undefined, fileRemovedAt: later, updatedAt: later })])
+    expect(await getSaved('lever:a:1')).toMatchObject({ state: 'sent', keepFile: true, resume: pdf, resumeText: 'My words' })
+    expect((await getSaved('lever:a:1'))!.fileRemovedAt).toBeUndefined()
+    await putSaved(app({ state: 'made', updatedAt: later }))
+    await mergeSaved([app()])
+    expect((await getSaved('lever:a:1'))!.state).toBe('sent')
   })
   it('applied without the helper: the job and its full description are still kept', async () => {
     vi.stubGlobal('fetch', async () => new Response(JSON.stringify({ descriptionPlain: 'The whole description' })))

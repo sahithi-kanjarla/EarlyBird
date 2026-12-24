@@ -1,4 +1,4 @@
-import { jobKey } from '../../shared/job.ts'
+import { jobKey, NEEDS_PERSON, systemOf } from '../../shared/job.ts'
 import type { Group, JobPack } from '../../shared/messages.ts'
 import { questionKey } from './scan.ts'
 import type { AutoSettings, Row } from './types.ts'
@@ -68,6 +68,7 @@ export interface PageFacts {
 export function whyNotThisForm(rows: Row[], page: PageFacts, pack: JobPack): string[] {
   const why: string[] = []
   const name = (r: Row): string => `“${r.label.length > 90 ? `${r.label.slice(0, 90)}…` : r.label}”`
+  if (NEEDS_PERSON.includes(systemOf(pack.id)!)) why.push('On this site only you can press Submit')
   if (!page.rightJob) why.push('The page is not about this job')
   if (page.captcha) why.push('It asks you to prove you are a person')
   if (page.secret) why.push('It asks for a password or a code')

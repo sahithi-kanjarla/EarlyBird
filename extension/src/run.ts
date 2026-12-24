@@ -71,10 +71,12 @@ const change = async (part: Partial<AutoSettings>): Promise<void> => {
 
 async function start(): Promise<void> {
   if (running) return
+  // What was chosen when Start was pressed, not after Chrome's question.
+  const how = mode
   // First thing after the click, or Chrome will not show its question.
   if (ask.length && !(await chrome.permissions.request({ origins: ask }).catch(() => false))) return say(`Chrome needs your OK to open ${ask.map((o) => new URL(o.replace('*', '')).hostname).join(', ')}. Press Start again to allow it, or untick those jobs in JobScoop.`)
   ask = []
-  const how = mode
+  if (how !== mode) return say('You changed who presses Submit. Press Start again.')
   const group = await getGroup()
   if (!group) return
   // One run at a time, also when this window is open twice.
@@ -137,12 +139,12 @@ async function refresh(): Promise<void> {
   if (running) return
   const group = await getGroup()
   if (group) {
+    mode = 'review'
+    document.querySelector<HTMLInputElement>('input[name="mode"][value="review"]')!.checked = true
     items = await itemsOf(group)
     ask = await missingAddresses(await Promise.all(group.jobs.map((j) => getPack(j.id))))
     for (const i of items) if (needsPerson(i.id)) i.why = ['This site always asks for letters from a picture, so you press Submit on it']
     finished = false
-    mode = 'review'
-    document.querySelector<HTMLInputElement>('input[name="mode"][value="review"]')!.checked = true
     say(`${items.length} ${items.length === 1 ? 'job' : 'jobs'} from JobScoop. Nothing is sent until you press Start.`)
   } else if (!finished) say(`No jobs yet. Tick some in JobScoop: ${SITE}#/group`)
   draw()

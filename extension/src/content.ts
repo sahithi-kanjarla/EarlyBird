@@ -41,9 +41,10 @@ const helper = {
   },
 
   /** What each question holds now, so the panel can follow what the user types. */
-  values(): Record<string, string> {
+  values(): { url: string; values: Record<string, string> } {
     const form = findForm(document)
-    return form ? Object.fromEntries(scan(form).map((q) => [q.id, read(q)])) : {}
+    // The address comes with it: the same questions on another job's form are another form.
+    return { url: location.href, values: form ? Object.fromEntries(scan(form).map((q) => [q.id, read(q)])) : {} }
   },
 
   mark,

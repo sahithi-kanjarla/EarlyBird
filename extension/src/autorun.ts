@@ -26,11 +26,11 @@ async function one(item: Item, group: Group, screen: Screen): Promise<{ state: S
     whyNotThisJob({ settings: (await settings()).auto, group, id: item.id, pack: await getPack(item.id), applied: await applied(), now: new Date() })
   const no = await jobRule()
   if (no) return needs(no)
-  const pack = (await getPack(item.id)) as JobPack
+  const first = (await getPack(item.id)) as JobPack
 
-  const opened = await openAndFill(item, pack, screen.stopped)
+  const opened = await openAndFill(item, first, screen.stopped)
   if (!('form' in opened)) return opened.stopped ? { state: 'not started', why: [opened.why] } : needs(opened.why)
-  const { at, rows, sent } = opened.form
+  const { at, rows, sent, pack } = opened.form
   const { tabId } = at
   item.answers = sent.answers
 
@@ -69,7 +69,7 @@ async function one(item: Item, group: Group, screen: Screen): Promise<{ state: S
   const result = pressed ? await readOutcome(at, pressed.before) : null
   if (result?.state === 'sent') {
     await putApplied({ ...entry, state: 'sent' })
-    await addRecord(toRecord(sent, pack, null, new Date(entry.at)))
+    await addRecord(toRecord(sent, new Date(entry.at)))
     await chrome.tabs.remove(tabId).catch(() => undefined)
     return { state: 'sent', why: [] }
   }

@@ -65,6 +65,7 @@ describe('Zoho Recruit', () => {
     // The page shows +1: the helper cannot change that menu, so it says so.
     expect(get(rows, 'Mobile')).toMatchObject({ value: '9000000000', status: 'check', note: expect.stringContaining('+91') })
     expect(get(rows, 'Current Salary')).toMatchObject({ value: '450000', status: 'check' })
+    expect(get(rows, 'Title (Mr, Ms)')?.status).toBe('yours')
     expect(get(rows, 'Current Job Title')).toMatchObject({ kind: 'other', note: 'Choose this one on the page' })
     expect(get(rows, 'Referrer name')?.status).toBe('needs')
   })
