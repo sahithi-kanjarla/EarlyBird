@@ -21,6 +21,7 @@ export type OppKind =
   | 'earn'
   | 'community'
   | 'program'
+  | 'hiring'
 export type OppStatus = 'open' | 'upcoming' | 'closed' | 'unknown'
 
 export interface Milestone {
@@ -182,10 +183,12 @@ export const KIND_LABEL: Record<OppKind, string> = {
   earn: 'Earn',
   community: 'Community',
   program: 'Program',
+  hiring: 'Mass hiring',
 }
 
 /** The type filter: a few plain groups instead of sixteen kinds. */
 export const GROUPS: { id: string; label: string; kinds: OppKind[] }[] = [
+  { id: 'hiring', label: 'Mass hiring', kinds: ['hiring'] },
   { id: 'compete', label: 'Hackathons and contests', kinds: ['hackathon', 'competition'] },
   { id: 'opensource', label: 'Open source', kinds: ['open_source', 'issue'] },
   { id: 'research', label: 'Research', kinds: ['research', 'paper'] },

@@ -74,7 +74,7 @@ export function FilterPanel({ value, onChange, typeCounts }: { value: Filters; o
         <div className="border-t border-line px-4 py-3">
           <button
             type="button"
-            onClick={() => onChange({ ...DEFAULT_FILTERS, query: value.query, hours: value.hours, show: value.show })}
+            onClick={() => onChange({ ...DEFAULT_FILTERS, query: value.query, section: value.section, hours: value.hours, show: value.show })}
             className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-muted hover:text-ink"
           >
             <RotateCcw className="size-3.5" aria-hidden /> Reset filters

@@ -83,7 +83,7 @@ def test_curated_list_has_no_invented_dates():
     curated = orun.load_list(DATA_DIR / "opportunities.yaml")
     assert {"gsoc", "outreachy", "lfx"} <= {p.id for p in curated.programs}
     assert all(p.deadline is None and p.opens_at is None for p in curated.programs)
-    own = {k: v for k, v in curated.checks.items() if v != "page"}
+    own = {k: v for k, v in curated.checks.items() if v not in ("page", "link")}
     assert own == {"gsoc": "gsoc", "outreachy": "outreachy", "mlh-hackathons": "mlh"}
     assert all(p.what and p.org and p.url.startswith("https://") for p in curated.programs)
     # Sites we may not read are links only.
@@ -227,3 +227,17 @@ def test_new_items_are_remembered(tmp_path):
     assert a.first_seen_at is None and b.first_seen_at == later
     orun.mark_new([b], path, later + timedelta(days=3))
     assert b.first_seen_at == later
+
+
+def test_a_link_only_program_is_kept_and_never_opened(tmp_path):
+    path = tmp_path / "o.yaml"
+    path.write_text(
+        "programs:\n  - {id: x, name: X, url: 'https://x.example/', kind: hiring, check: link}\n",
+        encoding="utf-8",
+    )
+    curated = orun.load_list(path)
+    report = orun.Report()
+    # No client at all: opening the page would fail.
+    got = orun.check_page(None, curated.programs[0], curated, report, NOW)
+    assert got == curated.programs[0]
+    assert not report.problems

@@ -1,5 +1,5 @@
 import { Award, Briefcase, LayoutGrid, ListChecks, MailSearch, Megaphone, Newspaper, Rocket, UserRound, type LucideIcon } from 'lucide-react'
-import { DEFAULT_FILTERS, type Filters, type TypeFilter, type Window } from './lib/filter'
+import { DEFAULT_FILTERS, type Filters, type Section, type TypeFilter, type Window } from './lib/filter'
 
 export type Page = 'today' | 'jobs' | 'posts' | 'alerts' | 'startups' | 'programs' | 'news' | 'tracker' | 'profile'
 
@@ -29,6 +29,7 @@ export interface Route {
 }
 
 const TYPES: TypeFilter[] = ['all', 'full_time', 'internship', 'new_grad']
+const SECTIONS: Section[] = ['all', 'product', 'service', 'unknown']
 const WINDOWS: Window[] = [24, 48, 168, 720]
 
 /** Read "#/jobs?hours=48&loc=India&loc=Remote&yc=1&type=internship&q=react". "#/saved" and
@@ -41,6 +42,7 @@ export function parseRoute(hash: string): Route {
   if (oldSaved) page = 'tracker'
   const hours = Number(params.get('hours')) as Window
   const type = params.get('type') as TypeFilter
+  const section = params.get('companies') as Section
   return {
     page,
     filters: {
@@ -51,6 +53,7 @@ export function parseRoute(hash: string): Route {
       remoteOnly: params.get('remote') === '1',
       hours: WINDOWS.includes(hours) ? hours : DEFAULT_FILTERS.hours,
       type: TYPES.includes(type) ? type : 'all',
+      section: SECTIONS.includes(section) ? section : 'all',
       show: oldSaved ? 'saved' : 'all',
     },
   }
@@ -61,6 +64,7 @@ export function jobsHref(f: Partial<Filters> = {}): string {
   const p = new URLSearchParams()
   if (f.hours && f.hours !== DEFAULT_FILTERS.hours) p.set('hours', String(f.hours))
   if (f.type && f.type !== 'all') p.set('type', f.type)
+  if (f.section && f.section !== 'all') p.set('companies', f.section)
   for (const place of f.places ?? []) p.append('loc', place)
   if (f.yc) p.set('yc', '1')
   if (f.remoteOnly) p.set('remote', '1')

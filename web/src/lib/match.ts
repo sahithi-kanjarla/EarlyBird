@@ -118,6 +118,15 @@ export function wantsServiceOut(p: Profile, rules: Rules = RULES): boolean {
   return p.company_preferences.product_only || p.dealbreakers.company_type.some((t) => rules.serviceTypes.has(norm(t).replace(/ /g, '_')))
 }
 
+/** The same profile with service companies welcome. */
+export function withServiceFirms(p: Profile, rules: Rules = RULES): Profile {
+  return {
+    ...p,
+    company_preferences: { ...p.company_preferences, product_only: false },
+    dealbreakers: { ...p.dealbreakers, company_type: p.dealbreakers.company_type.filter((t) => !rules.serviceTypes.has(norm(t).replace(/ /g, '_'))) },
+  }
+}
+
 /** The job's remote scope; when unstated, a hint from the title (a region) or where the company is. */
 export function remoteScope(job: Job, company: CompanyInfo | undefined, rules: Rules = RULES): string {
   if (job.remote_scope !== 'unknown') return job.remote_scope

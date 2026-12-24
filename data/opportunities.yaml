@@ -6,6 +6,7 @@
 # - Never put a date here. `check: page` reads the deadline off the official page every day
 #   and shows the page's own sentence; other `check` names are readers of their own.
 #   `check_url` names another official page to read it from.
+#   `check: link` means the site refuses automated visits: a link only, never opened.
 # - `who`, `cost`, `pay`: only what the organiser says. Leave out what you are not sure of;
 #   the site then says "not stated".
 # - The tag `browse` marks a list to look through yourself. JobScoop never opens those pages
@@ -13,6 +14,141 @@
 # - `grad_ok` / `india_ok`: can someone who graduated in 2026 and lives in India enter?
 #   false hides it by default. Leave out when unsure.
 programs:
+  # ---- mass fresher hiring ----
+  # Official pages only. `check: link`: the site refuses automated visits, so it is never
+  # opened by JobScoop. Say who can apply only in the company's own terms.
+  - id: tcs-nqt
+    name: TCS All India NQT hiring
+    org: TCS
+    url: https://www.tcs.com/careers/india/tcs-all-india-nqt-hiring
+    kind: hiring
+    what: "TCS's free national test for freshers. Applying goes through the TCS NextStep portal."
+    who: "The last drive took the 2024, 2025 and 2026 batches"
+    tags: [india, jobs]
+    grad_ok: true
+    india_ok: true
+    check: link
+  - id: tcs-launchpad
+    name: TCS Launchpad
+    org: TCS
+    url: https://www.tcs.com/careers/india/tcs-launchpad
+    kind: hiring
+    what: "TCS's own preparation community for the NQT."
+    who: "All entry-level TCS aspirants in India"
+    tags: [india, jobs]
+    grad_ok: true
+    india_ok: true
+    check: link
+  - id: infosys-graduates
+    name: Infosys graduate hiring
+    org: Infosys
+    url: https://www.infosys.com/careers/graduates.html
+    kind: hiring
+    what: "Graduate roles and programs, including the HackWithInfy coding contest."
+    tags: [india, jobs]
+    india_ok: true
+    check: link
+  - id: cognizant-genc
+    name: Cognizant GenC off-campus drives
+    org: Cognizant
+    url: https://careers.cognizant.com/india-en/pathways-to-cognizant/genc-program/
+    kind: hiring
+    what: "Cognizant's hiring and training program for new graduates in India."
+    who: "Graduates from all colleges; each drive names its degrees and batches"
+    tags: [india, jobs]
+    india_ok: true
+    check: link
+  - id: wipro-early-careers
+    name: Wipro early careers (Elite)
+    org: Wipro
+    url: https://careers.wipro.com/content/Early-Careers/?locale=en_US
+    kind: hiring
+    what: "Elite is Wipro's hiring program for new engineering graduates."
+    who: "New engineering graduates"
+    tags: [india, jobs]
+    india_ok: true
+    check: link
+  - id: hcltech-campus
+    name: HCLTech campus hiring
+    org: HCLTech
+    url: https://www.hcltech.com/careers/campus-hiring
+    kind: hiring
+    what: "HCLTech's fresher programs, with a skills test that decides the track."
+    who: "B.E./B.Tech or M.E./M.Tech graduates"
+    tags: [india, jobs]
+    india_ok: true
+    check: link
+  - id: accenture-early-careers
+    name: Accenture India early careers
+    org: Accenture
+    url: https://www.accenture.com/in-en/careers/life-at-accenture/entry-level
+    kind: hiring
+    what: "Entry-level jobs at Accenture in India."
+    tags: [india, jobs]
+    india_ok: true
+    check: page
+  - id: capgemini-graduates
+    name: Capgemini students and graduates
+    org: Capgemini
+    url: https://www.capgemini.com/in-en/careers/career-paths/students-and-graduates/
+    kind: hiring
+    what: "Fresher hiring in India. Off-campus drives (Exceller) are announced on the same site."
+    who: "Each drive names its own graduation years"
+    tags: [india, jobs]
+    india_ok: true
+    check: page
+  - id: techmahindra-careers
+    name: Tech Mahindra careers
+    org: Tech Mahindra
+    url: https://careers.techmahindra.com/
+    kind: hiring
+    what: "The official job site. Look for fresher and associate software engineer roles."
+    tags: [india, jobs]
+    india_ok: true
+  - id: ltm-careers
+    name: LTM (LTIMindtree) careers
+    org: LTM
+    url: https://www.ltm.com/careers
+    kind: hiring
+    what: "The official careers page. Look for graduate and trainee roles."
+    tags: [india, jobs]
+    india_ok: true
+  - id: mphasis-campus
+    name: Mphasis campus programs
+    org: Mphasis
+    url: https://careers.mphasis.com/home/hot-jobs/category/campus-programs.html
+    kind: hiring
+    what: "Mphasis's own list of campus programs."
+    tags: [india, jobs]
+    india_ok: true
+    check: page
+  - id: hexaware-careers
+    name: Hexaware careers
+    org: Hexaware
+    url: https://jobs.hexaware.com/
+    kind: hiring
+    what: "The official job site. Look for trainee roles."
+    tags: [india, jobs]
+    india_ok: true
+  - id: persistent-campus
+    name: Persistent early careers campus program
+    org: Persistent Systems
+    url: https://www.persistent.com/careers/early-careers-campus-program/
+    kind: hiring
+    what: "Campus hiring and training before joining."
+    tags: [india, jobs]
+    india_ok: true
+    check: link
+  - id: ibm-entry-level
+    name: IBM India entry-level jobs
+    org: IBM
+    url: https://www.ibm.com/in-en/careers/career-opportunities
+    kind: hiring
+    what: "Internships and early-career roles in India."
+    tags: [india, jobs]
+    india_ok: true
+    check: link
+
   # ---- open source ----
   - id: gsoc
     name: Google Summer of Code

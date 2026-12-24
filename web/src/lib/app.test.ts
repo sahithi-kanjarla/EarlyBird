@@ -1,8 +1,10 @@
 import { describe, expect, it } from 'vitest'
 import { jobsHref, parseRoute } from '../routes'
-import type { Feed, Job, JobDetails } from '../types'
+import type { CompanyInfo, Feed, Job, JobDetails } from '../types'
 import { activeFilters, DEFAULT_FILTERS, filterJobs } from './filter'
 import { isFresh } from './fresh'
+import { normalizeProfile } from './profile'
+import { scoreAll, withEveryCompany } from './rank'
 import { rebaseFeed } from './sample'
 import { perDay, summary, topCompanies } from './stats'
 
@@ -103,5 +105,29 @@ describe('dashboard stats', () => {
   it('counts active panel filters', () => {
     expect(activeFilters(DEFAULT_FILTERS)).toBe(0)
     expect(activeFilters({ ...DEFAULT_FILTERS, places: ['India'], remoteOnly: true })).toBe(2)
+  })
+})
+
+describe('product and service sections', () => {
+  const j = (id: string, company_id: string) => ({ id, company_id, title: 'Software Engineer', type: 'full_time', locations: ['Hyderabad'], remote: 'onsite', remote_scope: 'unknown', skills: [], exp_min: 0, posted_at: '2026-12-24T00:00:00Z', first_seen_at: '2026-12-24T00:00:00Z' }) as unknown as Job
+  const companies = { p: { name: 'P', type: 'product' }, s: { name: 'S', type: 'service' }, u: { name: 'U' } } as unknown as Record<string, CompanyInfo>
+  const jobs = [j('1', 'p'), j('2', 's'), j('3', 'u')]
+  const now = new Date('2026-12-24T06:00:00Z')
+  const ids = (section: 'all' | 'product' | 'service' | 'unknown') => filterJobs(jobs, companies, { ...DEFAULT_FILTERS, section }, new Set(), new Set(), now).map((x) => x.id)
+
+  it('puts every job in exactly one section', () => {
+    expect([ids('product'), ids('service'), ids('unknown')]).toEqual([['1'], ['2'], ['3']])
+    expect(ids('all')).toHaveLength(3)
+  })
+  it('keeps the section in the address', () => {
+    expect(parseRoute(jobsHref({ section: 'service' })).filters.section).toBe('service')
+    expect(parseRoute('#/jobs?companies=bad').filters.section).toBe('all')
+  })
+  it('shows service companies on the Jobs page even with "product companies only"', () => {
+    const profile = normalizeProfile({ dealbreakers: { company_type: ['service'] }, company_preferences: { product_only: true } }).profile
+    const scored = scoreAll(jobs, companies, profile, {}, now)
+    expect(scored.get('2')?.match?.whyNot).toBe('service company')
+    expect(withEveryCompany(scored).get('2')?.match?.ok).toBe(true)
+    expect(withEveryCompany(scored).get('1')).toBe(scored.get('1'))
   })
 })

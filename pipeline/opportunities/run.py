@@ -78,7 +78,7 @@ def collect(
             text = _get(client, url, report, "MLH")
             out.append(p.model_copy(update={"url": url}))
             out += readers.mlh(p, text, now) if text else []
-    rest = [p for p in curated.programs if curated.checks.get(p.id) in (None, "page")]
+    rest = [p for p in curated.programs if curated.checks.get(p.id) in (None, "page", "link")]
     with ThreadPoolExecutor(6) as pool:
         for got in pool.map(lambda p: check_page(client, p, curated, report, now), rest):
             out += [got] if got else []
@@ -100,8 +100,8 @@ def check_page(
 ) -> Opportunity | None:
     """Open a program's page: a page that is gone drops the program, and `check: page` reads
     its deadline. A site that refuses us or is slow today changes nothing. Lists tagged
-    `browse` are for the reader's own browser and are never opened here."""
-    if "browse" in p.tags:
+    `browse` and programs with `check: link` are for the reader's own browser, never opened here."""
+    if "browse" in p.tags or curated.checks.get(p.id) == "link":
         return p
     page = curated.urls.get(p.id, p.url)
     try:

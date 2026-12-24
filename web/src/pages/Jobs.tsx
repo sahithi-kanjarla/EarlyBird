@@ -1,12 +1,14 @@
 import { SearchX, Search, SlidersHorizontal, X } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { FilterPanel } from '../components/FilterPanel'
+import { HiringDrives } from '../components/HiringDrives'
 import { JobList } from '../components/JobList'
 import { EmptyState, PageHeader } from '../components/Page'
 import { NotForMeList } from '../components/NotForMe'
 import { Card, CardHeader, Kbd, Segmented } from '../components/ui'
-import { activeFilters, DEFAULT_FILTERS, filterJobs, type Filters, type Window } from '../lib/filter'
-import { keepMatches, nearMisses, sortJobs, type SortMode } from '../lib/rank'
+import { activeFilters, DEFAULT_FILTERS, filterJobs, sectionOf, type Filters, type Section, type Window } from '../lib/filter'
+import { keepMatches, nearMisses, sortJobs, withEveryCompany, type SortMode } from '../lib/rank'
+import { cx } from '../lib/cx'
 import { countBy } from '../lib/stats'
 import { jobsHref } from '../routes'
 import type { PageProps } from './types'
@@ -31,7 +33,14 @@ function initialSort(hasProfile: boolean): SortMode {
   return hasProfile ? 'match' : 'newest'
 }
 
-export function Jobs({ feed, now, saved, hidden, openJob, initial, profile, scored }: PageProps & { initial: Filters }) {
+const SECTIONS: { id: Section; label: string; sub: string }[] = [
+  { id: 'all', label: 'All companies', sub: 'Everything together' },
+  { id: 'product', label: 'Product', sub: 'Build and sell their own product' },
+  { id: 'service', label: 'Service', sub: 'IT services and consulting' },
+  { id: 'unknown', label: 'Not sure', sub: "They don't say which they are" },
+]
+
+export function Jobs({ feed, now, saved, hidden, openJob, initial, profile, opportunities, scored: scoredAll }: PageProps & { initial: Filters }) {
   const [filters, setFilters] = useState<Filters>(initial)
   const [sheet, setSheet] = useState(false)
   const [sort, setSort] = useState<SortMode>(() => initialSort(!!profile))
@@ -39,6 +48,7 @@ export function Jobs({ feed, now, saved, hidden, openJob, initial, profile, scor
   const [review, setReview] = useState(false)
   const search = useRef<HTMLInputElement>(null)
 
+  const scored = useMemo(() => withEveryCompany(scoredAll), [scoredAll])
   const base = useMemo(() => filterJobs(feed.jobs, feed.companies, filters, saved.items, hidden.items, now), [feed, filters, saved, hidden, now])
   const jobs = useMemo(() => sortJobs(keepMatches(base, scored, showAll || !profile), scored, sort), [base, scored, showAll, profile, sort])
   // Below the matches: earlier ones still open, and jobs that miss by one small thing.
@@ -55,6 +65,13 @@ export function Jobs({ feed, now, saved, hidden, openJob, initial, profile, scor
     () => countBy(filterJobs(feed.jobs, feed.companies, { ...filters, type: 'all' }, saved.items, hidden.items, now), (j) => j.type),
     [feed, filters, saved, hidden, now],
   )
+
+  const sectionCounts = useMemo(() => {
+    const all = filterJobs(feed.jobs, feed.companies, { ...filters, section: 'all' }, saved.items, hidden.items, now)
+    const list = keepMatches(all, scored, showAll || !profile)
+    const n: Partial<Record<Section, number>> = countBy(list, (j) => sectionOf(feed.companies[j.company_id]))
+    return { all: list.length, product: n.product ?? 0, service: n.service ?? 0, unknown: n.unknown ?? 0 }
+  }, [feed, filters, saved, hidden, now, scored, showAll, profile])
 
   // Keep the address in step with the filters so a view can be bookmarked or shared.
   useEffect(() => {
@@ -89,6 +106,27 @@ export function Jobs({ feed, now, saved, hidden, openJob, initial, profile, scor
           </div>
         }
       />
+
+      <div role="group" aria-label="Kind of company" className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+        {SECTIONS.map((s) => {
+          const on = filters.section === s.id
+          return (
+            <button
+              key={s.id}
+              type="button"
+              aria-pressed={on}
+              onClick={() => set({ section: s.id })}
+              className={cx('rounded-xl border px-4 py-3 text-left transition-colors', on ? 'border-ink bg-ink text-white' : 'border-line bg-surface text-ink hover:border-ink')}
+            >
+              <span className="flex items-baseline justify-between gap-2">
+                <span className="text-sm font-semibold">{s.label}</span>
+                <span className="text-sm font-semibold tabular-nums">{sectionCounts[s.id]}</span>
+              </span>
+              <span className={cx('mt-0.5 block text-xs', on ? 'text-white/70' : 'text-muted')}>{s.sub}</span>
+            </button>
+          )
+        })}
+      </div>
 
       <div className="grid gap-6 lg:grid-cols-[248px_minmax(0,1fr)]">
         <Card className="hidden self-start lg:sticky lg:top-6 lg:block">
@@ -127,6 +165,7 @@ export function Jobs({ feed, now, saved, hidden, openJob, initial, profile, scor
             </button>
           </div>
 
+          {filters.section === 'service' && <HiringDrives opportunities={opportunities} now={now} />}
           {review && <NotForMeList store={hidden.store} now={now} />}
           {/* not overflow-hidden: the "Not for me" menu may reach past the last row */}
           <Card>
@@ -167,7 +206,7 @@ export function Jobs({ feed, now, saved, hidden, openJob, initial, profile, scor
                       Show the last {filters.hours === 168 ? '30' : '7'} days
                     </button>
                   )}
-                  <button type="button" onClick={() => setFilters({ ...DEFAULT_FILTERS, hours: filters.hours })} className="h-9 rounded-lg bg-brand px-3 text-[13px] font-semibold text-white hover:bg-[#27272a]">
+                  <button type="button" onClick={() => setFilters({ ...DEFAULT_FILTERS, hours: filters.hours, section: filters.section })} className="h-9 rounded-lg bg-brand px-3 text-[13px] font-semibold text-white hover:bg-[#27272a]">
                     Clear filters
                   </button>
                 </div>

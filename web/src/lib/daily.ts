@@ -127,7 +127,7 @@ function startupItems(list: Startup[], profile: Profile, bank: Bank | null): Dai
 }
 
 function opportunityItems(list: Opportunity[], profile: Profile, now: Date): DailyItem[] {
-  const open = list.filter((o) => !['issue', 'paper', 'talk'].includes(o.kind) && !isList(o) && canEnter(o, profile) && ['open', 'upcoming', 'unknown'].includes(statusAt(o, now)))
+  const open = list.filter((o) => (o.kind !== 'hiring' || closingSoon(o, now)) && !['issue', 'paper', 'talk'].includes(o.kind) && !isList(o) && canEnter(o, profile) && ['open', 'upcoming', 'unknown'].includes(statusAt(o, now)))
   const ranked = rankOpportunities(open, profile, now)
   // Not two of the same kind in a row, so the pair is a real choice.
   const first = new Map<string, Opportunity>()

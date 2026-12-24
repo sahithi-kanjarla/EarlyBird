@@ -1,14 +1,20 @@
-import type { CompanyInfo, Job, JobType } from '../types'
+import type { CompanyInfo, CompanyType, Job, JobType } from '../types'
 import { isFresh, shownTime } from './fresh'
 import { INDIA, namesPlace } from './places'
 
 export type TypeFilter = 'all' | Exclude<JobType, 'unknown' | 'contract'>
+/** The sections of the Jobs page. Many companies never say which they are, so those get a
+ *  section of their own instead of a guess. */
+export type Section = 'all' | CompanyType
+export const sectionOf = (c: CompanyInfo | undefined): CompanyType => c?.type ?? 'unknown'
+
 /** Hours. 720 (30 days) is everything we hold, jobs that give no date included. */
 export type Window = 24 | 48 | 168 | 720
 
 export interface Filters {
   query: string
   type: TypeFilter
+  section: Section
   places: string[] // any of these; none means anywhere
   yc: boolean // only Y Combinator companies
   remoteOnly: boolean
@@ -19,6 +25,7 @@ export interface Filters {
 export const DEFAULT_FILTERS: Filters = {
   query: '',
   type: 'all',
+  section: 'all',
   places: [],
   yc: false,
   remoteOnly: false,
@@ -59,6 +66,7 @@ export function filterJobs(
       if (f.show === 'saved' ? !saved.has(j.id) : hidden.has(j.id)) return false
       if (f.show !== 'saved' && !inWindow(j, f.hours, now)) return false
       if (f.type !== 'all' && j.type !== f.type) return false
+      if (f.section !== 'all' && sectionOf(companies[j.company_id]) !== f.section) return false
       if (f.remoteOnly && j.remote !== 'remote') return false
       if (f.yc && !companies[j.company_id]?.yc) return false
       if (!matchesPlaces(j, f.places)) return false

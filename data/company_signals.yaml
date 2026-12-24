@@ -151,10 +151,59 @@ service:
   - Anblicks
   - Tvsnext
   - Amantya
+  - Crowe
+  - Conduent
+  - ICF
+  - WPP
+  - Valtech
+  - OLIVER
+  - TransPerfect
+  - Lionbridge
+  - Vinove
 
 # Companies whose main business is their own product. Only ones whose posts do not say so
 # in words the rules read; the rest are recognised from their own posts.
 product:
+  - Adobe
+  - Morgan Stanley
+  - State Street
+  - U.S. Bank
+  - IDFC FIRST Bank
+  - Franklin Templeton
+  - Paytm Payments Services
+  - Blue Yonder
+  - FIS
+  - Fiserv
+  - Clarivate
+  - Blackbaud
+  - Zscaler
+  - Siemens Healthineers
+  - Roche
+  - RTX
+  - NICE
+  - Sophos
+  - Roblox
+  - Snowflake
+  - DoorDash
+  - Navan
+  - OpenGov
+  - Coupanginternal
+  - Ninjacart
+  - Zelis
+  - OneSpan
+  - Dun & Bradstreet
+  - OakNorth
+  - Keyloop
+  - Ekacare
+  - Signzy
+  - SAP Fioneer
+  - Dozee
+  - CARPL
+  - GE Aerospace
+  - Caterpillar
+  - Corning Incorporated
+  - Titan Company Limited
+  - Electrolux Group
   - Razorpay
   - PayPal
   - Qualcomm

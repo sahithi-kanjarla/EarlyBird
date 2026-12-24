@@ -45,6 +45,11 @@ uv run python -m pipeline news            # -> data/news.json (add --no-llm to s
 | HackerEarth, Devfolio, Kaggle, LeetCode, CodeChef, Algora, HackerOne, Meetup | link only | need JavaScript or a login, or don't allow it |
 
 - **Programs without a list** are in `data/opportunities.yaml`, with no dates. `check: page` reads the deadline off the official page and keeps the sentence it came from, which the card shows.
+- **Mass hiring** (`kind: hiring`): official fresher pages of the big IT companies, also shown in
+  the Service section of Jobs. Checked 2026-12-24: TCS, Infosys, Cognizant, Virtusa (403), HCLTech,
+  Persistent (connection refused), Wipro and IBM (no answer) don't let automated visits in. They
+  have `check: link`: a link only, never opened, so no dates are read. Accenture, Capgemini and
+  Mphasis are read daily for a deadline.
 - **Not stated.** `who`, `cost` and `pay` hold only what the organiser says. An empty one shows "Not stated".
 - **Hidden by default:** programs for enrolled students only (`grad_ok: false`), closed to India, hackathons in person abroad, and beginner issues for skills not in the profile. A checkbox shows them.
 - **Order:** closing within 14 days, then new in the last 7 days, then open, upcoming and undated. Lists to browse come last.

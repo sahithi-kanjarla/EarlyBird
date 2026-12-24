@@ -24,6 +24,7 @@ Kind = Literal[
     "earn",  # paid writing, bounties
     "community",
     "program",
+    "hiring",  # large fresher drives, from the company's own careers page
 ]
 Status = Literal["open", "upcoming", "closed", "unknown"]
 
