@@ -1,8 +1,23 @@
 # Apply Helper
 
-Step 1 is built: it fills Greenhouse, Lever and Ashby forms, and **you** press Submit.
+It makes a resume for each job, fills the application form, and keeps a copy of what you sent.
+**You** read the form and press Submit. It works on Greenhouse, Lever and Ashby forms.
 
-## Install it (once, about 5 minutes)
+## Update from the first version (do this once)
+
+The helper now has a fixed id, so JobScoop can be sure it talks to the right extension. Chrome sees
+it as a new extension, so your details do not move by themselves:
+
+1. In the **old** helper open **Settings** and press **Download a copy**.
+2. Get the new code. In the `extension` folder run `npm ci`, then `npm run build`.
+3. On `chrome://extensions` press **Remove** on the old helper. Press **Load unpacked** and choose
+   the `extension/dist` folder.
+4. Open the new helper's **Settings**. Under **Your data** choose the file you downloaded, then
+   choose your resume PDF again and fill the new boxes (state, PIN code, skills, where you find jobs).
+
+Later updates are easy: `npm run build`, then the reload arrow on `chrome://extensions`.
+
+## Install it the first time (about 5 minutes)
 
 1. Get the code and install [Node 22](https://nodejs.org). In the `extension` folder run `npm ci`,
    then `npm run build`. This makes the folder `extension/dist`.
@@ -11,16 +26,40 @@ Step 1 is built: it fills Greenhouse, Lever and Ashby forms, and **you** press S
 4. Click the puzzle icon in the toolbar and pin **JobScoop Apply Helper**.
 5. Click its icon, then **Settings**. Import your `profile.yaml`, choose your resume PDF, and fill
    the empty boxes. Each box saves by itself.
+6. In JobScoop, on the **Profile** page, press **Import files** and choose `projects.yaml` (and your
+   `resume-template.tex` if you have one). No AI key is needed.
 
-After an update: run `npm run build` again, then press the reload arrow on `chrome://extensions`.
+## Way 1: start from a job in JobScoop
 
-## Use it
+1. Open a job and press **Tailor and apply**. JobScoop reads the full job description and makes a
+   one-page PDF from your own projects.
+2. Read **What changed**: your lines on the left, this resume on the right. Above it is what the job
+   asks for that you do not have. Nothing is ever added for you.
+3. Want a cover letter too? Open that tab, replace the [brackets], and tick the box.
+4. Press **Use this resume**. The application form opens.
+5. Click the JobScoop icon, then **Fill this form**. It attaches the resume made for this job.
+6. Green is filled, yellow is "please check", red needs you. Click a question to jump to it.
+7. **Write the answers in JobScoop** opens the written questions there. Write them yourself, or ask for
+   an AI draft if you set a key. Only answers you tick as true are used, and only for this job.
+8. Read the whole form and press Submit yourself. Then press **Yes, mark as applied**.
 
-1. Open a job's application form and wait until it shows.
-2. Click the JobScoop icon, then **Fill this form**.
-3. Green is filled, yellow is "please check", red needs you. Click a question in the panel to jump to it.
-4. Type the missing answers. **Save answer** keeps one for next time.
-5. Read the whole form, then press Submit on the page yourself.
+In the **Tracker**, **What you sent** shows the resume, letter, answers and job description, also after
+the job closes. A closed job says **Job closed**. **Export** saves all of it in one file. That file
+holds your resumes and answers, so keep it private.
+
+## Way 2: you already have a form open
+
+Click the JobScoop icon, then **Fill this form**. It uses the resume made for that job if there is one,
+otherwise your common resume. The panel says which one before you fill.
+
+Want it to start by itself? Turn on **Start by itself** in Settings. It then fills when a form opens
+while the panel is open. It is off at first, because some sites save what is typed before you submit.
+
+## If the site wants an account
+
+Press **Fill this form** on the login page. It fills only your name, email and phone. You type the
+password (or let Chrome do it), copy the email code, accept the terms and press the button. When the
+form shows, the helper goes on by itself. It never reads, asks for or keeps passwords or codes.
 
 ## Good to know
 
@@ -28,23 +67,55 @@ After an update: run `npm run build` again, then press the reload arrow on `chro
 - The job site does its own sending, as when you type by hand: Ashby saves answers while the form is
   being filled, Lever and Greenhouse upload the resume when it is attached, and city boxes look up
   the city. So press Fill only on jobs you mean to apply to.
-- It never answers gender, race, caste, disability, age or similar questions, and never ticks agreements.
-- Work permission is answered only when the question names one country, and is always "please check".
+- It never answers personal or legal questions (gender, race, caste, disability, age, criminal record,
+  citizenship, family at the company and similar), and never ticks agreements. What you answer there is not copied.
+- Experience: "Have you used Python?" is yes only if Python is in your skills. "3+ years?" is answered
+  from your total years. Anything else is left to you. It never says yes just to pass.
+- Work permission is answered only when the question names one country, or JobScoop knows the job is in
+  India. It is always "please check".
+- A saved answer that may be about one company is "please check".
 
-## How well it fills (live forms, 2026-12-24, made-up details, sending blocked, nothing submitted)
+## How well it fills
 
-| System | Forms | Required questions filled |
-|---|---|---|
-| Greenhouse (one inside a company's own site) | 5 | 32 of 59 |
-| Lever | 3 | 24 of 51 |
-| Ashby | 4 | 23 of 40 |
+**Finding the right answer (2026-12-24).** The questions of 24 Greenhouse forms picked at random, read
+through Greenhouse's public API, with a made-up student's details. These forms were not used while
+improving the rules. They are mostly US jobs, many far from tech.
 
-The basics (name, email, phone, resume, links, city) are filled; what is left is mostly each company's
-own questions. Run it again with `npm run test:live -- <job link>`.
+| | Required questions answered |
+|---|---|
+| First version | 131 of 237 (55%) |
+| Now, form opened directly | 141 of 237 (59%) |
+| Now, for a job JobScoop knows is in India | 148 of 237 (62%) |
+| Left on purpose: personal, legal or agreement | 18 |
 
-**Weak spots.** Sending was blocked in the tests, so a finished resume upload has not been seen: make
-sure the file's name shows on the page. Clicking the toolbar icon on a company's own site was not
-tested automatically either, as tests cannot click it. Tick-box lists are left to you.
+All 105 written answers it marked green were right (the other 18 green ones are the resume). **Fills well:** name, email, phone, resume, letter, links, city,
+state, PIN code, college, degree, graduation year, start date, work permission. **Fills badly:** each
+company's own questions, "why us", yes/no questions about travel or office days, tick-box lists. Saved answers and
+approved answers help there, and those were empty in this test.
+
+**On live forms (first version, sending blocked, nothing submitted):** Greenhouse 32 of 59, Lever 24 of 51,
+Ashby 23 of 40. The new version has not been run on live forms: see below.
+
+## Still to check on a real laptop
+
+The cloud this was built in cannot open the job sites, so these need one look on yours:
+
+- Fill 2 or 3 live forms of each system without submitting: `npm run test:live -- <job link>`.
+- After a fill, the tailored resume's name shows on the page, so the upload finished.
+- **Yes, mark as applied** after one real application you want to send.
+- A company that shows its Greenhouse form on its own site: click the icon there first.
+- JobScoop reads the full description from Lever and Greenhouse (checked). Ashby could not be checked here; if it
+  refuses, the saved text is used and you can paste the rest.
+
+## For developers
+
+- `shared/`: which job a page is about, and the checks on every message between site and helper.
+- `npm test`, `npm run test:browser` (saved forms), `npm run test:flow` (web app, helper and a practice
+  form together; run `npm run build` in `web/` first). All offline.
+- A fork: `JOBSCOOP_SITE=https://you.github.io/JobScoop/ npm run build`.
+- Permissions did not grow. The new manifest entries are `key` (the fixed id) and `externally_connectable`
+  (only the JobScoop page may send the helper messages). What could go wrong and what stops it:
+  [apply-security.md](apply-security.md).
 
 # The plan
 
@@ -156,6 +227,4 @@ is written here.
 
 ## Later steps (not now)
 
-3. AI drafts for open questions from the user's own projects, and the resume tailored to the job.
-4. For helper mode too: a queue of about 10 chosen jobs opened one by one. The tracker marked as applied.
-5. Keka and Zoho Recruit forms, then others.
+3. Keka and Zoho Recruit forms, then others.
