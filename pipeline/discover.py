@@ -45,6 +45,7 @@ from pipeline.companies import SUPPORTED, load_companies, save_companies
 from pipeline.company_type import is_agency, named_agency
 from pipeline.fetchers import FETCHERS
 from pipeline.fetchers.base import INDIA_RECENT
+from pipeline.fetchers.eightfold import TECH
 from pipeline.http import PoliteClient
 from pipeline.links import (
     NOT_SLUGS,
@@ -52,7 +53,9 @@ from pipeline.links import (
     boards_on_site,
     domain_of,
 )
+from pipeline.match import title_keys
 from pipeline.models import Company, Job
+from pipeline.rules import load_rules
 from pipeline.verify import OWN_PAGE
 
 # ---- leads ------------------------------------------------------------------------
@@ -66,7 +69,8 @@ class Lead:
     website: str | None = None
     sources: list[str] = field(default_factory=list)
     found_at: str = ""
-    # pending|added|known|gone|empty|no_board|no_website|no_proof|no_india|agency|blocked|error
+    # pending|added|known|gone|empty|no_board|no_website|no_proof|no_india|no_fit|no_name|
+    # agency|blocked|error
     status: str = "pending"
     checked_at: str | None = None
     tries: int = 0
@@ -87,6 +91,8 @@ RECHECK = {
     "gone": timedelta(days=90),
     "blocked": timedelta(days=30),
     "no_india": timedelta(days=30),
+    "no_fit": timedelta(days=30),
+    "no_name": timedelta(days=90),
 }
 MAX_TRIES = 3
 # One request at a time for all companies together, some with 1.7 MB pages: a board here is
@@ -123,6 +129,8 @@ def add_leads(leads: dict[str, Lead], found: list[Lead], now: datetime) -> int:
         for s in lead.sources:
             if s not in old.sources:
                 old.sources.append(s)
+        if lead.ats == "oracle" and CATALOG_SOURCE in lead.sources:
+            old.name = lead.name  # cleaned since (oracle_name)
         old.name = old.name or lead.name
         if lead.website and not old.website:
             old.website = lead.website
@@ -250,6 +258,29 @@ def catalog_slug(ats: str, token: str) -> str | None:
     return token if good_slug(token) else None
 
 
+_SITE_WORDS = re.compile(
+    r"\s*(?:\||\(.*\)|-? ?\b(?:external|global|candidate experience|recommended jobs?|"
+    r"careers?(?: opportunities)?|career site|careers site|site|"
+    r"(?:lateral|campus)(?: hiring)?)\b)\s*",
+    re.I,
+)
+
+
+def oracle_name(name: str | None, host: str) -> str | None:
+    """The employer's name without "External Career Site", or None when the catalog only
+    repeats the server's name ("Fa Ekwr Saasfaprod1", "Hcfa (CX_5001)")."""
+    clean = " ".join(_SITE_WORDS.sub(" ", name or "").split()).strip(" -–|,")
+    server = _plain(host.split(".")[0])
+    plain = _plain(clean)
+    if len(plain) < 2 or "saasfaprod" in plain or "oraclecloud" in plain or plain in server:
+        return None
+    return clean
+
+
+def _oracle_host(slug: str) -> str:
+    return slug.partition("/")[0].lower()
+
+
 def catalog_leads(client: PoliteClient) -> list[Lead]:
     resp = client.get(CATALOG, cache=False)
     if resp.status != 200:
@@ -266,6 +297,16 @@ def catalog_leads(client: PoliteClient) -> list[Lead]:
         if slug:
             tags = [CATALOG_SOURCE, *(["india:catalog"] if india else [])]
             out.append(Lead(ats=ats, slug=slug, name=row[at["name"]] or None, sources=tags))
+    # One Oracle server often has several sites of one employer, and only some are named.
+    names: dict[str, str] = {}
+    oracle = [x for x in out if x.ats == "oracle"]
+    for lead in oracle:
+        lead.name = oracle_name(lead.name, _oracle_host(lead.slug))
+        old = names.get(_oracle_host(lead.slug))
+        if lead.name and (not old or len(lead.name) < len(old)):
+            names[_oracle_host(lead.slug)] = lead.name
+    for lead in oracle:
+        lead.name = lead.name or names.get(_oracle_host(lead.slug))
     return out
 
 
@@ -918,6 +959,12 @@ def check_lead(
     if ats in SLOW_ATS and not any(region.open_to_india(j) for j in res.jobs):
         lead.status, lead.note = "no_india", f"{len(res.jobs)} jobs, none open to India"
         return CheckResult(lead)
+    if CATALOG_SOURCE in lead.sources and not for_graduates(res.jobs, now):
+        lead.status, lead.note = "no_fit", f"{len(res.jobs)} jobs, none for our readers"
+        return CheckResult(lead)
+    if ats == "oracle" and not lead.name and not lead.website:
+        lead.status, lead.note = "no_name", "nothing says whose board this is"
+        return CheckResult(lead)
     if res.company_name and not lead.name:
         probe.name = res.company_name
     if named_agency(probe):
@@ -970,6 +1017,31 @@ def check_lead(
         first_seen_at=now,
     )
     return CheckResult(lead, company, res.jobs)
+
+
+# What the site is for: software, data and AI, product work, and Founder's Office.
+GRADUATE_ROLES = TECH | {"founders_office", "product_manager", "product_analyst", "data_analyst"}
+GRADUATE_ROLES |= {"generalist"}
+PAST_ENTRY = {"senior", "staff", "director"}
+
+
+def for_graduates(jobs: list[Job], now: datetime) -> bool:
+    """Has it a recent job for India, in one of these roles, that is not a senior one? The
+    catalogs list thousands of employers, most of them hospitals, hotels and factories."""
+    rules, since = load_rules(), now - INDIA_RECENT
+    return any(
+        j.level not in PAST_ENTRY
+        and (j.posted_at or now) >= since
+        and region.open_to_india(j)
+        and GRADUATE_ROLES & set(title_keys(j.title, rules))
+        for j in jobs
+    )
+
+
+def same_board(jobs: list[Job], others: list[set[str]]) -> bool:
+    """These jobs are mostly ones another site of the same Oracle server already lists."""
+    ids = {j.id.rsplit(":", 1)[1] for j in jobs}
+    return any(2 * len(ids & seen) >= min(len(ids), len(seen)) for seen in others)
 
 
 def board_only_id(ats: str, slug: str) -> str:
@@ -1105,6 +1177,17 @@ class Throttle:
             self._row[lead.ats] = self._row[lead.ats] + 1 if limited else 0
 
 
+def _listed_there(
+    company: Company, jobs: list[Job], servers: dict[str, list[set[str]] | None]
+) -> bool:
+    """Is this Oracle site a second door to jobs we already list?"""
+    host = _oracle_host(company.ats_slug or "")
+    if host not in servers:
+        return False
+    seen = servers[host]
+    return seen is None or same_board(jobs, seen)
+
+
 SAVE_EVERY = 200
 
 
@@ -1157,6 +1240,10 @@ def run_check(
     have_names = {
         _plain(c.name) for c in companies if c.id != board_only_id(c.ats, c.ats_slug or "")
     }
+    # Jobs already listed from each Oracle server; None: a listed company, not asked again here
+    servers: dict[str, list[set[str]] | None] = {
+        _oracle_host(c.ats_slug or ""): None for c in companies if c.ats == "oracle"
+    }
     tagged = tag_yc(companies, list(leads.values()))
     for lead in leads.values():
         if lead.status == "no_board" and _readable_now(lead):
@@ -1206,6 +1293,7 @@ def run_check(
                 if c and (
                     c.id in have_ids
                     or (c.ats, (c.ats_slug or "").lower()) in have_boards
+                    or (c.ats == "oracle" and _listed_there(c, r.jobs, servers))
                     # a board with no website, for a company we already list under its site
                     or (
                         c.id == board_only_id(c.ats, c.ats_slug or "")
@@ -1221,6 +1309,10 @@ def run_check(
                     if c.id != board_only_id(c.ats, c.ats_slug or ""):
                         have_names.add(_plain(c.name))
                     have_ids.add(c.id)
+                    if c.ats == "oracle":
+                        ids = {j.id.rsplit(":", 1)[1] for j in r.jobs}
+                        host = _oracle_host(c.ats_slug or "")
+                        servers[host] = [*(servers.get(host) or []), ids]
                     have_boards.add((c.ats, (c.ats_slug or "").lower()))
                     added.append(c)
                     if c.ats == "careers_list":

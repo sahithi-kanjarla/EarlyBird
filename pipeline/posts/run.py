@@ -21,6 +21,7 @@ from pipeline.posts.read import (
     DEFAULT_AGE,
     MAX_AGE,
     company_in_link,
+    is_ad,
     is_service,
     posted_by_link,
     read,
@@ -131,7 +132,11 @@ def collect(
 
 
 def assemble(
-    raws: list[RawPost], old: list[tuple[Post, str]], now: datetime, report: Report
+    raws: list[RawPost],
+    old: list[tuple[Post, str]],
+    now: datetime,
+    report: Report,
+    sites: list[str] | None = None,
 ) -> list[tuple[Post, str]]:
     """Read new posts, keep earlier search finds that are still recent, drop duplicates.
     The newest copy of a post wins; the time we first found it is kept."""
@@ -144,6 +149,9 @@ def assemble(
         if p.via in keep and now - p.posted_at <= MAX_AGE.get(p.site, DEFAULT_AGE)
     ]
     # Rules learned since a post was found apply to it too.
+    rows = [(p, fp) for p, fp in rows if p.via not in CARRIED or not is_ad(p.url)]
+    if sites is not None:  # a site no longer searched: its old finds go too
+        rows = [(p, fp) for p, fp in rows if p.via not in CARRIED or p.site in sites]
     for p, _fp in rows:
         p.company = p.company or company_in_link(p.url)
     rows = [(p, fp) for p, fp in rows if not (p.company and is_service(p.company))]

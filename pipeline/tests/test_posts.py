@@ -89,7 +89,9 @@ def test_hacker_news_header():
         (li("We're hiring a data engineer intern, India. Registration fee 500"), "asks for money"),
         (li("We're hiring a frontend engineer intern, remote, unpaid"), "unpaid"),
         (li("Great week shipping our new backend engineer tools"), "not a hiring post"),
-        (li("We're hiring a sales manager in Pune"), "no role we cover"),
+        (li("We're hiring! Great people wanted in Pune"), "no role we cover"),
+        (li("Citi is hiring a data analyst, Pune. Follow me for more jobs"), "job ad passed on"),
+        (li("We are hiring! Software Engineer, Pune. Join our Telegram group"), "job ad passed on"),
         (li("We're hiring a founding engineer in San Francisco"), "outside India"),
         (li("We're hiring a backend engineer. Remote (US only)"), "another region only"),
         (li("We're hiring a software engineer, India", hours=24 * 20), "too old"),
@@ -402,8 +404,7 @@ def test_hacker_news_posts_survive_one_failed_run():
         ("I'm hiring a backend engineer for my team at Kitepay, Bengaluru.", "hirer"),
         ("My team at Google is hiring a software engineer in Bengaluru.", "hirer"),
         ("Google is hiring Software Engineer in Bengaluru! Apply link in comments.", "shared"),
-        ("Kitepay is hiring a backend engineer, Pune. Follow me for more job updates.", "shared"),
-        ("We are hiring! Software Engineer, India. Join our Telegram channel.", "shared"),
+        ("Kitepay is hiring a backend engineer, Pune. Great team!", "shared"),
     ],
 )
 def test_who_wrote_the_post(text, by):
@@ -443,4 +444,58 @@ def test_an_empty_last_day_search_is_followed_by_the_last_week(tmp_path):
     client = PoliteClient("JobScoop/test", transport=httpx.MockTransport(hn_api))
     budget = Budget.load(tmp_path / "none", config["budget"])
     _, report = run.collect(client, answer(handler), run.Keys(tavily="k"), config, budget, NOW)
-    assert ranges == ["day", "week"] and [s["found"] for s in report.searches] == [0, 0]
+    assert ranges == ["day"] + ["week"] * 7 and not any(s["found"] for s in report.searches)
+
+
+@pytest.mark.parametrize(
+    ("text", "role", "key"),
+    [
+        (
+            "We're hiring a Growth Marketing Associate in Mumbai",
+            "Growth Marketing Associate",
+            "gtm",
+        ),
+        ("I'm looking for a product designer to join us, Pune", "Product Designer", "creative"),
+        (
+            "We're hiring an Associate Product Manager, Pune",
+            "Associate Product Manager",
+            "product_manager",
+        ),
+        ("Our startup is hiring HR interns in Delhi", "HR Intern", None),
+        ("We're hiring for our Founder's Office, Gurgaon", "Founder's Office", "founders_office"),
+        ("We're hiring an Operations Associate, Hyderabad", "Operations Associate", None),
+        (
+            "We're hiring a backend engineer and a content writer, Pune",
+            "Backend Engineer",
+            "backend",
+        ),
+    ],
+)
+def test_roles_outside_software(text, role, key):
+    post, why = read(li(text), NOW)
+    assert post, why
+    assert post.role == role and (key in post.keys if key else True)
+
+
+def test_ad_pages_and_unsearched_sites_leave_the_list():
+    when = NOW - timedelta(hours=3)
+    urls = [
+        li_url(when, "fresheroffcampus-o_iqvia"),
+        li_url(when, "asha_we-are-hiring"),
+        x_url(when),
+    ]
+    rows = []
+    for n, url in enumerate(urls):
+        text = f"We're hiring a software engineer, Pune {n}"
+        post, fp = read(li(text), NOW)
+        site = "x" if "x.com" in url else "linkedin"
+        rows.append((post.model_copy(update={"url": url, "site": site, "id": str(n)}), fp))
+    got = run.assemble([], rows, NOW, run.Report(status={"hn": "ok"}), ["linkedin"])
+    assert [p.url for p, _ in got] == [urls[1]]
+
+
+def test_a_company_page_posting_its_own_job_is_the_hirer():
+    url = li_url(NOW - timedelta(hours=2), "kitepayindia_hiring-softwareengineer")
+    text = "Kitepay is hiring a Data Analyst, Pune"
+    raw = RawPost(site="linkedin", via="tavily", url=url, text=text)
+    assert read(raw, NOW)[0].by == "hirer"

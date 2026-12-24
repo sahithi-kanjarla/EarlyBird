@@ -36,7 +36,8 @@ HIRING = _rx(
     r"#(?:we(?:are)?)?hiring\b",
     r"\bjoin (?:our|the|my) (?:\w+ )?team\b",
     r"\blooking for (?:an? |our |some |\d+ )?(?:\w+[ -]){0,4}"
-    r"(?:engineers?|developers?|interns?|generalists?|scientists?)\b",
+    r"(?:engineers?|developers?|interns?|generalists?|scientists?|designers?|managers?|"
+    r"associates?|analysts?|writers?|marketers?|recruiters?|executives?|editors?)\b",
     r"\bopen (?:roles?|positions?)\b",
     r"\bwe(?:'re| are) (?:building (?:out )?(?:the|our) team|growing (?:the|our) team)\b",
 )
@@ -79,6 +80,7 @@ CLOSED = _rx(
 UNPAID = _rx(
     r"\bunpaid\b",
     r"\bequity[- ]only\b",
+    r"\b(?:volunteer|campus ambassador)\b",
     r"\bno (?:pay|salary|stipend)\b",
     r"\bcommission[- ]only\b",
 )
@@ -106,22 +108,49 @@ _SLUG_FIRST = re.compile(
 )
 
 
-# Posters whose name says they fill jobs for others: "shifa-hr", "jobs-and-careers".
-_AGENT = re.compile(
-    r"hr$|(?:^|-)hr-|jobs?(?:-|$)|careers|recruit|staffing|internship|talent-", re.I
+# Posters whose name says they fill jobs for others ("shifa-hr", "symphonihr"), and pages that
+# only repost job ads ("jobs-and-careers", "fresheroffcampus").
+_AGENT = re.compile(r"hr$|(?:^|-)hr-|recruit|staffing|talent-|hiring|consultan|manpower", re.I)
+_AD_PAGE = re.compile(
+    r"jobs?(?:-|$)|(?:^|-)jobs?|jobs(?:app|alert|update)|careers|internship|off-?campus|"
+    r"freshers?|himalayasapp|placement",
+    re.I,
 )
 _AUTHOR = re.compile(r"linkedin\.com/posts/([^/_]+)_", re.I)
 
 
+def _author(url: str) -> str:
+    found = _AUTHOR.search(url)
+    return found.group(1) if found else ""
+
+
 def _agent(url: str) -> bool:
-    author = _AUTHOR.search(url)
-    return bool(author and _AGENT.search(author.group(1)))
+    return bool(_AGENT.search(_author(url)))
+
+
+def is_ad(url: str, text: str = "") -> bool:
+    """A repost of a job ad by a page or person that collects followers, not a hiring post."""
+    return bool(_AD_PAGE.search(_author(url)) or PASSED_ON.search(text))
+
+
+def _own_page(url: str, company: str | None) -> bool:
+    """A company's own LinkedIn page posting its own job: "/posts/paypayindia_paypay-..."."""
+    page, name = _plain(_author(url)), _plain(company or "")
+    return len(name) >= 4 and page.startswith(name)
+
+
+def _plain(name: str) -> str:
+    return re.sub(r"[^a-z0-9]", "", name.lower())
 
 
 def posted_by(text: str, company: str | None, url: str) -> Literal["hirer", "shared"]:
     """Written by the person or team hiring, or passed on by someone else. A post at a very
     well-known company counts only when the writer names their own team."""
-    if _agent(url) or PASSED_ON.search(text) or not FIRST_PERSON.search(text):
+    if _agent(url) or PASSED_ON.search(text):
+        return "shared"
+    if _own_page(url, company):
+        return "hirer"
+    if not FIRST_PERSON.search(text):
         return "shared"
     if company and _famous(company) and not re.search(r"\b(?:my|our) (?:\w+ )?team\b", text, re.I):
         return "shared"
@@ -132,7 +161,7 @@ def posted_by_link(url: str, company: str | None) -> Literal["hirer", "shared"]:
     """The same from a LinkedIn address alone, which holds the post's first words."""
     m = _SLUG.search(url)
     words = f"-{m.group(1).lower()}-" if m else ""
-    first = _SLUG_FIRST.search(words)
+    first = _SLUG_FIRST.search(words) or _own_page(url, company)
     return "hirer" if first and not _agent(url) and not (company and _famous(company)) else "shared"
 
 
@@ -188,14 +217,34 @@ ROLE = re.compile(
     r"(?:founding |startup |technical )generalist|associate product manager)\b",
     re.I,
 )
-SKIP_KEYS = {"gtm", "product_manager", "qa"}
+# Jobs outside software, as posts name them. The word before may say which kind.
+_KIND = (
+    r"senior|sr\.?|junior|jr\.?|lead|head of|associate|assistant|founding|product|growth|brand|"
+    r"digital|performance|content|social media|marketing|sales|business|inside|enterprise|visual|"
+    r"graphic|motion|ui/?ux|ux/?ui|ui|ux|web|customer|client|account|community|talent|people|hr|"
+    r"human resources?|finance|financial|accounts?|operations?|ops|strategy|program|project|"
+    r"category|supply chain|legal|video|technical|partnerships?|office|executive|key|chief|qa|"
+    r"quality|test|automation"
+)
+OTHER_ROLE = re.compile(
+    rf"(?<![\w/])((?:(?:{_KIND})[\s/&,-]+){{1,3}}(?:managers?|associates?|executives?|analysts?|"
+    r"interns?(?:hips?)?|designers?|writers?|editors?|strategists?|specialists?|"
+    r"coordinators?|partners?|marketers?|leads?|accountants?|testers?|recruiters?|assistants?|"
+    r"representatives?|generalists?|researchers?)|"
+    r"(?:graphic |product |ui/ux )?designers?|copywriters?|recruiters?|accountants?|"
+    r"video editors?|business development(?: (?:associate|executive|manager|intern))?|"
+    r"(?:customer success|founder[’']?s?[’']? associate|sdr|bdr|bde|apm)s?)(?!\w)",
+    re.I,
+)
+SKIP_KEYS: set[str] = set()
 SENIOR = _rx(r"\b(?:senior|sr\.?|lead|staff|principal|architect|sde[- ]?(?:3|iii))\b")
 FRESHER = _rx(
     r"\bfreshers?\b", r"\bnew[- ]grads?\b", r"\binterns?(?:hips?)?\b", r"\b2026 (?:batch|grad)",
     r"\bbatch (?:of )?2026\b", r"\bentry[- ]level\b", r"\b0\s?[-–]\s?[12]\s?(?:years?|yrs?)",
     r"\bno experience (?:needed|required)\b",
 )  # fmt: skip
-_UPPER = {w: w.upper() for w in ("ai", "ml", "sde", "swe", "nlp", "llm", "ii", "iii")}
+_CAPITALS = "ai ml sde swe nlp llm ii iii hr ui ux ui/ux ux/ui qa seo sdr bdr bde apm"
+_UPPER = {w: w.upper() for w in _CAPITALS.split()}
 _CASED = _UPPER | {
     "ai/ml": "AI/ML",
     "ml/ai": "ML/AI",
@@ -219,7 +268,10 @@ def _tidy_role(text: str) -> str:
     text = re.sub(r"(?i)\bsr\b\.?", "Senior", text)
     text = re.sub(r"(?i)\bjr\b\.?", "Junior", text)
     text = re.sub(
-        r"(?i)\b(engineer|developer|scientist|programmer|architect|analyst)s\b", r"\1", text
+        r"(?i)\b(engineer|developer|scientist|programmer|architect|analyst|manager|associate|"
+        r"executive|designer|writer|editor|specialist|recruiter|accountant|intern)s\b",
+        r"\1",
+        text,
     )
     text = re.sub(r"(?i)\binterns?(hips?)?\b", "Intern", text)
     out = [_CASED.get(w.lower(), w if w[:1].isupper() else w.capitalize()) for w in text.split()]
@@ -231,18 +283,27 @@ def _keys(role: str) -> list[str]:
     """Role keys (data/match_rules.json); an intern title is judged by its field."""
     low = role.lower()
     keys = [r.key for r in load_rules().roles if r.title.search(low)]
+    if "product_manager" in keys and re.search(r"\b(?:associate|assistant) manager\b", low):
+        keys.remove("product_manager")
     if not keys and re.search(r"\b(?:engineer|developer|programmer|swe)", low):
         keys = ["software"]
     return [k for k in keys if k not in SKIP_KEYS]
 
 
 def roles_in(text: str) -> list[str]:
-    """Roles named in the text, tidied, in order, each once."""
-    out: dict[str, str] = {}
+    """Roles named in the text, tidied, in order, each once. Software roles need a role key;
+    other jobs ("Operations Associate") are shown under their own name when no key fits."""
+    found: list[tuple[int, int, str]] = []
     for m in ROLE.finditer(text):
         role = _tidy_role(m.group(1) or m.group(2))
         if _keys(role):
-            out.setdefault(re.sub(r"[^a-z]", "", role.lower()), role)
+            found.append((*m.span(), role))
+    for m in OTHER_ROLE.finditer(text):
+        if not any(a < m.end() and m.start() < b for a, b, _ in found):
+            found.append((*m.span(), _tidy_role(m.group(1))))
+    out: dict[str, str] = {}
+    for _a, _b, role in sorted(found):
+        out.setdefault(re.sub(r"[^a-z]", "", role.lower()), role)
     return list(out.values())
 
 
@@ -263,6 +324,7 @@ NOT_NAMES = {
     "we", "i", "our", "the", "my", "this", "hiring", "dm", "apply", "linkedin", "india",
     "remote", "bengaluru", "bangalore", "hyderabad", "pune", "mumbai", "delhi", "us", "ai",
     "who", "now", "startup", "team", "company", "x", "twitter", "reddit", "he", "she", "they",
+    "technology", "links", "link", "inc", "clients", "job", "jobs", "freshers", "interns", "role",
     "everyone", "someone", "anyone", "yc", "it", "a", "an", "and", "hey", "please",
 }  # fmt: skip
 
@@ -283,7 +345,7 @@ def company_in(text: str) -> str | None:
                 "for",
             }:
                 words.pop()
-            name = " ".join(words)
+            name = re.sub(r"^.*\.\s+|\s+(?:Position|Role|Team|Careers)$", "", " ".join(words))
             if len(name) > 1 and name.lower() not in NOT_NAMES and not ROLE.search(name):
                 return name[:60]
     return None
@@ -384,6 +446,8 @@ def read(raw: RawPost, now: datetime) -> tuple[Post | None, str]:
         return None, "closed"
     if UNPAID.search(whole):
         return None, "unpaid"
+    if not thread and is_ad(raw.url, whole):
+        return None, "job ad passed on"
 
     # A thread post names its roles in its first line; the rest often names other people's.
     roles = (roles_in(_URL.sub(" ", head)) if thread else roles_in(raw.title)) or roles_in(

@@ -3,13 +3,16 @@ we hold (open, fresh in 24 hours, in India, internships and new-grad roles)."""
 
 from __future__ import annotations
 
+import re
 from collections import Counter
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta
 
 from pipeline.freshness import is_fresh, shown_time
+from pipeline.match import title_keys
 from pipeline.models import Company
-from pipeline.region import in_india, open_to_india
+from pipeline.region import INDIA, in_india, open_to_india
+from pipeline.rules import load_rules
 from pipeline.state import State
 
 
@@ -95,6 +98,40 @@ def lines(s: Stats) -> list[str]:
     return out
 
 
+# Titles that name the founder's office or the person beside the chief executive.
+FOUNDERS_OFFICE = re.compile(r"founder.{0,3}\s*office|chief of staff|\bceo.{0,2}\s*office", re.I)
+CODE_ROLES = {
+    "product_engineer", "data_engineering", "data_science", "ai", "fullstack", "backend",
+    "frontend", "mobile", "devops", "software", "solutions", "security", "data_analyst",
+}  # fmt: skip
+PAST_ENTRY = {"senior", "staff", "director"}
+
+
+def useful_line(rows: list[dict]) -> str:
+    """The numbers that matter most to the site's readers, from jobs.json rows: entry-level
+    software, AI and data jobs (intern, new grad, "junior", or at most 1 year asked), and the
+    Founder's Office."""
+    rules = load_rules()
+    code = [
+        r
+        for r in rows
+        if r.get("level") not in PAST_ENTRY and CODE_ROLES & set(title_keys(r["title"], rules))
+    ]
+    entry = [
+        r
+        for r in code
+        if r["type"] in ("internship", "new_grad")
+        or r.get("level") == "entry"
+        or r.get("exp_min", 99) <= 1
+    ]
+    remote = sum(not any(INDIA.search(p) for p in r["locations"]) for r in entry)
+    office = sum(bool(FOUNDERS_OFFICE.search(r["title"])) for r in rows)
+    return (
+        f"- Software, AI and data: {len(code):,} not senior, {len(entry):,} of them entry level "
+        f"({remote:,} remote from abroad); Founder's Office: {office:,}"
+    )
+
+
 def found_after(state: State, now: datetime, days: int = 2) -> list[float]:
     """Hours between a company posting a job for India and us first seeing it, for jobs found
     in the last `days`. Only boards we already followed, and only posting times with a time
@@ -140,6 +177,7 @@ def feed_lines(feed: dict) -> list[str]:
         f"- On the site: {len(rows):,} jobs from {len(companies):,} companies; "
         f"{sum(bool(r.get('skills')) for r in rows):,} name skills, "
         f"{sum('exp_min' in r for r in rows):,} give years of experience",
+        useful_line([r for r in rows if r.get("title")]),
         f"- Company type: {kinds['product']:,} product, {kinds['service']:,} service, "
         f"{kinds['unknown']:,} unknown",
         "- By system: " + ", ".join(f"{a} {n:,}" for a, n in systems.most_common()),
