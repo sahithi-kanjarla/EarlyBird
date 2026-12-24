@@ -237,7 +237,7 @@ export async function resumePdf(bank: Bank, header: Header, content: Content, ex
   const size = (c: Content) => layOut(bank, header, c, pdf.fonts, pdf.clean).y
   const fit: Fit = fitPage(bank, content, extras, score, { lines: ROOM, chars: 0 }, size)
   const page = layOut(bank, header, fit.content, pdf.fonts, pdf.clean)
-  if (page.y > ROOM) throw new Error('Your summary, education and skills alone are longer than one page. Shorten them in projects.yaml.')
+  if (page.y > ROOM) throw new Error('Your summary, education and skills alone are longer than one page. Shorten them on your Profile page.')
   pdf.lost.clear()
   layOut(bank, header, fit.content, pdf.fonts, pdf.clean)
   pdf.draw(page)

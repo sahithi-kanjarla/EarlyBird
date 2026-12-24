@@ -40,7 +40,7 @@ export function Guide() {
             </li>
             <li>Open a job and press Tailor and apply. You get a one-page resume made only from your own facts.</li>
           </ol>
-          <p>You always read, attach and send things yourself.</p>
+          <p>You check every resume, and this site never sends an application for you.</p>
         </Part>
         <Part title="Where your things are kept">
           <ul className={list}>

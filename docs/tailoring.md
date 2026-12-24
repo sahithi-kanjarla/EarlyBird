@@ -18,11 +18,11 @@ uv run python -m pipeline tailor --jd jd.txt --title "AI Engineer" --company "Ac
 uv run python -m pipeline serve                                        # Tailor button, local
 ```
 
-**On the public site.** On the Profile page, press **Import files** once and choose `profile.yaml`, `projects.yaml` and (if you have one) `resume-template.tex` together. They stay in that browser. Then **Tailor and apply** works on any job ([apply-helper.md](apply-helper.md)). It first reads the full
+**On the public site.** On the Profile page, choose your resume PDF or fill in the form, then check every part. The PDF is read in the browser by rules (`web/src/lib/resumeText.ts`, `resumeDraft.ts`), not by AI. If you keep files, **Import or export files** still takes `profile.yaml`, `projects.yaml` and `resume-template.tex` together. All of it stays in that browser. Then **Tailor and apply** works on any job ([apply-helper.md](apply-helper.md)). It first reads the full
 description from the hiring system, when that is Greenhouse, Lever or Ashby:
 
-- **Without an AI key** (`web/src/lib/tailorRules.ts`): the same choices as below, using your own bullets word for word. The page is estimated from your template's paper, margins and font size, then cut or filled to one page.
-- **With an AI key** (optional, `web/src/lib/byok.ts`): the browser calls the provider directly with your key, which rewords bullets in the job's terms and writes a fresh summary and letters. Every line is checked against your files.
+- **Without AI** (`web/src/lib/tailorRules.ts`): the same choices as below, using your own bullets word for word. The page is estimated from your template's paper, margins and font size, then cut or filled to one page.
+- **With AI** (optional, `web/src/lib/byok.ts`): the browser's own AI, or a service the browser calls directly with your key ([ai-key.md](ai-key.md)). It rewords bullets in the job's terms and writes a fresh summary and letters. Every line is checked against your files.
 
 **The PDF.** The site makes a real one-page PDF itself (`web/src/lib/resumePdf.ts`, with
 [pdf-lib](https://github.com/Hopding/pdf-lib), MIT). The text can be selected and read by hiring systems. It looks

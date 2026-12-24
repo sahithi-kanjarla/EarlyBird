@@ -16,17 +16,18 @@ needs a server; there are no analytics and no remote code.
 | 9 | Hidden boxes collect data | Boxes a person cannot see are skipped |
 | 10 | Passwords and email codes | Those boxes are skipped before anything is read. No message, storage key or screen has a place for them |
 | 11 | Text on a page or in a job description gives orders to the AI | It is sent as data, with a rule not to follow it. Drafts are checked against your files, and do nothing until you tick them |
-| 12 | The AI key leaks | It stays in the web app. It is never sent to the helper and never in an export |
+| 12 | The AI key leaks | It stays in the web app, for one tab or locked with a passphrase ([ai-key.md](ai-key.md)). It is never sent to the helper, to Google Drive or in an export |
 | 13 | Page text runs as code | It is only ever shown as text. The helper's pages allow no outside scripts and no network at all |
 | 14 | Personal answers are kept | Questions known as personal or legal, by their words or their list of choices, are never copied; the record says only that you answered. An unusual wording could still be missed |
 | 15 | A bad file is imported | Every application in it goes through the same checks as a message |
+| 16 | Another tab, or Drive, brings bad data | The same checks as an imported file; nothing is changed when they fail |
 
 ## What is left
 
 - **Pages on the same site.** Everything on `sahithi-kanjarla.github.io` shares one browser storage. A bad page
-  there could read JobScoop's saved data (projects, applications, AI key), and could open JobScoop and act through it. The
+  there could read JobScoop's saved data (projects, applications, an AI key that is open in the same tab), and could open JobScoop and act through it. The
   helper's own details stay safe except for a finished application it could collect before JobScoop does (5), and a swapped resume would show its name in the panel. The cure is an
-  address used by JobScoop alone, such as a custom domain. Until then, publish only pages you trust there.
+  address used by JobScoop alone ([free ways](ai-key.md#would-an-address-of-its-own-fix-the-shared-storage)). Until then, publish only pages you trust there.
 - **The browser itself.** Anyone who can use your Chrome profile, or another extension allowed on all sites, can
   see what you see.
 - **The job site** gets what is typed, sometimes before Submit.

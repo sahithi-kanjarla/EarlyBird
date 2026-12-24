@@ -16,8 +16,9 @@ const url64 = (b: Uint8Array) => btoa(String.fromCharCode(...b)).replace(/\+/g, 
 const random = () => url64(crypto.getRandomValues(new Uint8Array(32)))
 export const challengeOf = async (verifier: string) => url64(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(verifier))))
 
-/** The page to send the person to. The key made there ends by itself after 30 days and can never
- *  spend more than one dollar of credit, should the account have any. We only ask for free models. */
+/** The page to send the person to. We suggest a key that ends after 30 days and
+ *  can spend one dollar at most, should the account have credit; the person can change both there.
+ *  We only ask for free models. */
 export async function connectUrl(here: string, now = Date.now()): Promise<string> {
   const w: Waiting = { verifier: random(), state: random(), at: now }
   sessionStorage.setItem(WAIT, JSON.stringify(w))
