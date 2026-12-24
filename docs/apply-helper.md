@@ -104,8 +104,6 @@ The cloud this was built in cannot open the job sites, so these need one look on
 - After a fill, the tailored resume's name shows on the page, so the upload finished.
 - **Yes, mark as applied** after one real application you want to send.
 - A company that shows its Greenhouse form on its own site: click the icon there first.
-- JobScoop reads the full description from Lever and Greenhouse (checked). Ashby could not be checked here; if it
-  refuses, the saved text is used and you can paste the rest.
 
 ## For developers
 
