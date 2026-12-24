@@ -30,6 +30,9 @@ class BoardResult:
     error: str | None = None
     from_cache: bool = False
     company_name: str | None = None  # when the ATS names the company (Workable, Recruitee)
+    # Set when a very long board was read only back to this time: an older job that is missing
+    # was not looked for, so it is not closed.
+    read_back_to: datetime | None = None
 
     @property
     def fetched(self) -> bool:

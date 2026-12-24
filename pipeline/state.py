@@ -92,6 +92,9 @@ def merge(state: State, results: list[tuple[Company, BoardResult]], now: datetim
         if posted and posted <= now and (not board.last_new_at or posted > board.last_new_at):
             board.last_new_at = posted
         for job_id in index.get(key, set()) - present:
+            posted = state.jobs[job_id].posted_at
+            if res.read_back_to and (not posted or posted <= res.read_back_to):
+                continue
             state.jobs[job_id].closed_at = now
             report.closed.append(job_id)
         board.first_ok_at = board.first_ok_at or now

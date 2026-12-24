@@ -380,6 +380,27 @@ def test_oracle_reads_india_jobs_and_text_once_for_tech(client, fake_ats):
     assert FETCHERS["oracle"](client, nobody, now, set()).status == "not_found"
 
 
+def test_a_very_long_oracle_site_is_searched_for_tech_jobs(client, monkeypatch):
+    from pipeline.fetchers import oracle
+
+    def row(jid, title, day):
+        place = {"PrimaryLocation": "Mumbai, India", "PrimaryLocationCountry": "IN"}
+        return {"Id": jid, "Title": title, "PostedDate": day, **place}
+
+    def search(_client, _slug, page, keyword=""):
+        if keyword:
+            return [row("tech", "Software Engineer", "2026-12-01")]
+        return [row(f"p{page}", "Sales Manager", f"2026-12-{22 - page}")]
+
+    monkeypatch.setattr(oracle, "_search", search)
+    monkeypatch.setattr(oracle, "_text", lambda *a: "About the job")
+    monkeypatch.setattr(oracle, "MAX_PAGES", 3)
+    now = datetime(2026, 12, 23, 12, tzinfo=UTC)
+    res = oracle.fetch(client, company("oracle", "bank.oraclecloud.com/CX"), now, set())
+    assert [j.title for j in res.jobs] == ["Sales Manager"] * 3 + ["Software Engineer"]
+    assert res.read_back_to == datetime(2026, 12, 20, 12, tzinfo=UTC)
+
+
 def test_eightfold_places():
     from pipeline.fetchers.eightfold import _place
 

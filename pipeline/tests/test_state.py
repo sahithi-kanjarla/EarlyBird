@@ -126,3 +126,14 @@ def test_save_and_load_round_trip(tmp_path):
     save(s, path)
     assert load(path) == s
     assert load(tmp_path / "missing.json.gz") == State()
+
+
+def test_a_board_read_only_in_part_closes_no_older_jobs():
+    s = State()
+    old, new = T0 - timedelta(days=9), T0 - timedelta(days=1)
+    run(s, [job("old", posted=old), job("new", posted=new)], T0)
+    part = BoardResult("ashby", "acme", "ok", [job("x", posted=T0)])
+    part.read_back_to = T0 - timedelta(days=8)
+    merge(s, [(CO, part)], T0 + timedelta(hours=1))
+    assert s.jobs["ashby:acme:old"].closed_at is None  # older than what was read
+    assert s.jobs["ashby:acme:new"].closed_at  # it should have been in the list
