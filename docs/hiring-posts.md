@@ -103,4 +103,4 @@ from 126. Of those, 35 are shown by default, as written by the person hiring.
 - So 30 of 50 were real posts by the person hiring; among the 37 a reader saw first, 30.
 
 The new searches themselves could not be tried before the merge: the search key is only given to runs
-on main. Check the "Searches" and "Dropped" lines of the first runs after it.
+on main. Check the first runs after it.
