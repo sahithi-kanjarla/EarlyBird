@@ -3,7 +3,7 @@
 // Usage: npm run test:live -- <job link> [...], or `greenhouse`, `lever`, `ashby` for some from the live feed.
 import { open } from './chrome.mjs'
 
-const FEED = 'https://sahithi-kanjarla.github.io/EarlyBird/data/jobs.json'
+const FEED = 'https://sahithi-kanjarla.github.io/JobScoop/data/jobs.json'
 const EACH = 5
 let links = process.argv.slice(2)
 if (!links.some((l) => l.startsWith('http'))) {

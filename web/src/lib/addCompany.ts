@@ -2,7 +2,7 @@
 // checks and answers (.github/workflows/add-company.yml, pipeline/intake.py).
 import { board, type IndexRow } from './posts'
 
-const REPO = (import.meta.env.VITE_REPO as string | undefined) ?? 'sahithi-kanjarla/EarlyBird'
+const REPO = (import.meta.env.VITE_REPO as string | undefined) ?? 'sahithi-kanjarla/JobScoop'
 
 /** Sites that are not a company's own (the workflow has the full list and checks again). */
 const NOT_OWN =
