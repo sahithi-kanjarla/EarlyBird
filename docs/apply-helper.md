@@ -1,7 +1,7 @@
 # Apply Helper
 
 It makes a resume for each job, fills the application form, and keeps a copy of what you sent.
-**You** read the form and press Submit. It works on Greenhouse, Lever and Ashby forms.
+**You** read the form and press Submit, unless you turn on auto apply. It works on Greenhouse, Lever and Ashby forms.
 
 ## Update from the first version (do this once)
 
@@ -55,6 +55,34 @@ otherwise your common resume. The panel says which one before you fill.
 Want it to start by itself? Turn on **Start by itself** in Settings. It then fills when a form opens
 while the panel is open. It is off at first, because some sites save what is typed before you submit.
 
+## Way 3: auto apply a group (off until you turn it on)
+
+Here the helper presses Submit for you, only on jobs you ticked. Companies may flag applications sent by a
+tool, and may turn them down for it. Use it for jobs you would apply to anyway.
+
+1. In JobScoop open **Tracker**, then **Apply to a group**. Tick saved jobs. Or add **favourite companies**:
+   their good matches come ticked, for you to check. Up to 10 at a time.
+2. Press **Make resumes** and look at each one. Tick the ones you want to send.
+3. Press **Open in the Apply Helper**. A small **Auto apply** window opens. The first time, read what it does and turn it on.
+4. Press **Start**. It opens the forms one at a time. Keep Chrome open.
+5. Before each submit you get 10 seconds, with **Cancel** in the window and on the form. **Stop** ends the run.
+
+At the end you see what was **Sent**, with the resume and answers, and what **Needs you**, with the reason.
+Those forms stay open, filled, for you to finish. Sent ones move to Applied in your Tracker.
+
+It sends a form only when all of this is true:
+
+- Every required question is answered from your details, or by an answer you saved or approved, and it still reads right on the page.
+- Nothing is marked "please check". If an answer is right every time, press **Always right** next to it once, in the side panel.
+- No captcha, login, code, agreement or required personal question.
+- You have not applied to this job or role before, and are not at interview stage with the company.
+- It is under your limits: 10 a day, 2 per company in 30 days, and a match of 60 or more. You can make these stricter in the window.
+
+If it cannot see whether a form was sent, it says so and never tries again. Check your email.
+
+**Expect most forms to need you at first.** Many ask about work permission, notice period or something of their
+own. The more answers you save and approve, the more can finish alone.
+
 ## If the site wants an account
 
 Press **Fill this form** on the login page. It fills only your name, email and phone. You type the
@@ -103,6 +131,9 @@ The cloud this was built in cannot open the job sites, so these need one look on
 - Fill 2 or 3 live forms of each system without submitting: `npm run test:live -- <job link>`.
 - After a fill, the tailored resume's name shows on the page, so the upload finished.
 - **Yes, mark as applied** after one real application you want to send.
+- Auto apply: press **Start** on one job you want, and watch it. Check that it says **Sent** only when the site does. The
+  words it looks for ("Thank you for applying" and similar) were not checked on the three systems' real pages.
+- Auto apply with a company that shows its Greenhouse form on its own site: it opens the same form on Greenhouse.
 - A company that shows its Greenhouse form on its own site: click the icon there first.
 - JobScoop reads the full description from Lever and Greenhouse (checked). Ashby could not be checked here; if it
   refuses, the saved text is used and you can paste the rest.
@@ -111,7 +142,7 @@ The cloud this was built in cannot open the job sites, so these need one look on
 
 - `shared/`: which job a page is about, and the checks on every message between site and helper.
 - `npm test`, `npm run test:browser` (saved forms), `npm run test:flow` (web app, helper and a practice
-  form together; run `npm run build` in `web/` first). All offline.
+  form together), `npm run test:auto` (real submits, only on the practice form). Run `npm run build` in `web/` first. All offline.
 - A fork: `JOBSCOOP_SITE=https://you.github.io/JobScoop/ npm run build`.
 - Permissions did not grow. The new manifest entries are `key` (the fixed id) and `externally_connectable`
   (only the JobScoop page may send the helper messages). What could go wrong and what stops it:
@@ -187,7 +218,7 @@ A Manifest V3 extension in `extension/`, TypeScript, its own `package.json`, no 
   `chrome://extensions`, Developer mode, Load unpacked). No Chrome Web Store: it charges a fee.
 - CI runs its lint, tests and build.
 
-## Step 2: auto mode (starts after step 1 works and is merged)
+## Step 2: auto mode (built; the dry run and first real job are the owner's)
 
 | | Helper mode (default) | Auto mode (the user turns it on) |
 |---|---|---|
@@ -205,6 +236,7 @@ It submits a form only when all of this is true. Otherwise it leaves the form op
 - No required consent, NDA or arbitration box, and no required personal question (gender, caste,
   disability and similar). Those are always the user's.
 - This job was not applied to before, and today's count is under the limit (10 by default).
+- Also: under the limit per company, at or above the lowest match, and not at interview stage there.
 
 Before each submit: a 10-second countdown with Cancel. One form at a time, and a Stop button that ends
 the run. After it: read the page to see if it was accepted, save what was sent (answers, resume name,

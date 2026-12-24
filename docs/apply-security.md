@@ -20,6 +20,10 @@ needs a server; there are no analytics and no remote code.
 | 13 | Page text runs as code | It is only ever shown as text. The helper's pages allow no outside scripts and no network at all |
 | 14 | Personal answers are kept | Personal and legal answers are never copied; the record says only that you answered |
 | 15 | A bad file is imported | Every application in it goes through the same checks as a message |
+| 16 | Something starts auto apply without you | Turning it on, Start and Stop exist only in the helper's own window. A message can only put a list there |
+| 17 | Submit is pressed when it should not be | That code is one file (`submit.ts`), put into a page only by the auto apply window. It checks the job, answers, captcha and button once more in the same step as the press |
+| 18 | The same application goes out twice | It is written down before the press. Any earlier try, clear or not, blocks the job for good |
+| 19 | A page pretends the form was sent, or not | "Sent" needs the form gone and new words that say so. Anything else is "unclear" and waits for you |
 
 ## What is left
 
@@ -29,6 +33,8 @@ needs a server; there are no analytics and no remote code.
   address used by JobScoop alone, such as a custom domain. Until then, publish only pages you trust there.
 - **The browser itself.** Anyone who can use your Chrome profile, or another extension allowed on all sites, can
   see what you see.
+- **A dishonest job page** can still lie, for example show "Thank you" without keeping your application.
+- **Text next to the Submit button** can be an agreement ("by applying you accept…"). Auto apply cannot judge it; the window says so before you turn it on.
 - **The job site** gets what is typed, sometimes before Submit.
 - **Your exported file** is not locked. Keep it private.
 
