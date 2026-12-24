@@ -39,7 +39,7 @@ const TOPIC_TEXT: Record<Topic, RegExp> = {
   business: /\bbusiness\b|\bstrategy\b|\bconsult|\bmarketing\b|\bcase (?:contest|stud|competition)|\bmanagement\b|\boperations\b|\bbuys\b/i,
   ai: /\bai\b|\bllms?\b|machine learning|language models?|\bgpt\b|\bclaude\b|\bgemini\b/i,
   data: /\bdata\b|\banalytics\b|\bkaggle\b/i,
-  coding: /\bsoftware\b|\bcoding\b|\bprogramming\b|\bdevelopers?\b|open[- ]source|\bhackathons?\b|\bengineer/i,
+  coding: /\bsoftware\b|\bcoding\b|\bprogramming\b|\bdevelopers?\b|open[- ]source|\bhackathons?\b|\b(?:software|web|data|ai) engineers?\b/i,
   design: /\bdesign(?:er|ers)?\b|\bux\b|\bui\b/i,
   security: /\bsecurity\b|\bcyber|\bbug bount/i,
 }

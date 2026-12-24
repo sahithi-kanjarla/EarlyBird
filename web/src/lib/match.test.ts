@@ -68,6 +68,12 @@ describe('worth a look', () => {
 })
 
 describe('profile', () => {
+  it('keeps every field of an older saved profile, shown on the page or not', async () => {
+    const { default: yaml } = await import('../../../profile.example/profile.yaml?raw')
+    const saved = (await parseProfileYaml(yaml)).profile
+    expect(normalizeProfile(JSON.parse(JSON.stringify(saved))).profile).toEqual(saved)
+    expect(saved.cgpa && saved.home_city && saved.incubators_to_track.length && saved.dealbreakers.experience_required_for.length).toBeTruthy()
+  })
   it('reads pay like the pipeline does', () => {
     expect(parsePay('7 LPA')).toBe(700_000)
     expect(parsePay('INR 10 LPA')).toBe(1_000_000)

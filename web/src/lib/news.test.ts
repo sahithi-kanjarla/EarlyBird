@@ -25,6 +25,9 @@ describe('news', () => {
     const today = [at(new Date(2026, 11, 22, 8), 40, 'Highlights from Git 2.98'), at(new Date(2026, 11, 22, 7), 35, 'Fooly raises ₹25 crore')]
     expect(newsFit(today[1], profile)).toBe("Founder's Office")
     expect(byDay(today, now, profile)[0].items[0].title).toBe('Fooly raises ₹25 crore')
+    // "Engineering" alone is not software: a metal company's raise is not news for a developer.
+    const metal = at(now, 1, 'Lasercut, a precision engineering company, raises ₹20 crore')
+    expect(newsFit(metal, normalizeProfile({ roles: { primary: ['Software Engineer'] } }).profile)).toBeNull()
     expect(byDay(today, now, null)[0].items[0].title).toBe('Highlights from Git 2.98')
   })
 })
