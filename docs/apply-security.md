@@ -24,6 +24,8 @@ needs a server; there are no analytics and no remote code.
 | 17 | Submit is pressed when it should not be | That code is one file (`submit.ts`), put into a page only by the auto apply window. It checks the job, answers, captcha and button once more in the same step as the press |
 | 18 | The same application goes out twice | It is written down before the press. Any earlier try, clear or not, blocks the job for good |
 | 19 | A page pretends the form was sent, or not | "Sent" needs the form gone and new words that say so. Anything else is "unclear" and waits for you |
+| 20 | "I'll review and submit" submits anyway | That way and all code it uses has no part that can press Submit; a test checks what gets built. The choice starts at "review" for every group |
+| 21 | The helper gets a whole hiring system's addresses | Keka and Zoho give each company its own. Chrome asks for the one address of a job you ticked, when you press Start |
 
 ## What is left
 
@@ -47,6 +49,7 @@ needs a server; there are no analytics and no remote code.
 | `sidePanel` | Show the panel |
 | `storage` | Keep your details in this browser |
 | Greenhouse, Lever and Ashby addresses | Their forms only |
+| One Keka or Zoho Recruit company address (optional) | Fill that company's form in a group. Never asked for all at once. On Keka that address is also where its staff log in, so remove it later under the helper's **Site access** if you like |
 | `externally_connectable` | Only the JobScoop page may send messages |
 
 ## Reviewed

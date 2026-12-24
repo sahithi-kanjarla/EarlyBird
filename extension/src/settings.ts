@@ -86,7 +86,7 @@ async function drawRest(): Promise<void> {
     ? made.map((p) => el('li', {},
       el('span', {}, el('span', { class: 'label', text: `${p.title} at ${p.company}` }), el('span', { class: 'note', text: p.resume.name })),
       el('button', { type: 'button', class: 'small', text: 'Delete', on: () => void dropPack(p.id).then(drawRest) })))
-    : [el('li', { class: 'note', text: 'None yet. Use “Tailor and apply” on a job in JobScoop.' })]))
+    : [el('li', { class: 'note', text: 'None yet. Use “Tailor resume” on a job in JobScoop.' })]))
   byId<HTMLInputElement>('autoStart').checked = (await settings()).autoStart
 }
 

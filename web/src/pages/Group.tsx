@@ -72,7 +72,7 @@ export function Group({ feed, scored, tracker, saved, profile }: PageProps) {
     setMsg('')
     setSent(false)
     const header = resumeHeader(template, bank, profile, loadContact())
-    if (!hasEmail(header)) return setMsg('Your resume has no email yet. Open one job, press Tailor and apply, and add it there.')
+    if (!hasEmail(header)) return setMsg('Your resume has no email yet. Open one job, press Tailor resume, and add it there.')
     const out: Made[] = []
     for (const [i, c] of chosen.entries()) {
       setBusy(`Making resume ${i + 1} of ${chosen.length}…`)
@@ -81,7 +81,7 @@ export function Group({ feed, scored, tracker, saved, profile }: PageProps) {
         const text = p.state === 'open' ? p.text : await savedDescription(c.job)
         const input = { title: c.job.title, company: c.company, text }
         const t = await tailorFor(input, bank, template ?? '', header)
-        const problem = p.state === 'closed' ? 'This job is closed' : text.length < 200 ? 'We could not read the full job description. Use Tailor and apply on this job' : ''
+        const problem = p.state === 'closed' ? 'This job is closed' : text.length < 200 ? 'We could not read the full job description. Use Tailor resume on this job' : ''
         out.push({ c, text, pdf: problem ? null : t.pdf, gaps: t.result.gaps, problem })
       } catch (e) {
         out.push({ c, text: '', pdf: null, gaps: [], problem: (e as Error).message })

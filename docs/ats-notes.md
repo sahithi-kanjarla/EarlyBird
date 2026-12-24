@@ -102,6 +102,12 @@ Checked live 2026-12-21 (scimplify, bondada, dashtech, nhpl, perceptyne).
 - Unknown slug: 302 to `/careers/Content/TenantNotFound.html` ("Invalid Tenant", 200).
 - No ETag. A big board is about 1 MB, so the 12-hour schedule matters.
 
+**Application form** (read live 2026-12-24, scimplify): `/careers/applyjob/<id>`, plain HTML `form#jobApplicationForm`.
+`firstName`, `lastName`, `email`, `mobilePhone.countryCode` + `.number`, `gender`, `workExperience.years`,
+`currentSalary.amount`, `expectedSalary.amount` (rupees; the page adds commas), `standardFields.availability.answer`
+(days), resume `input[data-field-identifier=resume]` (drawn twice; uploaded and read when chosen), `candidateConsent`, and a
+picture captcha (`#captcha`) on every form. The jobs API answers browsers (CORS `*`).
+
 ## Darwinbox (skipped)
 
 Checked 2026-12-21 (1mg, noventiq). The page calls `/ms/candidateapi/job/alljobs`, which
@@ -356,6 +362,10 @@ Checked live 2026-12-22 (cheq.zohorecruit.in: 7 jobs, drinkprime.zohorecruit.in:
 - `<input ... id="meta">` has `org_info.company_name` and `org_info.website`.
 - Job page: `https://<host>/jobs/Careers/<id>/<Title-With-Dashes>?source=CareerSite`.
 - Unknown name: 200 with a small error page that has no `jobs` input.
+- **Application form** (read live 2026-12-24, cheq): same address, drawn after pressing a button each company names itself.
+  Fields are `.crc-form-row.crc-rec-form_<id>` with a label and an `<input>` that has no useful name; menus are
+  `crux-picklist-component`; the phone's country is a menu (`.flag-drop-code`); the resume box is inside the `<form>`, a
+  second "autofill" box above it is not. A picture captcha is on the form. Browsers may not read the job list (no CORS).
 
 ## SmartRecruiters (skipped: robots.txt)
 

@@ -18,7 +18,7 @@ uv run python -m pipeline tailor --jd jd.txt --title "AI Engineer" --company "Ac
 uv run python -m pipeline serve                                        # Tailor button, local
 ```
 
-**On the public site.** On the Profile page, press **Import files** once and choose `profile.yaml`, `projects.yaml` and (if you have one) `resume-template.tex` together. They stay in that browser. Then **Tailor and apply** works on any job ([apply-helper.md](apply-helper.md)). It first reads the full
+**On the public site.** On the Profile page, press **Import files** once and choose `profile.yaml`, `projects.yaml` and (if you have one) `resume-template.tex` together. They stay in that browser. Then **Tailor resume** works on any job ([apply-helper.md](apply-helper.md)). It first reads the full
 description from the hiring system, when that is Greenhouse, Lever or Ashby:
 
 - **Without an AI key** (`web/src/lib/tailorRules.ts`): the same choices as below, using your own bullets word for word. The page is estimated from your template's paper, margins and font size, then cut or filled to one page.
@@ -71,5 +71,11 @@ Every resume compiled to one page, cutting 0 to 3 lines.
 | Very long: 9 jobs, 20 projects | **2 pages** | 1 page, 95-96% full | 1 page, 83-96% full |
 
 All 24 browser results (4 profiles, 2 jobs, 3 templates) compiled to exactly one page.
+
+## Your own rules, and the one-page test (2026-12-24)
+
+**My resume rules** keeps entries on or off and orders or hides sections (`web/src/lib/resumeRules.ts`). The real PDF was
+measured for 4 made-up profiles (one project, normal, very long, very long lines) with 4 sets of rules: 16 of 16 were
+exactly one page, with nothing outside it.
 
 Weak spots: see [weaknesses.md](weaknesses.md).
