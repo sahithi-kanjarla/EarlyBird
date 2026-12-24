@@ -9,7 +9,7 @@ needs a server; there are no analytics and no remote code.
 | 2 | Another page on `sahithi-kanjarla.github.io` does it | Same checks on the `/JobScoop/` folder. **Not complete**, see below |
 | 3 | A fake extension pretends to be the helper | The site sends only to the helper's fixed id, and checks every field of the reply |
 | 4 | A strange or huge message | `shared/messages.ts` accepts exact fields, types and sizes only. Files must be PDFs with safe names |
-| 5 | The site is tricked into reading your details from the helper | No message returns them. The site gets only applications you marked, and only until it has saved them |
+| 5 | The site is tricked into reading your details from the helper | No message returns your settings or saved answers. A finished application is handed over once, for your Tracker: it holds what was on that form and the resume you sent |
 | 6 | One job's resume goes to another job | The address must name the same job. It is checked when choosing the file, and again in the page right before attaching |
 | 7 | A job page reads your profile | The page sees only what is typed in its form. The helper runs in Chrome's isolated world; its storage is closed to page code |
 | 8 | A page tricks the helper into clicking | The helper has one click function, which refuses submit buttons, links and anything named submit or apply |
@@ -18,7 +18,7 @@ needs a server; there are no analytics and no remote code.
 | 11 | Text on a page or in a job description gives orders to the AI | It is sent as data, with a rule not to follow it. Drafts are checked against your files, and do nothing until you tick them |
 | 12 | The AI key leaks | It stays in the web app. It is never sent to the helper and never in an export |
 | 13 | Page text runs as code | It is only ever shown as text. The helper's pages allow no outside scripts and no network at all |
-| 14 | Personal answers are kept | Personal and legal answers are never copied; the record says only that you answered |
+| 14 | Personal answers are kept | Questions known as personal or legal, by their words or their list of choices, are never copied; the record says only that you answered. An unusual wording could still be missed |
 | 15 | A bad file is imported | Every application in it goes through the same checks as a message |
 | 16 | Something starts auto apply without you | Turning it on, Start and Stop exist only in the helper's own window. A message can only put a list there |
 | 17 | Submit is pressed when it should not be | That code is one file (`submit.ts`), put into a page only by the auto apply window. It checks the job, answers, captcha and button once more in the same step as the press |
@@ -29,7 +29,7 @@ needs a server; there are no analytics and no remote code.
 
 - **Pages on the same site.** Everything on `sahithi-kanjarla.github.io` shares one browser storage. A bad page
   there could read JobScoop's saved data (projects, applications, AI key), and could open JobScoop and act through it. The
-  helper's own details stay safe (5), and a swapped resume would show its name in the panel. The cure is an
+  helper's own details stay safe except for a finished application it could collect before JobScoop does (5), and a swapped resume would show its name in the panel. The cure is an
   address used by JobScoop alone, such as a custom domain. Until then, publish only pages you trust there.
 - **The browser itself.** Anyone who can use your Chrome profile, or another extension allowed on all sites, can
   see what you see.
@@ -48,3 +48,9 @@ needs a server; there are no analytics and no remote code.
 | `storage` | Keep your details in this browser |
 | Greenhouse, Lever and Ashby addresses | Their forms only |
 | `externally_connectable` | Only the JobScoop page may send messages |
+
+## Reviewed
+
+A security review on 2026-12-24 found six gaps, all fixed, each with a test (`extension/tests/review.test.ts` and
+`auto.test.ts`): look-alike questions such as C++ and C#, work-permission answers reused in another country, Submit after
+the resume was gone, code boxes named only by a title, short personal questions such as "DOB", and wording here.

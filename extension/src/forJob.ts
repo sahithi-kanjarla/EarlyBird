@@ -1,6 +1,6 @@
 import { isPageOf, keyFromUrl } from '../../shared/job.ts'
 import type { JobPack } from '../../shared/messages.ts'
-import { questionKey } from './scan.ts'
+import { exactKey } from './scan.ts'
 import { slugOf } from './record.ts'
 import { approvedFor, getPack, load, packs } from './store.ts'
 import type { Store } from './types.ts'
@@ -18,7 +18,7 @@ export async function storeFor(url: string): Promise<{ store: Store; pack: JobPa
   const mine = await load()
   const pack = await packFor(url)
   const id = pack?.id ?? keyFromUrl(url)
-  const approved = id ? Object.fromEntries((await approvedFor(id)).map((a) => [questionKey(a.question), a.answer])) : {}
+  const approved = id ? Object.fromEntries((await approvedFor(id)).map((a) => [exactKey(a.question), a.answer])) : {}
   return {
     pack,
     store: {
@@ -28,7 +28,8 @@ export async function storeFor(url: string): Promise<{ store: Store; pack: JobPa
       jobCountry: pack?.country ?? '',
       resume: pack?.resume ?? mine.resume,
       letter: pack?.letter ?? null,
-      job: pack && { id: pack.id, applyUrl: pack.applyUrl },
+      // Known by its address alone, the page must still stay on this job while it is filled.
+      job: pack ? { id: pack.id, applyUrl: pack.applyUrl } : id ? { id, applyUrl: url } : null,
     },
   }
 }

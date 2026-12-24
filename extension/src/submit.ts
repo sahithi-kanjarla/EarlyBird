@@ -3,7 +3,7 @@
 import { isPageOf } from '../../shared/job.ts'
 import type { PageFacts } from './auto.ts'
 import { read } from './fill.ts'
-import { clean, findForm, isSecret, questionKey, scan } from './scan.ts'
+import { asksSecret, clean, exactKey, findForm, scan } from './scan.ts'
 
 const shown = (e: HTMLElement): boolean => (e.checkVisibility ? e.checkVisibility({ opacityProperty: true, visibilityProperty: true }) : !e.hidden)
 
@@ -31,7 +31,7 @@ export function facts(job: Job, doc: Document = document, url = location.href): 
   return {
     rightJob: isPageOf(url, job),
     captcha: captchaAsks(doc),
-    secret: !!form && [...form.querySelectorAll<HTMLElement>('input')].some((i) => shown(i) && !['hidden', 'submit', 'radio', 'checkbox', 'file', 'button'].includes((i as HTMLInputElement).type) && isSecret(i) && !i.closest('.g-recaptcha, .h-captcha, .cf-turnstile')),
+    secret: !!form && asksSecret(form),
     valid: !!form && (real ? real.checkValidity() : true),
     buttons: form ? submitButtons(form).length : 0,
   }
@@ -52,7 +52,7 @@ export type Outcome = { state: 'sent' | 'rejected' | 'captcha' | 'waiting'; note
 
 let used = false
 /** Looks once more and presses in the same step, so nothing can change in between. Never twice. */
-export function press(a: { job: Job; answers: Record<string, string> }, doc: Document = document, url = location.href): Pressed {
+export function press(a: { job: Job; resume: string; answers: Record<string, string> }, doc: Document = document, url = location.href): Pressed {
   if (used) return { pressed: false, why: 'Submit was already pressed on this page' }
   if (cancelled) return { pressed: false, why: 'You cancelled it' }
   const f = facts(a.job, doc, url)
@@ -61,9 +61,10 @@ export function press(a: { job: Job; answers: Record<string, string> }, doc: Doc
   const form = findForm(doc)
   if (!form || !f.valid || f.buttons !== 1) return { pressed: false, why: 'The form changed' }
   const now = scan(form)
-  if (now.length !== Object.keys(a.answers).length || now.some((q) => a.answers[q.id] === undefined || questionKey(a.answers[q.id]) !== questionKey(q.kind === 'file' && !read(q) ? a.answers[q.id] : read(q)))) {
+  if (now.length !== Object.keys(a.answers).length || now.some((q) => a.answers[q.id] === undefined || exactKey(a.answers[q.id]) !== exactKey(read(q)))) {
     return { pressed: false, why: 'An answer changed after the check' }
   }
+  if (!now.some((q) => q.kind === 'file' && read(q).includes(a.resume))) return { pressed: false, why: 'The resume is no longer on the form' }
   used = true
   const before: Before = { said: SENT.test(bodyText(doc)), errors: errorsIn(doc) }
   submitButtons(form)[0].click()
@@ -74,6 +75,8 @@ export function press(a: { job: Job; answers: Record<string, string> }, doc: Doc
 export function outcome(before: Before, doc: Document = document): Outcome {
   if (captchaAsks(doc)) return { state: 'captcha', note: 'It asked you to prove you are a person' }
   const form = findForm(doc)
+  // "We have your application, now enter the code we sent" is not finished.
+  if (!form && asksSecret(doc)) return { state: 'captcha', note: 'It asks for a password or a code' }
   const said = SENT.exec(bodyText(doc))
   if (!form && said && !before.said) return { state: 'sent', note: said[0] }
   const fresh = errorsIn(doc).filter((e) => !before.errors.includes(e))

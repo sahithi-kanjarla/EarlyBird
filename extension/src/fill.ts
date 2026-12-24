@@ -1,5 +1,5 @@
 import { answerFor, isWritten, maySave, pickOption } from './match.ts'
-import { clean, findForm, optionText, questionKey, scan } from './scan.ts'
+import { clean, exactKey, findForm, optionText, questionKey, scan } from './scan.ts'
 import type { Question, Resume, Row, Store } from './types.ts'
 
 const wait = (ms: number): Promise<void> => new Promise((r) => setTimeout(r, ms))
@@ -112,7 +112,7 @@ async function choose(q: Question, value: string, near: string): Promise<boolean
     option.dispatchEvent(new MouseEvent(type, { bubbles: true, button: 0 }))
   }
   safeClick(option)
-  const ok = await until(() => questionKey(read(q)) && questionKey(picked).startsWith(questionKey(read(q)).slice(0, 12)), 800)
+  const ok = await until(() => exactKey(read(q)) && exactKey(picked).startsWith(exactKey(read(q)).slice(0, 12)), 800)
   el.blur()
   return !!ok
 }
@@ -154,7 +154,7 @@ export async function write(q: Question, wanted: string, near = ''): Promise<boo
       const i = pickOption(q.options, value, near)
       if (i < 0) return false
       safeClick(q.controls[i])
-      return !!(await until(() => questionKey(read(q)) === questionKey(q.options[i]), 600))
+      return !!(await until(() => exactKey(read(q)) === exactKey(q.options[i]), 600))
     }
     case 'combo':
     case 'lookup':
@@ -191,6 +191,9 @@ export async function fillForm(doc: Document, store: Store, rightPage: () => boo
   const has = { resume: !!resume, letter: !!letter }
   const before = new Map(scan(form).map((q) => [q.id, read(q)]))
   const rows = new Map<string, Row>()
+  // "If yes, please explain" can be there twice and mean two things.
+  const times = new Map<string, number>()
+  for (const q of scan(form)) times.set(exactKey(q.label), (times.get(exactKey(q.label)) ?? 0) + 1)
 
   // The resume goes first: some sites read it and fill boxes themselves, and may redraw the form.
   for (const q of scan(form)) {
@@ -215,13 +218,14 @@ export async function fillForm(doc: Document, store: Store, rightPage: () => boo
     const q = find(form, id) // the page may have redrawn it since
     if (!q || rows.has(id)) continue
     const found = answerFor(q, store, has)
-    const a = found.do === 'letter' && letter
+    const twice = found.do === 'fill' && found.mine && (times.get(exactKey(q.label)) ?? 0) > 1
+    const a = twice ? { ...found, sure: false, once: true, note: 'This question is here more than once: check this is the right answer' } : found.do === 'letter' && letter
       ? { do: 'fill' as const, value: letter.text, sure: true, note: 'The letter you chose for this job', also: undefined, once: true } : found
     if (!rightPage()) return null
     const old = before.get(id) ?? ''
     if (old && a.do === 'yours') rows.set(id, row(q, 'yours', 'You answered this', old))
     else if (old) {
-      const same = a.do === 'fill' && questionKey(a.value) === questionKey(old)
+      const same = a.do === 'fill' && exactKey(a.value) === exactKey(old)
       rows.set(id, row(q, same ? 'filled' : 'kept', same ? '' : 'You had filled this: left as it was', old))
     } else if (a.do === 'fill') {
       let ok = await writeAny(q, a.value, a.also, details.country)
@@ -245,13 +249,16 @@ export async function fillForm(doc: Document, store: Store, rightPage: () => boo
   const now = new Map(scan(form).map((q) => [q.id, q]))
   for (const [id, r] of rows) {
     const q = now.get(id)
+    if (q?.kind === 'file' && r.status === 'filled' && !read(q).includes(r.value)) {
+      rows.set(id, { ...r, value: read(q), status: 'needs', note: 'The site let go of the file: attach it yourself' })
+    }
     if (!q || q.kind === 'file' || !(r.status === 'filled' || r.status === 'check')) continue
     let value = read(q)
     if (!value && (q.kind === 'text' || q.kind === 'long') && (await write(q, r.value))) {
       await wait(400)
       value = read(find(form, id) ?? q)
     }
-    if (questionKey(value) !== questionKey(r.value)) {
+    if (exactKey(value) !== exactKey(r.value)) {
       rows.set(id, { ...r, value, status: value ? 'check' : 'needs', note: value ? 'The site changed this answer' : 'The site cleared this answer' })
     }
   }

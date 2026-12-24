@@ -97,7 +97,7 @@ async function one(item: Item, group: Group, screen: Screen): Promise<{ state: S
   if (screen.stopped() || screen.cancelled()) return needs('You cancelled it')
   const entry = { id: pack.id, title: pack.title, company: pack.company, at: new Date().toISOString(), how: 'auto' as const }
   await putApplied({ ...entry, state: 'sending' })
-  const pressed = await runSubmitter<Pressed>(at, 'press', { job, answers: Object.fromEntries(rows.map((r) => [r.id, r.value])) }).catch(() => null)
+  const pressed = await runSubmitter<Pressed>(at, 'press', { job, resume: pack.resume.name, answers: Object.fromEntries(rows.map((r) => [r.id, r.value])) }).catch(() => null)
   if (pressed && !pressed.pressed) {
     await dropApplied(pack.id)
     return needs(pressed.why)

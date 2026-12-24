@@ -4,7 +4,7 @@ import { ownFormUrl } from '../../shared/job.ts'
 import { checkRequest, type JobPack } from '../../shared/messages.ts'
 import { whyNotThisForm, whyNotThisJob, type Applied, type JobFacts, type PageFacts } from '../src/auto.ts'
 import { answerFor } from '../src/match.ts'
-import { findForm, questionKey, scan } from '../src/scan.ts'
+import { exactKey, findForm, scan } from '../src/scan.ts'
 import { tidyAuto } from '../src/store.ts'
 import type { Row } from '../src/types.ts'
 
@@ -87,8 +87,9 @@ describe('the page', () => {
   const fresh = async () => { vi.resetModules(); return import('../src/submit.ts') }
   const form = (extra = '', button = '<button type="submit">Submit application</button>') => {
     document.body.innerHTML = `<form><input type="file" id="cv" aria-label="Resume"><label for="e">Email</label><input id="e" type="email" required value="a@example.com">${extra}${button}</form>`
+    Object.defineProperty(document.getElementById('cv')!, 'files', { configurable: true, value: [{ name: 'mine.pdf' }] })
   }
-  const answers = () => Object.fromEntries(scan(findForm(document)!).map((q) => [q.id, q.kind === 'file' ? '' : (q.controls[0] as HTMLInputElement).value]))
+  const answers = () => Object.fromEntries(scan(findForm(document)!).map((q) => [q.id, q.kind === 'file' ? 'mine.pdf' : (q.controls[0] as HTMLInputElement).value]))
   let submits = 0
   beforeEach(() => {
     submits = 0
@@ -105,15 +106,15 @@ describe('the page', () => {
     root.querySelector('button')!.click()
     expect(countdown(9)).toBe(true)
     expect(countdown(null)).toBe(true)
-    expect(press({ job, answers: answers() }, document, URL_)).toMatchObject({ pressed: false })
+    expect(press({ job, resume: 'mine.pdf', answers: answers() }, document, URL_)).toMatchObject({ pressed: false })
     expect(submits).toBe(0)
     attach.mockRestore()
   })
   it('presses once, and never again', async () => {
     form()
     const { press } = await fresh()
-    expect(press({ job, answers: answers() }, document, URL_)).toMatchObject({ pressed: true })
-    expect(press({ job, answers: answers() }, document, URL_)).toMatchObject({ pressed: false })
+    expect(press({ job, resume: 'mine.pdf', answers: answers() }, document, URL_)).toMatchObject({ pressed: true })
+    expect(press({ job, resume: 'mine.pdf', answers: answers() }, document, URL_)).toMatchObject({ pressed: false })
     expect(submits).toBe(1)
   })
   it.each<[string, () => void, string]>([
@@ -127,7 +128,7 @@ describe('the page', () => {
   ])('does not press when %s', async (_n, draw, url) => {
     draw()
     const { press } = await fresh()
-    expect(press({ job, answers: answers() }, document, url)).toMatchObject({ pressed: false })
+    expect(press({ job, resume: 'mine.pdf', answers: answers() }, document, url)).toMatchObject({ pressed: false })
     expect(submits).toBe(0)
   })
   it('does not press when an answer or a question changed after the check', async () => {
@@ -135,9 +136,18 @@ describe('the page', () => {
     const { press } = await fresh()
     const before = answers()
     ;(document.getElementById('e') as HTMLInputElement).value = 'other@example.com'
-    expect(press({ job, answers: before }, document, URL_)).toMatchObject({ pressed: false, why: /changed/ })
+    expect(press({ job, resume: 'mine.pdf', answers: before }, document, URL_)).toMatchObject({ pressed: false, why: /changed/ })
     form('<label for="n">New question</label><input id="n">')
-    expect(press({ job, answers: before }, document, URL_)).toMatchObject({ pressed: false })
+    expect(press({ job, resume: 'mine.pdf', answers: before }, document, URL_)).toMatchObject({ pressed: false })
+    expect(submits).toBe(0)
+  })
+  it('does not press when the site let go of the resume', async () => {
+    form()
+    const { press } = await fresh()
+    const before = answers()
+    Object.defineProperty(document.getElementById('cv')!, 'files', { configurable: true, value: [] })
+    expect(press({ job, resume: 'mine.pdf', answers: before }, document, URL_)).toMatchObject({ pressed: false })
+    expect(press({ job, resume: 'mine.pdf', answers: { ...before, 'resume|file|0': '' } }, document, URL_)).toMatchObject({ pressed: false, why: /resume/ })
     expect(submits).toBe(0)
   })
   it.each([['lever', 1], ['ashby', 1], ['greenhouse', 1]])('finds the one Submit button of a real %s form', async (name, n) => {
@@ -167,6 +177,7 @@ describe('the page', () => {
     expect(outcome(none, document)).toEqual({ state: 'rejected', note: 'Email is not valid' })
     expect(outcome({ said: false, errors: ['Email is not valid'] }, document).state).toBe('waiting')
     expect(see('<div class="h-captcha">x</div>')).toBe('captcha')
+    expect(see('<p>We have received your application. Enter the code we sent.</p><label for="o">Security code</label><input id="o">')).toBe('captcha')
   })
 })
 
@@ -190,7 +201,7 @@ describe('the group message', () => {
 
 it('"always right" makes a saved answer sure, but not for a personal question', () => {
   const q = (label: string) => ({ id: '', label, kind: 'text' as const, required: true, options: [], controls: [], box: document.body })
-  const ask = (label: string, always?: boolean) => answerFor(q(label), { details: {} as never, answers: { [questionKey(label)]: { question: label, answer: '30 days', company: 'Old', always } } }, { resume: true })
+  const ask = (label: string, always?: boolean) => answerFor(q(label), { details: {} as never, answers: { [exactKey(label)]: { question: label, answer: '30 days', company: 'Old', always } } }, { resume: true })
   expect(ask('Can you join us in 30 days?', true)).toMatchObject({ sure: true })
   expect(ask('Can you join us in 30 days?')).toMatchObject({ sure: false })
   expect(ask('Do you have a disability?', true)).toMatchObject({ do: 'yours' })

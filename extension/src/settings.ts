@@ -149,7 +149,7 @@ byId('export').addEventListener('click', () => void load().then(({ details: d, a
   URL.revokeObjectURL(url)
 }))
 byId('delete').addEventListener('click', () => {
-  if (!confirm('Delete your details, resume and saved answers from this browser?')) return
+  if (!confirm('Delete your details, resumes and saved answers from this browser? This also deletes the list of jobs you applied to, which stops auto apply from sending one twice.')) return
   void clear().then(start).then(() => say('Everything is deleted.'))
 })
 byId('details').addEventListener('submit', (e) => e.preventDefault())

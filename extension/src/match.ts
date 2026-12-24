@@ -1,9 +1,9 @@
-import { questionKey } from './scan.ts'
+import { clean, exactKey, questionKey } from './scan.ts'
 import type { DetailKey, Details, Question, SavedAnswers, Store } from './types.ts'
 
 /** What to do with a question. `sure` answers are shown green, the others "please check". */
 export type Answer =
-  | { do: 'fill'; value: string; sure: boolean; note: string; /** Other true ways to say it, for lists. */ also?: string[]; /** True for this job only. */ once?: boolean }
+  | { do: 'fill'; value: string; sure: boolean; note: string; /** Other true ways to say it, for lists. */ also?: string[]; /** Saved or approved by the user for this question. */ mine?: boolean; /** True for this job only. */ once?: boolean }
   | { do: 'letter' }
   | { do: 'resume' }
   | { do: 'yours'; note: string }
@@ -122,8 +122,8 @@ function experience(q: Question, details: Details): Answer | null {
   if (/\b(professional\w*|production|commercial\w*|enterprise|industry|expert|advanced|strong|extensive|leading|managing|at scale)\b/i.test(text)) return mine
   const subject = /\b(?:experience (?:with|in|using)|worked (?:with|on|in)|used|familiar with|proficien(?:t|cy) (?:with|in)|knowledge of|comfortable (?:with|using|coding in))\s+(.+?)\s*\??$/i.exec(text)?.[1]
   if (!subject) return mine
-  const have = new Set(list(details.skills).map(questionKey))
-  const asked = subject.split(/\s*(?:,|\/|&|\band\b|\bor\b)\s*/i).map(questionKey).filter(Boolean)
+  const have = new Set(list(details.skills).map(exactKey))
+  const asked = subject.split(/\s*(?:,|\/|&|\band\b|\bor\b)\s*/i).map(exactKey).filter(Boolean)
   // Every one of them, so "Python and Kafka" is not a yes for Python alone.
   if (!asked.length || !asked.every((a) => have.has(a))) return mine
   return { do: 'fill', value: 'Yes', sure: false, note: 'It is in your skills (Settings)' }
@@ -165,17 +165,31 @@ export function namesCompany(a: SavedAnswers[string], now = ''): boolean {
   if (HEARD.test(questionKey(a.question)) && !(a.company && ` ${questionKey(a.answer)} `.includes(` ${questionKey(a.company)} `))) return false
   if (a.company === undefined) return true // saved before we kept track
   for (const c of [a.company, now]) if (c && ` ${both} `.includes(` ${questionKey(c)} `)) return true
-  return /\b(us|our|we|here|this (role|job|position|company|team|location|office|opportunity))\b/.test(both) ||
+  return /\b(us|our|we|here|this (role|job|position|company|team|location|office|opportunity)|you are applying|applied)\b/.test(both) ||
     /\b(inc|ltd|llc|pvt|corp|gmbh|technologies|labs)\b/.test(both) || a.answer.length > 200
 }
 
 const wholeMatch = (re: RegExp, s: string): boolean => new RegExp(`^(?:${re.source})$`).test(s)
 const LETTER = /^(your |upload |attach |add )*(cover|motivation) ?letter\b/
 
+const ONLY_MINE = /\b(dob|age|pan(?! india)|obc|ews|sc ?\/ ?st|social category)\b|^category$/i
+const TELLING = /\b(non[- ]?binary|transgender|obc|hispanic|latino|veteran|disabilit\w+|heterosexual|(prefer|choose|wish) not to (say|answer|disclose|self[- ]?identify)|decline to (say|answer|self[- ]?identify|state))\b/i
+/** About the person themself, by its words or by what the list offers ("Male", "Female"). */
+export function isPersonal(q: Question): boolean {
+  const label = q.kind === 'tick' ? `${q.label} ${q.options.join(' ')}` : q.label
+  if (PERSONAL.test(label) || ONLY_MINE.test(clean(label))) return true
+  const all = q.options.map(questionKey)
+  return q.options.some((o) => TELLING.test(o)) || (['male', 'man'].some((w) => all.includes(w)) && ['female', 'woman'].some((w) => all.includes(w)))
+}
+
+/** The user's saved answer to exactly this question. */
+const savedFor = (saved: SavedAnswers, label: string): SavedAnswers[string] | undefined =>
+  Object.values(saved).find((a) => exactKey(a.question) === exactKey(label))
+
 export function answerFor(q: Question, store: Pick<Store, 'details' | 'answers' | 'approved' | 'company' | 'jobCountry'>, has: { resume: boolean; letter?: boolean }): Answer {
   const { details } = store
   const text = `${q.label} ${q.kind === 'tick' ? q.options.join(' ') : ''}`
-  if (PERSONAL.test(text)) return { do: 'yours', note: 'Personal question: only you should answer this' }
+  if (isPersonal(q)) return { do: 'yours', note: 'Personal question: only you should answer this' }
   if (LEGAL.test(text)) return { do: 'yours', note: 'Legal question: only you should answer this' }
   if (CONSENT.test(text) || q.kind === 'tick') return { do: 'yours', note: 'Agreement: read it and decide yourself' }
   const key = questionKey(q.label)
@@ -185,14 +199,18 @@ export function answerFor(q: Question, store: Pick<Store, 'details' | 'answers' 
     return has.resume ? { do: 'resume' } : { do: 'leave', note: 'Add your resume in Settings' }
   }
   if (q.kind === 'checks') return { do: 'leave', note: 'Tick the ones that are true for you' }
-  const approved = store.approved?.[key]
-  if (approved) return { do: 'fill', value: approved, sure: true, note: 'You approved this answer for this job' }
-  const mine = store.answers[key]
+  const approved = store.approved?.[exactKey(q.label)]
+  if (approved) return { do: 'fill', value: approved, sure: true, mine: true, note: 'You approved this answer for this job' }
+  const mine = savedFor(store.answers, q.label)
+  const work = workPermission(q.label, details, store.jobCountry)
   if (mine) {
+    // "May you work in the country of this job?" has another answer in another country.
+    const oneCountry = COUNTRIES.filter(([, re]) => re.test(q.label)).length === 1
+    if (work && !oneCountry) return { do: 'fill', value: mine.answer, sure: false, mine: true, once: true, note: 'Your saved answer: check it is true for this job’s country' }
     const check = !mine.always && namesCompany(mine, store.company)
-    return { do: 'fill', value: mine.answer, sure: !check, once: check, note: check ? 'Your saved answer: check it fits this company' : 'Your saved answer' }
+    return { do: 'fill', value: mine.answer, sure: !check, mine: true, once: check, note: check ? 'Your saved answer: check it fits this company' : 'Your saved answer' }
   }
-  const known = workPermission(q.label, details, store.jobCountry) ?? experience(q, details) ?? livesIn(q, details)
+  const known = work ?? experience(q, details) ?? livesIn(q, details)
   if (known) return known
   for (const rule of RULES) {
     const whole = !!rule.whole && wholeMatch(rule.whole, key)
@@ -211,7 +229,7 @@ export function answerFor(q: Question, store: Pick<Store, 'details' | 'answers' 
 
 /** Never offered for saving: personal, legal, files and lists of tick boxes. */
 export const maySave = (q: Question): boolean =>
-  !['file', 'tick', 'checks'].includes(q.kind) && !!q.label && ![PERSONAL, LEGAL, CONSENT].some((re) => re.test(q.label))
+  !['file', 'tick', 'checks'].includes(q.kind) && !!q.label && !isPersonal(q) && ![LEGAL, CONSENT].some((re) => re.test(q.label))
 
 /** A question that wants sentences, which the user can write or draft in the web app. */
 export const isWritten = (q: Question): boolean =>
@@ -226,15 +244,14 @@ const CODES: Record<string, string[]> = {
 }
 
 export function pickOption(options: string[], value: string, near = ''): number {
-  const want = questionKey(value)
+  const want = exactKey(value)
   if (!want) return -1
-  const keys = options.map(questionKey)
+  const keys = options.map(exactKey)
   const only = (test: (k: string) => boolean): number => {
     const hits = keys.flatMap((k, i) => (test(k) ? [i] : []))
     return hits.length === 1 ? hits[0] : -1
   }
-  const exact = keys.indexOf(want)
-  if (exact >= 0) return exact
+  if (keys.includes(want)) return only((k) => k === want)
   const place = questionKey(near)
   if (place) {
     const names = [place, ...(CODES[place] ?? [])]

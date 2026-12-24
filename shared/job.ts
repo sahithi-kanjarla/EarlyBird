@@ -31,6 +31,12 @@ const word = (s: string | null | undefined): string => {
   }
 }
 
+/** A value given once. Given twice, a site could read the other one: then it is not sure. */
+const once = (u: URL, name: string): string | null => {
+  const all = u.searchParams.getAll(name)
+  return all.length === 1 ? all[0] : null
+}
+
 /** The key of the job a hiring system's own page is about, or null when the address does not say. */
 export function keyFromUrl(url: string): string | null {
   const u = parse(url)
@@ -39,7 +45,7 @@ export function keyFromUrl(url: string): string | null {
   const make = (system: System, slug?: string | null, id?: string | null): string | null =>
     slug && id && /^[\w.\- ]+$/.test(slug) && /^[\w-]+$/.test(id) ? jobKey(`${system}:${slug}:${id}`) : null
   if (HOSTS.greenhouse.test(u.hostname)) {
-    if (path[0] === 'embed') return make('greenhouse', u.searchParams.get('for'), u.searchParams.get('token'))
+    if (path[0] === 'embed') return make('greenhouse', once(u, 'for'), once(u, 'token'))
     return path[1] === 'jobs' ? make('greenhouse', path[0], path[2]) : null
   }
   if (HOSTS.lever.test(u.hostname)) return make('lever', path[0], path[1])
@@ -55,7 +61,7 @@ export function isPageOf(url: string, job: { id: string; applyUrl: string }): bo
   const page = parse(url)
   const apply = parse(job.applyUrl)
   if (!page || !apply || systemOf(job.id) !== 'greenhouse' || page.hostname !== apply.hostname) return false
-  return page.searchParams.get('gh_jid') === job.id.split(':').pop()
+  return once(page, 'gh_jid') === job.id.split(':').pop()
 }
 
 /** Where the job's application form is. */
