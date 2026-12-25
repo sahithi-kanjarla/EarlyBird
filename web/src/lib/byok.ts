@@ -3,7 +3,7 @@
 // checked against the bank here, and anything that fails falls back to the bank's words.
 import { BROWSER_AI, type ByokSettings } from './aiKey'
 import { askBrowserAi } from './browserAi'
-import { AI_PROVIDERS } from './config'
+import { AI_PROVIDERS, modelNow } from './config'
 import { RULES } from './rules'
 import { fitPage, pageSize } from './onePage'
 import { escapeTex, invented, noDashes, splitTemplate, unsupported, type TailorResult } from './tailor'
@@ -133,21 +133,29 @@ export function jsonIn(text: string): unknown {
 }
 
 const REFUSED: Record<number, string> = {
+  400: 'The AI service could not use this request. Try once more. If it happens again, check the model on the Profile page.',
   401: 'The AI service did not accept the key. Connect again on the Profile page.',
   402: 'The AI service wants payment for this. Pick a free model.',
   403: 'The AI service did not accept the key. Connect again on the Profile page.',
-  429: 'The free limit is used up for now. Try again later, or use the version without AI.',
+  404: 'The AI service no longer has this model. On the Profile page, remove the key and add it again.',
+  413: 'This is too long for the free limit. Shorten the job text below and try again.',
+  429: 'The free limit is used up for now. Wait a minute and try again, or use the version without AI.',
 }
+
+/** What only some models take. Gemini 3 dropped `temperature`; gpt-oss thinks before it answers,
+ *  which counts against the free limit, so it is asked to think briefly. */
+const extras = (model: string) => ({ ...(!model.startsWith('gemini-') && { temperature: 0.2 }), ...(model.startsWith('openai/gpt-oss') && { reasoning_effort: 'low' }) })
 
 /** The one place that talks to an AI: the browser's own, or any OpenAI-compatible service. */
 export async function callLlm<T = Answer>(s: ByokSettings, user: string, fetcher: typeof fetch = fetch, system = SYSTEM, schema: object = ANSWER_SCHEMA): Promise<T> {
   if (s.baseUrl === BROWSER_AI) return jsonIn(await askBrowserAi(system, user, schema)) as T
+  const model = modelNow(s.baseUrl, s.model)
   let r: Response
   try {
     r = await fetcher(`${s.baseUrl.replace(/\/$/, '')}/chat/completions`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${s.apiKey}` },
-      body: JSON.stringify({ model: s.model, temperature: 0.2, response_format: { type: 'json_object' }, messages: [{ role: 'system', content: system }, { role: 'user', content: user }] }),
+      body: JSON.stringify({ model, ...extras(model), response_format: { type: 'json_object' }, messages: [{ role: 'system', content: system }, { role: 'user', content: user }] }),
     })
   } catch (e) {
     throw new Error(`Could not reach the AI service. This site may only call: ${AI_PROVIDERS.map((p) => p.label).join(', ')}.`, { cause: e })

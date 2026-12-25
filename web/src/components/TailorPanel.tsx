@@ -140,6 +140,43 @@ function Next({ how, form, helperAsked }: { how: HandOver; form: string; helperA
   )
 }
 
+/** Whether AI wrote this version, and the button that asks it to. */
+function AiBar({ r, pdf, onRun, onClose }: { r: TailorResult; pdf: ResumePdf; onRun: () => void; onClose: () => void }) {
+  const settings = loadSettings()
+  const locked = !settings && lockedFor()
+  const byAi = r.mode === 'byok'
+  const points = [...pdf.content.experience, ...pdf.content.projects].flatMap((c) => c.bullets.map((b) => !c.entry.bullets.includes(b)))
+  const changed = points.filter(Boolean).length
+  const said = !byAi
+    ? 'Made without AI: your own points, word for word.'
+    : changed
+      ? `AI reworded ${changed} of ${points.length} points. Read each one before you use it.`
+      : 'AI kept your points as they were.'
+  return (
+    <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-line p-3 text-sm">
+      <div className="min-w-52 flex-1">
+        <p className="font-semibold text-ink">{said}</p>
+        <p className="mt-0.5 text-[13px] text-muted">
+          {!settings
+            ? 'AI can reword them in this job’s terms. It is optional.'
+            : settings.baseUrl === BROWSER_AI
+              ? 'The AI runs in your browser. Nothing is sent.'
+              : `Rewording sends the job text and your resume facts to ${settings.baseUrl.replace(/^https?:\/\//, '').split('/')[0]}.`}
+        </p>
+      </div>
+      {settings ? (
+        <button type="button" onClick={onRun} className={byAi ? quiet : main}>
+          <Wand2 className="size-4" aria-hidden /> {byAi ? 'Reword again' : 'Reword with AI'}
+        </button>
+      ) : (
+        <a href="#/profile?ai" onClick={onClose} className={quiet}>
+          {locked ? 'Unlock your AI key' : 'Set up AI'}
+        </a>
+      )}
+    </div>
+  )
+}
+
 interface Props {
   job: Job
   company: string
@@ -275,6 +312,7 @@ export function TailorPanel({ job, company, description, onClose }: Props) {
           {result && (
             <>
               {pdf && !hasEmail(header()) && <ContactForm onSave={() => void run('rules')} />}
+              {pdf && !busy && !next && <AiBar r={result} pdf={pdf} onRun={() => void run('byok')} onClose={onClose} />}
               <Gaps r={result} pdf={pdf} />
               <div role="tablist" className="flex flex-wrap gap-1 border-b border-line">
                 {TABS.filter((t) => pdf || (t.id !== 'changes' && t.id !== 'page')).map((t) => (
@@ -337,13 +375,8 @@ export function TailorPanel({ job, company, description, onClose }: Props) {
                 <textarea id="jd-text" value={text} onChange={(e) => setText(e.target.value)} rows={6} className="w-full rounded-lg border border-line bg-surface p-2 text-sm text-ink-2" />
                 <div className="flex flex-wrap gap-2">
                   <button type="button" disabled={!text.trim()} onClick={() => void run('rules')} className={quiet}>
-                    <Wand2 className="size-4" aria-hidden /> Make it again
+                    <Wand2 className="size-4" aria-hidden /> Make it again without AI
                   </button>
-                  {settings && (
-                    <button type="button" disabled={!text.trim()} onClick={() => void run('byok')} className={quiet}>
-                      <Wand2 className="size-4" aria-hidden /> Reword with AI
-                    </button>
-                  )}
                   {local.status === 'on' && (
                     <button type="button" onClick={() => void run('local')} className={quiet}>
                       <Laptop className="size-4" aria-hidden /> Make it with LaTeX on this computer
@@ -360,12 +393,6 @@ export function TailorPanel({ job, company, description, onClose }: Props) {
                     </>
                   )}
                 </div>
-                {settings && <p className="text-xs text-muted">{settings.baseUrl === BROWSER_AI ? 'Reword with AI runs in your browser. Nothing is sent.' : `Reword with AI sends this job text and your projects to your AI provider (${settings.baseUrl.replace(/^https?:\/\//, '').split('/')[0]}).`}</p>}
-                {!settings && lockedFor() && (
-                  <a href="#/profile?ai" onClick={onClose} className="text-[13px] font-semibold underline">
-                    Unlock your AI key to reword with AI
-                  </a>
-                )}
               </div>
             </details>
           )}

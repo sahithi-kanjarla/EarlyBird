@@ -133,10 +133,29 @@ describe('one AI client', () => {
     expect(destroy).toHaveBeenCalled()
     vi.unstubAllGlobals()
   })
+  it('uses the model of today when a key was saved with one that is switched off', async () => {
+    const sent: Record<string, unknown>[] = []
+    const answer = (async (_: string, o: RequestInit) => {
+      sent.push(JSON.parse(String(o.body)))
+      return new Response(JSON.stringify({ choices: [{ message: { content: '{"draft":"hi"}' } }] }))
+    }) as unknown as typeof fetch
+    const groq = 'https://api.groq.com/openai/v1'
+    const gemini = 'https://generativelanguage.googleapis.com/v1beta/openai'
+    await callLlm({ baseUrl: groq, model: 'llama-3.3-70b-versatile', apiKey: 'k' }, 'x', answer)
+    await callLlm({ baseUrl: gemini, model: 'gemini-2.5-flash', apiKey: 'k' }, 'x', answer)
+    await callLlm({ baseUrl: groq, model: 'my-own-pick', apiKey: 'k' }, 'x', answer)
+    expect(sent[0]).toMatchObject({ model: 'openai/gpt-oss-120b', temperature: 0.2, reasoning_effort: 'low' })
+    expect(sent[1].model).toBe('gemini-3.8-flash')
+    expect(sent[1]).not.toHaveProperty('temperature')
+    expect(sent[2]).toMatchObject({ model: 'my-own-pick', temperature: 0.2 })
+    expect(sent[2]).not.toHaveProperty('reasoning_effort')
+  })
   it('explains the usual refusals', async () => {
     const say = (status: number) => callLlm(S, 'x', (async () => new Response('', { status })) as unknown as typeof fetch)
     await expect(say(401)).rejects.toThrow(/did not accept the key/)
     await expect(say(429)).rejects.toThrow(/free limit/)
+    await expect(say(413)).rejects.toThrow(/too long/)
+    await expect(say(404)).rejects.toThrow(/no longer has this model/)
     expect(() => jsonIn('no json here')).toThrow(/cannot read/)
   })
 })

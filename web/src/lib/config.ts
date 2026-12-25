@@ -10,6 +10,11 @@ export const SITE: string = import.meta.env.VITE_SITE ?? siteConfig.site
  *  (vite.config.ts), so a service that is not here cannot be reached. */
 export const AI_PROVIDERS: { label: string; baseUrl: string; model: string }[] = siteConfig.aiProviders
 
+/** Models this site once filled in that their service has switched off. A key remembered with one
+ *  keeps working: the service's model of today is used instead. */
+const RETIRED = ['llama-3.3-70b-versatile', 'gemini-2.5-flash']
+export const modelNow = (baseUrl: string, model: string): string => (RETIRED.includes(model) && AI_PROVIDERS.find((p) => p.baseUrl === baseUrl)?.model) || model
+
 /** The Google client ID, or '' when sign-in is not set up. It is a public id, not a secret. A
  *  fork inherits the file but not the address, and Google would refuse it there, so the id counts
  *  only at the address it was made for. */
