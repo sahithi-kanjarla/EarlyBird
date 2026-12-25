@@ -1,4 +1,4 @@
-import { keyFromUrl } from '../../shared/job.ts'
+import { isPageOf, keyFromUrl } from '../../shared/job.ts'
 import type { AppRecord, FileCopy, JobPack } from '../../shared/messages.ts'
 import type { Resume, Row } from './types.ts'
 
@@ -13,6 +13,10 @@ export interface Sent {
   /** Our file was on the form when last seen; the user may have attached another one. */
   resumeSent: boolean
   letterSent: boolean
+  /** The very files the form was filled with. JobScoop may make another resume for this job later. */
+  pack: JobPack | null
+  /** Tells the common resume from another one with the same name. */
+  commonSize: number
   answers: { question: string; answer: string }[]
 }
 
@@ -35,6 +39,8 @@ export function sentFrom(where: { url: string; title: string }, pack: JobPack | 
     applyUrl: pack?.applyUrl ?? where.url.split('#')[0],
     tailored: !!pack && !!ours && holds(ours.name),
     resumeSent: !!ours && holds(ours.name),
+    pack,
+    commonSize: common?.base64.length ?? 0,
     letterSent: !!pack?.letter && (holds(pack.letter.file.name) || rows.some((r) => r.value === tidy(pack.letter!.text.replace(/\s+/g, ' '), 10_000))),
     answers: rows.filter((r) => r.kind !== 'file').slice(0, 200).map((r) => ({
       question: tidy(r.label, 2000) || 'Question',
@@ -43,13 +49,20 @@ export function sentFrom(where: { url: string; title: string }, pack: JobPack | 
   }
 }
 
+/** True while the page is still the form that was filled: nothing of another job may be taken. */
+export function sameForm(url: string, where: { url: string; key: string | null }, pack: JobPack | null): boolean {
+  if (pack) return isPageOf(url, pack)
+  return where.key ? keyFromUrl(url) === where.key : url.split('#')[0] === where.url.split('#')[0]
+}
+
 const safeName = (r: Resume): FileCopy => ({ name: r.name.replace(/[\\/:*?"<>|\n\r\t]/g, ' '), type: r.type, base64: r.base64 })
 
-export function toRecord(s: Sent, pack: JobPack | null, common: Resume | null, now: Date): AppRecord {
+export function toRecord(s: Sent, now: Date, common: Resume | null = null): AppRecord {
+  const { pack } = s
   return {
     id: s.id, title: s.title, company: s.company, applyUrl: s.applyUrl,
     description: pack?.description ?? '',
-    resume: !s.resumeSent ? null : s.tailored ? (pack?.resume ?? null) : common && safeName(common),
+    resume: !s.resumeSent ? null : s.tailored ? (pack?.resume ?? null) : common && common.base64.length === s.commonSize ? safeName(common) : null,
     letter: s.letterSent ? (pack?.letter?.text ?? '') : '',
     answers: s.answers,
     tailored: s.tailored,

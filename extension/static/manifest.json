@@ -21,6 +21,12 @@
     "https://jobs.eu.lever.co/*",
     "https://jobs.ashbyhq.com/*"
   ],
+  "optional_host_permissions": [
+    "https://*.keka.com/*",
+    "https://*.zohorecruit.com/*",
+    "https://*.zohorecruit.in/*",
+    "https://*.zohorecruit.eu/*"
+  ],
   "content_security_policy": {
     "extension_pages": "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'none'; form-action 'none'"
   }

@@ -3,7 +3,7 @@ import type { Kind, Question } from './types.ts'
 const ASHBY = '.ashby-application-form-container'
 const BOX = [
   '.ashby-application-form-field-entry', '[data-field-path]', '.application-question', '.field-wrapper',
-  '[role="radiogroup"]', 'fieldset', '[class*="formField" i]', '.field', '.form-group',
+  '.crc-form-row[class*="crc-rec-form_"]', '#resume-droppable', '[role="radiogroup"]', 'fieldset', '[class*="formField" i]', '.field', '.form-group',
 ].join(',')
 
 export const clean = (s: string | null | undefined): string => (s ?? '').replace(/\s+/g, ' ').trim()
@@ -27,7 +27,7 @@ export const exactKey = (s: string): string =>
 export function findForm(doc: Document): HTMLElement | null {
   const looksRight = (el: Element): boolean =>
     !!el.querySelector('input[type="file"]') &&
-    !!el.querySelector('input[type="email"], input[id*="email" i], input[name*="email" i], input[name*="name" i]')
+    !!el.querySelector('input[type="email"], input[id*="email" i], input[name*="email" i], input[name*="name" i], crux-email-component')
   const ashby = doc.querySelector(ASHBY)
   if (ashby?.parentElement && looksRight(ashby.parentElement)) return ashby.parentElement
   return [...doc.forms].find(looksRight) ?? null
@@ -52,7 +52,7 @@ function byIds(el: Element, attr: string): string {
 const labelFor = (el: HTMLElement): HTMLElement | null => (el as HTMLInputElement).labels?.[0] ?? null
 
 const HEADINGS = [
-  '.ashby-application-form-question-title', '.application-label .text', '.application-label', 'legend', '.upload-label', 'label',
+  '.ashby-application-form-question-title', '.crc-label-text', '.application-label .text', '.application-label', 'legend', '.upload-label', 'label',
 ]
 function headingOf(box: HTMLElement): HTMLElement | null {
   if (!box.matches(BOX)) return null // not a question's own box: a title in it may belong to another
@@ -80,8 +80,9 @@ function rawLabel(el: HTMLElement, box: HTMLElement, group: boolean): string {
 
 /** The words next to one radio button or tick box. */
 export const optionText = (el: HTMLElement): string =>
-  clean(labelFor(el)?.textContent) ||
-  clean(el.getAttribute('aria-label')) || clean((el as HTMLInputElement).value)
+  clean(labelFor(el)?.textContent) || clean(el.getAttribute('aria-label')) ||
+  // Keka writes the agreement next to the box, without tying the two together.
+  (el.nextElementSibling?.matches('span, p') ? clean(el.nextElementSibling.textContent) : '') || clean((el as HTMLInputElement).value)
 
 const SECRET_NAME = /pass(word|code|phrase)|passwd|\bpwd\b|\botp\b|one[-_ ]?time[-_ ]?(code|pin)|(verification|security|confirmation|access|auth\w*|login|2fa|mfa)[-_ ]?code|captcha|cvv|card[-_ ]?number|\b(enter|type) (the |your )?([\w-]+ )?code\b|\bcode (we|that|was|sent)\b|\d[- ]digit/i
 /** Passwords, email codes and captchas. The helper does not even read these boxes. */
@@ -108,7 +109,11 @@ export function asksSecret(root: ParentNode): boolean {
   })
 }
 
+/** Parts that belong to another box: its country code, currency, unit, or the shown file name. */
+const PART = '.countryCode, [name$=".countryCode"], [name$=".currency"], [name="workExperience.months"], .resume-filename, [readonly]:not([name]), .zrc-cc-dropbox input, .cnl-firstname-row lyte-dropdown *'
+
 function kindOf(el: HTMLElement): Kind | null {
+  if (el.matches(PART)) return null
   if (['INPUT', 'TEXTAREA'].includes(el.tagName) && !['radio', 'checkbox', 'file'].includes((el as HTMLInputElement).type) && isSecret(el)) return null
   if (el instanceof HTMLTextAreaElement) return seen(el) ? 'long' : null
   if (el instanceof HTMLSelectElement) return seen(el) ? 'select' : null
@@ -118,6 +123,7 @@ function kindOf(el: HTMLElement): Kind | null {
   if (type === 'checkbox') return 'checks'
   if (['hidden', 'submit', 'button', 'reset', 'image', 'password', 'search'].includes(type)) return null
   if (!seen(el)) return null
+  if ((el as HTMLInputElement).readOnly) return 'other' // a date picker, for example
   if (el.getAttribute('role') === 'combobox') return 'combo'
   return el.matches('.location-input') ? 'lookup' : 'text'
 }
@@ -147,10 +153,16 @@ export function scan(form: HTMLElement): Question[] {
     return q
   }
 
-  const all = form.querySelectorAll<HTMLElement>('input, textarea, select, .ashby-application-form-input-yesno')
+  const all = form.querySelectorAll<HTMLElement>('input, textarea, select, .ashby-application-form-input-yesno, crux-picklist-component, crux-multi-select-component')
   for (const el of all) {
     if (el.closest('.ashby-application-form-autofill-pane')) continue // Ashby's own resume reader
     const box = el.closest<HTMLElement>(BOX) ?? el.parentElement ?? el
+    if (el.tagName.startsWith('CRUX-')) {
+      // Zoho's own menus are no form controls. Shown to the user, so none is forgotten.
+      if (seen(el) || el.tabIndex === -1) add('other', [el], box, el.closest('.cnl-firstname-row') ? 'Title (Mr, Ms)' : clean(headingOf(box)?.textContent), [])
+      continue
+    }
+    if (el.closest('crux-picklist-component, crux-multi-select-component')) continue
     if (el.matches('.ashby-application-form-input-yesno')) {
       const buttons = [...el.querySelectorAll<HTMLElement>('button[data-option]')]
       if (buttons.length) add('yesno', buttons, box, rawLabel(el, box, true), buttons.map((b) => clean(b.textContent)))
@@ -174,11 +186,20 @@ export function scan(form: HTMLElement): Question[] {
       continue
     }
     if (kind === 'text' && secretTitle(el, plain(rawLabel(el, box, false)))) continue
+    // Keka draws its resume box twice, for a wide and a narrow screen.
+    if (kind === 'file' && el.dataset.fieldIdentifier === 'resume') {
+      if (!out.some((q) => q.kind === 'file' && q.label === 'Resume')) add('file', [el], form.querySelector<HTMLElement>('#resume-droppable')?.parentElement ?? box, 'Resume *', [])
+      continue
+    }
     const options = el instanceof HTMLSelectElement
       ? [...el.options].filter((o) => o.value).map((o) => clean(o.textContent)) : []
     add(kind, [el], box, rawLabel(el, box, false), options)
   }
-  for (const q of out) if (q.kind === 'checks' && q.controls.length === 1) q.kind = 'tick'
+  for (const q of out) {
+    if (q.kind !== 'checks' || q.controls.length !== 1) continue
+    q.kind = 'tick'
+    q.label ||= q.options[0] ?? ''
+  }
   // An untitled, optional upload box next to a titled one belongs to the page, not to the form.
   const titledFile = out.some((q) => q.kind === 'file' && q.label)
   return out.filter((q) => q.kind !== 'file' || q.label || q.required || !titledFile)

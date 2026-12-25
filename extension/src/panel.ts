@@ -2,11 +2,11 @@ import { keyFromUrl } from '../../shared/job.ts'
 import type { JobPack } from '../../shared/messages.ts'
 import { byId, el } from './dom.ts'
 import { packFor, storeFor } from './forJob.ts'
-import { sentFrom, slugOf, toRecord, type Sent } from './record.ts'
-import { formFrame, run } from './run.ts'
+import { sameForm, sentFrom, slugOf, toRecord, type Sent } from './record.ts'
+import { formFrame, run } from './page.ts'
 import { exactKey } from './scan.ts'
 import { SITE } from './site.ts'
-import { addRecord, approvedKey, getPack, load, putOpen, save, settings } from './store.ts'
+import { addRecord, approvedKey, load, putOpen, save, settings } from './store.ts'
 import type { Row, Status } from './types.ts'
 
 const GROUPS: { title: string; has: Status[]; dot: string; open: boolean }[] = [
@@ -114,7 +114,7 @@ async function askSent(): Promise<void> {
   const done = async (): Promise<void> => {
     await remember()
     const now = ((await chrome.storage.session.get(key))[key] as Sent | undefined) ?? sent
-    await addRecord(toRecord(now, await getPack(now.id), (await load()).resume, new Date()))
+    await addRecord(toRecord(now, new Date(), (await load()).resume))
     await chrome.storage.session.remove(key)
     box.replaceChildren(
       el('p', { text: 'Saved: the resume, your answers and the job. JobScoop moves it to Applied.' }),
@@ -136,10 +136,10 @@ async function writeAnswers(at: Filled, rows: Row[]): Promise<void> {
   await chrome.tabs.create({ url: `${SITE}#/tracker?answers=${encodeURIComponent(id)}` })
 }
 
-async function keepAnswer(r: Row): Promise<void> {
+async function keepAnswer(r: Row, always = false): Promise<void> {
   const { answers } = await load()
   for (const [k, a] of Object.entries(answers)) if (exactKey(a.question) === exactKey(r.label)) delete answers[k]
-  await save({ answers: { ...answers, [exactKey(r.label)]: { question: r.label, answer: r.value, company: current?.pack?.company ?? slugOf(current?.where.key ?? '') } } })
+  await save({ answers: { ...answers, [exactKey(r.label)]: { question: r.label, answer: r.value, company: current?.pack?.company ?? slugOf(current?.where.key ?? ''), ...(always && { always }) } } })
   savedNow.add(r.id)
   render()
 }
@@ -150,8 +150,10 @@ function line(r: Row, at: Filled): HTMLElement {
     r.value ? el('span', { class: 'value', text: r.value }) : null,
     r.note ? el('span', { class: 'note', text: r.note }) : null)
   const mine = r.canSave && r.value !== '' && r.status === 'kept'
+  const looksRight = (): void => { r.status = 'filled'; r.note = 'You checked this'; void run(at, 'mark', at.rows); render() }
   const action = r.status === 'check'
-    ? el('button', { type: 'button', class: 'small', text: 'Looks right', on: () => { r.status = 'filled'; r.note = 'You checked this'; void run(at, 'mark', at.rows); render() } })
+    ? el('span', { class: 'stack' }, el('button', { type: 'button', class: 'small', text: 'Looks right', on: looksRight }),
+      r.reusable ? el('button', { type: 'button', class: 'small', text: 'Always right', title: 'Use this answer every time this same question is asked', on: () => void keepAnswer(r, true).then(looksRight) }) : null)
     : savedNow.has(r.id) ? el('span', { class: 'note', text: 'Saved' })
       : mine ? el('button', { type: 'button', class: 'small', text: 'Save answer', title: 'Use this answer next time', on: () => void keepAnswer(r) }) : null
   return el('li', {}, go, action)
@@ -190,8 +192,11 @@ async function follow(): Promise<void> {
   const at = current
   if (!at) return watch()
   if ((await activeTab()) !== at.tabId) return
-  const values = await run<Record<string, string>>(at, 'values').catch(() => null)
-  if (!values || current !== at) return
+  const seen = await run<{ url: string; values: Record<string, string> }>(at, 'values').catch(() => null)
+  if (!seen || current !== at) return
+  // Some sites go to another job without loading a page: that is another form.
+  if (!sameForm(seen.url, at.where, at.pack)) return reset()
+  const { values } = seen
   let changed = false
   for (const r of at.rows) {
     const value = values[r.id]

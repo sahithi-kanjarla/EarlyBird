@@ -48,6 +48,14 @@ export interface OpenQuestions {
   questions: string[]
 }
 
+/** Jobs the user ticked, for the helper's own window to go through. Sending this starts nothing. */
+export interface Group {
+  jobs: { id: string; score: number }[]
+  /** Companies where the user is at interview stage. */
+  paused: string[]
+}
+export const MAX_GROUP = 10
+
 export type Request =
   | { v: 1; type: 'hello' }
   | { v: 1; type: 'job'; job: JobPack }
@@ -55,6 +63,7 @@ export type Request =
   | { v: 1; type: 'gotRecords'; keep: string[] }
   | { v: 1; type: 'questions'; id: string }
   | { v: 1; type: 'answers'; id: string; answers: Answered[] }
+  | { v: 1; type: 'group'; group: Group }
 export interface Refused { ok: false; error: string }
 export interface Replies {
   hello: { ok: true; version: string; ready: boolean }
@@ -63,6 +72,7 @@ export interface Replies {
   gotRecords: { ok: true }
   questions: { ok: true; open: OpenQuestions | null }
   answers: { ok: true }
+  group: { ok: true }
 }
 export type Reply = Refused | Replies[Request['type']]
 
@@ -184,6 +194,17 @@ function checkOpen(v: unknown): OpenQuestions {
   }
 }
 
+function checkGroup(v: unknown): Group {
+  const g = shape(v, ['jobs', 'paused'], 'group')
+  const jobs = list(g.jobs, MAX_GROUP, 'jobs', (x) => {
+    const j = shape(x, ['id', 'score'], 'job')
+    if (typeof j.score !== 'number' || !(j.score >= 0 && j.score <= 100)) throw new Bad('score is not valid')
+    return { id: formId(j.id), score: j.score }
+  })
+  if (!jobs.length || new Set(jobs.map((j) => jobKey(j.id))).size !== jobs.length) throw new Bad('jobs are empty or repeated')
+  return { jobs, paused: list(g.paused, 500, 'companies', (c) => text(c, 200, 'company', 1)) }
+}
+
 /** Checks a message from the web app. Throws when anything about it is not as expected. */
 export function checkRequest(v: unknown): Request {
   const type = (v as Obj | null)?.type
@@ -207,6 +228,8 @@ export function checkRequest(v: unknown): Request {
       const o = only('id', 'answers')
       return { v: 1, type, id: formId(o.id), answers: list(o.answers, 40, 'answers', answered) }
     }
+    case 'group':
+      return { v: 1, type, group: checkGroup(only('group').group) }
     default:
       throw new Bad('unknown message')
   }
@@ -225,6 +248,7 @@ const REPLIES: { [T in Request['type']]: (v: unknown) => Replies[T] } = {
   job: done,
   gotRecords: done,
   answers: done,
+  group: done,
 }
 function done(v: unknown): { ok: true } {
   shape(v, ['ok'], 'reply')

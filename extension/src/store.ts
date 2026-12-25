@@ -1,11 +1,12 @@
 import { jobKey } from '../../shared/job.ts'
-import { checkRecord, recordKey, type Answered, type AppRecord, type JobPack, type OpenQuestions } from '../../shared/messages.ts'
-import { EMPTY, type Settings, type Store } from './types.ts'
+import { checkRecord, recordKey, type Answered, type AppRecord, type Group, type JobPack, type OpenQuestions } from '../../shared/messages.ts'
+import { AUTO_OFF, LIMITS, type Applied } from './auto.ts'
+import { EMPTY, type AutoSettings, type Settings, type Store } from './types.ts'
 
 /** Everything lives in this browser (`chrome.storage.local`). Each job has keys of its own, so
  *  two parts of the helper never overwrite each other's work. */
 type Mine = Pick<Store, 'details' | 'resume' | 'answers'>
-export const DEFAULTS: Settings = { autoStart: false }
+export const DEFAULTS: Settings = { autoStart: false, auto: AUTO_OFF }
 const PACK = 'pack:'
 const RECORD = 'record:'
 const OPEN = 'open:'
@@ -22,7 +23,16 @@ export const clear = (): Promise<void> => chrome.storage.local.clear()
 
 export async function settings(): Promise<Settings> {
   const { settings: s } = await chrome.storage.local.get('settings')
-  return { ...DEFAULTS, ...(s as Partial<Settings> | undefined) }
+  const kept = s as Partial<Settings> | undefined
+  return { ...DEFAULTS, ...kept, auto: tidyAuto(kept?.auto) }
+}
+/** Numbers outside the allowed range fall back to the careful default. */
+export function tidyAuto(a: Partial<AutoSettings> | undefined): AutoSettings {
+  const num = (k: keyof typeof LIMITS): number => {
+    const v = a?.[k]
+    return typeof v === 'number' && v >= LIMITS[k][0] && v <= LIMITS[k][1] ? Math.round(v) : AUTO_OFF[k]
+  }
+  return { on: a?.on === true, perDay: num('perDay'), perCompany: num('perCompany'), minScore: num('minScore') }
 }
 export const saveSettings = async (part: Partial<Settings>): Promise<void> =>
   chrome.storage.local.set({ settings: { ...(await settings()), ...part } })
@@ -76,7 +86,21 @@ export async function addRecord(r: AppRecord): Promise<void> {
   } catch {
     await chrome.storage.local.set({ [key]: { ...good, resume: null } })
   }
+  const known = (await applied()).find((a) => jobKey(a.id) === jobKey(good.id))
+  await putApplied({ id: good.id, title: good.title, company: good.company, at: known?.at ?? good.appliedAt, how: known?.how ?? 'you', state: 'sent' })
 }
+
+// ---- Every application, so none is sent twice. Stays after the web app has the record. ----
+
+const APPLIED = 'applied:'
+export const applied = async (): Promise<Applied[]> => (await all<Applied>(APPLIED)).map(([, a]) => a)
+export const putApplied = (a: Applied): Promise<void> => chrome.storage.local.set({ [APPLIED + jobKey(a.id)]: a })
+/** Only for an entry whose Submit was surely not pressed. */
+export const dropApplied = (id: string): Promise<void> => chrome.storage.local.remove(APPLIED + jobKey(id))
+
+/** The jobs the user ticked in the web app, waiting for this helper's own window. */
+export const putGroup = (g: Group): Promise<void> => chrome.storage.local.set({ group: g })
+export const getGroup = async (): Promise<Group | null> => ((await chrome.storage.local.get('group')).group as Group | undefined) ?? null
 export const records = async (): Promise<AppRecord[]> =>
   (await all<AppRecord>(RECORD)).map(([, r]) => r).sort((a, b) => a.appliedAt.localeCompare(b.appliedAt)).slice(0, 100)
 /** The web app has these now: remove them, and what was only needed to apply. */

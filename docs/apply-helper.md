@@ -1,7 +1,8 @@
 # Apply Helper
 
 It makes a resume for each job, fills the application form, and keeps a copy of what you sent.
-**You** read the form and press Submit. It works on Greenhouse, Lever and Ashby forms.
+**You** read the form and press Submit, unless you choose "Submit for me". It works on Greenhouse, Lever, Ashby, Keka
+and Zoho Recruit forms.
 
 ## Update from the first version (do this once)
 
@@ -31,7 +32,7 @@ Later updates are easy: `npm run build`, then the reload arrow on `chrome://exte
 
 ## Way 1: start from a job in JobScoop
 
-1. Open a job and press **Tailor and apply**. JobScoop reads the full job description and makes a
+1. Open a job and press **Tailor resume**. JobScoop reads the full job description and makes a
    one-page PDF from your own projects.
 2. Read **What changed**: your lines on the left, this resume on the right. Above it is what the job
    asks for that you do not have. Nothing is ever added for you.
@@ -47,6 +48,17 @@ In the **Tracker**, **What you sent** shows the resume, letter, answers and job 
 the job closes. A closed job says **Job closed**. **Export** saves all of it in one file. That file
 holds your resumes and answers, so keep it private.
 
+**Only want the resume?** Press **Just download** instead of **Use this resume**. No form opens and nothing is
+marked as applied. The resume and letter stay in the **Tracker**, under **Resumes you made**.
+
+**My resume rules** (in the same window) are switches for every resume: use a project or job always, never, or when it
+fits; put the sections in your order; turn a section off. They only choose from your own lines. The resume is always
+exactly one page. If what you marked "Always" cannot fit, it says so instead of making two pages.
+
+**Old files.** To save space, the resume PDF is removed 30 days after a rejection, or after 6 months without a reply.
+The Tracker tells you at least a week before, and **Keep for good** stops it. All the text stays: the job, link,
+description, answers, letter and the words of the resume.
+
 ## Way 2: you already have a form open
 
 Click the JobScoop icon, then **Fill this form**. It uses the resume made for that job if there is one,
@@ -54,6 +66,41 @@ otherwise your common resume. The panel says which one before you fill.
 
 Want it to start by itself? Turn on **Start by itself** in Settings. It then fills when a form opens
 while the panel is open. It is off at first, because some sites save what is typed before you submit.
+
+## Way 3: a group of jobs
+
+1. In JobScoop open **Tracker**, then **Apply to a group**. Tick saved jobs. Or add **favourite companies**:
+   their good matches come ticked, for you to check. Up to 10 at a time.
+2. Press **Make resumes** and look at each one. Tick the ones you want to use.
+3. Press **Open in the Apply Helper**. A small window opens and asks who presses Submit:
+
+**I'll review and submit** (the first choice, every time). The helper fills every form and leaves it open. It never
+presses Submit. Look at each form, submit it yourself, then press **I submitted it** in the window. Only then does it
+go to your Tracker. If a site wants a login, or its own apply button first, do that; the helper then fills the form.
+
+**Submit for me.** The helper presses Submit on the forms it is sure about. Companies may flag applications sent by a
+tool, and may turn them down for it. The first time, read what it does and turn it on. Before each submit you get
+10 seconds, with **Cancel** in the window and on the form. **Stop** ends the run. At the end you see what was
+**Sent** and what **Needs you**, with the reason.
+
+It sends a form only when all of this is true:
+
+- Every required question is answered from your details, or by an answer you saved or approved, and it still reads right on the page.
+- Nothing is marked "please check". If an answer is right every time, press **Always right** next to it once, in the side panel.
+- No captcha, login, code, agreement or required personal question.
+- You have not applied to this job or role before, and are not at interview stage with the company.
+- It is under your limits: 10 a day, 2 per company in 30 days, and a match of 60 or more. You can make these stricter in the window.
+
+If it cannot see whether a form was sent, it says so and never tries again. Check your email.
+
+**Expect most forms to need you at first.** On the question lists of 48 real Greenhouse forms, with a made-up
+student and no saved answers, 7 could finish alone, 2 more after **Always right**, and 39 needed the user. (Lever
+and Ashby could not be read here.) Many ask about work permission, notice period or something of their
+own. The more answers you save and approve, the more can finish alone.
+
+**Keka and Zoho Recruit** always ask for letters from a picture, so you always press Submit there. The first time,
+Chrome asks if the helper may open that one company's address. On a page you opened yourself, click the JobScoop
+icon first, as on any company's own site.
 
 ## If the site wants an account
 
@@ -93,6 +140,10 @@ state, PIN code, college, degree, graduation year, start date, work permission. 
 company's own questions, "why us", yes/no questions about travel or office days, tick-box lists. Saved answers and
 approved answers help there, and those were empty in this test.
 
+**Keka and Zoho Recruit, on one live form of each (2026-12-24, made-up details, sending blocked).** Filled: name, email,
+phone, current employer, links, notice period, experience and expected pay in rupees. Left to you: gender, date of birth, the
+agreement, the captcha, menus such as job title, and Zoho's country code (it says which one to pick).
+
 **On live forms (first version, sending blocked, nothing submitted):** Greenhouse 32 of 59, Lever 24 of 51,
 Ashby 23 of 40. The new version has not been run on live forms: see below.
 
@@ -103,15 +154,21 @@ The cloud this was built in cannot open the job sites, so these need one look on
 - Fill 2 or 3 live forms of each system without submitting: `npm run test:live -- <job link>`.
 - After a fill, the tailored resume's name shows on the page, so the upload finished.
 - **Yes, mark as applied** after one real application you want to send.
+- Keka: that the resume upload finishes. Sending was blocked in the test, so the upload was too.
+- Keka and Zoho Recruit at other companies: only Scimplify (Keka) and CheQ (Zoho) could be opened here.
+- Chrome's question about a company's address, when you press **Start filling**. Tests cannot click it.
+- "Submit for me": press **Start** on one job you want, and watch it. Check that it says **Sent** only when the site does. The
+  words it looks for ("Thank you for applying" and similar) were not checked on the three systems' real pages.
+- Auto apply with a company that shows its Greenhouse form on its own site: it opens the same form on Greenhouse.
 - A company that shows its Greenhouse form on its own site: click the icon there first.
 
 ## For developers
 
 - `shared/`: which job a page is about, and the checks on every message between site and helper.
 - `npm test`, `npm run test:browser` (saved forms), `npm run test:flow` (web app, helper and a practice
-  form together; run `npm run build` in `web/` first). All offline.
+  form together), `npm run test:auto` (real submits, only on the practice form). Run `npm run build` in `web/` first. All offline.
 - A fork: `JOBSCOOP_SITE=https://you.github.io/JobScoop/ npm run build`.
-- Permissions did not grow. The new manifest entries are `key` (the fixed id) and `externally_connectable`
+- New: Chrome may ask for one Keka or Zoho Recruit company address at a time (`optional_host_permissions`). The other manifest entries are `key` (the fixed id) and `externally_connectable`
   (only the JobScoop page may send the helper messages). What could go wrong and what stops it:
   [apply-security.md](apply-security.md).
 
@@ -185,7 +242,7 @@ A Manifest V3 extension in `extension/`, TypeScript, its own `package.json`, no 
   `chrome://extensions`, Developer mode, Load unpacked). No Chrome Web Store: it charges a fee.
 - CI runs its lint, tests and build.
 
-## Step 2: auto mode (starts after step 1 works and is merged)
+## Step 2: auto mode (built; the dry run and first real job are the owner's)
 
 | | Helper mode (default) | Auto mode (the user turns it on) |
 |---|---|---|
@@ -203,6 +260,7 @@ It submits a form only when all of this is true. Otherwise it leaves the form op
 - No required consent, NDA or arbitration box, and no required personal question (gender, caste,
   disability and similar). Those are always the user's.
 - This job was not applied to before, and today's count is under the limit (10 by default).
+- Also: under the limit per company, at or above the lowest match, and not at interview stage there.
 
 Before each submit: a 10-second countdown with Cancel. One form at a time, and a Stop button that ends
 the run. After it: read the page to see if it was accepted, save what was sent (answers, resume name,
@@ -225,4 +283,4 @@ is written here.
 
 ## Later steps (not now)
 
-3. Keka and Zoho Recruit forms, then others.
+3. Other hiring systems.

@@ -23,7 +23,8 @@ const formLink = (u) => {
   const url = u.split('?')[0].replace(/\/$/, '')
   if (/lever\.co/.test(u) && !url.endsWith('/apply')) return `${url}/apply`
   if (/ashbyhq\.com/.test(u) && !url.endsWith('/application')) return `${url}/application`
-  return u
+  if (/\.keka\.com/.test(u)) return url.replace('/jobdetails/', '/applyjob/')
+  return u // a Zoho Recruit form shows only after a button, so it needs a person
 }
 const { context, panelFor, fill } = await open(links.filter((l) => !/greenhouse\.io|lever\.co|ashbyhq\.com/.test(l)).map((l) => `${new URL(l).origin}/*`))
 const blocked = new Map()

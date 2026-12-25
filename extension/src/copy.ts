@@ -13,7 +13,7 @@ export function fromCopy(text: string): { details: Partial<Details>; answers: Sa
   const answers: SavedAnswers = {}
   for (const a of Object.values(d.answers ?? {}).slice(0, 2000)) {
     if (typeof a?.question !== 'string' || typeof a.answer !== 'string' || !exactKey(a.question)) continue
-    answers[exactKey(a.question)] = { question: a.question, answer: a.answer, ...(typeof a.company === 'string' && { company: a.company }) }
+    answers[exactKey(a.question)] = { question: a.question, answer: a.answer, ...(typeof a.company === 'string' && { company: a.company }), ...(a.always === true && { always: true }) }
   }
   return { details, answers }
 }

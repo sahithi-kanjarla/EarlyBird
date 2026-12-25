@@ -26,11 +26,12 @@ import { AnswerQuestions } from './components/AnswerQuestions'
 import { ApplyPrompt } from './components/ApplyPrompt'
 import { feedId, pullRecords } from './lib/helper'
 import { readPosting } from './lib/postings'
-import { keepRecord, markSent } from './lib/vault'
+import { keepRecord, noteApplied } from './lib/vault'
 import { applyEvents, fetchEvents, readLink, saveLink, type Change } from './lib/inbox'
 import { saveMailJobs, useMailJobs } from './lib/mailJobs'
 import { notifyMail, notifyNew } from './lib/notify'
 import { move, rememberApplyClick, syncSaved, takePendingApply, useTracker, type JobSnapshot } from './lib/tracker'
+import { Group } from './pages/Group'
 import { MailAlerts } from './pages/MailAlerts'
 import { Tracker } from './pages/Tracker'
 import type { Feed, Job } from './types'
@@ -329,6 +330,7 @@ export default function App() {
     else if (route.page === 'startups') body = <Startups {...props} profileStore={profileStore} />
     else if (route.page === 'programs') body = <Programs {...props} />
     else if (route.page === 'news') body = <News {...props} />
+    else if (route.page === 'group') body = <Group {...props} />
     else body = <Tracker key={hash} {...props} initial={route.filters.show === 'saved' ? 'saved' : 'all'} />
   }
 
@@ -359,7 +361,7 @@ export default function App() {
           job={askApplied}
           onYes={() => {
             tracker.update((t) => move(t, askApplied.id, 'applied', new Date(), askApplied))
-            void markSent(askApplied.id, new Date()).catch(() => undefined)
+            void noteApplied(askApplied, new Date()).catch(() => undefined)
             setAskApplied(null)
           }}
           onNo={() => setAskApplied(null)}

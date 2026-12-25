@@ -235,6 +235,8 @@ Example fields: name, grad year, degree, locations, remote rules (e.g. "US remot
 ### Phase 12: Apply Helper (agreed 2026-12-23, may be built before Phase 11)
 - A Chrome extension that fills application forms from the user's profile. Two modes: **helper** (default), where the user checks the form and presses Submit, and **auto** (agreed 2026-12-24, off until the user turns it on), where the extension submits under strict rules. Helper first, then auto. Plan and steps: `docs/apply-helper.md`. One step at a time.
 - **Tailor and apply** (agreed 2026-12-24): a one-page PDF resume per job made in the browser, reviewed by the user, attached by the helper to that job only, and a copy of what was sent kept in the Tracker.
+- **Apply to a group** (built 2026-12-24): the user ticks jobs, looks at the resumes, and chooses in the helper's own window who presses Submit: the user (default) or the helper (off until turned on).
+- Also built: Keka and Zoho Recruit forms, resumes without applying, the user's own resume rules, and removing old PDFs after notice.
 - **Done when (step 1):** it fills real Greenhouse, Lever and Ashby forms, marks what needs checking, invents nothing and never submits.
 
 ## 12. Non-goals

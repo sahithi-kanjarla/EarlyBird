@@ -1,13 +1,20 @@
 // Which job is a page about? Used by the web app and the extension, so both always agree.
 
-export const SYSTEMS = ['greenhouse', 'lever', 'ashby'] as const
+export const SYSTEMS = ['greenhouse', 'lever', 'ashby', 'keka', 'zoho_recruit'] as const
 export type System = (typeof SYSTEMS)[number]
 
 const HOSTS: Record<System, RegExp> = {
   greenhouse: /^(boards|job-boards)(\.eu)?\.greenhouse\.io$/,
   lever: /^jobs(\.eu)?\.lever\.co$/,
   ashby: /^jobs\.ashbyhq\.com$/,
+  keka: /^[a-z0-9-]+\.keka\.com$/,
+  zoho_recruit: /^[a-z0-9-]+\.zohorecruit\.(com|in|eu)$/,
 }
+
+/** Their forms always ask to read letters off a picture, so a person has to finish them. */
+export const NEEDS_PERSON: readonly System[] = ['keka', 'zoho_recruit']
+/** These give every company an address of its own: the helper asks for that one address. */
+export const OWN_ADDRESS: readonly System[] = ['keka', 'zoho_recruit']
 
 /** A feed id like "lever:Sprinto:<uuid>", in the one spelling used to compare jobs. */
 export const jobKey = (id: string): string => id.toLowerCase()
@@ -50,6 +57,10 @@ export function keyFromUrl(url: string): string | null {
   }
   if (HOSTS.lever.test(u.hostname)) return make('lever', path[0], path[1])
   if (HOSTS.ashby.test(u.hostname)) return make('ashby', path[0], path[1])
+  if (HOSTS.keka.test(u.hostname)) {
+    return path[0] === 'careers' && /^(jobdetails|applyjob)$/i.test(path[1] ?? '') ? make('keka', u.hostname.split('.')[0], path[2]) : null
+  }
+  if (HOSTS.zoho_recruit.test(u.hostname)) return path[0] === 'jobs' ? make('zoho_recruit', u.hostname, path[2]) : null
   return null
 }
 
@@ -70,5 +81,14 @@ export function formUrl(job: { id: string; applyUrl: string }): string {
   const base = job.applyUrl.split(/[?#]/)[0].replace(/\/$/, '')
   if (system === 'lever' && !base.endsWith('/apply')) return `${base}/apply`
   if (system === 'ashby' && !base.endsWith('/application')) return `${base}/application`
+  if (system === 'keka') return base.replace(/\/careers\/jobdetails\//i, '/careers/applyjob/')
   return job.applyUrl
+}
+
+/** The form on the hiring system's own address. A company may show its Greenhouse form inside its
+ *  own site, which the helper may not open without a click; Greenhouse also serves it alone. */
+export function ownFormUrl(job: { id: string; applyUrl: string }): string {
+  if (keyFromUrl(job.applyUrl) || systemOf(job.id) !== 'greenhouse') return formUrl(job)
+  const [, slug, id] = job.id.split(':')
+  return `https://boards.greenhouse.io/embed/job_app?for=${encodeURIComponent(slug)}&token=${encodeURIComponent(id)}`
 }

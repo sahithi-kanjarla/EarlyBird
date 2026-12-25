@@ -45,7 +45,7 @@ describe('use this resume', () => {
   it('works without the helper, and for systems it cannot fill', async () => {
     expect((await handOver(ready(), NOW)).how).toBe('no helper')
     const got = helper(() => hello)
-    expect((await handOver(ready({ job: { id: 'keka:acme:1', title: 'E', company: 'Acme', applyUrl: 'https://acme.keka.com/1' } }), NOW)).how).toBe('not supported')
+    expect((await handOver(ready({ job: { id: 'oracle:acme:1', title: 'E', company: 'Acme', applyUrl: 'https://acme.example/1' } }), NOW)).how).toBe('not supported')
     // A link that is not surely this job's is never handed over.
     expect((await handOver(ready({ job: { id: 'greenhouse:acme:42', title: 'E', company: 'Acme', applyUrl: 'https://acme.example/careers' } }), NOW)).how).toBe('not supported')
     expect(got).toEqual([])
@@ -113,13 +113,13 @@ describe('the posting on the company\'s own system', () => {
     expect((await readPosting('ashby:a:1', reply(200, { jobs: [] }))).state).toBe('closed')
     expect((await readPosting('ashby:a:1', reply(404, {}))).state).toBe('unknown')
     expect((await readPosting('greenhouse:a:1', reply(429, {}))).state).toBe('unknown')
-    expect((await readPosting('keka:a:1', reply(404, {}))).state).toBe('unknown')
+    expect((await readPosting('zoho_recruit:a.zohorecruit.in:1', reply(404, {}))).state).toBe('unknown')
   })
   it('asks once a day, and not again once closed', async () => {
     const f = reply(404, {})
     const g = reply(500, {})
     const day = 86_400_000
-    await checkOpen(['lever:a:1', 'keka:a:1'], 1e12, f)
+    await checkOpen(['lever:a:1', 'oracle:a:1'], 1e12, f)
     expect((await checkOpen(['lever:a:1'], 1e12 + 5 * day, f))['lever:a:1'].state).toBe('closed')
     expect(f).toHaveBeenCalledTimes(1)
     for (const t of [0, day / 2, day * 1.5]) await checkOpen(['lever:b:1'], 1e12 + t, g)

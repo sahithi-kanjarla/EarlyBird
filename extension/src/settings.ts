@@ -86,7 +86,7 @@ async function drawRest(): Promise<void> {
     ? made.map((p) => el('li', {},
       el('span', {}, el('span', { class: 'label', text: `${p.title} at ${p.company}` }), el('span', { class: 'note', text: p.resume.name })),
       el('button', { type: 'button', class: 'small', text: 'Delete', on: () => void dropPack(p.id).then(drawRest) })))
-    : [el('li', { class: 'note', text: 'None yet. Use “Tailor and apply” on a job in JobScoop.' })]))
+    : [el('li', { class: 'note', text: 'None yet. Use “Tailor resume” on a job in JobScoop.' })]))
   byId<HTMLInputElement>('autoStart').checked = (await settings()).autoStart
 }
 
@@ -149,7 +149,7 @@ byId('export').addEventListener('click', () => void load().then(({ details: d, a
   URL.revokeObjectURL(url)
 }))
 byId('delete').addEventListener('click', () => {
-  if (!confirm('Delete your details, resume and saved answers from this browser?')) return
+  if (!confirm('Delete your details, resumes and saved answers from this browser? This also deletes the list of jobs you applied to, which stops auto apply from sending one twice.')) return
   void clear().then(start).then(() => say('Everything is deleted.'))
 })
 byId('details').addEventListener('submit', (e) => e.preventDefault())

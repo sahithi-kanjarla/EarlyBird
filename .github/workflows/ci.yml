@@ -40,6 +40,7 @@ jobs:
       - run: npm ci && npm run build
         working-directory: web
       - run: npm run test:flow
+      - run: npm run test:auto
 
   web:
     runs-on: ubuntu-latest

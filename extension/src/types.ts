@@ -16,12 +16,22 @@ export interface Resume {
   base64: string
 }
 
-/** Answers the user saved, by `exactKey(label)`. `company`: where it was saved. */
-export type SavedAnswers = Record<string, { question: string; answer: string; company?: string }>
+/** Answers the user saved, by `exactKey(label)`. `company`: where it was saved.
+ *  `always`: the user said it is right every time this question is asked. */
+export type SavedAnswers = Record<string, { question: string; answer: string; company?: string; always?: boolean }>
 
 export interface Settings {
   /** Fill by itself when a form opens next to the open panel. Off unless the user turns it on. */
   autoStart: boolean
+  auto: AutoSettings
+}
+
+/** Auto apply. Off until the user turns it on in the helper's own window. */
+export interface AutoSettings {
+  on: boolean
+  perDay: number
+  perCompany: number
+  minScore: number
 }
 
 /** What one fill uses. `resume` is this job's own resume when `job` is set, else the common one. */
@@ -40,9 +50,10 @@ export interface Store {
   jobCountry?: string
 }
 
-/** combo = a search box with a list; lookup = Lever's place search; yesno = Ashby's two buttons. */
+/** combo = a search box with a list; lookup = Lever's place search; yesno = Ashby's two buttons;
+ *  other = a control the helper can show to the user but not fill. */
 export type Kind =
-  | 'text' | 'long' | 'select' | 'combo' | 'lookup' | 'radio' | 'checks' | 'tick' | 'yesno' | 'file'
+  | 'text' | 'long' | 'select' | 'combo' | 'lookup' | 'radio' | 'checks' | 'tick' | 'yesno' | 'file' | 'other'
 
 export interface Question {
   id: string
@@ -72,4 +83,6 @@ export interface Row {
   canSave: boolean
   /** A written question the user could draft in the web app. */
   open: boolean
+  /** The user may say "always right" for this question: it does not depend on the job. */
+  reusable: boolean
 }

@@ -38,6 +38,11 @@ await context.route(/^https?:/, (r) => {
 const errors = []
 context.on('weberror', (e) => errors.push(String(e.error())))
 const shot = (page, name, fullPage = false) => page.screenshot({ path: `${SHOTS}${name}.png`, fullPage })
+/** Nothing on the page may be wider than the screen. */
+const noSideScroll = async (page, what) => {
+  const wide = await page.evaluate(() => [document.documentElement, ...document.querySelectorAll('[role="dialog"], [role="dialog"] div')].filter((e) => e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).overflowX !== 'visible').map((e) => e.className?.slice?.(0, 60)))
+  assert.deepEqual(wide, [], `${what}: something is wider than the screen`)
+}
 const get = (res, label) => res.rows.find((r) => r.label.replace(' *', '') === label) ?? assert.fail(`no "${label}" in ${JSON.stringify(res)}`)
 const LEVER = 'https://jobs.lever.co/quillmark/f9ebdacc-0cb1-e29c-658c-da1495e60af5'
 const JOB = 'lever:quillmark:f9ebdacc-0cb1-e29c-658c-da1495e60af5'
@@ -55,12 +60,51 @@ try {
   await site.getByText('Software Engineer, Realtime Collaboration').first().click()
   await site.waitForTimeout(400)
   await shot(site, '1-job')
-  await site.getByRole('button', { name: 'Tailor and apply' }).click()
+  await site.getByRole('button', { name: 'Tailor resume' }).click()
   await site.getByRole('button', { name: 'Use this resume' }).waitFor()
   await site.getByText('WebSockets', { exact: true }).waitFor().catch(() => undefined)
   await shot(site, '2-review')
-  const [saved] = await Promise.all([site.waitForEvent('download'), site.getByRole('button', { name: 'PDF', exact: true }).click()])
+  // ---- My rules: switches, and the page follows ----
+  await site.getByText('My resume rules').click()
+  await site.getByLabel('Use PlantCam').selectOption('never')
+  await site.getByLabel('Use TaskBoard').selectOption('always')
+  await site.getByRole('button', { name: 'Move Projects up' }).click()
+  await noSideScroll(site, 'rules')
+  await shot(site, '2b-rules')
+  await site.getByRole('button', { name: 'Save rules' }).click()
+  await site.getByRole('button', { name: 'Use this resume' }).waitFor()
+  await site.getByText(/Not used for this job/).click()
+  await site.locator('details', { hasText: 'Not used for this job' }).getByRole('heading', { name: 'PlantCam' }).waitFor()
+
+  // ---- Tailor only: a download, and nothing else happens ----
+  const tabs = context.pages().length
+  const [saved] = await Promise.all([site.waitForEvent('download'), site.getByRole('button', { name: 'Just download' }).click()])
   await saved.saveAs(`${SHOTS}resume.pdf`)
+  await site.getByText(/Nothing was marked as applied/).waitFor()
+  await site.waitForTimeout(500)
+  assert.equal(context.pages().length, tabs, 'no application page opens')
+  assert.ok(!Object.keys(await worker.evaluate(() => chrome.storage.local.get(null))).some((k) => k.startsWith('pack:')), 'nothing goes to the helper')
+  const other_ = await context.newPage()
+  await other_.goto(`${SITE}#/tracker`)
+  await other_.getByRole('heading', { name: 'Resumes you made' }).waitFor()
+  await other_.getByRole('button', { name: 'Resume', exact: true }).waitFor()
+  assert.equal(await other_.getByRole('heading', { name: /^Applied/ }).count(), 0)
+  for (const [w, n] of [[390, 'phone'], [1100, 'desktop']]) {
+    await other_.setViewportSize({ width: w, height: 844 })
+    await other_.waitForTimeout(200)
+    await noSideScroll(other_, `tracker ${n}`)
+    await shot(other_, `made-${n}`, true)
+  }
+  await other_.setViewportSize({ width: 390, height: 844 })
+  await other_.goto(`${SITE}#/group`)
+  await other_.getByText('Favourite companies').waitFor()
+  await noSideScroll(other_, 'group phone')
+  await shot(other_, 'group-phone', true)
+  await other_.close()
+  await site.setViewportSize({ width: 390, height: 844 })
+  await noSideScroll(site, 'panel phone')
+  await shot(site, 'tailor-phone')
+  await site.setViewportSize({ width: 1100, height: 900 })
   await site.getByRole('tab', { name: 'Cover letter' }).click()
   assert.ok(await site.getByLabel('Use this letter if the form asks for one').isDisabled(), 'a letter with [brackets] cannot be sent')
   await site.getByLabel('Cover letter', { exact: true }).fill('Dear team,\n\nI build web apps and would like to help.\n\nAlex')

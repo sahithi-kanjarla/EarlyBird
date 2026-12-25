@@ -41,8 +41,10 @@ function address(id: string): string | null {
       return `https://api.lever.co/v0/postings/${slug}/${encodeURIComponent(job)}`
     case 'ashby':
       return `https://api.ashbyhq.com/posting-api/job-board/${slug}`
+    case 'keka':
+      return /^[a-z0-9-]+$/i.test(slug) ? `https://${slug.toLowerCase()}.keka.com/careers/api/jobs/default/active` : null
     default:
-      return null
+      return null // Zoho Recruit does not let a browser ask
   }
 }
 
@@ -61,10 +63,15 @@ export async function readPosting(id: string, fetcher: typeof fetch = fetch): Pr
   if (!url) return { state: 'unknown' }
   try {
     const r = await fetcher(url, { credentials: 'omit', referrerPolicy: 'no-referrer', signal: AbortSignal.timeout(8000) })
-    // Only the job's own address says "gone" for the job; Ashby's is the whole board's.
-    if (r.status === 404 && systemOf(id) !== 'ashby') return { state: 'closed' }
+    // Only the job's own address says "gone" for the job; Ashby's and Keka's are the whole board's.
+    if (r.status === 404 && systemOf(id) !== 'ashby' && systemOf(id) !== 'keka') return { state: 'closed' }
     if (!r.ok) return { state: 'unknown' }
     const d = (await r.json()) as Raw
+    if (systemOf(id) === 'keka') {
+      if (!Array.isArray(d)) return { state: 'unknown' }
+      const job = (d as { id?: number | string; description?: string }[]).find((j) => String(j.id) === split(id).job)
+      return job ? { state: 'open', text: htmlToText(String(job.description ?? '')) } : { state: 'closed' }
+    }
     if (systemOf(id) === 'greenhouse') return { state: 'open', text: htmlToText(d.content ?? '', true) }
     if (systemOf(id) === 'lever') {
       const parts = [d.descriptionPlain ?? '', ...(d.lists ?? []).map((l) => `${(l.text ?? '').trim()}\n${htmlToText(l.content ?? '')}`), d.additionalPlain ?? '']

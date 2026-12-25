@@ -52,7 +52,11 @@ export function read(q: Question): string {
       return clean(shown?.textContent) || clean(el.value)
     }
     case 'file':
-      return el.files?.[0]?.name ?? attachedName(q)
+      return el.files?.[0]?.name || clean(q.box.querySelector<HTMLInputElement>('input.resume-filename')?.value) || attachedName(q)
+    case 'other': {
+      const shown = el.tagName === 'INPUT' ? clean(el.value) : clean(el.querySelector('lyte-drop-button')?.textContent)
+      return /^-?none-?$/i.test(shown) ? '' : shown
+    }
     default:
       return clean(el.value)
   }
@@ -119,8 +123,44 @@ async function choose(q: Question, value: string, near: string): Promise<boolean
 
 /** A number box that names its unit ("in LPA", "in days") takes only the number of "10 LPA". */
 export function forNumberBox(value: string, label: string): string {
+  if (/^(immediate(ly)?|none)$/i.test(value.trim()) && / days? /.test(` ${questionKey(label)} `)) return '0'
   const m = value.match(/^(\d+(?:\.\d+)?)\s*([a-z]+)$/i)
   return m && ` ${questionKey(label)} `.includes(` ${m[2].toLowerCase()} `) ? m[1] : value
+}
+
+const CALLING: Record<string, string> = { india: '91', 'united states': '1', usa: '1', canada: '1', 'united kingdom': '44', uk: '44', australia: '61', singapore: '65', germany: '49', ireland: '353', netherlands: '31', 'united arab emirates': '971', uae: '971' }
+interface Fitted { value: string; note: string }
+
+/** A phone box with the country code in a box of its own: the code there, the rest here. */
+export function phoneFor(q: Question, value: string, country: string): Fitted | null {
+  const list = q.box.querySelector<HTMLSelectElement>('select.countryCode, select[name$=".countryCode"]')
+  const shown = q.box.querySelector('.flag-drop-code')
+  if (!list && !shown) return { value, note: '' }
+  const digits = value.replace(/\D/g, '')
+  if (!value.trim().startsWith('+')) return { value: digits, note: 'Check the country code next to it' }
+  const code = CALLING[country.trim().toLowerCase()]
+  if (!code || !digits.startsWith(code)) return null
+  const rest = digits.slice(code.length)
+  const option = list && [...list.options].find((o) => [o.value, o.textContent].some((t) => (t ?? '').replace(/[^\d]/g, '') === code))
+  if (list && option) {
+    setValue(list, option.value)
+    return { value: rest, note: '' }
+  }
+  return shown?.textContent?.replace(/\D/g, '') === code ? { value: rest, note: '' } : { value: rest, note: `Set the country code next to it to +${code}` }
+}
+
+/** "10 LPA" for a box that takes a plain yearly amount in rupees. Null when that is not sure. */
+export function moneyFor(q: Question, value: string): Fitted | null {
+  const el = q.controls[0] as HTMLInputElement
+  if (!/salary\.amount$/i.test(el.name) && !el.closest('crux-number-component')) return { value, note: '' }
+  const pick = q.box.querySelector<HTMLSelectElement>('select[name$=".currency"]')
+  const fixed = q.box.querySelector<HTMLInputElement>('input[name$=".currency"]')
+  const inr = pick ? [...pick.options].find((o) => /\bINR\b/.test(`${o.value} ${o.textContent}`)) : undefined
+  const rupees = fixed ? fixed.value === 'INR' : pick ? !!inr : /₹/.test(q.box.textContent ?? '')
+  const m = /^(?:inr|rs\.?|₹)?\s*(\d+(?:\.\d+)?)\s*(lpa|lakhs?( per (annum|year))?)$/i.exec(value.trim())
+  if (!m || !rupees) return null
+  if (pick && inr) setValue(pick, inr.value)
+  return { value: String(Math.round(Number(m[1]) * 100_000)), note: `${value} as a yearly amount in rupees: check it` }
 }
 
 /** Put `value` in the question, then read it back. False when the page did not take it. */
@@ -138,7 +178,9 @@ export async function write(q: Question, wanted: string, near = ''): Promise<boo
       el.blur()
       await wait(30)
       const digits = (s: string): string => s.replace(/\D/g, '')
-      return el.value.trim() === value.trim() || (el.type === 'tel' && digits(el.value) !== '' && digits(value).endsWith(digits(el.value)))
+      // Some boxes write a number their own way: 1000000 becomes 10,00,000.
+      const bare = (s: string): string => s.replace(/,/g, '').trim()
+      return el.value.trim() === value.trim() || (/^\d+$/.test(value) && bare(el.value) === value) || (el.type === 'tel' && digits(el.value) !== '' && digits(value).endsWith(digits(el.value)))
     }
     case 'select': {
       const s = q.controls[0] as unknown as HTMLSelectElement
@@ -164,9 +206,9 @@ export async function write(q: Question, wanted: string, near = ''): Promise<boo
   }
 }
 
-const row = (q: Question, status: Row['status'], note: string, value = ''): Row => ({
+const row = (q: Question, status: Row['status'], note: string, value = '', reusable = false): Row => ({
   id: q.id, label: q.label || 'Question without a title', kind: q.kind, required: q.required, status, note, value,
-  canSave: maySave(q), open: isWritten(q) && !value,
+  canSave: maySave(q), open: isWritten(q) && !value, reusable: reusable && maySave(q),
 })
 
 /** Tries the answer, then other true ways to say it when the page has a fixed list. */
@@ -208,7 +250,7 @@ export async function fillForm(doc: Document, store: Store, rightPage: () => boo
       const ok = await until(() => read(find(form, q.id) ?? q).includes(file.name), 4000)
       rows.set(q.id, ok ? row(q, 'filled', 'Make sure its name shows on the page', file.name) : row(q, 'needs', 'The site did not take the file: attach it yourself'))
       await wait(300)
-      await until(() => ![...form.querySelectorAll<HTMLElement>('.resume-upload-working')].some((e) => e.offsetParent), 10000)
+      await until(() => ![...form.querySelectorAll<HTMLElement>('.resume-upload-working, .loader-container')].some((e) => e.offsetParent), 10000)
     } else if (a.do === 'yours' || a.do === 'leave') {
       rows.set(q.id, row(q, a.do === 'yours' ? 'yours' : q.required ? 'needs' : 'optional', a.note))
     }
@@ -219,8 +261,8 @@ export async function fillForm(doc: Document, store: Store, rightPage: () => boo
     if (!q || rows.has(id)) continue
     const found = answerFor(q, store, has)
     const twice = found.do === 'fill' && found.mine && (times.get(exactKey(q.label)) ?? 0) > 1
-    const a = twice ? { ...found, sure: false, note: 'This question is here more than once: check this is the right answer' } : found.do === 'letter' && letter
-      ? { do: 'fill' as const, value: letter.text, sure: true, note: 'The letter you chose for this job', also: undefined } : found
+    const a = twice ? { ...found, sure: false, once: true, note: 'This question is here more than once: check this is the right answer' } : found.do === 'letter' && letter
+      ? { do: 'fill' as const, value: letter.text, sure: true, note: 'The letter you chose for this job', also: undefined, once: true } : found
     if (!rightPage()) return null
     const old = before.get(id) ?? ''
     if (old && a.do === 'yours') rows.set(id, row(q, 'yours', 'You answered this', old))
@@ -228,16 +270,21 @@ export async function fillForm(doc: Document, store: Store, rightPage: () => boo
       const same = a.do === 'fill' && exactKey(a.value) === exactKey(old)
       rows.set(id, row(q, same ? 'filled' : 'kept', same ? '' : 'You had filled this: left as it was', old))
     } else if (a.do === 'fill') {
-      let ok = await writeAny(q, a.value, a.also, details.country)
+      const fitted = q.kind !== 'text' ? { value: a.value, note: '' } : a.value === details.phone && a.value ? phoneFor(q, a.value, details.country) : moneyFor(q, a.value)
+      if (!fitted) {
+        rows.set(id, row(q, q.required ? 'needs' : 'optional', `This box wants "${a.value}" written another way: type it yourself`))
+        continue
+      }
+      let ok = await writeAny(q, fitted.value, a.also, details.country)
       if (!ok && (q.kind === 'text' || q.kind === 'long')) {
         await wait(500) // the page may still be redrawing after the resume: try once more
         const again = find(form, id)
-        ok = !!again && !read(again) && (await write(again, a.value, details.country))
+        ok = !!again && !read(again) && (await write(again, fitted.value, details.country))
       }
       const now = ok ? read(find(form, id) ?? q) : ''
       // A place list can hold the same city twice, under another state.
       const place = (q.kind === 'combo' || q.kind === 'lookup') && now.includes(',')
-      if (ok) rows.set(id, row(q, a.sure && !place ? 'filled' : 'check', a.note || (place ? 'Check the state and country' : ''), now))
+      if (ok) rows.set(id, row(q, a.sure && !place && !fitted.note ? 'filled' : 'check', fitted.note || a.note || (place ? 'Check the state and country' : ''), now, a.do === 'fill' && !a.once))
       else rows.set(id, row(q, q.required ? 'needs' : 'optional', `Could not enter "${a.value}" here`))
     } else if (a.do === 'yours' || a.do === 'leave') {
       rows.set(id, row(q, a.do === 'yours' ? 'yours' : q.required ? 'needs' : 'optional', a.note))

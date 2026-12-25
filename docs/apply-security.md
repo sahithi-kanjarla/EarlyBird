@@ -20,6 +20,12 @@ needs a server; there are no analytics and no remote code.
 | 13 | Page text runs as code | It is only ever shown as text. The helper's pages allow no outside scripts and no network at all |
 | 14 | Personal answers are kept | Questions known as personal or legal, by their words or their list of choices, are never copied; the record says only that you answered. An unusual wording could still be missed |
 | 15 | A bad file is imported | Every application in it goes through the same checks as a message |
+| 16 | Something starts auto apply without you | Turning it on, Start and Stop exist only in the helper's own window. A message can only put a list there |
+| 17 | Submit is pressed when it should not be | That code is one file (`submit.ts`), put into a page only by the auto apply window. It checks the job, answers, captcha and button once more in the same step as the press |
+| 18 | The same application goes out twice | It is written down before the press. Any earlier try, clear or not, blocks the job for good |
+| 19 | A page pretends the form was sent, or not | "Sent" needs the form gone and new words that say so. Anything else is "unclear" and waits for you |
+| 20 | "I'll review and submit" submits anyway | That way and all code it uses has no part that can press Submit; a test checks what gets built. The choice starts at "review" for every group |
+| 21 | The helper gets a whole hiring system's addresses | Keka and Zoho give each company its own. Chrome asks for the one address of a job you ticked, when you press Start |
 
 ## What is left
 
@@ -29,6 +35,8 @@ needs a server; there are no analytics and no remote code.
   address used by JobScoop alone, such as a custom domain. Until then, publish only pages you trust there.
 - **The browser itself.** Anyone who can use your Chrome profile, or another extension allowed on all sites, can
   see what you see.
+- **A dishonest job page** can still lie, for example show "Thank you" without keeping your application.
+- **Text next to the Submit button** can be an agreement ("by applying you accept…"). Auto apply cannot judge it; the window says so before you turn it on.
 - **The job site** gets what is typed, sometimes before Submit.
 - **Your exported file** is not locked. Keep it private.
 
@@ -41,4 +49,15 @@ needs a server; there are no analytics and no remote code.
 | `sidePanel` | Show the panel |
 | `storage` | Keep your details in this browser |
 | Greenhouse, Lever and Ashby addresses | Their forms only |
+| One Keka or Zoho Recruit company address (optional) | Fill that company's form in a group. Never asked for all at once. On Keka that address is also where its staff log in, so remove it later under the helper's **Site access** if you like |
 | `externally_connectable` | Only the JobScoop page may send messages |
+
+## Reviewed
+
+A security review on 2026-12-24 found six gaps, all fixed, each with a test (`extension/tests/review.test.ts` and
+`auto.test.ts`): look-alike questions such as C++ and C#, work-permission answers reused in another country, Submit after
+the resume was gone, code boxes named only by a title, short personal questions such as "DOB", and wording here.
+
+A second review the same day covered the group window, Keka and Zoho Recruit, resume rules and old files. It found no way for
+"I'll review and submit" to submit. It found four gaps in what gets saved (another job's answers, a later resume, and drafts or
+imports replacing what was sent) and four smaller ones. All are fixed, with tests.

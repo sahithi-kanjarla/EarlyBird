@@ -3,7 +3,7 @@ import type { DetailKey, Details, Question, SavedAnswers, Store } from './types.
 
 /** What to do with a question. `sure` answers are shown green, the others "please check". */
 export type Answer =
-  | { do: 'fill'; value: string; sure: boolean; note: string; /** Other true ways to say it, for lists. */ also?: string[]; /** Saved or approved by the user for this question. */ mine?: boolean }
+  | { do: 'fill'; value: string; sure: boolean; note: string; /** Other true ways to say it, for lists. */ also?: string[]; /** Saved or approved by the user for this question. */ mine?: boolean; /** True for this job only. */ once?: boolean }
   | { do: 'letter' }
   | { do: 'resume' }
   | { do: 'yours'; note: string }
@@ -51,7 +51,7 @@ const RULES: Rule[] = [
   { key: 'noticePeriod', part: /\bnotice period\b|^(when|what) (can|could|are|is|would) (you|your|the)( be able to| available to)? ?(earliest )?(start|join|starting|joining|possible start)|^(what is )?(your |the )?(earliest|available|possible)( possible| available)? (start|joining)( date)?|^(date )?available to (start|join)|^date available|^when (can|could|would) you (be able to |be available to )?(start|join)|^how (soon|quickly) (can|could|would) you (be able to )?(join|start)\b/, check: 'Check the notice period fits this form' },
   { key: 'expectedPay', part: /\b(expected|desired|target|ectc)\b.*\b(salary|compensation|ctc|pay|remuneration)\b|\b(salary|compensation|pay|ctc) expectations?\b|^(your )?ectc\b/, check: 'Check the amount, currency and period' },
   { key: 'currentPay', part: /\b(current|present|last drawn)\b.*\b(salary|compensation|ctc|pay|remuneration)\b|^(your )?cctc\b/, check: 'Check the amount, currency and period' },
-  { key: 'yearsExperience', whole: /(what is )?(the |your )*total (years|number of years)( of)?( work| professional| relevant)? experience( in years)?|total( work)? experience( in years)?|how many (total )?years of (total |work |professional )*experience do you have( in total)?/, check: 'Check the years' },
+  { key: 'yearsExperience', whole: /(what is )?(the |your )*total (years|number of years)( of)?( work| professional| relevant)? experience( in years)?|total( work)? experience( in years)?|experience in years|how many (total )?years of (total |work |professional )*experience do you have( in total)?/, check: 'Check the years' },
   { key: 'relocate', part: /\b(willing|open|able|ready)\b.*\brelocat/, check: 'Check the place this job is in' },
 ]
 export const NAMES: Record<DetailKey | 'fullName', string> = {
@@ -94,7 +94,7 @@ function workPermission(label: string, details: Details, jobCountry = ''): Answe
   // "Can you work in India without sponsorship?" asks about permission, not about needing a visa.
   const asksPermission = !sponsor || (allowed && /\bwithout\b/i.test(label))
   if (allowed && sponsor && !asksPermission) return { do: 'leave', note: 'Asks two things at once: please answer it yourself' }
-  return { do: 'fill', value: can === asksPermission ? 'Yes' : 'No', sure: false, note: fromJob ? `This job is in ${jobCountry}: from “${NAMES.workCountries}” in Settings` : `From “${NAMES.workCountries}” in Settings` }
+  return { do: 'fill', value: can === asksPermission ? 'Yes' : 'No', sure: false, once: fromJob, note: fromJob ? `This job is in ${jobCountry}: from “${NAMES.workCountries}” in Settings` : `From “${NAMES.workCountries}” in Settings` }
 }
 
 const list = (s: string): string[] => s.split(/[,;\n]/).map((x) => x.trim()).filter(Boolean)
@@ -172,7 +172,7 @@ export function namesCompany(a: SavedAnswers[string], now = ''): boolean {
 const wholeMatch = (re: RegExp, s: string): boolean => new RegExp(`^(?:${re.source})$`).test(s)
 const LETTER = /^(your |upload |attach |add )*(cover|motivation) ?letter\b/
 
-const ONLY_MINE = /\b(dob|age|pan(?! india)|obc|ews|sc ?\/ ?st|social category)\b|^category$/i
+const ONLY_MINE = /\b(dob|age|pan(?! india)|obc|ews|sc ?\/ ?st|social category)\b|^category$|^(title \(mr|salutation|prefix$|mr\.? ?\/ ?(mrs|ms))/i
 const TELLING = /\b(non[- ]?binary|transgender|obc|hispanic|latino|veteran|disabilit\w+|heterosexual|(prefer|choose|wish) not to (say|answer|disclose|self[- ]?identify)|decline to (say|answer|self[- ]?identify|state))\b/i
 /** About the person themself, by its words or by what the list offers ("Male", "Female"). */
 export function isPersonal(q: Question): boolean {
@@ -198,6 +198,7 @@ export function answerFor(q: Question, store: Pick<Store, 'details' | 'answers' 
     if (!/\b(resume|résumé|cv|curriculum)\b/i.test(q.label)) return { do: 'leave', note: 'Attach this yourself if you want to' }
     return has.resume ? { do: 'resume' } : { do: 'leave', note: 'Add your resume in Settings' }
   }
+  if (q.kind === 'other') return { do: 'leave', note: 'Choose this one on the page' }
   if (q.kind === 'checks') return { do: 'leave', note: 'Tick the ones that are true for you' }
   const approved = store.approved?.[exactKey(q.label)]
   if (approved) return { do: 'fill', value: approved, sure: true, mine: true, note: 'You approved this answer for this job' }
@@ -206,9 +207,9 @@ export function answerFor(q: Question, store: Pick<Store, 'details' | 'answers' 
   if (mine) {
     // "May you work in the country of this job?" has another answer in another country.
     const oneCountry = COUNTRIES.filter(([, re]) => re.test(q.label)).length === 1
-    if (work && !oneCountry) return { do: 'fill', value: mine.answer, sure: false, mine: true, note: 'Your saved answer: check it is true for this job’s country' }
-    const check = namesCompany(mine, store.company)
-    return { do: 'fill', value: mine.answer, sure: !check, mine: true, note: check ? 'Your saved answer: check it fits this company' : 'Your saved answer' }
+    if (work && !oneCountry) return { do: 'fill', value: mine.answer, sure: false, mine: true, once: true, note: 'Your saved answer: check it is true for this job’s country' }
+    const check = !mine.always && namesCompany(mine, store.company)
+    return { do: 'fill', value: mine.answer, sure: !check, mine: true, once: check, note: check ? 'Your saved answer: check it fits this company' : 'Your saved answer' }
   }
   const known = work ?? experience(q, details) ?? livesIn(q, details)
   if (known) return known
@@ -229,7 +230,7 @@ export function answerFor(q: Question, store: Pick<Store, 'details' | 'answers' 
 
 /** Never offered for saving: personal, legal, files and lists of tick boxes. */
 export const maySave = (q: Question): boolean =>
-  !['file', 'tick', 'checks'].includes(q.kind) && !!q.label && !isPersonal(q) && ![LEGAL, CONSENT].some((re) => re.test(q.label))
+  !['file', 'tick', 'checks', 'other'].includes(q.kind) && !!q.label && !isPersonal(q) && ![LEGAL, CONSENT].some((re) => re.test(q.label))
 
 /** A question that wants sentences, which the user can write or draft in the web app. */
 export const isWritten = (q: Question): boolean =>

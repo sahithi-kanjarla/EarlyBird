@@ -1,21 +1,21 @@
 import { ArrowUpRight, Copy, Download, ExternalLink, FileText, Laptop, Loader2, Wand2, X } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { systemOf } from '../../../shared/job'
-import { fileName, handOver, letterReady, type HandOver } from '../lib/apply'
-import { loadBank, loadSettings, loadTemplate, tailorByok } from '../lib/byok'
+import { fileName, handOver, keepOnly, letterReady, type HandOver } from '../lib/apply'
+import { loadBank, loadSettings, loadTemplate } from '../lib/byok'
 import { REPO } from '../lib/addCompany'
 import { cx } from '../lib/cx'
-import { makeResume } from '../lib/makeResume'
+import { tailorFor } from '../lib/makeResume'
 import { jobCountry } from '../lib/places'
 import { readPosting } from '../lib/postings'
 import { loadStoredProfile } from '../lib/profile'
 import { hasEmail, loadContact, resumeHeader, saveContact } from '../lib/resumeHeader'
 import type { ResumePdf } from '../lib/resumePdf'
 import { download, openInOverleaf, pdfBlob, tailorLocal, useLocalApi, type TailorResult } from '../lib/tailor'
-import { tailorRules } from '../lib/tailorRules'
 import { rememberApplyClick } from '../lib/tracker'
 import type { Job } from '../types'
 import { ReviewLines } from './ReviewLines'
+import { RulesForm } from './RulesForm'
 import { Badge } from './ui'
 
 type Tab = 'changes' | 'page' | 'cover' | 'email' | 'linkedin'
@@ -161,6 +161,7 @@ export function TailorPanel({ job, company, description, onClose }: Props) {
   const [tab, setTab] = useState<Tab>('changes')
   const [letter, setLetter] = useState('')
   const [withLetter, setWithLetter] = useState(false)
+  const [kept, setKept] = useState(false)
   const [next, setNext] = useState<{ how: HandOver; form: string } | null>(null)
   const started = useRef(false)
   const slug = `${company}-${job.title}`.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 60) || 'resume'
@@ -170,10 +171,12 @@ export function TailorPanel({ job, company, description, onClose }: Props) {
     setBusy(how === 'byok' ? 'Writing with AI and checking every line…' : 'Making your resume…')
     setError('')
     setNext(null)
+    setKept(false)
     try {
       const input = { title: job.title, company, text: jd }
-      const r = how === 'local' ? await tailorLocal(job.id) : how === 'rules' ? tailorRules(input, bank!, template ?? '') : await tailorByok(input, bank!, template ?? '', settings!)
-      setPdf(r.content ? await makeResume(input, bank!, header(), r) : null)
+      const made = how === 'local' ? { result: await tailorLocal(job.id), pdf: null } : await tailorFor(input, bank!, template ?? '', header(), how === 'byok' ? settings : null)
+      const r = made.result
+      setPdf(made.pdf)
       setResult(r)
       setLetter(r.cover_letter)
       setWithLetter(false)
@@ -205,7 +208,7 @@ export function TailorPanel({ job, company, description, onClose }: Props) {
     try {
       const name = header().name
       const send = withLetter ? letter : ''
-      const done = await handOver({ job: { id: job.id, title: job.title, company, applyUrl: job.apply_url, country: jobCountry(job.locations) }, description: text, pdf: pdf.bytes, name, letter: send })
+      const done = await handOver({ job: { id: job.id, title: job.title, company, applyUrl: job.apply_url, country: jobCountry(job.locations) }, description: text, pdf: pdf.bytes, name, letter: send, text: pdf.text })
       if (done.how !== 'sent') download(fileName(name, company, 'Resume'), new Blob([pdf.bytes as BlobPart], { type: 'application/pdf' }))
       rememberApplyClick({ id: job.id, title: job.title, company, apply_url: job.apply_url, location: job.locations.slice(0, 2).join(', ') }, new Date())
       window.open(done.form, '_blank', 'noopener,noreferrer')
@@ -217,13 +220,26 @@ export function TailorPanel({ job, company, description, onClose }: Props) {
     }
   }
 
+  /** Keep and download, nothing else: no form opens and nothing is marked as applied. */
+  const onlyKeep = async () => {
+    if (!pdf) return
+    setError('')
+    try {
+      const pack = await keepOnly({ job: { id: job.id, title: job.title, company, applyUrl: job.apply_url }, description: text, pdf: pdf.bytes, name: header().name, letter, text: pdf.text })
+      download(pack.resume.name, new Blob([pdf.bytes as BlobPart], { type: 'application/pdf' }))
+      setKept(true)
+    } catch (e) {
+      setError((e as Error).message)
+    }
+  }
+
   return (
     <div className="fixed inset-0 z-[60] flex items-end justify-center sm:items-center">
       <div className="absolute inset-0 bg-ink/30" onClick={onClose} aria-hidden />
       <section role="dialog" aria-modal="true" aria-label="Tailor resume" className="relative flex max-h-[92dvh] w-full max-w-3xl flex-col rounded-t-2xl bg-surface shadow-xl sm:rounded-2xl">
         <header className="flex items-start justify-between gap-3 border-b border-line px-5 py-4 sm:px-6">
           <div>
-            <h2 className="text-lg font-semibold text-ink">Tailor and apply</h2>
+            <h2 className="text-lg font-semibold text-ink">Your resume for this job</h2>
             <p className="text-sm text-muted">
               {job.title} at {company}
             </p>
@@ -303,6 +319,14 @@ export function TailorPanel({ job, company, description, onClose }: Props) {
           )}
 
           {bank && !busy && (
+            <details className="text-sm">
+              <summary className="cursor-pointer font-medium text-ink-2">My resume rules</summary>
+              <div className="mt-2">
+                <RulesForm bank={bank} onSave={() => void run('rules')} />
+              </div>
+            </details>
+          )}
+          {bank && !busy && (
             <details className="text-sm" open={!result && !!error}>
               <summary className="cursor-pointer font-medium text-ink-2">Change the job text, or make it another way</summary>
               <div className="mt-2 space-y-3">
@@ -348,10 +372,20 @@ export function TailorPanel({ job, company, description, onClose }: Props) {
                 <button type="button" disabled={!!busy || closed || !hasEmail(header())} onClick={() => void accept()} className={cx(main, 'flex-1')}>
                   Use this resume <ArrowUpRight className="size-4" aria-hidden />
                 </button>
-                <button type="button" onClick={() => download(fileName(header().name, company, 'Resume'), new Blob([pdf.bytes as BlobPart], { type: 'application/pdf' }))} className={cx(quiet, 'h-10')}>
-                  <Download className="size-4" aria-hidden /> PDF
+                <button type="button" disabled={!!busy || !hasEmail(header())} onClick={() => void onlyKeep()} className={cx(quiet, 'h-10')}>
+                  <Download className="size-4" aria-hidden /> Just download
                 </button>
-                <p className="w-full text-xs text-muted">{systemOf(job.id) ? 'Opens the application form. You check it and press Submit.' : 'Downloads the PDF and opens the application form.'}</p>
+                <p role="status" className="w-full text-xs text-muted">
+                  {kept ? (
+                    <>
+                      Downloaded and kept. Find it any time in your <a href="#/tracker" onClick={onClose} className="font-medium text-ink underline">Tracker</a>, under “Resumes you made”. Nothing was marked as applied.
+                    </>
+                  ) : systemOf(job.id) ? (
+                    '“Use this resume” opens the application form. “Just download” only keeps the PDF.'
+                  ) : (
+                    '“Use this resume” downloads the PDF and opens the application form.'
+                  )}
+                </p>
               </>
             ) : (
               <p className="text-sm text-ink-2">

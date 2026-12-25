@@ -9,6 +9,7 @@
     "test": "vitest run",
     "test:browser": "node scripts/build.mjs && node scripts/browser-test.mjs",
     "test:flow": "node scripts/build.mjs && node scripts/flow-test.mjs",
+    "test:auto": "node scripts/build.mjs && node scripts/auto-test.mjs",
     "test:live": "node scripts/build.mjs && node scripts/live-test.mjs"
   },
   "devDependencies": {

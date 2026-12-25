@@ -6,7 +6,7 @@ import { fillAccount, findAccount } from '../src/account.ts'
 import { fromCopy } from '../src/copy.ts'
 import { fillForm } from '../src/fill.ts'
 import { packFor, storeFor } from '../src/forJob.ts'
-import { sentFrom, toRecord } from '../src/record.ts'
+import { sameForm, sentFrom, toRecord } from '../src/record.ts'
 import { findForm, scan } from '../src/scan.ts'
 import { EMPTY, type Details, type Row, type Store } from '../src/types.ts'
 
@@ -67,12 +67,12 @@ describe('filling with one job\'s files', () => {
 })
 
 describe('what is kept', () => {
-  const row = (label: string, value: string, extra: Partial<Row> = {}): Row => ({ id: label, label, kind: 'text', required: true, status: 'filled', note: '', value, canSave: true, open: false, ...extra })
+  const row = (label: string, value: string, extra: Partial<Row> = {}): Row => ({ id: label, label, kind: 'text', required: true, status: 'filled', note: '', value, canSave: true, open: false, reusable: false, ...extra })
   const where = { url: 'https://jobs.lever.co/acme/1/apply', title: 'Acme' }
   const now = new Date('2026-12-24T11:00:00Z')
   it('keeps the exact files and answers, but no personal answer', () => {
     const rows = [row('Resume', '1.pdf', { kind: 'file' }), row('Email', 'asha@example.com'), row('Gender', 'Woman', { status: 'yours' })]
-    const r = checkRecord(toRecord(sentFrom(where, one, file('common.pdf'), rows)!, one, file('common.pdf'), now))
+    const r = checkRecord(toRecord(sentFrom(where, one, file('common.pdf'), rows)!, now, file('common.pdf')))
     expect(r).toMatchObject({ id: one.id, tailored: true, resume: one.resume, description: 'JD', letter: '' })
     expect(r.answers).toHaveLength(2)
     expect(JSON.stringify(r)).not.toContain('Woman')
@@ -80,10 +80,27 @@ describe('what is kept', () => {
   it('without a tailored resume keeps the common one; with another file attached keeps none', () => {
     const common = file('my:cv.pdf')
     const sent = sentFrom(where, null, common, [row('Resume', 'my:cv.pdf', { kind: 'file' })])!
-    expect(checkRecord(toRecord(sent, null, common, now))).toMatchObject({ id: 'lever:acme:1', company: 'acme', tailored: false, resume: { name: 'my cv.pdf' } })
+    expect(checkRecord(toRecord(sent, now, common))).toMatchObject({ id: 'lever:acme:1', company: 'acme', tailored: false, resume: { name: 'my cv.pdf' } })
     const other = sentFrom(where, one, common, [row('Resume', 'mine-instead.pdf', { kind: 'file' })])!
-    expect(toRecord(other, one, common, now)).toMatchObject({ tailored: false, resume: null })
+    expect(toRecord(other, now, common)).toMatchObject({ tailored: false, resume: null })
   })
+})
+
+it('a common resume changed since then is not passed off as the one sent', () => {
+  const at = { url: 'https://jobs.lever.co/acme/1/apply', title: 'A' }
+  const row: Row = { id: 'r', label: 'Resume', kind: 'file', required: true, status: 'filled', note: '', value: 'cv.pdf', canSave: false, open: false, reusable: false }
+  const sent = sentFrom(at, null, file('cv.pdf'), [row])!
+  expect(toRecord(sent, new Date(), file('cv.pdf')).resume).not.toBeNull()
+  expect(toRecord(sent, new Date(), { ...file('cv.pdf'), base64: btoa('%PDF-1.4 another and longer one') }).resume).toBeNull()
+})
+
+it('knows when a tab went to another form', () => {
+  const at = { url: 'https://jobs.ashbyhq.com/acme/1/application', key: 'ashby:acme:1' }
+  expect(sameForm('https://jobs.ashbyhq.com/acme/1/application#x', at, null)).toBe(true)
+  expect(sameForm('https://jobs.ashbyhq.com/acme/2/application', at, null)).toBe(false)
+  expect(sameForm('https://jobs.lever.co/acme/1/apply', { url: '', key: null }, one)).toBe(true)
+  expect(sameForm('https://jobs.lever.co/acme/2/apply', { url: '', key: null }, one)).toBe(false)
+  expect(sameForm('https://a.example/apply?x=2', { url: 'https://a.example/apply?x=1', key: null }, null)).toBe(false)
 })
 
 describe('login pages', () => {
@@ -127,7 +144,9 @@ it('asks for no more than it needs', () => {
   const m = JSON.parse(readFileSync('static/manifest.json', 'utf8'))
   expect(m.permissions).toEqual(['activeTab', 'scripting', 'sidePanel', 'storage'])
   expect(m.externally_connectable).toEqual({ matches: ['https://sahithi-kanjarla.github.io/JobScoop/*'] })
-  expect(m.content_scripts ?? m.web_accessible_resources ?? m.optional_host_permissions).toBeUndefined()
+  expect(m.content_scripts ?? m.web_accessible_resources).toBeUndefined()
+  // Asked for one company at a time, never all at once (run.ts).
+  expect(m.optional_host_permissions).toEqual(['https://*.keka.com/*', 'https://*.zohorecruit.com/*', 'https://*.zohorecruit.in/*', 'https://*.zohorecruit.eu/*'])
   expect(m.host_permissions.every((h: string) => /^https:\/\/(job-)?(boards|jobs)(\.eu)?\.(greenhouse\.io|lever\.co|ashbyhq\.com)\/\*$/.test(h))).toBe(true)
   expect(m.content_security_policy.extension_pages).toContain("connect-src 'none'")
 })
