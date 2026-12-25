@@ -14641,6 +14641,17 @@
   - commoncrawl:CC-MAIN-2026-51
   - discovered
   first_seen_at: '2026-12-22T05:19:26.441410Z'
+- id: bombayshavingcompany.com
+  name: Bombay Shaving Company
+  website: https://bombayshavingcompany.com/
+  careers_url: https://bombayshavingcompany.com/pages/careers
+  ats: careers_list
+  ats_slug: bombayshavingcompany.com/pages/careers
+  ats_linked: true
+  sources:
+  - curated
+  - discovered
+  first_seen_at: '2026-12-25T09:33:48.750055Z'
 - id: bondsmith.com
   name: Bondsmith
   website: https://bondsmith.com/
@@ -21983,6 +21994,19 @@
   - commoncrawl:CC-MAIN-2026-51
   - discovered
   first_seen_at: '2026-12-23T10:07:09.649269Z'
+- id: collectivenewsroom.com
+  name: Collective Newsroom
+  website: https://collectivenewsroom.com/
+  ats: zoho_recruit
+  ats_slug: collectivenewsroom.zohorecruit.in
+  ats_linked: true
+  sources:
+  - commoncrawl:CC-MAIN-2026-30
+  - commoncrawl:CC-MAIN-2026-25
+  - briansjobsearch
+  - india:catalog
+  - discovered
+  first_seen_at: '2026-12-25T09:33:48.750055Z'
 - id: collectiveresidential.workable
   name: Collective Residential
   ats: workable
@@ -85150,6 +85174,17 @@
   - commoncrawl:CC-MAIN-2026-51
   - discovered
   first_seen_at: '2026-12-22T05:19:26.441410Z'
+- id: simplilearn.com
+  name: Simplilearn
+  website: https://simplilearn.com/
+  careers_url: https://simplilearn.com/career-roadmap
+  ats: careers_list
+  ats_slug: simplilearn.com/career-roadmap
+  ats_linked: true
+  sources:
+  - curated
+  - discovered
+  first_seen_at: '2026-12-25T09:33:48.750055Z'
 - id: simplisafe.greenhouse
   name: SimpliSafe
   ats: greenhouse
@@ -105179,6 +105214,16 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-21T15:28:31.019412Z'
+- id: zenarahealth.com
+  name: Zenara Health
+  website: https://zenarahealth.com/
+  ats: workable
+  ats_slug: zenara-health
+  sources:
+  - career-ops
+  - workable-feed
+  - discovered
+  first_seen_at: '2026-12-25T09:33:48.750055Z'
 - id: zenasbio.com
   name: Zenas BioPharma
   website: https://zenasbio.com/
