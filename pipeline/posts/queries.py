@@ -28,18 +28,17 @@ def load_config(path: Path = QUERIES_FILE) -> dict:
 
 
 def with_profile(config: dict, profile: Profile | None) -> dict:
-    """The profile's roles and cities first; intern, fresher and founding searches stay."""
+    """The profile's roles and cities first, then all the others: the page is for everyone who
+    opens the site, not only for whoever set the profile."""
     if not profile:
         return config
-    out = dict(config)
     roles = profile.roles
     mine = [*roles.primary, *roles.also_fine, *roles.only_if_fresher_friendly]
-    always = [r for r in config["roles"] if any(w in r for w in ("found", "fresher", "intern"))]
-    if mine:
-        out["roles"] = list(dict.fromkeys([*mine, *always]))
-    if profile.locations.preferred:
-        out["cities"] = list(dict.fromkeys(["India", *profile.locations.preferred]))
-    return out
+    cities = ["India", *profile.locations.preferred, *config["cities"]]
+    return config | {
+        "roles": list(dict.fromkeys([*mine, *config["roles"]])),
+        "cities": list(dict.fromkeys(cities)),
+    }
 
 
 def build(config: dict) -> list[Query]:

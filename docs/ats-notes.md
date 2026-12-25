@@ -241,6 +241,20 @@ Workable job: 172,545 jobs, 145 MB packed. It answers 403 "compressed download r
 | Zwayam, SpringRecruit | no company pages in the newest Common Crawl |
 | Darwinbox | bot check, see above |
 
+## Checked on 2026-12-24 and not used
+
+| System | What happened |
+|---|---|
+| Trakstar Hire (was Recruiterbox) | `GET https://jsapi.recruiterbox.com/v1/openings?client_name=<slug>&limit=100` answers JSON without a key and robots.txt allows it. But most of the 206 boards the catalog places in India are adverts left behind by companies that stopped using it years ago, and the answer has no posting date to tell them apart. A handful look alive (Exotel, Easebuzz, FarMart, Cybrilla, CrelioHealth) |
+| GoHire | `https://jobs.gohire.io/<token>` lists the jobs in HTML and robots.txt allows it. Of 168 boards in India 158 have open jobs, 416 in all; only 37 job pages give a date we can read, and 1 of those is from the last month |
+| Breezy HR | `https://<slug>.breezy.hr/json` answers JSON with `published_date` and robots.txt allows it. All 5,320 boards of the catalog were read once (42,827 jobs): about 15 were recent software or data jobs in India or open worldwide. Too few for a reader now; the first to add if more is wanted |
+| Uber | robots.txt closes `/api/`, which the job search needs |
+| Bluesky, Mastodon | see docs/hiring-posts.md |
+
+**One Oracle server, many doors.** A server (`abcd.fa.us2.oraclecloud.com`) often has several sites
+(`CX`, `CX_1`, `CampusHiring`) that list the same jobs: a first check of the catalog gave 277 "companies"
+that were really far fewer. `check` now compares the job ids and lists each employer once.
+
 ## Phenom
 
 Checked live 2026-12-23 on 333 sites from the career-ops list: 325 answered, 73 had jobs in India
@@ -366,6 +380,9 @@ Checked live 2026-12-22 (cheq.zohorecruit.in: 7 jobs, drinkprime.zohorecruit.in:
   Fields are `.crc-form-row.crc-rec-form_<id>` with a label and an `<input>` that has no useful name; menus are
   `crux-picklist-component`; the phone's country is a menu (`.flag-drop-code`); the resume box is inside the `<form>`, a
   second "autofill" box above it is not. A picture captcha is on the form. Browsers may not read the job list (no CORS).
+- Catalog check of 2026-12-24: 4,617 boards asked, one a second (about 2 hours). 2,863 had no job
+  open to India, 814 none for our readers, 468 were empty, 283 gone, 11 already listed, 178 fit (176 added,
+  two were listed already). Most of these boards give no posting date.
 
 ## SmartRecruiters (skipped: robots.txt)
 

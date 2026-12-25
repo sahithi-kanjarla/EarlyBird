@@ -7,7 +7,7 @@ name: Tech news
 # Only runs on main write anything. A manual run on another branch is a dry run.
 on:
   schedule:
-    - cron: "38 */3 * * *"
+    - cron: "38 1-22/3 * * *"
   workflow_dispatch:
 
 permissions:

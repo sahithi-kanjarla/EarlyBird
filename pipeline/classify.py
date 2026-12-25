@@ -13,7 +13,7 @@ from pipeline.models import JobType, Remote, RemoteScope
 INTERN = re.compile(r"\bintern(s|ship|ships)?\b|\bco-?op\b|\bsummer\s+20\d\d\b|\bapprentice", re.I)
 NEW_GRAD_TITLE = re.compile(
     r"\bnew\s*grad(uate)?s?\b|\bgraduate\b|\bentry[\s-]level\b|\bfresher|\buniversity\b"
-    r"|\bcampus\b|\bearly[\s-]career\b",
+    r"|\bcampus\b|\bearly[\s-]career\b|\btrainees?\b",
     re.I,
 )
 NEW_GRAD_TEXT = re.compile(

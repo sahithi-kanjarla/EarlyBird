@@ -89,12 +89,16 @@ def test_hacker_news_header():
         (li("We're hiring a data engineer intern, India. Registration fee 500"), "asks for money"),
         (li("We're hiring a frontend engineer intern, remote, unpaid"), "unpaid"),
         (li("Great week shipping our new backend engineer tools"), "not a hiring post"),
-        (li("We're hiring a sales manager in Pune"), "no role we cover"),
+        (li("We're hiring! Great people wanted in Pune"), "no role we cover"),
+        (li("Citi is hiring a data analyst, Pune. Follow me for more jobs"), "job ad passed on"),
+        (li("We are hiring! Software Engineer, Pune. Join our Telegram group"), "job ad passed on"),
         (li("We're hiring a founding engineer in San Francisco"), "outside India"),
         (li("We're hiring a backend engineer. Remote (US only)"), "another region only"),
         (li("We're hiring a software engineer, India", hours=24 * 20), "too old"),
         (hn("Acme | Software Engineer | London, UK | ONSITE"), "outside India"),
         (hn("Acme | Software Engineer | Remote (US/Canada)"), "another region only"),
+        (hn("Acme | AI Engineer | REMOTE | Hiring GMT-8 to GMT+2 | pay"), "another region only"),
+        (hn("Acme | AI Engineer | REMOTE (Worldwide: US / Europe / UK)"), "another region only"),
     ],
 )
 def test_dropped(raw, why):
@@ -115,7 +119,7 @@ def test_recorded_thread():
     assert got["InterviewSparrow"] == ("Staff Software Engineer", "senior", True)
     assert got["Enveritas"] == ("Backend Software Engineer", "open", True)
     assert got["Oscilar.com"][2] is True  # "... UK/India"
-    assert got["PostHog"][2] is False  # remote, from where is not said
+    assert got["PostHog"] == "another region only"  # "Hiring GMT-8 to GMT+2"
     assert got["OpenRent"] == got["Hand"] == "outside India"  # part remote, "potentially"
     assert got["Clio"] == "another region only"
 
@@ -286,7 +290,8 @@ def test_queries_cover_every_role_and_both_sites():
     p = Profile(roles={"primary": ["Rust Engineer"]}, locations={"preferred": ["Chennai"]})
     mine = with_profile(config, p)
     assert mine["roles"][0] == "Rust Engineer" and "founding engineer" in mine["roles"]
-    assert mine["cities"] == ["India", "Chennai"]
+    assert mine["cities"][:2] == ["India", "Chennai"] and "Pune" in mine["cities"]
+    assert "product designer" in mine["roles"]  # the other readers' roles stay
 
 
 def hn_api(req: httpx.Request) -> httpx.Response:
@@ -342,9 +347,9 @@ def test_exa_stays_off_until_display_is_allowed(tmp_path):
 
 @pytest.mark.parametrize(
     ("utc", "searches"),
-    [("02:29", 0), ("02:30", 2), ("12:00", 2), ("17:29", 2), ("17:30", 0), ("21:00", 0)],
+    [("02:29", 0), ("02:30", 8), ("12:00", 8), ("17:29", 8), ("17:30", 0), ("21:00", 0)],
 )
-def test_searches_are_spent_only_from_8_to_23_india_time(tmp_path, utc, searches):
+def test_searches_are_spent_only_in_the_hours_set(tmp_path, utc, searches):
     now = datetime.fromisoformat(f"2026-12-22T{utc}:00+00:00")
     client = PoliteClient("t", transport=httpx.MockTransport(hn_api), sleep=lambda _: None)
     asked = []
@@ -353,7 +358,7 @@ def test_searches_are_spent_only_from_8_to_23_india_time(tmp_path, utc, searches
         asked.append(req.url.host)
         return httpx.Response(200, json={"results": []})
 
-    config = load_config()
+    config = load_config() | {"search_hours": {"from": 8, "until": 23}}
     budget = Budget.load(tmp_path / "none", config["budget"])
     _, report = run.collect(client, answer(tavily), run.Keys(tavily="k"), config, budget, now)
     assert len(asked) == searches
@@ -362,10 +367,11 @@ def test_searches_are_spent_only_from_8_to_23_india_time(tmp_path, utc, searches
     assert bool(budget.used) == bool(searches)
 
 
-def test_daily_searches_cover_every_hourly_run_in_the_window():
+def test_four_runs_a_day_use_the_daily_searches():
+    """GitHub starts about 4 runs a day (docs/deploy.md), at any hour."""
     c = load_config()
-    runs = c["search_hours"]["until"] - c["search_hours"]["from"]
-    assert runs * c["budget"]["tavily"]["run"] == c["budget"]["tavily"]["day"]
+    assert 4 * c["budget"]["tavily"]["run"] >= c["budget"]["tavily"]["day"]
+    assert run.search_time(c, NOW.replace(hour=22))
 
 
 def test_search_finds_are_carried_over_and_deduped():
@@ -402,8 +408,7 @@ def test_hacker_news_posts_survive_one_failed_run():
         ("I'm hiring a backend engineer for my team at Kitepay, Bengaluru.", "hirer"),
         ("My team at Google is hiring a software engineer in Bengaluru.", "hirer"),
         ("Google is hiring Software Engineer in Bengaluru! Apply link in comments.", "shared"),
-        ("Kitepay is hiring a backend engineer, Pune. Follow me for more job updates.", "shared"),
-        ("We are hiring! Software Engineer, India. Join our Telegram channel.", "shared"),
+        ("Kitepay is hiring a backend engineer, Pune. Great team!", "shared"),
     ],
 )
 def test_who_wrote_the_post(text, by):
@@ -443,4 +448,114 @@ def test_an_empty_last_day_search_is_followed_by_the_last_week(tmp_path):
     client = PoliteClient("JobScoop/test", transport=httpx.MockTransport(hn_api))
     budget = Budget.load(tmp_path / "none", config["budget"])
     _, report = run.collect(client, answer(handler), run.Keys(tavily="k"), config, budget, NOW)
-    assert ranges == ["day", "week"] and [s["found"] for s in report.searches] == [0, 0]
+    assert ranges == ["day"] + ["week"] * 7 and not any(s["found"] for s in report.searches)
+
+
+@pytest.mark.parametrize(
+    ("text", "role", "key"),
+    [
+        (
+            "We're hiring a Growth Marketing Associate in Mumbai",
+            "Growth Marketing Associate",
+            "gtm",
+        ),
+        ("I'm looking for a product designer to join us, Pune", "Product Designer", "creative"),
+        (
+            "We're hiring an Associate Product Manager, Pune",
+            "Associate Product Manager",
+            "product_manager",
+        ),
+        ("Our startup is hiring HR interns in Delhi", "HR Intern", None),
+        ("We're hiring for our Founder's Office, Gurgaon", "Founder's Office", "founders_office"),
+        ("We're hiring an Operations Associate, Hyderabad", "Operations Associate", None),
+        (
+            "We're hiring a backend engineer and a content writer, Pune",
+            "Backend Engineer",
+            "backend",
+        ),
+    ],
+)
+def test_roles_outside_software(text, role, key):
+    post, why = read(li(text), NOW)
+    assert post, why
+    assert post.role == role and (key in post.keys if key else True)
+
+
+def test_ad_pages_and_unsearched_sites_leave_the_list():
+    when = NOW - timedelta(hours=3)
+    urls = [
+        li_url(when, "fresheroffcampus-o_iqvia"),
+        li_url(when, "asha_we-are-hiring"),
+        x_url(when),
+    ]
+    rows = []
+    for n, url in enumerate(urls):
+        text = f"We're hiring a software engineer, Pune {n}"
+        post, fp = read(li(text), NOW)
+        site = "x" if "x.com" in url else "linkedin"
+        rows.append((post.model_copy(update={"url": url, "site": site, "id": str(n)}), fp))
+    got = run.assemble([], rows, NOW, run.Report(status={"hn": "ok"}), ["linkedin"])
+    assert [p.url for p, _ in got] == [urls[1]]
+
+
+def test_a_company_page_posting_its_own_job_is_the_hirer():
+    url = li_url(NOW - timedelta(hours=2), "kitepayindia_hiring-softwareengineer")
+    text = "Kitepay is hiring a Data Analyst, Pune"
+    raw = RawPost(site="linkedin", via="tavily", url=url, text=text)
+    assert read(raw, NOW)[0].by == "hirer"
+
+
+def test_serial_sharers_leave_and_old_names_are_tidied(tmp_path):
+    rows = []
+    for n, slug in enumerate(["ravi-k_acme-is-hiring"] * 3 + ["mina_kitepay-careers-update"]):
+        text = f"Company{n} is hiring a Data Analyst in Pune {n}"
+        raw = li(text, hours=n + 1)
+        post, fp = read(
+            raw.model_copy(update={"url": li_url(NOW - timedelta(hours=n + 1), slug)}), NOW
+        )
+        rows.append((post, fp))
+    rows[-1][0].company = "Hyderabad. RIDDHI"
+    report = run.Report(status={"hn": "ok"})
+    got = run.assemble([], rows, NOW, report)
+    assert [p.company for p, _ in got] == ["RIDDHI"]
+    # Remembered: one more post by the same person at the next run is not shown either.
+    run.write(tmp_path / "posts.json", got, report, NOW)
+    text = (tmp_path / "posts.json").read_text()
+    later = run.Report(status={"hn": "ok"}, serial=run.load_serial(tmp_path / "posts.json"))
+    assert len(report.serial) == 1 and "ravi" not in text
+    assert run.assemble([], [rows[0]], NOW + timedelta(hours=6), later) == []
+
+
+def test_a_wide_range_of_hours_and_new_grads_are_kept():
+    post, _ = read(hn("Acme | AI Engineer | REMOTE | UTC-3 to UTC+8"), NOW)
+    assert post and post.remote
+    post, _ = read(hn("Acme | REMOTE (Worldwide) | New grads + Principal Engineers"), NOW)
+    assert post.level == "fresher"
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "Acme | AI Engineer | REMOTE (UTC+8 to UTC-3)",
+        "Acme | AI Engineer | Remote worldwide: we are async-first and hire in every country",
+        "Acme | Backend Engineer | Remote (Worldwide)<p>We build volunteer management software",
+    ],
+)
+def test_posts_open_to_india_stay(text):
+    post, why = read(hn(text), NOW)
+    assert post, why
+
+
+def test_words_that_only_look_like_something_else():
+    post, _ = read(
+        hn("Acme | Staff Engineer, Principal Engineer | Remote (Global) | no interns"), NOW
+    )
+    assert post.level == "senior"
+    text = "We are hiring backend engineers, Pune. We bring sales leads to business partners"
+    assert roles_in(text) == ["Backend Engineer"]
+    url = li_url(NOW - timedelta(hours=2), "jobin-thomas_im-hiring")
+    raw = RawPost(site="linkedin", via="tavily", url=url, text="I'm hiring a data analyst, Pune")
+    assert read(raw, NOW)[0].by == "hirer"
+    assert (
+        read(hn("Acme | AI Engineer | REMOTE (GMT+8 to GMT+12)"), NOW)[1] == "another region only"
+    )

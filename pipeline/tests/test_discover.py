@@ -7,8 +7,9 @@ import pytest
 
 from pipeline import discover as d
 from pipeline.companies import load_companies, save_companies
+from pipeline.fetchers.base import BoardResult
 from pipeline.http import PoliteClient
-from pipeline.models import Company
+from pipeline.models import Company, Job
 
 NOW = datetime(2026, 12, 21, 14, 0, tzinfo=UTC)
 
@@ -686,3 +687,75 @@ def test_catalog_gives_oracle_zoho_and_indian_boards():
     # Companies placed in India are asked first.
     first = sorted(leads, key=d._priority)[:3]
     assert "tidewell.zohorecruit.com" not in [x.slug for x in first]
+
+
+def test_oracle_names_are_cleaned_or_left_out():
+    host = "fa-ekwr-saasfaprod1.fa.ocs.oraclecloud.com"
+    assert d.oracle_name("Onity External Career Site", "ebxr.fa.us2.oraclecloud.com") == "Onity"
+    assert d.oracle_name("Goldman Sachs Lateral Hiring", "hdpc.fa.us2.oraclecloud.com") == (
+        "Goldman Sachs"
+    )
+    assert d.oracle_name("Fa Ekwr Saasfaprod1 (CX_1)", host) is None
+    assert d.oracle_name("Hcfa (CX_5001)", "hcfa.fa.us2.oraclecloud.com") is None
+    for name in ("Global Payments", "SITE Centers", "Clean Harbors"):
+        assert d.oracle_name(name, "abcd.fa.us2.oraclecloud.com") == name
+    assert d.oracle_name("Ford Global Career Site", "efds.fa.em5.oraclecloud.com") == "Ford"
+
+
+def test_a_board_other_sources_know_is_not_held_to_the_catalog_test():
+    both = d.Lead("greenhouse", "acme", sources=["career-ops", d.CATALOG_SOURCE, "india:catalog"])
+    assert not d._only_catalog(both)
+    assert d._only_catalog(d.Lead("oracle", "x", sources=[d.CATALOG_SOURCE, "india:catalog"]))
+
+
+def _oracle_job(n: int, title: str, site: str) -> Job:
+    slug = f"abcd.fa.us2.oraclecloud.com/{site}"
+    return Job(
+        id=f"oracle:{slug}:{n}",
+        company_id="x.invalid",
+        title=title,
+        locations=["Pune, India"],
+        apply_url="https://abcd.fa.us2.oraclecloud.com/",
+        posted_at=NOW,
+        first_seen_at=NOW,
+        last_seen_at=NOW,
+        level="senior" if "Senior" in title else None,
+        source="oracle",
+    )
+
+
+def test_a_bulk_catalog_gives_each_employer_once_and_only_with_a_fitting_job(tmp_path, monkeypatch):
+    boards = {
+        "CX": ["Software Engineer", "Data Analyst", "Cook"],
+        "CX_1": ["Software Engineer", "Data Analyst"],  # the same jobs through a second door
+        "CX_2": ["Staff Nurse", "Senior Software Engineer"],
+    }
+
+    def fetch(_client, company, _now, _known):
+        site = company.ats_slug.partition("/")[2]
+        jobs = [_oracle_job(n, t, site) for n, t in enumerate(boards[site])]
+        return BoardResult("oracle", company.ats_slug, "ok", jobs)
+
+    monkeypatch.setitem(d.FETCHERS, "oracle", fetch)
+    leads = {}
+    for site in boards:
+        slug = f"abcd.fa.us2.oraclecloud.com/{site}"
+        lead = d.Lead("oracle", slug, "Acme Bank", sources=[d.CATALOG_SOURCE])
+        leads[lead.key] = lead
+    d.save_leads(leads, tmp_path / "leads.gz")
+    save_companies([], tmp_path / "c.yaml")
+    report = d.run_check(
+        client(), tmp_path / "leads.gz", tmp_path / "c.yaml", NOW, workers=1, progress=None
+    )
+    assert report.statuses == {"added": 1, "known": 1, "no_fit": 1}
+    assert [c.name for c in load_companies(tmp_path / "c.yaml")] == ["Acme Bank"]
+
+
+def test_a_second_oracle_site_is_compared_with_the_one_listed_before(monkeypatch):
+    host = "abcd.fa.us2.oraclecloud.com"
+    monkeypatch.setattr(d.oracle, "first_ids", lambda _c, slug: {"0", "1", "2"})
+    campus = Company(id="abcd.oracle", name="Acme", ats="oracle", ats_slug=f"{host}/Campus")
+    same = [_oracle_job(n, "SDE", "Campus") for n in (0, 1)]
+    other = [_oracle_job(n, "SDE", "Campus") for n in (7, 8)]
+    assert d._listed_there(None, campus, same, {}, {host: [f"{host}/CX"]})
+    assert not d._listed_there(None, campus, other, {}, {host: [f"{host}/CX"]})

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 from collections import Counter
@@ -20,10 +21,13 @@ from pipeline.posts.queries import build
 from pipeline.posts.read import (
     DEFAULT_AGE,
     MAX_AGE,
+    author_of,
     company_in_link,
+    is_ad,
     is_service,
     posted_by_link,
     read,
+    tidy_company,
 )
 
 KEEP = 400
@@ -59,6 +63,7 @@ class Report:
     dropped: Counter[str] = field(default_factory=Counter)
     search_dropped: Counter[str] = field(default_factory=Counter)  # the same, searches only
     searches: list[dict] = field(default_factory=list)  # what each search brought back
+    serial: dict[str, str] = field(default_factory=dict)  # serial sharers (hashed) -> last seen
 
 
 def search_time(config: dict, now: datetime) -> bool:
@@ -131,7 +136,11 @@ def collect(
 
 
 def assemble(
-    raws: list[RawPost], old: list[tuple[Post, str]], now: datetime, report: Report
+    raws: list[RawPost],
+    old: list[tuple[Post, str]],
+    now: datetime,
+    report: Report,
+    sites: list[str] | None = None,
 ) -> list[tuple[Post, str]]:
     """Read new posts, keep earlier search finds that are still recent, drop duplicates.
     The newest copy of a post wins; the time we first found it is kept."""
@@ -144,8 +153,14 @@ def assemble(
         if p.via in keep and now - p.posted_at <= MAX_AGE.get(p.site, DEFAULT_AGE)
     ]
     # Rules learned since a post was found apply to it too.
+    rows = [(p, fp) for p, fp in rows if p.via not in CARRIED or not is_ad(p.url)]
+    if sites is not None:  # a site no longer searched: its old finds go too
+        rows = [(p, fp) for p, fp in rows if p.via not in CARRIED or p.site in sites]
     for p, _fp in rows:
-        p.company = p.company or company_in_link(p.url)
+        if p.via in CARRIED:
+            p.company = tidy_company(p.company or "") or company_in_link(p.url)
+            if posted_by_link(p.url, p.company) == "hirer":
+                p.by = "hirer"
     rows = [(p, fp) for p, fp in rows if not (p.company and is_service(p.company))]
     for raw in raws:
         post, note = read(raw, now)
@@ -156,6 +171,7 @@ def assemble(
             continue
         post.found_at = first_found.get(post.id, now)
         rows.append((post, note))
+    rows = _without_serial_sharers(rows, report, now)
     rows.sort(key=lambda r: r[0].posted_at, reverse=True)
     out, ids, prints = [], set(), set()
     for post, fp in rows:
@@ -166,6 +182,41 @@ def assemble(
         prints.add(fp)
         out.append((post, fp))
     return out[:KEEP]
+
+
+SERIAL = 3  # someone who passed on this many posts in two weeks collects followers
+
+
+def _who(url: str) -> str:
+    """A short hash of the writer's handle: enough to know them again, not to name them."""
+    name = author_of(url)
+    return hashlib.sha256(name.encode()).hexdigest()[:12] if name else ""
+
+
+def _without_serial_sharers(
+    rows: list[tuple[Post, str]], report: Report, now: datetime
+) -> list[tuple[Post, str]]:
+    """Drop posts passed on by people who do it again and again, for one company after another.
+    They are remembered (`report.serial`), or the next run would count from zero again."""
+    ids: dict[str, set[str]] = {}
+    for p, _fp in rows:
+        if p.by == "shared" and (who := _who(p.url)):
+            ids.setdefault(who, set()).add(p.id)
+    since = (now - DEFAULT_AGE).isoformat()
+    report.serial = {who: seen for who, seen in report.serial.items() if seen >= since}
+    for who, posts in ids.items():
+        if len(posts) >= SERIAL or who in report.serial:
+            report.serial[who] = now.isoformat(timespec="seconds")
+    keep = [(p, fp) for p, fp in rows if p.by != "shared" or _who(p.url) not in report.serial]
+    if len(keep) < len(rows):
+        report.dropped["serial sharer"] += len(rows) - len(keep)
+    return keep
+
+
+def load_serial(path: Path) -> dict[str, str]:
+    if not path.exists():
+        return {}
+    return json.loads(path.read_text(encoding="utf-8")).get("serial", {})
 
 
 def load(path: Path) -> list[tuple[Post, str]]:
@@ -186,6 +237,7 @@ def write(path: Path, rows: list[tuple[Post, str]], report: Report, now: datetim
         "sources": report.status,
         "searches": report.searches,
         "search_dropped": dict(report.search_dropped.most_common()),
+        "serial": report.serial,
         "posts": [
             p.model_dump(mode="json", exclude_none=True, exclude_defaults=True)
             | {"by": p.by, "fp": fp}

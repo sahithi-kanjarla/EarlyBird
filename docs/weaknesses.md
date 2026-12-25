@@ -158,8 +158,8 @@ have in mind. Tick items off here as they are done.
   own would fix it.
 - [ ] **"Did you apply?" depends on the click.** An apply started from somewhere else (an
   email, the company site) has to be added by hand from Saved.
-- [ ] **Alerts see a job at the next hourly run.** GitHub can delay scheduled runs at busy
-  times, so "about an hour" isn't a guarantee. A missed hour is covered because "new"
+- [ ] **Alerts see a job at the next run, which can be hours away.** GitHub starts only 3 to 5
+  scheduled runs of a workflow a day (measured, docs/deploy.md). A missed hour is covered because "new"
   means first seen in the last 2 hours.
 - [ ] **Alerts use the pipeline's matcher; the site uses the web matcher.** They agree on
   the jobs tried (57% for the same job), but they are two copies of the same rules.
@@ -215,6 +215,29 @@ have in mind. Tick items off here as they are done.
   every LinkedIn or X hiring post. The one-click searches on the page cover the rest.
 - [ ] **Company and role are read by rules**, so some rows say "Company named in the post".
 
+- [ ] **The new searches (many roles, first-person wording) are untested with the real key**, because the
+  key is only given to runs on main. Look at the first runs after the merge.
+- [ ] **LinkedIn posts are judged by a short snippet and their address.** We never open LinkedIn, so a
+  recruiter who writes like a founder still gets through.
+
+## Timers
+
+- [ ] **Data can be 2 to 5 hours old on a quiet day**, and was 6.7 hours old once. GitHub decides when
+  scheduled runs start. Steady hourly runs need the owner to set up one of the free outside timers in
+  docs/deploy.md.
+- [ ] **The site does not show the "too old" warning yet.** `jobs.json` carries `data_status` for it; until
+  the page reads it, the warning is only in the Actions tab.
+- [ ] **The saved job history is a 32 MB file** and grows with every board added. GitHub refuses files
+  over 100 MB.
+
+## Links and duplicates (checked 2026-12-24)
+
+- [ ] **About 1 in 100 links is dead**: 2 of 224 random live jobs that could be opened. Seven more, on Gem,
+  could not be tested because its whole site was down. Eightfold and Phenom pages always contain the
+  words "expired" or "has been filled", so for those only the hiring system's own list says a job is open.
+- [x] **An employer listed under two names showed some jobs twice** (Coupang, AlphaSense, AQR). Now one
+  copy is kept.
+
 ## Company logos
 
 - [ ] **Some companies have no usable icon** (blocked by robots.txt, too small, or drawn only
@@ -236,17 +259,20 @@ have in mind. Tick items off here as they are done.
 
 ## Companies found on 2026-12-22
 
-- [ ] **5,942 Oracle and Zoho boards from the Brian's Job Search catalog wait to be checked**
-  (added 2026-12-24). Both hosts were blocked from the cloud session, so none is on the list yet.
-  The daily run checks up to 1,500 a day, companies placed in India first.
+- [x] **5,942 Oracle and Zoho boards from the Brian's Job Search catalog waited to be checked.** Done on
+  2026-12-24 (docs/ats-notes.md): only employers with a recent, not senior job in India in software,
+  data, AI, product or a Founder's Office were taken, each once.
 
 - [ ] **About 3,400 leads are still pending in the saved list** (2026-12-23). 5,000 leads were
   checked that day in test runs, which do not save the list, so the daily run (up to 1,500 a day)
   will ask some of them again.
 - [ ] **427 of the companies added on 2026-12-23 have no website we could confirm**, mostly on Keka
   and Zoho Recruit.
-- [ ] **1,634 jobs on the site have no posting date** (Zoho Recruit 994, Freshteam 576, plain
-  careers pages the rest). They show for 30 days after we first see them, so some are older.
+- [ ] **3,129 of 18,191 jobs have no posting date** (2026-12-24: Zoho Recruit 2,492, Freshteam 542, plain
+  careers pages the rest); it was 1,613 before the new Zoho boards. The employer still lists them as
+  open. They show for 30 days after we first see them, so some are older than they look.
+- [ ] **144 of the 178 new Zoho employers have no website we could confirm.** Their names were only
+  skimmed for oddities, not checked one by one.
 - [ ] **Agencies were partly judged by name.** Nine were taken out by hand on 2026-12-23; others
   may remain.
 - [ ] **Some company names are just the address of their board** ("Thf", "Astpl", "Aga"): Keka does

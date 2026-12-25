@@ -7,7 +7,7 @@ name: Company logos
 # Only runs on main write anything. A manual run on another branch is a dry run.
 on:
   schedule:
-    - cron: "44 1,7,13,19 * * *"
+    - cron: "11 3,9,15,21 * * *"
   workflow_dispatch:
 
 permissions:

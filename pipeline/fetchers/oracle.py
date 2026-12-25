@@ -84,6 +84,15 @@ def _search(client: PoliteClient, slug: str, page: int, keyword: str = "") -> li
     return items[0].get("requisitionList") or [] if items else "no search result"
 
 
+def first_ids(client: PoliteClient, slug: str) -> set[str] | None:
+    """The ids on the first page of a site's jobs for India, or None when it does not answer."""
+    try:
+        found = _search(client, slug, 0)
+    except Exception:
+        return None
+    return None if isinstance(found, str) else {str(r["Id"]) for r in found}
+
+
 def fetch(client: PoliteClient, company: Company, now: datetime, known: set[str]) -> BoardResult:
     slug = company.ats_slug or ""
     host, _, site = slug.partition("/")

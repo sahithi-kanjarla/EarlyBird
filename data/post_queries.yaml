@@ -1,32 +1,43 @@
 # Searches for hiring posts (pipeline/posts, docs/hiring-posts.md).
-# When profile/profile.yaml exists, its roles and cities replace `roles` and `cities`.
+# When profile/profile.yaml exists, its roles and cities are searched too, before these.
 
 # How people word it. One phrase per search, taken in turn.
-# Written the way founders and hiring managers speak, so that shares by others ("X is hiring,
-# follow for more") come up less.
+# All in the first person, the way founders and hiring managers write: "X is hiring" brings
+# mostly people who pass on job ads.
 phrases:
-  - "we're hiring a"
-  - "I'm hiring a"
-  - "my team is hiring a"
-  - "our startup is looking for a"
-  - "join us as a"
-  - "DM me if you are a"
-  - "founder here, hiring our first"
+  - "I'm hiring for my team, DM me:"
+  - "we're hiring at our startup, write to me:"
+  - "I'm a founder, looking for our first"
+  - "my team is growing and I need a"
+  - "join my team as a"
+  - "we just raised and are hiring a"
+  - "I'm looking for someone to join us as"
 
+# Software and AI first, then the other jobs graduates look for. One in two searches is for
+# each half, so neither waits for the other.
 roles:
   - founding engineer
-  - software engineer
+  - marketing or growth associate
   - AI engineer
+  - founder's office associate
+  - software engineer fresher, 2026 batch
+  - product designer
   - full-stack developer
+  - product manager or APM
   - backend engineer
-  - frontend engineer
-  - machine learning engineer
-  - LLM or GenAI engineer
-  - data engineer
-  - product engineer
-  - founder's office
+  - business development or sales associate
   - software engineer intern
-  - fresher or new grad engineer, 2026 batch
+  - data analyst
+  - frontend engineer
+  - operations associate
+  - machine learning engineer
+  - content writer or social media intern
+  - data engineer
+  - HR or talent associate
+  - LLM or GenAI engineer
+  - finance or accounts associate
+  - mobile app developer
+  - customer success associate
 
 # Where to search. X ("x") was tried live on 2026-12-23: 40 posts, nearly all from accounts
 # that repost job ads, so every search goes to LinkedIn.
@@ -44,12 +55,13 @@ subreddits:
   - remotejs
   - startups_india
 
-# When Tavily and Exa may search, in India time: from 8:00 until 23:00. People there post
-# in the day, and searches are limited. The free sources (Hacker News, Reddit) run all day.
-search_hours: {from: 8, until: 23}
+# When Tavily and Exa may search, in India time. All day: GitHub starts only about 4 runs a day, at
+# times nobody can choose, and a search covers the whole last day anyway.
+search_hours: {from: 0, until: 24}
 
+# `run` is high because GitHub starts this workflow only about 4 times a day (docs/deploy.md).
 # Free limits, enforced in code (pipeline/posts/budget.py). Both are kept below the free
 # allowance: Tavily gives 1,000 credits a month (1 per basic search), Exa $10 a month.
 budget:
-  tavily: {month: 900, day: 30, run: 2}
-  exa: {month: 600, day: 24, run: 1}
+  tavily: {month: 900, day: 30, run: 8}
+  exa: {month: 600, day: 24, run: 6}

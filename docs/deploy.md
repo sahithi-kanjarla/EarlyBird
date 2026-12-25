@@ -30,12 +30,23 @@ The app is published at `https://<your-user>.github.io/<repo>/`.
 
 | Workflow | When | What it does | Time |
 |---|---|---|---|
-| **Fetch jobs and deploy** (`pages.yml`), fetch | about once an hour, and on demand | restores the job history, fetches jobs, sends alerts, saves the history, builds `web/`, deploys | 19 min with 10,175 companies |
-| **Fetch jobs and deploy** (`pages.yml`), quick | a schedule slot less than 50 min after a full fetch, and after the other data workflows | checks only the boards that posted a job for India in the last 14 days, then saves, builds and deploys | about 2-3 min |
-| **Fetch jobs and deploy** (`pages.yml`), rebuild | every push to main | builds and deploys from the saved job history, no fetching | about 1-2 min |
-| **Daily startups, opportunities and news** (`daily.yml`) | 01:23 UTC, and on demand | writes `startups.json`, `opportunities.json`, `news.json` to the `data` branch | a few minutes |
-| **Discover companies** (`discover.yml`) | 02:41 UTC every day, and on demand | finds new job boards, takes the startups found that day as leads, checks up to 1500, commits new companies to `data/companies.yaml` on main | about 2 min to discover, 15-25 min to check |
+| **Fetch jobs and deploy** (`pages.yml`), fetch | when a run starts and the last full fetch is over 50 min old | restores the job history, fetches jobs, sends alerts, saves the history, builds `web/`, deploys | 15-24 min |
+| **Fetch jobs and deploy** (`pages.yml`), quick | a run less than 50 min after a full fetch and over 20 min after any fetch | checks only the boards that posted a job for India in the last 14 days, then saves, builds and deploys | 2-12 min |
+| **Fetch jobs and deploy** (`pages.yml`), rebuild | every push to main, and a run within 20 min of the last fetch | builds and deploys from the saved job history, no fetching | 1-2 min |
+| **Daily startups** (`daily.yml`) | asked for 01:23 UTC | `startups.json` | 2-3 min |
+| **Opportunities** (`opportunities.yml`) | asked for twice a day | `opportunities.json` | 1 min |
+| **Tech news** (`news.yml`) | asked for every 3 hours | `news.json` | 1 min |
+| **Hiring posts** (`posts.yml`) | asked for every hour | `posts.json` | 1 min |
+| **Company logos** (`logos.yml`) | asked for every 6 hours | `logos.json` | 1-3 min |
+| **Discover companies** (`discover.yml`) | asked for 02:41 UTC, and on demand | finds new job boards, checks up to 1500, commits new companies to `data/companies.yaml` on main | 45-60 min |
 | **CI** (`ci.yml`) | every push and pull request | ruff, pytest, web lint and build | under 1 min |
+
+The data workflows save to the `data` branch, each its own files, and each starts `pages.yml`
+when it ends. "Asked for" is not when GitHub starts it: see "How fresh the data really is".
+
+Newest full run, 2026-12-24 with **10,425 companies** (a test run on a branch): 4,829 boards were due and
+read in 15 min, 73 gave an error (the 10 the log names were all on Gem, which was down). It gave 18,191 jobs from 1,731
+companies; the last run on main before it gave 15,109 from 1,503.
 
 Real numbers from runs on 2026-12-22 with **7,316 companies** (3,300 Ashby, 2,906
 Greenhouse, 918 Lever, 158 Recruitee, 28 careers pages, 6 Workable):
@@ -92,30 +103,39 @@ a workflow on any other branch is a dry run, useful to test a change.
 - GitHub turns off scheduled workflows in a public repository after 60 days without any
   activity. The daily discovery commit usually counts as activity; if the schedule ever
   stops, open the Actions tab and turn the workflow back on.
-- Scheduled runs start late or never when GitHub is busy: see "If the schedule is not
-  running often enough" below.
+- Scheduled runs start late or never when GitHub is busy: see "How fresh the data
+  really is" below.
 - New companies from discovery are committed straight to main with a message like
   "Discover: add 12 companies". To undo one, revert that commit.
 
-### If the schedule is not running often enough
+### How fresh the data really is
 
-Measured on 2026-12-22: GitHub started **three** scheduled runs all day (00:35, 15:54 and
-23:22 UTC). So hourly updates cannot be counted on until one of the triggers below is set up.
+Measured from the run history of 2026-12-21 to 2026-12-24:
 
-GitHub does not promise scheduled runs: at busy times it delays them or drops them without
-an error. That is what happened here on 2026-12-22. The workflow was active and its runs
-passed, but of the slots due between 00:35 and 15:54 UTC not one was started, while runs
-started by hand began within seconds. Nothing in the repository was blocking them. What the
-workflow does about it, at no cost:
+- **GitHub starts 3 to 5 scheduled runs of a workflow a day, however many are asked for.**
+  `pages.yml` asked for 96 a day and got 10 in three days. Workflows that ask for one to four a
+  day get nearly all of them, but hours late: the daily ones asked for 01:23 and 02:41 UTC
+  started between 07:25 and 09:23.
+- **Full fetches were 1.8 hours apart in the middle, 6.7 hours at worst**, with 4 of 22 gaps over
+  3 hours. Many of those fetches came from pushes and runs started by hand, so on a quiet day expect
+  a full fetch every 2 to 5 hours, not every hour.
+- **Cancelled runs are mostly normal**: 12 of 16 were waiting runs replaced by a newer one.
 
-- it asks for a run at four odd minutes of each hour instead of one, and fetches only when
-  the last fetch is at least 50 minutes old, so extra slots never cause extra fetching;
-- every push to main deploys, so merged work never waits for the schedule. If the data is
-  more than 50 minutes old, the deploy is followed by a fetch;
-- it also runs after each of the other data workflows (hiring posts, news, logos, startups,
-  discovery), so any one of them being started is enough to fetch when a fetch is due.
+GitHub's documentation says scheduled runs can be delayed or dropped at busy times. The
+workflows live with that and do not try to get round it:
 
-If the "Updated" time on the site is still often hours old, start the workflow from outside
+- every data workflow starts `pages.yml` when it ends, and their times are spread over the day, so
+  any one of them being started brings a fetch when a fetch is due;
+- a run soon after another fetch only rebuilds, so several ending together do not ask the same
+  companies again;
+- every push to main deploys, and is followed by a fetch when the data is over 50 minutes old;
+- a failed fetch builds the site from the last good job list and says so on the run. A board that
+  suddenly says "no jobs" is asked again before its jobs are closed. A board that fails 5 times in a
+  row is asked once a day, and after 3 days without an answer its jobs are taken off;
+- each run warns (a yellow note in the Actions tab) about data that is too old: jobs 8 hours, posts 12,
+  news 14, opportunities 36, startups 48. The same times are in `jobs.json` as `data_status`.
+
+For steady hourly updates, start the workflow from outside
 GitHub. All of these are free and need no credit card, but only the owner can set them up,
 because each needs an account and a token:
 

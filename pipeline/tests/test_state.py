@@ -137,3 +137,26 @@ def test_a_board_read_only_in_part_closes_no_older_jobs():
     merge(s, [(CO, part)], T0 + timedelta(hours=1))
     assert s.jobs["ashby:acme:old"].closed_at is None  # older than what was read
     assert s.jobs["ashby:acme:new"].closed_at  # it should have been in the list
+
+
+def test_a_full_board_must_say_empty_twice_before_its_jobs_close():
+    s = State()
+    run(s, [job(str(n)) for n in range(6)], T0)
+    r = run(s, [], T0 + timedelta(hours=1), status="empty")
+    assert r.closed == [] and s.boards["ashby:acme"].last_status == "empty once"
+    r = run(s, [], T0 + timedelta(hours=2), status="empty")
+    assert len(r.closed) == 6
+
+
+def test_jobs_of_a_board_that_failed_for_days_close_and_come_back():
+    s = State()
+    run(s, [job("1")], T0)
+    for n in range(5):
+        assert run(s, [], T0 + timedelta(hours=n + 1), status="error").closed == []
+    late = T0 + timedelta(days=3)
+    assert run(s, [], late, status="error").closed == ["ashby:acme:1"]
+    back = late + timedelta(days=1)
+    r = run(s, [job("1", now=back), job("2", now=back)], back)  # "2": same title, really new
+    assert r.reposts == []
+    again = s.jobs["ashby:acme:1"]
+    assert r.reopened == ["ashby:acme:1"] and again.first_seen_at == T0 and not again.closed_at

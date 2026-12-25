@@ -11,6 +11,7 @@ from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta
+from itertools import combinations
 from pathlib import Path
 
 from pipeline import region as region_mod
@@ -24,11 +25,11 @@ from pipeline.freshness import age_label, is_fresh, merge_duplicates, shown_time
 from pipeline.http import PoliteClient
 from pipeline.links import board_url
 from pipeline.models import Company, Job
+from pipeline.text import norm_title
 from pipeline.verify import verify
 
 FEED_DAYS = INDIA_RECENT.days  # jobs.json keeps open jobs new within this many days
 PROGRESS_EVERY = 1000  # boards between two progress lines in the log
-DEAD_AFTER = 5  # skip boards that failed this many runs in a row
 ACTIVE_DAYS = 7  # boards with a new job this recently are checked every run
 QUIET_EVERY = timedelta(hours=12)  # other boards are checked this often
 RUN_EVERY = timedelta(hours=1)  # the scheduled jobs run (.github/workflows/pages.yml)
@@ -125,6 +126,16 @@ def unmarked(st: state_mod.State, now: datetime) -> set[str]:
     }
 
 
+def resting(board: state_mod.BoardState | None, now: datetime) -> bool:
+    """A board that keeps failing is asked once a day, not every run (and never given up on)."""
+    return bool(
+        board
+        and board.misses >= state_mod.FAILING
+        and board.last_try_at
+        and now - board.last_try_at < state_mod.ASK_AGAIN
+    )
+
+
 def slot(key: str) -> int:
     """A quiet board's fixed run slot: one hour of each 12-hour block of the day (UTC)."""
     return zlib.crc32(key.encode()) % SLOTS
@@ -136,7 +147,8 @@ def due(board: state_mod.BoardState | None, now: datetime, key: str = "") -> boo
     their own slot, so a twelfth of them is checked each hourly run instead of all of them
     at once. A board that missed its slot (late or skipped runs) is checked at
     the next run."""
-    if board is None or board.last_ok_at is None or board.misses:
+    unsure = board and board.last_status == state_mod.UNSURE
+    if board is None or board.last_ok_at is None or board.misses or unsure:
         return True
     if board.last_new_at and now - board.last_new_at < timedelta(days=ACTIVE_DAYS):
         return True
@@ -197,9 +209,42 @@ def feed(
         recent.append(verify(job, companies[job.company_id]))
     out = agencies(st.open_jobs(), [companies[i] for i in {j.company_id for j in recent}])
     recent = [j for j in recent if j.company_id not in out]
+    recent = without_twins(recent, companies)
     merged = merge_duplicates(recent)
     merged.sort(key=lambda j: shown_time(j) or j.first_seen_at, reverse=True)
     return merged
+
+
+def without_twins(jobs: list[Job], companies: dict[str, Company]) -> list[Job]:
+    """One employer listed twice ("coupang.com", "coupang.jobs") shows each job once. Two companies
+    are twins when at least two jobs, and half of what the smaller one has, share title, places
+    and either the text or the company's name: two startups that both want a "Software Engineer"
+    in Bengaluru are not twins. The copy stays with the company whose website links its board,
+    then the bigger one."""
+
+    def key(j: Job) -> tuple[str, tuple[str, ...]]:
+        return norm_title(j.title), tuple(sorted(j.locations))
+
+    def same_name(a: str, b: str) -> bool:
+        one, two = (re.sub(r"[^a-z0-9]", "", companies[i].name.lower()) for i in (a, b))
+        return min(len(one), len(two)) >= 4 and (one.startswith(two) or two.startswith(one))
+
+    size = Counter(j.company_id for j in jobs)
+    groups: dict[tuple, dict[str, str]] = {}  # title and places -> company -> start of the text
+    for j in jobs:
+        text = " ".join((j.description or "").lower().split())[:300]
+        groups.setdefault(key(j), {}).setdefault(j.company_id, text)
+    shared: Counter[tuple[str, str]] = Counter()
+    for texts in groups.values():
+        if len(texts) <= 4:  # more: a common title in a big city, not one employer
+            for a, b in combinations(sorted(texts), 2):
+                shared[(a, b)] += bool(texts[a] and texts[a] == texts[b]) or same_name(a, b)
+    better: dict[str, set[str]] = {}
+    for (a, b), n in shared.items():
+        if n >= 2 and 2 * n >= min(size[a], size[b]):
+            first, second = sorted((a, b), key=lambda i: (not companies[i].ats_linked, -size[i], i))
+            better.setdefault(second, set()).add(first)
+    return [j for j in jobs if not better.get(j.company_id, set()) & groups[key(j)].keys()]
 
 
 def shard_of(job_id: str) -> int:
@@ -339,11 +384,12 @@ def run(
     for c in companies:
         board = st.boards.get(state_mod.board_key(c.ats, c.ats_slug or ""))
         key = state_mod.board_key(c.ats, c.ats_slug or "")
-        if board and board.misses >= DEAD_AFTER and not include_dead:
+        if resting(board, now) and not include_dead:
             report.skipped_dead += 1
         elif quick:
             just = board and board.last_ok_at and now - board.last_ok_at < QUICK_GAP
-            if (key in hot or not board) and not just:
+            unsure = board and board.last_status == state_mod.UNSURE
+            if (key in hot or not board or unsure) and not just:
                 active.append(c)
             else:
                 report.skipped_quiet += 1
@@ -381,15 +427,88 @@ def run(
 FETCH_EVERY = timedelta(minutes=50)  # a scheduled run fetches when the data is older than this
 
 
-def save_last_fetch(path: Path, now: datetime) -> None:
-    """Remember when every due board was last checked (a small file next to the state)."""
-    _write_json(path, {"fetched_at": now.isoformat(timespec="seconds")})
+QUICK_EVERY = timedelta(minutes=20)  # after this long, a run in between does a quick fetch
 
 
-def last_fetch(path: Path) -> datetime | None:
+def save_last_fetch(path: Path, now: datetime, quick: bool = False) -> None:
+    """Remember when every due board was last checked (`fetched_at`), and when any fetch, quick
+    or full, last ran (`quick_at`). A small file next to the state."""
+    full = now if not quick else last_fetch(path)
+    data = {"quick_at": now.isoformat(timespec="seconds")}
+    if full:
+        data["fetched_at"] = full.isoformat(timespec="seconds")
+    _write_json(path, data)
+
+
+def last_fetch(path: Path, key: str = "fetched_at") -> datetime | None:
     if not path.exists():
         return None
-    return datetime.fromisoformat(json.loads(path.read_text(encoding="utf-8"))["fetched_at"])
+    when = json.loads(path.read_text(encoding="utf-8")).get(key)
+    return datetime.fromisoformat(when) if when else None
+
+
+def fetch_mode(path: Path, now: datetime) -> str:
+    """What a run nobody asked anything special of should do: "true" (full fetch), "quick", or
+    "false" (only rebuild). Several workflows can end within minutes of each other, and each
+    starts one, so without this the same boards were asked two or three times in a row."""
+    if fetch_due(path, now):
+        return "true"
+    last = max(filter(None, (last_fetch(path), last_fetch(path, "quick_at"))))
+    return "quick" if now - last >= QUICK_EVERY else "false"
+
+
+# How old each file on the site may get before a reader should be told. GitHub starts only
+# some of the scheduled runs, so these are well above the intervals asked for (docs/deploy.md).
+MAX_AGE_HOURS = {
+    "jobs": 8,
+    "posts": 12,
+    "news": 14,
+    "opportunities": 36,
+    "startups": 48,
+}
+
+
+def data_status(folder: Path, last: Path, now: datetime) -> dict[str, dict]:
+    """When each kind of data was last really checked, and how old it may get: `{"jobs": {"at":
+    ..., "max_age_hours": 8}, ...}`. The site can compare `at` with the reader's clock."""
+    out = {}
+    for name, hours in MAX_AGE_HOURS.items():
+        if name == "jobs":
+            when = last_fetch(last)
+            at = when.isoformat(timespec="seconds") if when else None
+        else:
+            file = folder / f"{name}.json"
+            at = _generated_at(file) if file.exists() else None
+        if at:
+            out[name] = {"at": at, "max_age_hours": hours}
+    return out
+
+
+def _generated_at(file: Path) -> str | None:
+    try:
+        return json.loads(file.read_text(encoding="utf-8")).get("generated_at")
+    except (ValueError, AttributeError):
+        return None
+
+
+def stale(status: dict[str, dict], now: datetime) -> list[str]:
+    """One line for each kind of data older than it may get."""
+    out = []
+    for name, row in status.items():
+        hours = (now - datetime.fromisoformat(row["at"])).total_seconds() / 3600
+        if hours > row["max_age_hours"]:
+            out.append(f"{name}: last checked {hours:.0f} hours ago")
+    return out
+
+
+def add_status(feed_path: Path, last: Path, now: datetime) -> list[str]:
+    """Write `data_status` into jobs.json (its readers ignore fields they do not know)."""
+    status = data_status(feed_path.parent, last, now)
+    if feed_path.exists():
+        data = json.loads(feed_path.read_text(encoding="utf-8"))
+        jobs = data.pop("jobs")  # keep the long list last
+        _write_json(feed_path, {**data, "data_status": status, "jobs": jobs})
+    return stale(status, now)
 
 
 def fetch_due(path: Path, now: datetime) -> bool:

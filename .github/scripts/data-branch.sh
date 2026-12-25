@@ -15,8 +15,17 @@ REMOTE="${DATA_REMOTE:-origin}"
 cmd="${1:?usage: data-branch.sh restore|save FILE...}"
 shift
 
+again() {  # run a git command up to 3 times: one network hiccup must not lose a run
+  local n
+  for n in 1 2 3; do
+    "$@" && return 0
+    sleep $((n * ${RETRY_WAIT:-5}))
+  done
+  return 1
+}
+
 tip() {  # the data branch's commit on the remote, or nothing if it does not exist yet
-  git ls-remote --heads "$REMOTE" "$BRANCH" | cut -f1
+  again git ls-remote --heads "$REMOTE" "$BRANCH" | cut -f1
 }
 
 restore() {
@@ -26,7 +35,7 @@ restore() {
     echo "No '$BRANCH' branch yet: starting without saved state."
     return 0
   fi
-  git fetch --quiet --depth=1 "$REMOTE" "$sha"
+  again git fetch --quiet --depth=1 "$REMOTE" "$sha"
   for f in "$@"; do
     if git cat-file -e "$sha:$f" 2>/dev/null; then
       mkdir -p "$(dirname "$f")"
@@ -48,7 +57,7 @@ save() {
     index="$(mktemp)"
     rm -f "$index"
     if [ -n "$sha" ]; then
-      git fetch --quiet --depth=1 "$REMOTE" "$sha"
+      again git fetch --quiet --depth=1 "$REMOTE" "$sha"
       GIT_INDEX_FILE="$index" git read-tree "$sha"
     fi
     for f in "$@"; do

@@ -38,8 +38,9 @@ permissions:
   contents: write # commit data/companies.yaml and push the leads to the `data` branch
 
 concurrency:
-  # One queue per branch: a dry run on a branch never holds up main.
-  group: discover-${{ github.ref }}
+  # One queue per branch: a dry run on a branch never holds up main. Dry runs for different
+  # hiring systems may run side by side, because they ask different hosts.
+  group: discover-${{ github.ref }}${{ github.ref != 'refs/heads/main' && inputs.system && format('-{0}', inputs.system) || '' }}
   cancel-in-progress: false
 
 env:
@@ -61,7 +62,6 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          fetch-depth: 0 # full history, so the companies commit can rebase onto a newer main
           # The newest commit, not the one from when the run was queued: a run that waited for
           # another would start from an old company list and clash with it when it commits.
           ref: ${{ github.ref }}
@@ -144,10 +144,21 @@ jobs:
           uv run python -c "from pathlib import Path; from pipeline.companies import load_companies; load_companies(Path('data/companies.yaml'))"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/companies.yaml
-          git commit -q -m "Discover: add $((after - before)) companies (run ${{ github.run_id }})"
-          for attempt in 1 2 3; do
-            git pull --quiet --rebase origin main && git push --quiet origin HEAD:main && exit 0
+          # Main may have moved on during the hour this took, even in the same file. So start
+          # from the newest main each time and add this run's companies to its list; a text
+          # merge clashed on neighbouring companies and lost a run (2026-12-22).
+          git show HEAD:data/companies.yaml > "$RUNNER_TEMP/base.yaml"
+          cp data/companies.yaml "$RUNNER_TEMP/mine.yaml"
+          for attempt in 1 2 3 4 5; do
+            if ! { git fetch --quiet origin main && git reset --quiet --hard origin/main; }; then
+              echo "Could not read main (attempt $attempt); retrying." >&2
+              sleep $((attempt * 10))
+              continue # never go on from our own unpushed commit: it would look finished
+            fi
+            added=$(uv run python -m pipeline merge-companies --base "$RUNNER_TEMP/base.yaml" --mine "$RUNNER_TEMP/mine.yaml")
+            git diff --quiet -- data/companies.yaml && exit 0
+            git commit -q -m "Discover: add $added companies (run ${{ github.run_id }})" -- data/companies.yaml
+            git push --quiet origin HEAD:main && exit 0
             echo "Push failed (attempt $attempt); retrying." >&2
             sleep $((attempt * 10))
           done
