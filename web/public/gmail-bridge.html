@@ -1,0 +1,24 @@
+<!doctype html>
+<!-- Reads the user's own Gmail script when the browser blocks a plain request. The app opens this
+     page in a sandboxed frame, so the code that comes back cannot reach the app or its storage. -->
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' https://script.google.com https://script.googleusercontent.com" />
+    <title>JobScoop Gmail bridge</title>
+  </head>
+  <body>
+    <script>
+      const url = decodeURIComponent(location.hash.slice(1))
+      const say = (message) => parent.postMessage(message, '*')
+      // Refuse to work outside the sandbox: there, this page would share the app's storage.
+      if (self.origin === 'null' && /^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec\?token=\w{16,}$/.test(url)) {
+        window.jobscoopMail = (answer) => say({ answer })
+        const s = document.createElement('script')
+        s.onerror = () => say({ failed: true })
+        s.src = url + '&callback=jobscoopMail'
+        document.head.appendChild(s)
+      } else say({ failed: true })
+    </script>
+  </body>
+</html>

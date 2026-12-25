@@ -42,3 +42,4 @@ When something is added, list it as:
 Used as published packages, not copied into the repo.
 
 - **pdf-lib** 1.17.1, https://github.com/Hopding/pdf-lib, MIT: makes the resume PDF in the browser.
+- **pdfjs-dist** 6, https://github.com/mozilla/pdf.js, Apache-2.0: reads the words of a resume PDF in the browser.

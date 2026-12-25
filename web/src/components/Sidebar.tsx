@@ -69,6 +69,7 @@ function SidebarBody({ info, collapsed, onNavigate }: { info: NavInfo; collapsed
       </nav>
       <div className="space-y-2 p-3">
         {!collapsed && <FeedStatus info={info} />}
+        <NavLink id="help" info={info} collapsed={collapsed} onNavigate={onNavigate} />
         <NavLink id="profile" info={info} collapsed={collapsed} onNavigate={onNavigate} />
       </div>
     </>

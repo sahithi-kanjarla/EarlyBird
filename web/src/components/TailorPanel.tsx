@@ -2,6 +2,7 @@ import { ArrowUpRight, Copy, Download, ExternalLink, FileText, Laptop, Loader2, 
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { systemOf } from '../../../shared/job'
 import { fileName, handOver, keepOnly, letterReady, type HandOver } from '../lib/apply'
+import { BROWSER_AI, lockedFor } from '../lib/aiKey'
 import { loadBank, loadSettings, loadTemplate } from '../lib/byok'
 import { REPO } from '../lib/addCompany'
 import { cx } from '../lib/cx'
@@ -61,7 +62,7 @@ function Gaps({ r, pdf }: { r: TailorResult; pdf: ResumePdf | null }) {
               </li>
             ))}
           </ul>
-          <p className="mt-2 text-[13px] text-muted">Not added to your resume. If you do have one, add it to projects.yaml and tailor again.</p>
+          <p className="mt-2 text-[13px] text-muted">Not added to your resume. If you do have one, add it on your Profile page and tailor again.</p>
         </>
       )}
       {short && <p className="mt-2 border-t border-line pt-2 text-[13px]">{short}</p>}
@@ -253,13 +254,13 @@ export function TailorPanel({ job, company, description, onClose }: Props) {
           {closed && <p className="rounded-lg border border-ink p-3 text-sm font-semibold text-ink">This job is closed on the company's own site. You can no longer apply.</p>}
           {!bank && (
             <div className="rounded-lg border border-dashed border-line-strong p-3 text-sm text-ink-2">
-              <p className="font-semibold text-ink">Add your projects once</p>
+              <p className="font-semibold text-ink">Add your resume once</p>
               <p className="mt-1">
                 On the{' '}
                 <a href="#/profile" onClick={onClose} className="font-medium underline">
                   Profile page
                 </a>
-                , import projects.yaml. Then this works on every job. No AI key needed.
+                , choose your resume PDF or fill in a short form. Then this works on every job. No AI needed.
               </p>
             </div>
           )}
@@ -359,7 +360,12 @@ export function TailorPanel({ job, company, description, onClose }: Props) {
                     </>
                   )}
                 </div>
-                {settings && <p className="text-xs text-muted">Reword with AI sends this job text and your projects to your AI provider ({settings.baseUrl.replace(/^https?:\/\//, '').split('/')[0]}).</p>}
+                {settings && <p className="text-xs text-muted">{settings.baseUrl === BROWSER_AI ? 'Reword with AI runs in your browser. Nothing is sent.' : `Reword with AI sends this job text and your projects to your AI provider (${settings.baseUrl.replace(/^https?:\/\//, '').split('/')[0]}).`}</p>}
+                {!settings && lockedFor() && (
+                  <a href="#/profile?ai" onClick={onClose} className="text-[13px] font-semibold underline">
+                    Unlock your AI key to reword with AI
+                  </a>
+                )}
               </div>
             </details>
           )}

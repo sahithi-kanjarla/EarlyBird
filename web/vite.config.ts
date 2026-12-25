@@ -3,6 +3,7 @@ import { resolve } from 'node:path'
 import tailwindcss from '@tailwindcss/vite'
 import react from '@vitejs/plugin-react'
 import { defineConfig, type Plugin } from 'vite'
+import siteConfig from './site.config.json' with { type: 'json' }
 
 const DATA_DIR = resolve(import.meta.dirname, '../data')
 const LISTS = ['jobs', 'companies_index', 'startups', 'startups_older', 'hiring_companies', 'opportunities', 'news', 'posts'].map((n) => `${n}.json`)
@@ -71,8 +72,43 @@ function pipelineData(): Plugin {
   }
 }
 
+/** What the built page may load and talk to. Everything else is blocked, so code that got into the
+ *  page by a mistake could not load more code or send data to its own server. A <meta> tag cannot
+ *  set `frame-ancestors`; main.tsx refuses to run inside another page instead. */
+export function securityPolicy(jobsUrl = process.env.VITE_JOBS_URL): string {
+  const google = 'https://accounts.google.com'
+  const ai = siteConfig.aiProviders.map((p) => new URL(p.baseUrl).origin)
+  const feed = jobsUrl && /^https?:/.test(jobsUrl) ? [new URL(jobsUrl).origin] : []
+  const boards = ['https://api.ashbyhq.com', 'https://api.lever.co', 'https://boards-api.greenhouse.io'] // full job descriptions
+  const gmail = ['https://script.google.com', 'https://script.googleusercontent.com'] // the user's own script
+  const rules: Record<string, string[]> = {
+    'default-src': ["'none'"],
+    'script-src': ["'self'", `${google}/gsi/client`],
+    'style-src': ["'self'", "'unsafe-inline'"], // Google's sign-in script writes its own styles
+    'img-src': ["'self'", 'data:', 'blob:'],
+    'font-src': ["'self'", 'data:'],
+    'connect-src': ["'self'", 'data:', ...feed, ...boards, ...gmail, ...ai, google, 'https://www.googleapis.com', 'https://oauth2.googleapis.com', 'http://127.0.0.1:8765'], // data: the small sample files are part of the page
+    'frame-src': ["'self'", 'blob:', google], // the resume preview is a blob
+    'worker-src': ["'self'"],
+    'manifest-src': ["'self'"],
+    'form-action': ['https://www.overleaf.com'],
+    'base-uri': ["'none'"],
+    'object-src': ["'none'"],
+  }
+  return Object.entries(rules).map(([k, v]) => `${k} ${[...new Set(v)].join(' ')}`).join('; ')
+}
+
+/** Only in the build: the dev server needs inline scripts. */
+function security(): Plugin {
+  return {
+    name: 'jobscoop-security',
+    apply: 'build',
+    transformIndexHtml: () => [{ tag: 'meta', attrs: { 'http-equiv': 'Content-Security-Policy', content: securityPolicy() }, injectTo: 'head-prepend' }],
+  }
+}
+
 // base './' so the build works under any GitHub Pages sub-path or on Vercel.
 export default defineConfig({
   base: './',
-  plugins: [react(), tailwindcss(), pipelineData()],
+  plugins: [react(), tailwindcss(), pipelineData(), security()],
 })

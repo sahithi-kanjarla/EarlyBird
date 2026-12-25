@@ -174,7 +174,7 @@ export function Group({ feed, scored, tracker, saved, profile }: PageProps) {
           </button>
           {!bank && (
             <p className="text-sm text-ink-2">
-              First import projects.yaml on the <a href="#/profile" className="font-medium underline">Profile page</a>.
+              First add your resume on the <a href="#/profile" className="font-medium underline">Profile page</a>.
             </p>
           )}
           {busy && (

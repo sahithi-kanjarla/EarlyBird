@@ -185,5 +185,5 @@ export function fitPage(bank: Bank, start: Content, extras: Extras, score: (e: B
     extras.unrelated.forEach(project)
   }
   const full = Math.min(1, size() / page.lines)
-  return { content: c, cut, full, short: full < ENOUGH ? `Your profile fills about ${Math.round(full * 20) * 5}% of the page. Add more real projects, jobs or bullets to projects.yaml. We never pad it.` : '' }
+  return { content: c, cut, full, short: full < ENOUGH ? `Your profile fills about ${Math.round(full * 20) * 5}% of the page. Add more real projects, jobs or points on your Profile page. We never pad it.` : '' }
 }

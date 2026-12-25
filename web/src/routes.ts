@@ -1,14 +1,14 @@
-import { Award, Briefcase, LayoutGrid, ListChecks, MailSearch, Megaphone, Newspaper, Rocket, UserRound, type LucideIcon } from 'lucide-react'
+import { Award, Briefcase, CircleHelp, LayoutGrid, ListChecks, MailSearch, Megaphone, Newspaper, Rocket, ShieldCheck, UserRound, type LucideIcon } from 'lucide-react'
 import { systemOf } from '../../shared/job'
 import { DEFAULT_FILTERS, type Filters, type Section, type TypeFilter, type Window } from './lib/filter'
 
-export type Page = 'today' | 'jobs' | 'posts' | 'alerts' | 'startups' | 'programs' | 'news' | 'tracker' | 'group' | 'profile'
+export type Page = 'today' | 'jobs' | 'posts' | 'alerts' | 'startups' | 'programs' | 'news' | 'tracker' | 'group' | 'profile' | 'help' | 'privacy'
 
 export interface PageInfo {
   id: Page
   label: string
   icon: LucideIcon
-  group: 'main' | 'account' | 'inside'
+  group: 'main' | 'account' | 'inside' | 'info'
   blurb: string
 }
 
@@ -23,6 +23,8 @@ export const PAGES: PageInfo[] = [
   { id: 'tracker', label: 'Tracker', icon: ListChecks, group: 'main', blurb: 'Jobs you saved and applied to, from saved to offer.' },
   { id: 'group', label: 'Apply to a group', icon: ListChecks, group: 'inside', blurb: 'Opened from the Tracker.' },
   { id: 'profile', label: 'Profile', icon: UserRound, group: 'account', blurb: 'Your locations, roles and skills, used to rank jobs.' },
+  { id: 'help', label: 'How it works', icon: CircleHelp, group: 'info', blurb: 'Start, the optional extension, and running your own copy.' },
+  { id: 'privacy', label: 'Privacy', icon: ShieldCheck, group: 'info', blurb: 'What is kept where, and how to delete it.' },
 ]
 
 export interface Route {

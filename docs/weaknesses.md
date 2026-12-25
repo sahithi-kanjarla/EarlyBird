@@ -138,8 +138,10 @@ have in mind. Tick items off here as they are done.
   Greenhouse, Lever and Ashby. Jobs on other systems still use the snippet.
 - [x] **No PDF in the browser.** The site makes a one-page PDF. It uses Times, so it is close to the LaTeX
   look, not the same. It cannot show scripts such as Hindi and says so.
-- [ ] **People need projects.yaml to tailor.** The LaTeX template is now optional. Next step: build
-  projects.yaml from a form or from a resume PDF.
+- [x] **People needed projects.yaml to tailor.** Now a resume PDF or a form is enough.
+- [ ] **The PDF reader works by rules, tested on three made-up resumes.** Unusual layouts (tables, three columns,
+  headings we do not know) land in the wrong box or under "lines we did not know where to put". The person must check.
+  A scanned resume has no text to read. English headings only.
 - [ ] **Must-have detection depends on headings** like "Requirements" or "What you'll
   need". Jobs without headings use the most-named skills as must-haves.
 - [ ] **Non-English job descriptions** (one Korean job in the feed) match only the
@@ -147,13 +149,18 @@ have in mind. Tick items off here as they are done.
 - [ ] **The company hook exists only for companies in our startups or news data.** Others
   get a `[hook]` gap to fill in by hand.
 - [ ] **Tectonic isn't tested here** (its downloads are blocked in this cloud); pdflatex is.
-- [ ] **The API key is stored in localStorage**, readable by anyone using that browser.
-  The page says to use a free-tier key.
+- [x] **The API key was stored in plain text.** Now for one tab, or locked with a passphrase (docs/ai-key.md).
+- [ ] **An open key can still be read by another page on the same address in the same tab.** Only an address of its own
+  fixes that.
+- [ ] **The browser's built-in AI and OpenRouter's sign-in are tested with stand-ins only**, not the real ones.
 
 ## Phase 8: Tracker and alerts
 
-- [ ] **The tracker lives in one browser.** Export and import move it, but there is no sync
-  between phone and laptop. Phase 9 (Gmail) can update stages from hiring-system emails.
+- [x] **The tracker lived in one browser.** Optional Google Drive sync, once the owner adds a client ID.
+- [ ] **Drive sync was tested against a fake Google.** The real sign-in window opens under our security policy, but
+  a real account needs the owner's client ID.
+- [ ] **Google asks for a click about once an hour**, because a page without a server gets no longer pass.
+- [ ] **Not synced:** hidden jobs, what was learned from them, the Today ticks, saved hiring posts and the Gmail link.
 - [ ] **Pages on the same github.io site share JobScoop's storage** (see apply-security.md). An address of its
   own would fix it.
 - [ ] **"Did you apply?" depends on the click.** An apply started from somewhere else (an
@@ -191,7 +198,7 @@ have in mind. Tick items off here as they are done.
 - [ ] **Setup takes about 10 minutes and shows Google's "unverified app" screen**, because
   the script is your own copy, not a published app.
 - [ ] **The tracker still lives in one browser.** Each browser that has the link applies
-  the same emails, so phone and laptop agree on stages from email, but not on manual moves.
+  the same emails. Manual moves follow only with Google Drive sync.
 
 ## Job alert emails
 
@@ -237,6 +244,17 @@ have in mind. Tick items off here as they are done.
   words "expired" or "has been filled", so for those only the hiring system's own list says a job is open.
 - [x] **An employer listed under two names showed some jobs twice** (Coupang, AlphaSense, AQR). Now one
   copy is kept.
+
+## Privacy
+
+- [x] **Independent security review of sign-in, keys and setup** (2026-12-24): 15 findings, fixed with tests
+  (`web/src/lib/*.test.ts`, `web/e2e/tabs.cjs`). The worst: a second open tab could delete synced jobs, and
+  switching Google accounts could mix two people's data.
+- [ ] **The browser checks in `web/e2e/` run by hand**, not in CI.
+- [ ] **Two edits in two tabs within the same few thousandths of a second** can still lose one of them.
+- [ ] **Older commits show the owner's own email address** as their author. New ones can hide it: GitHub > Settings >
+  Emails > Keep my email addresses private.
+- [ ] **A few job ads in the saved job history hold a recruiter's email or phone**, as the company published them.
 
 ## Company logos
 

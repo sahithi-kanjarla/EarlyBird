@@ -1,11 +1,23 @@
 # JobScoop
 
-Fresh jobs and internships (posted in the last 24-48 hours), straight from company
-careers pages. Work in progress: see `PRD.md` for the plan and phases.
+Fresh jobs and internships, straight from company careers pages. Free and open source.
+
+**Open it: https://sahithi-kanjarla.github.io/JobScoop/** Nothing to download, no account, no card.
+
+1. On **Profile**, choose your resume PDF (or fill in a short form) and check what was read.
+2. Say what jobs you want and where.
+3. Open a job and press **Tailor resume** for a one-page resume made only from your own facts.
+
+Your data stays in your browser. Google Drive sync and AI are optional.
+[Getting started](docs/getting-started.md) · [Privacy](docs/privacy.md) · [AI and keys](docs/ai-key.md) · [Google sign-in, for the owner](docs/google-sign-in.md)
 
 Created by **Sahithi Kanjarla** ([@sahithi-kanjarla](https://github.com/sahithi-kanjarla)).
 
-## Layout
+## For developers
+
+`PRD.md` has the plan and phases.
+
+### Layout
 
 | Path | What |
 |---|---|
@@ -16,7 +28,7 @@ Created by **Sahithi Kanjarla** ([@sahithi-kanjarla](https://github.com/sahithi-
 | `profile.example/` | Example profile; copy to `profile/` (gitignored) |
 | `docs/` | Research and ATS notes |
 
-## Run
+### Run
 
 Needs [uv](https://docs.astral.sh/uv/) and Node 22.
 
@@ -86,15 +98,16 @@ waits in "From your inbox" for you. It keeps no email text. Setup:
 
 ## Resume tailoring
 
-Put your project bank (`profile/projects.yaml`), your LaTeX resume
+On the site: Profile, choose your resume PDF or fill in the form. No AI needed.
+
+On your own computer: put your project bank (`profile/projects.yaml`), your LaTeX resume
 (`profile/resume-template.tex`) and your writing rules in `profile/` (gitignored; see
 `profile.example/`). For any job, JobScoop picks the 2-3 projects that fit best, orders
 bullets and skills by what the job asks for (spelled its way), makes it exactly one well
 used page from your own material, and lists the must-haves you don't meet. It writes a cover
 letter, cold email and LinkedIn note from the same facts. It never invents: an AI (if
 set) may reword lines, and any line with a new number, skill or tool is thrown away.
-Use the Tailor button with `python -m pipeline serve` running, or on the public site
-with your own free AI key. Details: [docs/tailoring.md](docs/tailoring.md).
+Details: [docs/tailoring.md](docs/tailoring.md).
 
 ## Apply Helper
 
@@ -104,8 +117,8 @@ Install guide: [docs/apply-helper.md](docs/apply-helper.md).
 
 ## Your profile
 
-Open **Profile** in the app and import your `profile.yaml` (or fill in the form). It
-stays in your browser. Jobs and the Overview are then ranked for you: hard filters (roles,
+Open **Profile** in the app and answer five questions, or import your `profile.yaml`. It
+stays in your browser, and in your own Google Drive if you turn that on. Jobs and the Overview are then ranked for you: hard filters (roles,
 places, remote scope, level, dealbreakers, pay floor), a score with reasons and gaps,
 a competition estimate and a "Best chances" sort. **Hiring posts** builds LinkedIn and
 X searches from your profile and checks pasted posts against careers pages. How it

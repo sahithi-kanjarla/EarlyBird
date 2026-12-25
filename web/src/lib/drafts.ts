@@ -24,7 +24,7 @@ export async function draftAnswer(question: string, job: { title: string; compan
     job: { title: job.title, company: job.company, description: job.text.slice(0, 4000) },
     candidate: { education: bank.education, facts: facts.slice(0, 12_000) },
   })
-  const answer = await callLlm<{ draft?: unknown }>(settings, user, fetcher, DRAFT_SYSTEM)
+  const answer = await callLlm<{ draft?: unknown }>(settings, user, fetcher, DRAFT_SYSTEM, { type: 'object', properties: { draft: { type: 'string' } }, required: ['draft'] })
   const text = noDashes(String(answer?.draft ?? '').trim()).slice(0, 4000)
   if (!text) throw new Error('The AI gave no draft. Please write this one yourself.')
   const source = `${facts}\n${JSON.stringify(bank.education ?? [])}\n${job.title} ${job.company}`
