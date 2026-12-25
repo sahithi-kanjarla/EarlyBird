@@ -2,6 +2,8 @@
 import type { Job } from '../types'
 
 const HOUR = 3_600_000
+/** The feed is checked about every hour; after this many hours the pages say it is old. */
+export const STALE_HOURS = 6
 
 /** The time behind "posted Xh ago": the ATS date, else when we first saw it.
  *  Jobs from a board's first fetch (baseline) only trust the ATS date. */

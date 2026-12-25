@@ -29,6 +29,14 @@ have in mind. Tick items off here as they are done.
 - [ ] **Few founder's office jobs on careers pages**: 1 fitting one in 15,171 jobs on
   2026-12-24. Most are posted on LinkedIn, so the search links matter most for this role.
 
+- [x] **Roles outside software were barely matched.** "Marketing Associate" showed bank sales jobs and
+  "HR Associate" almost nothing. Thirteen families of other work were added on 2026-12-24.
+- [ ] **Skills outside software fill in slowly.** AutoCAD, SEO, Tally and ten more are now read from
+  posts, but only from posts read after 2026-12-24.
+- [ ] **Role families are wide.** "UX Designer" also shows graphic design, "Accountant" also shows
+  investment banking, and some specialist or senior posts give no years.
+- [ ] **Someone with experience sees all levels.** The profile holds no number of years to compare.
+
 ## Startups (Phase 5)
 
 - [x] **Few India startups.** Done: funding news now also comes from Indian Startup News,
@@ -107,6 +115,10 @@ have in mind. Tick items off here as they are done.
 - [ ] **News kinds are read by rules**, so a story can land under the wrong label, and some days
   have only a few useful stories. Without an AI key only the words are made simpler, not the
   sentences.
+- [x] **Headlines needed the reader to know the company.** They now say what it is, in the source's
+  own words, and a story that cannot is left out.
+- [ ] **Fewer stories.** Leaving out unclear ones costs about 1 in 5, so a quiet day can have two or
+  three. The wording rules are tuned on two weeks of stories; a new shape may be dropped or read oddly.
 - [ ] **No Indian newspaper feed for layoffs and campus hiring yet.** ET Tech, Mint and Indian
   Express were blocked from the cloud, so they are not checked and not added.
 - [ ] **Anthropic has no feed.** Its news page is read instead; if the layout changes, the run
@@ -165,7 +177,7 @@ have in mind. Tick items off here as they are done.
 
 - [ ] **The rules are tuned on sample emails, not a real inbox.** Expect some misses on
   the first run, such as an odd sender name read as the company, or a polite rejection
-  that doesn't use the usual phrases. Uncertain emails go to "From your inbox", not
+  that doesn't use the usual phrases. Uncertain emails go to "To do today", not
   straight to a card.
 - [ ] **English only.** The wording rules are English phrases.
 - [ ] **Company names come from the wording or the sender.** "Priya from Acme" works;
@@ -197,6 +209,8 @@ have in mind. Tick items off here as they are done.
 - [ ] **Exa is off, although its key is set**: its public terms do not allow showing results without its
   written OK.
 - [ ] **Reddit may refuse a key.** New API apps need Reddit's approval.
+- [ ] **Posts are collected for software jobs only** (`data/post_queries.yaml`). Marketing, HR, finance
+  and other profiles see none, and the page sends them to the LinkedIn search.
 - [ ] **Search engines see only some public posts**, often hours or days late, so this is not
   every LinkedIn or X hiring post. The one-click searches on the page cover the rest.
 - [ ] **Company and role are read by rules**, so some rows say "Company named in the post".
@@ -208,9 +222,13 @@ have in mind. Tick items off here as they are done.
 - [ ] **A site icon is not always the full logo**; it is the small mark the company chose for
   browser tabs and phone screens.
 
-## Today for you
+## Overview
 
-- [ ] **The list lives in one browser**, like the tracker: ticks on the phone don't show on the
+- [ ] **The jobs file is 1.1 MB (10 MB unpacked).** On a slow phone the jobs need about 11 seconds;
+  the rest of the page shows after 1.5. A smaller first file with only the newest jobs would fix it.
+- [ ] **Without a profile, "New jobs for beginners" can hold any kind of work**, since we know nothing
+  about the visitor.
+- [ ] **"To do today" lives in one browser**, like the tracker: ticks on the phone don't show on the
   laptop.
 - [ ] **The message to a startup is a draft from rules.** It quotes the startup's own one-liner
   and a pitch from your files; the reason you like them is left as a [bracket] for you.

@@ -4,45 +4,56 @@ import { useCallback, useEffect, useState } from 'react'
 import type { CompanyInfo, Feed, Job } from '../types'
 import { titleKeys } from './match'
 import { isFresher, type Profile } from './profile'
+import { namesOf } from './places'
 import { norm } from './rules'
 
 export interface SearchLink {
   site: 'linkedin' | 'x'
-  /** "posts" is every level; "level" adds words for freshers or interns. */
-  kind: 'posts' | 'level'
   role: string
-  label: string
   url: string
 }
 
-const LINKEDIN = 'https://www.linkedin.com/search/results/content/'
-const X_SEARCH = 'https://x.com/search'
-
-/** LinkedIn post search, newest first, last 24 hours (the same address LinkedIn's own filters build). */
-export function linkedinUrl(query: string): string {
-  const p = new URLSearchParams({ keywords: query, sortBy: '"date_posted"', datePosted: '"past-24h"' })
-  return `${LINKEDIN}?${p}`
+/** What the user picked above the links. */
+export interface SearchOptions {
+  days?: 1 | 7
+  place?: string // one of `searchPlaces`; empty means all of them
+  entry?: boolean // only posts that say they are for this person's level
 }
 
-export function xUrl(query: string): string {
-  return `${X_SEARCH}?${new URLSearchParams({ q: query, f: 'live' })}`
+/** Spaces as %20, the way LinkedIn writes its own addresses. */
+const query = (o: Record<string, string>) =>
+  Object.entries(o)
+    .map(([k, v]) => `${k}=${encodeURIComponent(v).replace(/'/g, '%27')}`)
+    .join('&')
+
+/** LinkedIn post search, newest first (the same address LinkedIn's own filters build). */
+export function linkedinUrl(keywords: string, days: 1 | 7 = 1): string {
+  return `https://www.linkedin.com/search/results/content/?${query({ datePosted: days === 1 ? '"past-24h"' : '"past-week"', keywords, origin: 'FACETED_SEARCH', sortBy: '"date_posted"' })}`
+}
+
+export function xUrl(q: string): string {
+  return `https://x.com/search?${query({ q, f: 'live' })}`
 }
 
 const quote = (s: string) => `"${s.replace(/"/g, '')}"`
 const oneOf = (words: string[]) => (words.length > 1 ? `(${words.join(' OR ')})` : words[0])
 const unique = (list: string[]) => list.filter((x, i) => x.trim() && list.findIndex((y) => norm(y) === norm(x)) === i)
 
-/** Places to search in: every city in the profile, plus "remote" and "India" when they apply. */
-function places(p: Profile): string[] {
+/** Places to search in: every city in the profile, plus "Remote" and "India" when they apply. */
+export function searchPlaces(p: Profile | null): string[] {
+  if (!p) return ['India']
   const out = p.locations.preferred.filter((x) => norm(x) !== 'remote')
-  if (p.remote.accept.length || p.locations.preferred.some((x) => norm(x) === 'remote')) out.push('remote')
+  if (p.locations.preferred.some((x) => norm(x) === 'remote') || (!out.length && p.remote.accept.length)) out.push('Remote')
   const move = p.locations.open_to_relocate
   if (move === true || (Array.isArray(move) && move.some((x) => norm(x) === 'india'))) out.push('India')
-  return out.length ? unique(out).map((x) => (/\s/.test(x.trim()) ? quote(x) : x)) : ['India']
+  return out.length ? unique(out) : ['India']
 }
 
+/** Every name a post may use for these places: Bengaluru is as often written Bangalore. */
+const placeWords = (places: string[]) => oneOf(unique(places.flatMap(namesOf)).map((x) => (/\s/.test(x) ? quote(x) : x)))
+
 /** How the person hiring words it; "X is hiring" is mostly people passing jobs on. */
-const FIRST_PERSON = `(${quote("we're hiring")} OR ${quote("I'm hiring")})`
+const FIRST_PERSON = `(${["we're hiring", 'we are hiring', "I'm hiring"].map(quote).join(' OR ')})`
 
 /** A role as posts spell it: "Founder's Office" is also written "Founders Office". */
 export function roleWords(role: string): string {
@@ -58,25 +69,21 @@ export function wantedRoles(p: Profile | null): string[] {
 /** Words for the level the profile asks for, or null for someone with experience. */
 export function levelSearch(p: Profile | null): { label: string; words: string } | null {
   const types = p?.types_wanted ?? []
-  if (types.length && types.every((t) => t === 'internship')) return { label: 'Internships', words: '(intern OR internship)' }
+  if (types.length && types.every((t) => t === 'internship')) return { label: 'internships', words: '(intern OR internship)' }
   if (p && !isFresher(p)) return null
   const intern = !types.length || types.includes('internship')
-  return { label: intern ? 'Freshers and interns' : 'Freshers', words: `(fresher OR "new grad" OR "entry level"${intern ? ' OR intern' : ''})` }
+  return { label: intern ? 'freshers and interns' : 'freshers', words: `(fresher OR "new grad" OR "entry level"${intern ? ' OR intern' : ''})` }
 }
 
-/** One-click searches built from the profile: for every role, LinkedIn, X, and LinkedIn at the
- *  profile's level. Without roles, one example role. */
-export function searchLinks(p: Profile | null): SearchLink[] {
+/** One LinkedIn and one X search per role in the profile. Without roles, one example role. */
+export function searchLinks(p: Profile | null, { days = 1, place = '', entry = false }: SearchOptions = {}): SearchLink[] {
   const roles = wantedRoles(p)
-  const near = oneOf(p ? places(p) : ['India'])
-  const level = levelSearch(p)
-  return (roles.length ? roles : ['Software Engineer']).flatMap((role) => {
-    const q = `${FIRST_PERSON} ${roleWords(role)}`
-    const links: SearchLink[] = [{ site: 'linkedin', kind: 'posts', role, label: 'LinkedIn', url: linkedinUrl(`${q} ${near}`) }]
-    if (level) links.push({ site: 'linkedin', kind: 'level', role, label: level.label, url: linkedinUrl(`${q} ${level.words} ${near}`) })
-    links.push({ site: 'x', kind: 'posts', role, label: 'X', url: xUrl(`(hiring OR ${quote("we're hiring")}) ${roleWords(role)} ${near} -filter:replies`) })
-    return links
-  })
+  const near = placeWords(place ? [place] : searchPlaces(p))
+  const level = entry ? levelSearch(p)?.words : undefined
+  return (roles.length ? roles : ['Software Engineer']).flatMap((role) => [
+    { site: 'linkedin', role, url: linkedinUrl([FIRST_PERSON, roleWords(role), level, near].filter(Boolean).join(' '), days) },
+    { site: 'x', role, url: xUrl([`(hiring OR ${quote("we're hiring")})`, roleWords(role), level, near, '-filter:replies'].filter(Boolean).join(' ')) },
+  ])
 }
 
 // ---------- reading a pasted post ----------

@@ -22,7 +22,7 @@ To stop it: in Apps Script, open **Triggers** (the clock icon) and delete the ti
 
 ## Job alerts
 
-LinkedIn, Naukri, Wellfound and similar sites can email you new jobs. The script reads those emails and passes the jobs to JobScoop's **From your alerts** page.
+LinkedIn, Naukri, Wellfound and similar sites can email you new jobs. The script reads those emails and passes the jobs to JobScoop's **Jobs from email** page.
 
 - **It keeps** title, company, place, link, site and date of each job, for 14 days. Never the email text. Links lose everything after the address, because alert links carry codes that sign you in.
 - **It never visits the sites.** Neither the script nor JobScoop opens a link; they open only when you click.
@@ -52,8 +52,8 @@ One alert per role and place works better than one wide alert. Give every site t
 | A clear email (hiring-system or company sender, company named) about **one** card | The card moves forward (Applied → Screening → Interview → Offer), and the email is added to the card's history. It never moves a card back. A rejection moves any card except an offer to Rejected. |
 | An assessment | Shown as Screening, with "Assessment" in the card's history |
 | A clear **"application received"** from a company you don't track | A new Applied card, linked to the email. The role reads `[role not in the email]` when the email doesn't name it. |
-| Two or more cards for that company, with no role to tell them apart | Waits in **From your inbox** on Overview: pick the card or make a new one |
-| A later stage from a company you don't track, or a sender the rules aren't sure of | Waits in **From your inbox** |
+| Two or more cards for that company, with no role to tell them apart | Waits in **To do today** on the Overview: pick the card or make a new one |
+| A later stage from a company you don't track, or a sender the rules aren't sure of | Waits in **To do today** |
 
 Interview, offer and rejection updates also show a browser notification if you turned notifications on (Profile → Alerts). The site checks the link when it opens, when you come back to it after 30+ minutes, and right after you connect.
 
@@ -67,4 +67,4 @@ Interview, offer and rejection updates also show a browser notification if you t
 | `GmailApp.search(query, start, max)` | Returns threads; messages give `getFrom`, `getSubject`, `getPlainBody`, `getDate` and `getId` |
 | Reading from the browser | The site tries a plain `fetch` first, then falls back to JSONP. Whether the plain fetch passes CORS can only be seen with a real deployment. Either way it works: the JSONP path was tested in Chromium with `fetch` blocked. |
 
-**Not tested here:** the script running in a real Google account, and its rules on a real inbox. The rules are tested on 46 sample emails written for the tests. Five of them were written after the rules, to check they hold up on emails they weren't tuned for, and 4 of the 5 passed untouched. Your first run is the real test: look at "From your inbox" and the card histories, and tell me which emails it got wrong.
+**Not tested here:** the script running in a real Google account, and its rules on a real inbox. The rules are tested on 46 sample emails written for the tests. Five of them were written after the rules, to check they hold up on emails they weren't tuned for, and 4 of the 5 passed untouched. Your first run is the real test: look at "To do today" and the card histories, and tell me which emails it got wrong.

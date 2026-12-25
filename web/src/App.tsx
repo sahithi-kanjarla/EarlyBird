@@ -21,7 +21,7 @@ import { News } from './pages/News'
 import { Programs } from './pages/Programs'
 import { Startups } from './pages/Startups'
 import { Today } from './pages/Today'
-import { PAGES, parseRoute } from './routes'
+import { PAGES, parseRoute, type Page } from './routes'
 import { AnswerQuestions } from './components/AnswerQuestions'
 import { ApplyPrompt } from './components/ApplyPrompt'
 import { feedId, pullRecords } from './lib/helper'
@@ -35,6 +35,10 @@ import { MailAlerts } from './pages/MailAlerts'
 import { Tracker } from './pages/Tracker'
 import type { Feed, Job } from './types'
 import { useFeed } from './useFeed'
+
+/** Pages that work without the jobs file show at once, even when it is slow or fails to load. */
+const NO_JOBS: Feed = { generated_at: '', window_days: 0, count: 0, companies: {}, jobs: [] }
+const NEED_JOBS: Page[] = ['jobs', 'alerts', 'tracker']
 
 /** Saving teaches the matcher "more like this". */
 function learning(set: StoredSet, feed: Feed | null, record: ReturnType<typeof useLearned>['record'], delta: 1 | -1): StoredSet {
@@ -287,22 +291,25 @@ export default function App() {
   }
 
   let body: React.ReactNode
-  if (feed.status === 'loading') {
+  if (feed.status === 'loading' && NEED_JOBS.includes(route.page)) {
     body = <Loading />
-  } else if (feed.status === 'error') {
+  } else if (feed.status === 'error' && NEED_JOBS.includes(route.page)) {
     body = (
       <Card className="max-w-xl p-6">
         <div className="flex items-center gap-2 text-ink">
-          <CircleAlert className="size-5 text-fresh-ink" aria-hidden />
-          <h1 className="text-lg font-semibold">Couldn't load jobs</h1>
+          <CircleAlert className="size-5" aria-hidden />
+          <h1 className="text-lg font-semibold">We couldn't load the jobs</h1>
         </div>
-        <p className="mt-2 text-sm text-muted">The feed answered with {feed.message}. Check the pipeline ran, then reload:</p>
-        <code className="mt-3 block rounded-lg bg-subtle px-3 py-2 text-sm text-ink-2">uv run python -m pipeline jobs</code>
+        <p className="mt-2 text-sm text-muted">Check your internet connection and try again. If it keeps happening, the site itself has a problem ({feed.message}).</p>
+        <button type="button" onClick={() => window.location.reload()} className="mt-4 h-10 rounded-lg bg-ink px-4 text-sm font-semibold text-white">
+          Try again
+        </button>
       </Card>
     )
   } else {
     const props = {
-      feed: readyFeed!,
+      feed: readyFeed ?? NO_JOBS,
+      feedStatus: feed.status,
       now,
       saved,
       hidden,

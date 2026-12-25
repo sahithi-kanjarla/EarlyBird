@@ -1,3 +1,4 @@
+import { normalizeProfile } from './profile'
 import { describe, expect, it } from 'vitest'
 import newsSample from '../../sample-data/news.json'
 import sample from '../../sample-data/opportunities.json'
@@ -114,5 +115,18 @@ describe('news', () => {
     const items = (newsSample as NewsFile).items
     expect(newsMeta(items[0], new Date('2026-12-22T06:00:00Z'))).toBe('Example Daily · 3h ago')
     expect(newsMeta(items[1], new Date('2026-12-24T06:00:00Z'))).toBe('Example Startups · 2d ago')
+  })
+})
+
+describe('people whose roles are not software', () => {
+  const contest = { id: 'c', name: 'Predict Equity Returns', url: 'x', kind: 'competition', what: 'AI and data competition: finance.', tags: ['ai', 'data', 'online'], status: 'open', deadline: '2026-12-25T00:00:00Z', source: 'x' } as Opportunity
+  const course = { id: 'k', name: 'Free course on accounting', url: 'x', kind: 'course', tags: ['online'], status: 'open', always: true, checked_at: '2026-12-22T00:00:00Z' } as Opportunity
+  const when = new Date('2026-12-22T06:00:00Z')
+  const first = (role: string) => rankOpportunities([contest, course], normalizeProfile({ roles: { primary: [role] } }).profile, when)[0].id
+  it('puts a coding contest first only for those who code', () => {
+    expect(first('AI Engineer')).toBe('c')
+    expect(first('Accountant')).toBe('k')
+    expect(first('HR Associate')).toBe('k')
+    expect(fitReasons(contest, normalizeProfile({ roles: { primary: ['Accountant'] } }).profile)).not.toContain('Accountant')
   })
 })

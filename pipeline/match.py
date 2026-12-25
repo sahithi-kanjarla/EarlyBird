@@ -26,6 +26,8 @@ MID_NUMERAL = re.compile(r"\bii\b|\b(engineer|developer|sdet|sde|sre)\s*-?\s*2\b
 TITLE_END = re.compile(r",|\s[-–—|]\s|\(")
 MID_LEVEL = "level II, usually 2+ years"
 SEASONED = "the post asks for an experienced person"
+MANAGER = re.compile(r"\b(manager|mgr|head|lead)\b", re.I)
+MANAGES = "a manager or lead title, which often needs experience"
 US_PLACE = re.compile(r"\b(usa|united states|us)\b|,\s*[a-z]{2}\s*,\s*usa", re.I)
 INDIA = re.compile(
     r"\b(india|bengaluru|bangalore|hyderabad|mumbai|pune|gurugram|gurgaon|delhi|noida|"
@@ -55,7 +57,7 @@ def role_keys(phrase: str, rules: Rules) -> list[str]:
     text = norm(phrase)
     for role in rules.roles:
         if any(has_phrase(text, t) for t in role.triggers):
-            return [role.key]
+            return [role.key, *role.also]
     return []
 
 
@@ -99,11 +101,13 @@ def role_fit(title: str, p: Profile, rules: Rules) -> tuple[str | None, str | No
 
 
 def fresher_friendly(job: dict) -> bool:
-    return (
-        job.get("exp_min") == 0
-        or job.get("type") in ("new_grad", "internship")
-        or job.get("level") in ("entry", "intern")
-    )
+    if job.get("exp_min") == 0 or job.get("type") in ("new_grad", "internship"):
+        return True
+    if job.get("level") == "intern":
+        return True
+    # "Associate" in a title says little when the post itself asks for years, or it is a manager.
+    entry = job.get("level") == "entry" and job.get("exp_min") is None
+    return entry and not MANAGER.search(job.get("title", ""))
 
 
 def in_india(job: dict) -> bool:
@@ -181,6 +185,9 @@ def hard_filter(job: dict, company: dict, p: Profile, rules: Rules) -> tuple[str
             return f"asks {exp}+ years", gaps
         if job.get("seasoned") and exp is None:
             gaps.append(SEASONED)
+        manages = MANAGER.search(title) and exp is None and not fresher_friendly(job)
+        if manages and not MANAGER.search(role_fit(title, p, rules)[1] or ""):
+            gaps.append(MANAGES)
     if job.get("mba") and p.degree and "mba" not in p.degree.lower():
         return "asks for an MBA", gaps
     tier, _ = role_fit(title, p, rules)
@@ -247,7 +254,8 @@ def location_block(
     places = [x for x in p.locations.preferred if norm(x) != "remote"]
     locs = job.get("locations", [])
     if not places:
-        return None
+        only_remote = p.locations.preferred and not p.locations.open_to_relocate
+        return "an office job, and you want remote" if only_remote else None
     if not locs:
         gaps.append("location not stated")
         return None
@@ -314,7 +322,10 @@ def canon_skill(name: str, rules: Rules) -> str:
 
 def skill_part(job: dict, p: Profile, rules: Rules) -> tuple[int, list[str], list[str]]:
     mine = {canon_skill(s, rules) for s in p.skills}
-    theirs = list(dict.fromkeys(job.get("skills", [])))
+    # A skill the rules don't know counts when the title itself names it.
+    title = job.get("title", "")
+    named = [s for s in sorted(mine) if s not in rules.skills and has_phrase(title, s)]
+    theirs = list(dict.fromkeys([*job.get("skills", []), *named]))
     if not theirs:
         return 10, [], []
     hit = [s for s in theirs if s in mine]
@@ -343,10 +354,11 @@ def level_part(job: dict, p: Profile, reasons: list[str], gaps: list[str]) -> in
     if not p.is_fresher:
         return 7
     if fresher_friendly(job):
-        reasons.append("fresher friendly")
-        return 10
+        said = job.get("level") != "entry" or exp == 0 or job.get("type") == "new_grad"
+        reasons.append("fresher friendly" if said else "junior title")
+        return 10 if said else 8
     if exp is None:
-        return -8 if MID_LEVEL in gaps or SEASONED in gaps else 5
+        return -8 if {MID_LEVEL, SEASONED, MANAGES} & set(gaps) else 5
     gaps.append(f"asks {exp}+ years")
     return 7 if exp == 1 else 2
 

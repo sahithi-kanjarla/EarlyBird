@@ -1,6 +1,6 @@
 // Gmail tracking (PRD Phase 9): read events from the user's own Apps Script web app
 // (gmail/JobScoop.gs) and apply them to the tracker. Clear events move cards forward;
-// anything uncertain waits in "From your inbox" for the user.
+// anything uncertain waits in "To do today" on the Overview.
 import type { MailEvent, Pending, Stage, Tracked, TrackerData } from './tracker'
 
 const KEY = 'jobscoop:gmail'

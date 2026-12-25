@@ -16,7 +16,7 @@ export const PAGES: PageInfo[] = [
   { id: 'today', label: 'Overview', icon: LayoutGrid, group: 'main', blurb: 'What opened since you last looked.' },
   { id: 'jobs', label: 'Jobs', icon: Briefcase, group: 'main', blurb: 'Roles straight from company careers pages.' },
   { id: 'posts', label: 'Hiring posts', icon: Megaphone, group: 'main', blurb: 'Live posts from founders and teams who say they are hiring.' },
-  { id: 'alerts', label: 'From your alerts', icon: MailSearch, group: 'main', blurb: 'Jobs from the alert emails other sites send you. Only in this browser.' },
+  { id: 'alerts', label: 'Jobs from email', icon: MailSearch, group: 'main', blurb: 'Jobs from the alert emails other sites send you. Only in this browser.' },
   { id: 'startups', label: 'Startups', icon: Rocket, group: 'main', blurb: 'Hidden startups: small, quiet, real, with their open roles and founders.' },
   { id: 'programs', label: 'Opportunities', icon: Award, group: 'main', blurb: 'Hackathons, research, grants, open source, courses and events, with who can enter and by when.' },
   { id: 'news', label: 'News', icon: Newspaper, group: 'main', blurb: 'Hiring, funding and new tools, today first.' },

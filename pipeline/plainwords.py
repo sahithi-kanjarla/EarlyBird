@@ -7,7 +7,7 @@ from __future__ import annotations
 
 import re
 
-from pipeline.startups.extract import AMOUNT, PREFIX, Funding
+from pipeline.startups.extract import AMOUNT
 
 UNITS = {
     **dict.fromkeys(("cr", "crore", "crores"), "crore"),
@@ -23,7 +23,7 @@ SYMBOLS |= {"€": "€", "eur": "€", "£": "£", "gbp": "£"}
 WORDS: list[tuple[re.Pattern[str], str]] = [
     (re.compile(rf"\b{old}\b", re.I), new)
     for old, new in (
-        (r"to acquire", "to buy"),
+        (r"acquire", "buy"),
         (r"acquires", "buys"),
         (r"has acquired", "has bought"),
         (r"unveils|debuts|rolls out", "launches"),
@@ -40,13 +40,18 @@ WORDS: list[tuple[re.Pattern[str], str]] = [
         (r"approximately", "about"),
         (r"facilitates", "helps with"),
         (r"commences", "starts"),
+        (r"halts", "stops"),
+        (r"shuts shop", "closes down"),
+        (r"full-duplex", "two-way live"),
+        (r"in talks to", "is discussing plans to"),
+        (r"maiden", "first"),
+        (r"mints", "creates"),
         (r"year[- ]on[- ]year(?: \(yoy\))?|yoy", "in a year"),
+        (r"NCLT(?! \()", "NCLT (India's company court)"),
         (r"(?<!\()GCCs", "global company offices (GCCs)"),
         (r"(?<!\()GCC", "global company office (GCC)"),
     )
 ]
-RAISES = re.compile(r"\b(?:bags|nets|secures|snags|lands|mops up|picks up|scoops up|grabs)\b", re.I)
-TAG = re.compile(r"^\s*(?:\[[^\]]{2,30}\]|ISN Exclusive|Exclusive|Breaking|Scoop|Update)\s*:?\s*")
 
 
 def money(text: str) -> str:
@@ -71,29 +76,3 @@ def plain(text: str) -> str:
             )  # fmt: skip
         parts[i] = money(parts[i])
     return "".join(parts)
-
-
-ROUNDS = {"pre_seed": "pre-seed", "seed": "seed", "angel": "angel", "bridge": "bridge"}
-
-
-def round_words(text: str | None) -> str:
-    """ "series_a" -> "Series A round", "seed" -> "seed round"."""
-    if not text:
-        return ""
-    if text in ROUNDS:
-        return f"{ROUNDS[text]} round"
-    if text == "debt":
-        return "loans"
-    return f"{text.replace('_', ' ').title().replace('Pre Series', 'Pre-Series')} round"
-
-
-def headline(title: str, funding: Funding | None = None) -> str:
-    """A short plain headline. Funding news is rebuilt from the facts in its own headline."""
-    if funding and funding.amount_text and funding.amount_usd:
-        how = round_words(funding.round)
-        how = " in loans" if how == "loans" else f" ({how})" if how else ""
-        return f"{funding.name} raises {money(funding.amount_text)}{how}"
-    text = PREFIX.sub("", TAG.sub("", title)) if TAG.match(title) else title
-    if AMOUNT.search(text) and not re.search(r"\b(?:stake|deal|contract|order)\b", text, re.I):
-        text = RAISES.sub("raises", text)
-    return plain(text)

@@ -75,11 +75,14 @@ def rank(items: list[t.NewsItem], now: datetime = NOW) -> list[t.NewsItem]:
 def test_days_are_newest_first_and_ranked_inside():
     top = rank(all_items() + t.from_anthropic(read("anthropic_news.html")))
     days = [t.day_of(i) for i in top]
-    assert days == sorted(days, reverse=True) and len(top) >= 3
+    assert days == sorted(days, reverse=True) and top
     for day in set(days):
         scores = [i.score for i in top if t.day_of(i) == day]
         assert scores == sorted(scores, reverse=True) and len(scores) <= t.PER_DAY
-    assert "Anthropic launches Claude Opus 5.6 and Claude Sonnet 5.6" in [i.headline for i in top]
+    assert any(
+        (i.headline or "").startswith("Anthropic launches Claude Opus 5.6 and Claude Sonnet 5.6, ")
+        for i in top
+    )
     assert rank(all_items(), datetime(2027, 2, 1, tzinfo=UTC)) == []
 
 
@@ -131,20 +134,20 @@ def test_headlines_are_plain_and_why_is_only_given_when_supported():
         (i,) = rank([item(title, source)])
         return i.headline or i.title, i.why
 
-    assert one("[Update] Fooly bags INR 25 Cr in Series A led by Peak XV")[0] == (
-        "Fooly raises ₹25 crore (Series A round)"
+    assert one("[Update] AI startup Fooly bags INR 25 Cr in Series A led by Peak XV")[0] == (
+        "AI startup Fooly raises ₹25 crore"
     )
     head, why = one("Zoho to hire 500 freshers in Chennai")
-    assert head == "Zoho to hire 500 freshers in Chennai" and why.startswith("They say they are")
-    assert (
-        one("Why entry-level tech jobs are changing")[1] == "It shows where the jobs are right now."
+    assert head == "Zoho will hire 500 freshers in Chennai" and why.startswith("They say they are")
+    assert one("Why entry-level tech jobs are changing")[1].startswith(
+        "It is about how companies hire"
     )
     assert one("Acme unveils AI coding tool amid rivalry", "TechCrunch")[0] == (
-        "Acme launches AI coding tool during rivalry"
+        "Acme launches AI coding tool"
     )
     # A purchase says nothing about jobs, so nothing is claimed.
-    assert one("Palo Alto Networks to acquire Terra Security", "TechCrunch") == (
-        "Palo Alto Networks to buy Terra Security",
+    assert one("Palo Alto Networks to acquire Terra Security to fight attacks", "TechCrunch") == (
+        "Palo Alto Networks will buy Terra Security to fight attacks",
         "",
     )
 
@@ -160,9 +163,12 @@ def test_simpler_words_stay_the_same_when_run_again():
 def test_two_reports_of_one_raise_are_one_story():
     got = rank(
         [
-            item("Bounce raises $27 Mn led by Sofina, Eicher Motors joins the round", "Entrackr"),
+            item(
+                "EV maker Bounce raises $27 Mn led by Sofina, Eicher Motors joins the round",
+                "Entrackr",
+            ),
             item("Bounce bags $27M from Sofina, Eicher Motors and others", "YourStory"),
-            item("Fooly raises $27 Mn led by Sofina", "Entrackr"),
+            item("Fintech startup Fooly raises $27 Mn led by Sofina", "Entrackr"),
         ]
     )
     assert sorted(len(i.also) for i in got) == [0, 1]
@@ -296,3 +302,96 @@ def test_one_source_failing_does_not_stop_the_rest():
     items, report = t.collect(client)
     assert items and list(report.fetched) == ["Inc42"]
     assert "OpenAI: HTTP 500" in report.problems
+
+
+@pytest.mark.parametrize(
+    ("title", "source", "summary", "want"),
+    [
+        # What the company is comes from the story's own words, wherever they stand.
+        (
+            "Bounce raises $27 Mn led by Sofina",
+            "Entrackr",
+            "The electric two-wheeler maker, which serves delivery workers, plans a bigger fleet.",
+            "Electric two-wheeler maker Bounce raises $27 million",
+        ),
+        (
+            "Five Lasercut raises Rs 20 Cr led by Negen Capital",
+            "Entrackr",
+            "Five Lasercut Metal Technology, a precision engineering company, has raised money.",
+            "Precision engineering company Five Lasercut raises ₹20 crore",
+        ),
+        (
+            "Savitar raises $45 million, plans to grow India team to 1,000",
+            "Indian Startup News",
+            "Savitar Enterprises, a startup that builds AI software and runs services for "
+            "utilities, has raised $45 million from RMB.",
+            "Savitar, a startup that builds AI software, raises $45 million",
+        ),
+        (
+            "Healthcare startup Zoomedo raises pre-seed round led by founders",
+            "Entrackr",
+            "Jaipur-based healthcare startup Zoomedo has raised $350,000in a pre-seed round.",
+            "Healthcare startup Zoomedo raises $350,000",
+        ),
+        (
+            "Moonshot Kimi 3.2 Flash",
+            "Hacker News",
+            "Get started with the Kimi K3.2 Flash API: a fast, cheap model for everyday work.",
+            "Moonshot Kimi 3.2 Flash is out: a fast, cheap model for everyday work",
+        ),
+        (
+            "Introducing GPT-6.2 Cyber and cyber-critical models in Daybreak",
+            "OpenAI",
+            "Meet GPT-6.2 Cyber, OpenAI’s newest security model, with early access.",
+            "OpenAI launches GPT-6.2 Cyber, its newest security model",
+        ),
+        (
+            "Opening an OpenAI Office in Canada",
+            "OpenAI",
+            "OpenAI is opening an office in Toronto and hiring locally. See how it works.",
+            "OpenAI is opening an office in Toronto and hiring locally",
+        ),
+        (
+            "Highlights from Git 2.98",
+            "GitHub",
+            "Git 2.98 speeds up pushes into large repositories.",
+            "Git 2.98 is out: what is new in the tool developers use to track code changes",
+        ),
+    ],
+)
+def test_headlines_say_who_did_what(title, source, summary, want):
+    summary = t.clean_summary(summary, title)
+    (got,) = t.rank(t.stories([item(title, source, summary=summary)], NOW))
+    assert got.headline == want
+
+
+def test_a_headline_that_stays_unclear_is_left_out():
+    def shown(title: str, source: str, summary: str) -> list[t.NewsItem]:
+        return t.rank(t.stories([item(title, source, summary=summary)], NOW))
+
+    text = "Our scientists have been searching public data for patterns."
+    assert shown("Introducing Claude Conjectures", "Anthropic", text) == []
+    assert shown("IIT Delhi-incubated Fooly raises $4M", "Entrackr", "It did so today again.") == []
+    assert shown("Fooly raises $4M", "Entrackr", "The round was led by Bar Capital.") == []
+
+
+def test_why_uses_only_what_the_source_says_of_this_company():
+    def why(title: str, summary: str) -> str:
+        (got,) = t.rank(t.stories([item(title, "Entrackr", summary=summary)], NOW))
+        return got.why
+
+    plan = why("AI startup Savitar raises $45M, plans to grow India team to 1,000", "It did so.")
+    assert plan == "It plans to grow its India team to 1,000. Look for open jobs there."
+    assert why(
+        "Fintech startup Kello raises $3M", "Pune-based fintech startup Kello did."
+    ).startswith("Based in Pune.")
+    # The city is the investor's, so it is not claimed for the company.
+    other = "Solar startup Metafin has raised $9M led by London-based investment firm Lightrock."
+    assert "London" not in why("Solar startup Metafin raises $9M", other)
+
+
+def test_title_case_becomes_a_sentence_and_names_stay():
+    title = "Ride Hailing Startup Shoffr Halts Services Amid “Precarious Financial Condition”"
+    said = "Shoffr's cofounder told staff that the ride hailing startup halts all services today."
+    (got,) = t.rank(t.stories([item(title, "Inc42", summary=said)], NOW))
+    assert got.headline == "Ride hailing startup Shoffr stops its services"

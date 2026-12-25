@@ -207,5 +207,21 @@
     {"name": "a data engineer for the marketing team is a data engineer", "job": {"id": "a:u:Data E", "company_id": "x.ai", "title": "Data Engineer, DIGI - Ads Marketing Finance", "type": "full_time", "locations": ["Hyderabad"], "remote": "onsite", "remote_scope": "unknown", "skills": []}, "company": {"name": "X", "type": "product"}, "ok": true},
     {"name": "a recruiter for an engineering team is still a recruiter", "job": {"id": "a:u:Recrui", "company_id": "x.ai", "title": "Recruiter, Software Engineering", "type": "full_time", "locations": ["Hyderabad"], "remote": "onsite", "remote_scope": "unknown", "skills": []}, "company": {"name": "X", "type": "product"}, "ok": false, "why_not_starts": "not one of your roles"},
     {"name": "Rapid Solutions is a team, not a solutions engineer", "job": {"id": "a:u:Suppor", "company_id": "x.ai", "title": "Support Engineer, CORS - Rapid Solutions", "type": "full_time", "locations": ["Hyderabad"], "remote": "onsite", "remote_scope": "unknown", "skills": []}, "company": {"name": "X", "type": "product"}, "ok": false, "why_not_starts": "not one of your roles"}
+  ],
+  "roles": [
+    {"role": "Marketing Associate", "yes": ["Digital Marketing Executive", "Social Media Manager", "SEO Specialist"], "no": ["Key Account Manager", "Relationship Manager-Marketing Branches Operations", "Software Engineer, Marketing"]},
+    {"role": "GTM Associate", "yes": ["GTM Analyst", "Growth Marketing Manager"], "no": ["Content Writer"]},
+    {"role": "Content Writer", "yes": ["Senior Copywriter", "Content Strategist"], "no": ["Video Editor", "Graphic Designer"]},
+    {"role": "UX Designer", "yes": ["Product Designer", "UI/UX Designer Intern"], "no": ["Video Editor", "Mechanical Design Engineer"]},
+    {"role": "HR Associate", "yes": ["Human Resource Executive", "HR Operations Specialist", "Talent Acquisition Associate"], "no": ["Software Engineer, HR Tech"]},
+    {"role": "Financial Analyst", "yes": ["Accountant", "Finance Associate", "Tax Analyst", "Audit Associate"], "no": ["Relationship Manager - Crop Finance", "Software Engineer, Finance"]},
+    {"role": "Operations Manager", "yes": ["Supply Chain Analyst", "Business Operations Associate"], "no": ["HR Operations Executive", "Icinga 2 Operations Engineer"]},
+    {"role": "Mechanical Design Engineer", "yes": ["Mechanical Engineer Trainee", "CAD Engineer"], "no": ["Electrical Design Engineer", "ASIC Physical Design Engineer"]},
+    {"role": "Founder's Office", "yes": ["Founder's Office Associate", "Chief of Staff"], "no": ["Operations Manager"]}
+  ],
+  "people": [
+    {"name": "only remote means no office jobs", "profile": {"locations": {"preferred": ["Remote"]}, "roles": {"primary": ["Founder's Office"]}}, "job": {"title": "Founder's Office Associate", "type": "full_time", "locations": ["Mumbai, India"], "remote": "onsite", "remote_scope": "unknown"}, "ok": false, "why_not_starts": "an office job"},
+    {"name": "a manager title is not called fresher friendly", "profile": {"grad_year": 2026, "locations": {"preferred": ["Mumbai"]}, "roles": {"primary": ["Marketing Associate"]}}, "job": {"title": "Associate Manager - Marketing", "type": "full_time", "level": "entry", "locations": ["Mumbai, India"], "remote": "onsite", "remote_scope": "unknown"}, "ok": true, "gaps_include": ["a manager or lead title, which often needs experience"]},
+    {"name": "a skill the rules do not know counts from the title", "profile": {"locations": {"preferred": ["Pune"]}, "roles": {"primary": ["Mechanical Engineer"]}, "skills": ["Hydraulics"]}, "job": {"title": "Mechanical Engineer - Hydraulics", "type": "full_time", "locations": ["Pune, India"], "remote": "onsite", "remote_scope": "unknown"}, "ok": true, "reasons_include": ["matches Hydraulics", "in Pune"]}
   ]
 }

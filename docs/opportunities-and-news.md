@@ -54,7 +54,7 @@ uv run python -m pipeline news            # -> data/news.json (add --no-llm to s
   Mphasis are read daily for a deadline.
 - **Not stated.** `who`, `cost` and `pay` hold only what the organiser says. An empty one shows "Not stated".
 - **Hidden by default:** programs for enrolled students only (`grad_ok: false`), closed to India, hackathons in person abroad, and beginner issues for skills not in the profile. A checkbox shows them.
-- **Sections:** Open now, Coming up, Not confirmed, Closed. Inside each: what fits the profile's
+- **Sections:** Open now, Coming up, Maybe open (not confirmed), Closed. Contests about code or data go last for people whose roles have neither. Inside each: what fits the profile's
   roles, then skills and cities, then what closes soonest. Lists to browse come last.
 - **Status** comes only from the official page or list. A future deadline, or the words
   "applications are open", means open. "Applications are closed", or only a past deadline, means
@@ -76,11 +76,12 @@ uv run python -m pipeline news            # -> data/news.json (add --no-llm to s
 
 - **Sources.** Startup news from India (Entrackr, Indian Startup News, Inc42, YourStory), press (TechCrunch, The Verge, Ars Technica), AI labs (OpenAI, Anthropic, Google DeepMind, Google AI, Hugging Face), GitHub, Simon Willison's blog and Hacker News. All are the publishers' own feeds or APIs except Anthropic, whose public news page is read. robots.txt is checked on every run.
 - **What is kept.** Only stories a job seeker can use: hiring, job cuts and shutdowns, new offices, funding and deals, AI and tool launches, and skills. Opinion, gadgets, politics, IPOs and results, roundups, senior appointments and consumer brands are dropped. The rules are in `kind_of` in `pipeline/technews.py`.
-- **Order.** Points by kind (hiring 60, office 55, job cuts 50, launch 40, funding 35, skills 30), plus India, fresher and official-launch bonuses. The site adds 15 for stories that fit the reader's roles. At most 12 a day, 5 of them funding and 4 from one source.
+- **Order.** Points by kind (hiring 60, office 55, job cuts 50, launch 40, funding 35, skills 30), plus India, fresher and official-launch bonuses. The site adds 15 for the reader's field, 10 for their city, 8 for a skill, and 8 for any startup news when a role is about startups. At most 12 a day, 4 of them funding and 4 from one source.
 - **Today** is the reader's own day, by the browser's clock, and is always shown first, even when empty.
-- **Headlines** are the publisher's with jargon swapped for plain words from a fixed list (`pipeline/plainwords.py`); funding headlines are rebuilt from their own facts ("Acme raises ₹25 crore (seed round)"). The original shows on hover.
-- **Descriptions** are one or two whole sentences from the publisher's feed or page, in the same plainer words. A story with none is left out.
-- **Why it matters** is a fixed line for the kind of news. When the source does not support one (a company buying another), there is none.
+- **Headlines** say who did what (`pipeline/headlines.py`). What a company is comes word for word from the story's own title or description: "Bounce raises $27 Mn led by Sofina" becomes "Electric two-wheeler maker Bounce raises $27 million". A launch says what was launched. Endings such as "led by ..." and "amid ..." are cut. The original shows on hover.
+- **Unclear stories are left out.** When the source does not say what the company or the product is, there is no story. `clear()` also refuses headlines with no verb or with money and lab jargon.
+- **Descriptions** are one or two whole sentences from the publisher's feed or page, in plainer words (`pipeline/plainwords.py`). A story with none is left out.
+- **Why it matters** is a fixed line for the kind of news, or the hiring plan the source reports ("It plans to grow its India team to 1,000"). A city is given only when the source says it of that company. When the source supports nothing, there is no line. The site adds a link when the company has open jobs in our feed.
 - **One story, one entry.** Two reports of a raise are one story when the company is the same. Others are merged by link, headline words, or model name and version.
 - **With an AI key**, the headline and description are written by it; an answer with a number or name that is not in the source is thrown away.
 

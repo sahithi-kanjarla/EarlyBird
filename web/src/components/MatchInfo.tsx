@@ -1,6 +1,7 @@
 import { Ban, Users } from 'lucide-react'
 import { LEVEL_LABEL, type Competition } from '../lib/competition'
 import { cx } from '../lib/cx'
+import { whyWords } from '../lib/labels'
 import type { Match } from '../lib/match'
 import type { Scored } from '../lib/rank'
 
@@ -33,28 +34,23 @@ export function CompBadge({ comp }: { comp: Competition }) {
   )
 }
 
-/** One line under a job: why it matches and the first gap, or why it was filtered out. */
-export function MatchLine({ scored }: { scored: Scored }) {
+/** One line under a job: why it fits and what else it asks for, or why it was left out. */
+export function MatchLine({ scored, brief = false }: { scored: Scored; brief?: boolean }) {
   const m = scored.match
   if (!m) return null
-  if (m.near)
-    return (
-      <p className="mt-1.5 text-[12.5px] leading-snug text-ink-2">
-        Not an exact fit: {m.near}
-        {m.reasons.length > 0 && <span className="text-muted"> · {m.reasons.slice(0, 3).join(' · ')}</span>}
-      </p>
-    )
+  const { good, also } = whyWords(m)
+  if (m.near) return <p className="mt-1 text-[13px] leading-snug text-ink-2">Not an exact fit: {m.near}</p>
   if (!m.ok)
     return (
-      <p className="mt-1.5 flex items-center gap-1 text-[12.5px] text-muted">
-        <Ban className="size-3.5 shrink-0" aria-hidden /> Filtered out: {m.whyNot}
+      <p className="mt-1 flex items-center gap-1 text-[13px] text-muted">
+        <Ban className="size-3.5 shrink-0" aria-hidden /> Left out: {m.whyNot}
       </p>
     )
-  const why = m.reasons.slice(0, 4).join(' · ')
+  if (!good.length && (brief || !also)) return null
   return (
-    <p className="mt-1.5 text-[12.5px] leading-snug text-ink-2">
-      {why}
-      {m.gaps[0] && <span className="text-muted"> · {m.gaps[0]}</span>}
+    <p className={cx('mt-1 text-[13px] leading-snug text-ink-2', brief && 'truncate')}>
+      {good.slice(0, brief ? 2 : 3).join(' · ')}
+      {!brief && also && <span className="text-muted">{good.length ? ' · ' : ''}{also}</span>}
     </p>
   )
 }

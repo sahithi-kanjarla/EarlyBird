@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { Feed, Job } from '../types'
-import { boardUrl, levelSearch, linkedinUrl, lookupCompany, parsePost, searchLinks, type IndexRow } from './posts'
+import { boardUrl, levelSearch, lookupCompany, parsePost, searchLinks, searchPlaces, type IndexRow } from './posts'
 import { normalizeProfile } from './profile'
 
 const job = (id: string, company_id: string, title: string) =>
@@ -22,17 +22,20 @@ const index: IndexRow[] = [
 const keywords = (url: string) => new URL(url).searchParams.get('keywords')
 
 describe('search links', () => {
+  const make = (d: object) => normalizeProfile({ roles: { primary: ["Founder's Office"] }, ...d }).profile
+
   it('builds LinkedIn and X searches from the profile, newest first', () => {
-    const { profile } = normalizeProfile({ roles: { primary: ['Backend Engineer'] }, locations: { preferred: ['Hyderabad', 'Remote'] }, remote: { accept: ['india'] } })
+    const { profile } = normalizeProfile({ roles: { primary: ['Backend Engineer'] }, locations: { preferred: ['Hyderabad', 'Remote'] } })
     const links = searchLinks(profile)
-    expect(links[0].role).toBe('Backend Engineer')
+    expect(links.map((l) => `${l.site} ${l.role}`)).toEqual(['linkedin Backend Engineer', 'x Backend Engineer'])
     const u = new URL(links[0].url)
-    expect(u.hostname).toBe('www.linkedin.com')
-    expect(u.searchParams.get('keywords')).toBe(`("we're hiring" OR "I'm hiring") "Backend Engineer" (Hyderabad OR remote)`)
+    expect(u.origin + u.pathname).toBe('https://www.linkedin.com/search/results/content/')
+    expect(u.searchParams.get('keywords')).toBe(`("we're hiring" OR "we are hiring" OR "I'm hiring") "Backend Engineer" (Hyderabad OR Remote)`)
     expect(u.searchParams.get('sortBy')).toBe('"date_posted"')
-    expect(links.some((l) => l.site === 'x' && new URL(l.url).searchParams.get('f') === 'live')).toBe(true)
-    expect(searchLinks(null).length).toBeGreaterThan(1)
-    expect(linkedinUrl('a b')).toContain('keywords=a+b')
+    expect(u.searchParams.get('datePosted')).toBe('"past-24h"')
+    expect(links[0].url).not.toMatch(/[ +"']/) // every space and quote is encoded
+    expect(new URL(links[1].url).searchParams.get('f')).toBe('live')
+    expect(searchLinks(null)).toHaveLength(2)
   })
 
   // The owner added "Founder's Office" to a profile that already had several roles, and no link
@@ -42,20 +45,25 @@ describe('search links', () => {
     const roles = (r: object) => searchLinks(normalizeProfile({ roles: r }).profile)
     const added = roles({ ...before, primary: [...before.primary, "Founder's Office"] })
     const theirs = added.filter((l) => l.role === "Founder's Office")
-    expect(theirs.map((l) => `${l.site} ${l.kind}`)).toEqual(['linkedin posts', 'linkedin level', 'x posts'])
-    for (const l of theirs) expect(decodeURIComponent(l.url).replace(/\+/g, ' ')).toContain(`("Founder's Office" OR "Founders Office")`)
-    expect(added.length).toBe(roles(before).length + 3)
+    expect(theirs.map((l) => l.site)).toEqual(['linkedin', 'x'])
+    expect(keywords(theirs[0].url)).toContain(`("Founder's Office" OR "Founders Office")`)
+    expect(added.length).toBe(roles(before).length + 2)
     // Also in the other two role lists, and as a role nobody planned for.
     expect(roles({ ...before, also_fine: [...before.also_fine, "Founder's Office"] }).some((l) => l.role === "Founder's Office")).toBe(true)
     expect(roles({ ...before, only_if_fresher_friendly: ['Community Lead'] }).some((l) => l.role === 'Community Lead')).toBe(true)
   })
 
-  it('follows every place and the level', () => {
-    const make = (d: object) => normalizeProfile({ roles: { primary: ["Founder's Office"] }, ...d }).profile
-    const links = searchLinks(make({ locations: { preferred: ['Hyderabad', 'Bengaluru', 'Pune', 'New Delhi'], open_to_relocate: ['India'] } }))
-    expect(keywords(links[0].url)).toContain('(Hyderabad OR Bengaluru OR Pune OR "New Delhi" OR India)')
-    expect(keywords(links[1].url)).toContain('(fresher OR "new grad" OR "entry level" OR intern)')
-    expect(levelSearch(make({ types_wanted: ['internship'] }))?.label).toBe('Internships')
+  it('follows every place, by all its names, and the choices above the links', () => {
+    const p = make({ locations: { preferred: ['Hyderabad', 'Bengaluru', 'Delhi'], open_to_relocate: ['India'] } })
+    expect(searchPlaces(p)).toEqual(['Hyderabad', 'Bengaluru', 'Delhi', 'India'])
+    expect(keywords(searchLinks(p)[0].url)).toContain('(Hyderabad OR Bengaluru OR Bangalore OR Delhi OR "New Delhi" OR NCR OR "Delhi NCR" OR India)')
+    const one = searchLinks(p, { place: 'Bengaluru', days: 7, entry: true })[0].url
+    expect(keywords(one)).toMatch(/"entry level" OR intern\) \(Bengaluru OR Bangalore\)$/)
+    expect(new URL(one).searchParams.get('datePosted')).toBe('"past-week"')
+  })
+
+  it('uses the right words for the level', () => {
+    expect(levelSearch(make({ types_wanted: ['internship'] }))?.label).toBe('internships')
     expect(levelSearch(make({ types_wanted: ['full_time'] }))?.words).not.toContain('intern')
     expect(levelSearch(make({ experience: ['Engineer, Acme, 3 years'] }))).toBeNull()
   })

@@ -72,7 +72,7 @@ export function GmailSetup({ onLinked }: { onLinked: () => void }) {
               </li>
             </ol>
             <p className="text-xs text-muted">
-              It runs in your Google account every 2 hours. It keeps only company, role, stage, date and a link to each email, never the text. It also lists the jobs in your job alert emails, on the From your alerts page. The link has a
+              It runs in your Google account every 2 hours. It keeps only company, role, stage, date and a link to each email, never the text. It also lists the jobs in your job alert emails, on the Jobs from email page. The link has a
               secret in it: keep it private. Details: docs/gmail.md.
             </p>
             <div className="flex flex-wrap gap-2">

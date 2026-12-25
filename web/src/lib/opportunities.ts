@@ -1,5 +1,5 @@
 import { useDataFile, type DataState } from './datafile'
-import { interests, roleFor, type Interest } from './interests'
+import { interests, onlyForCoders, roleFor, type Interest } from './interests'
 import { canonSkill, wantedDomains } from './match'
 import type { Profile } from './profile'
 import { hasPhrase, norm } from './rules'
@@ -117,10 +117,13 @@ export function nextDate(o: Opportunity, now: Date): { label: string; at: string
 /** What the item is about, in words the roles can be compared with. */
 const about = (o: Opportunity) => [KIND_LABEL[o.kind], o.name, o.what, ...o.tags].join(' ').replace(/_/g, ' ')
 
+const CONTESTS: OppKind[] = ['competition', 'hackathon', 'issue', 'open_source']
+
 /** Why this fits the profile, as short reasons ("Backend Engineer", "Python"). Empty means no signal. */
 export function fitReasons(o: Opportunity, profile: Profile | null, roles: Interest[] = interests(profile)): string[] {
   if (!profile) return []
-  const role = roleFor(about(o), roles)
+  // A contest about code or data is not for someone whose roles have neither, whatever its subject.
+  const role = CONTESTS.includes(o.kind) && onlyForCoders(about(o), roles) ? null : roleFor(about(o), roles)
   const mine = new Map(profile.skills.map((s) => [canonSkill(s).toLowerCase(), canonSkill(s)]))
   const out = [...(role ? [role] : []), ...o.tags.flatMap((t) => mine.get(t) ?? [])]
   if (o.tags.includes('ai') && wantedDomains(profile).includes('ai')) out.push('AI')
@@ -177,7 +180,9 @@ const STATUS_ORDER: OppStatus[] = ['open', 'upcoming', 'unknown', 'closed']
 function points(o: Opportunity, profile: Profile | null, roles: Interest[], now: Date): number {
   const reasons = fitReasons(o, profile, roles)
   const role = reasons.some((r) => roles.some((i) => i.role === r))
-  return (role ? 3 : 0) + reasons.length + (closingSoon(o, now) ? 2 : 0) + (isNew(o, now) ? 1 : 0) - (minor(o) ? 3 : 0)
+  // Coding contests are of no use to someone who wants HR or design work.
+  const other = !role && o.kind !== 'hiring' && onlyForCoders(about(o), roles) ? 5 : 0
+  return (role ? 3 : 0) + reasons.length - other + (closingSoon(o, now) ? 2 : 0) + (isNew(o, now) ? 1 : 0) - (minor(o) ? 3 : 0)
 }
 
 /** Open first, closed last. Inside each group, what fits the profile best and closes soonest;
@@ -190,9 +195,9 @@ export function rankOpportunities(list: Opportunity[], profile: Profile | null, 
 
 /** The page's sections. `sub` says what the status rests on. */
 export const SECTIONS: { status: OppStatus; title: string; sub: string }[] = [
-  { status: 'open', title: 'Open now', sub: 'Confirmed on the official page or list.' },
+  { status: 'open', title: 'Open now', sub: "We checked these on the official page or list. If a card does not say who can enter or what it costs, look on its page." },
   { status: 'upcoming', title: 'Coming up', sub: 'Not started yet. Save the date.' },
-  { status: 'unknown', title: 'Not confirmed', sub: "We could not confirm these are open. Open the official page to check." },
+  { status: 'unknown', title: 'Maybe open', sub: 'We could not confirm these. Look at the official page.' },
   { status: 'closed', title: 'Closed', sub: 'Over for now. Many come back every year.' },
 ]
 
@@ -213,12 +218,12 @@ export const KIND_LABEL: Record<OppKind, string> = {
   earn: 'Earn',
   community: 'Community',
   program: 'Program',
-  hiring: 'Mass hiring',
+  hiring: 'Fresher hiring drive',
 }
 
 /** The type filter: a few plain groups instead of sixteen kinds. */
 export const GROUPS: { id: string; label: string; kinds: OppKind[] }[] = [
-  { id: 'hiring', label: 'Mass hiring', kinds: ['hiring'] },
+  { id: 'hiring', label: 'Fresher hiring drives', kinds: ['hiring'] },
   { id: 'compete', label: 'Hackathons and contests', kinds: ['hackathon', 'competition'] },
   { id: 'opensource', label: 'Open source', kinds: ['open_source', 'issue'] },
   { id: 'research', label: 'Research', kinds: ['research', 'paper'] },

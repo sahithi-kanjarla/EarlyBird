@@ -86,7 +86,21 @@
     "Excel": "\\bexcel\\b|spreadsheets?",
     "Tableau": "\\btableau\\b",
     "Power BI": "power\\s*bi",
-    "Figma": "\\bfigma\\b"
+    "Figma": "\\bfigma\\b",
+    "Photoshop": "\\bphotoshop\\b",
+    "Illustrator": "adobe illustrator",
+    "Canva": "\\bcanva\\b",
+    "SEO": "\\bseo\\b|search engine optimi[sz]ation",
+    "Google Analytics": "google analytics|\\bga4\\b",
+    "Google Ads": "google ads|\\badwords\\b",
+    "Tally": "\\btally (?:erp|prime)|\\bin tally\\b|tally\\.erp",
+    "GST": "\\bgst\\b",
+    "Financial modelling": "financial model+ing",
+    "AutoCAD": "\\bauto\\s*cad\\b",
+    "SolidWorks": "\\bsolid\\s*works\\b",
+    "CATIA": "\\bcatia\\b",
+    "ANSYS": "\\bansys\\b",
+    "MATLAB": "\\bmatlab\\b"
   },
 
   "skill_aliases": {
@@ -203,7 +217,12 @@
   },
 
   "roles": [
-    {"key": "creative", "exclusive": true, "label": "Design and content", "triggers": ["designer", "video editor", "writer"], "title": "video editor|\\beditor\\b|graphic|illustrator|animator|\\bartist\\b|copywriter|content writer|(?:ui|ux|product|visual|motion|web|brand) ?/? ?(?:ui|ux)? designer"},
+    {"key": "mechanical", "exclusive": true, "label": "Mechanical and manufacturing", "triggers": ["mechanical", "cad", "automobile", "automotive", "manufacturing", "production engineer"], "title": "mechanical|\\bcad (?:engineer|designer)|manufacturing engineer|production engineer|automo(?:tive|bile) engineer"},
+    {"key": "electrical", "exclusive": true, "label": "Electrical and electronics", "triggers": ["electrical", "electronics"], "title": "electrical|electronics? (?:design |test )?engineer"},
+    {"key": "civil", "exclusive": true, "label": "Civil and site", "triggers": ["civil", "structural engineer", "site engineer"], "title": "\\bcivil\\b|\\bsite engineer|structural engineer"},
+    {"key": "video", "exclusive": true, "label": "Video and motion", "triggers": ["video", "animator", "motion"], "title": "video edit|videograph|animator|motion (?:graphics?|design)"},
+    {"key": "writing", "exclusive": true, "label": "Writing and content", "triggers": ["writer", "copywriter", "content", "editor", "journalist"], "title": "\\beditor\\b|copywriter|(?<!medical )\\bwriter\\b|journalist|content (?:strateg|market|executive|manager|lead|intern)"},
+    {"key": "creative", "exclusive": true, "label": "Design", "triggers": ["designer", "ux", "ui design", "graphic", "illustrator"], "title": "graphic|illustrator|\\bartist\\b|\\bux research|(?:ui|ux|product|visual|motion|web|brand) ?/? ?(?:ui|ux)? designer|(?:ui|ux|graphic|product) design\\b"},
     {"key": "qa", "exclusive": true, "label": "QA / test", "triggers": ["qa", "sdet", "test engineer", "quality"], "title": "\\bqa\\b|quality (?:assurance|engineer)|(?:engineer|developer) in test|\\btest(?:ing)? (?:automation |development )?(?:engineer|developer|analyst|lead)|automation test|\\bsdet\\b|manual test|\\btest\\s*$"},
     {"key": "platform_specialist", "exclusive": true, "label": "Salesforce, SAP and similar", "triggers": ["salesforce", "servicenow", "sap", "dynamics"], "title": "salesforce|service ?now\\b|\\bsap\\b|sharepoint|dynamics 365|\\bpega\\b|mainframe|as400|oracle (?:apps|ebs|fusion|erp)|\\bboomi\\b|guidewire|appian|workday (?:integrations? )?(?:developer|consultant|analyst|engineer)"},
     {"key": "hardware", "exclusive": true, "label": "Hardware", "triggers": ["hardware", "embedded", "vlsi"], "title": "\\bhardware\\b|\\bembedded\\b|\\bfirmware\\b|\\bcam programmer|\\bcnc\\b|\\bplc\\b|\\bvlsi\\b|\\bfpga\\b|\\basic\\b|\\brf engineer|(?:design|system|soc) (?:verification|validation)|mechanical|electrical|\\bradar\\b"},
@@ -216,13 +235,14 @@
     {"key": "teaching", "exclusive": true, "team": true, "label": "Teaching and course content", "triggers": ["teacher", "trainer", "instructor"], "title": "\\btrainer\\b|\\binstructor\\b|\\bteacher\\b|\\btutor\\b|\\bfaculty\\b|\\bmentor\\b|curriculum|knowledge officer|lecturer|professor|(?:technical )?content (?:developer|creator|specialist|associate)|subject matter expert"},
     {"key": "sales", "exclusive": true, "team": true, "label": "Sales", "triggers": ["sales", "business development", "account executive"], "title": "business development|inside sales|\\bsales (?:associate|executive|representative|officer|intern|manager|specialist|consultant|development)|field sales|tele ?sales|\\bbdr\\b|\\bbde\\b|\\bsdr\\b|account executive|relationship (?:manager|officer|executive)|business advisor|influencer"},
     {"key": "founders_office", "exclusive": true, "label": "Founder's Office", "triggers": ["founder", "founders", "founder's", "founders'", "chief of staff", "ceo office", "ceo's office", "entrepreneur in residence", "eir"], "title": "founders?'?s?'? (?:office|staff|associate)|chief of staff|office of (?:the )?(?:ceo|cxo|coo|founders?)|\\b(?:ceo|cxo|coo)'?s?'? office|entrepreneur in residence|\\beir\\b"},
-    {"key": "people_manager", "exclusive": true, "label": "Engineering or project manager", "triggers": ["engineering manager", "project manager", "program manager", "scrum master"], "title": "engineering manager|manager,? (?:software )?engineering|development manager|\\b(?:project|program|programme|delivery|release) manager\\b|scrum master|team lead"},
+    {"key": "people_manager", "exclusive": true, "label": "Engineering or project manager", "triggers": ["engineering manager", "project manager", "program manager", "scrum master"], "title": "engineering manager|(?<!product )(?<!account )manager (?:[\\w&]+ ){0,4}engineering|development manager|\\b(?:project|program|programme|delivery|release) manager\\b|scrum master|team lead"},
     {"key": "product_analyst", "exclusive": true, "label": "Product analyst", "triggers": ["product analyst", "product analytics"], "title": "product analy(?:st|tics)"},
     {"key": "product_manager", "exclusive": true, "label": "Product manager", "triggers": ["product manager", "product management", "pm", "apm"], "title": "product manager|\\bpm\\b|\\bapm\\b|product owner|product lead|product management"},
     {"key": "product_engineer", "label": "Product engineer", "triggers": ["product engineer"], "title": "product engineer"},
     {"key": "solutions", "exclusive": true, "label": "Solutions engineer", "triggers": ["solution", "solutions", "implementation", "forward deployed", "deployment engineer"], "title": "(?:solutions?|implementation|forward[- ]deployed|deployment|integrations?|onboarding|customer) engineer|deployment strategist|forward[- ]deployed|implementation (?:specialist|consultant|manager|analyst)|solutions? (?:architect|consultant)"},
     {"key": "generalist", "exclusive": true, "label": "Generalist", "triggers": ["generalist"], "title": "\\bgeneralist\\b"},
-    {"key": "gtm", "exclusive": true, "team": true, "label": "Go-to-market", "triggers": ["gtm", "go to market", "growth", "marketing"], "title": "\\bgtm\\b|go[- ]to[- ]market|^growth\\b|growth (?:marketing|manager|lead|associate|analyst|specialist|intern|hacker)|business growth|\\bsales\\b|marketing|business development|\\bbdr\\b|\\bsdr\\b|account (?:executive|manager)|partnerships"},
+    {"key": "marketing", "exclusive": true, "team": true, "label": "Marketing", "triggers": ["marketing", "seo", "social media", "brand", "public relations", "communications"], "title": "marketing(?! (?:branches|operations))|\\bseo\\b|social media|brand (?:manager|associate|executive|specialist|strateg|intern)|public relations|communications (?:associate|manager|executive|specialist|intern)"},
+    {"key": "gtm", "exclusive": true, "team": true, "label": "Go-to-market", "triggers": ["gtm", "go to market", "growth"], "also": ["marketing"], "title": "\\bgtm\\b|go[- ]to[- ]market|^growth\\b|growth (?:marketing|manager|lead|associate|analyst|specialist|intern|hacker)|business growth|\\bsales\\b|marketing|business development|\\bbdr\\b|\\bsdr\\b|account (?:executive|manager)|partnerships"},
     {"key": "data_engineering", "label": "Data engineering", "triggers": ["data engineer"], "title": "data engineer|data platform|analytics engineer|etl developer|big data"},
     {"key": "data_science", "label": "Data science", "triggers": ["data scien"], "title": "data scien|machine learning scientist"},
     {"key": "ai", "label": "AI / ML", "triggers": ["ai", "llm", "ml", "machine learning", "genai", "nlp", "deep learning"], "title": "\\bai\\b|\\bllms?\\b|\\bml\\b|machine learning|\\bgen\\s?ai\\b|generative|\\bnlp\\b|deep learning|applied scientist|\\bagents?\\b|\\bagentic\\b|(?<!security )research engineer|\\brl\\b|computer vision|\\bmlops\\b"},
@@ -233,7 +253,13 @@
     {"key": "devops", "label": "DevOps / SRE", "triggers": ["devops", "sre", "site reliability", "cloud engineer"], "title": "devops|\\bsre\\b|site reliability|cloud engineer|infrastructure"},
     {"key": "security", "label": "Security", "triggers": ["security"], "title": "security"},
     {"key": "data_analyst", "exclusive": true, "label": "Data analyst", "triggers": ["data analyst", "business analyst"], "title": "data analyst|business analyst|analytics"},
-    {"key": "software", "label": "Software engineering", "triggers": ["software", "sde", "swe", "developer", "programmer"], "title": "software|\\bsde\\b|\\bswe\\b|developer|programmer|technical staff|\\bmts\\b|founding engineer|full\\s?stack|back\\s?end|front\\s?end"}
+    {"key": "software", "label": "Software engineering", "triggers": ["software", "sde", "swe", "developer", "programmer"], "title": "software|\\bsde\\b|\\bswe\\b|developer|programmer|technical staff|\\bmts\\b|founding engineer|full\\s?stack|back\\s?end|front\\s?end"},
+    {"key": "customer_success", "exclusive": true, "label": "Customer success", "triggers": ["customer success", "client success", "customer experience"], "title": "customer success|client success|customer experience"},
+    {"key": "hr", "exclusive": true, "also": ["recruiting"], "label": "Human resources", "triggers": ["hr", "human resource", "human resources", "people operations", "people ops", "talent"], "title": "\\bhr\\b|\\bhrbp\\b|human resources?|people (?:operations|ops|partner)|employee relations"},
+    {"key": "finance", "exclusive": true, "label": "Finance and accounting", "triggers": ["finance", "financial", "accountant", "accounting", "accounts", "audit", "auditor", "tax", "taxation", "ca", "investment", "equity research", "banking"], "title": "accountant|accounting|accounts (?:executive|payable|receivable|assistant|officer)|(?<!housing )(?<!crop )(?<!vendor )financ(?:e|ial) (?:analy|associate|executive|manager|intern|controller|reporting|officer|planning)|\\baudit|\\btax(?:ation)?\\b|\\bfp&a\\b|treasury|investment (?:analyst|associate|banking)|equity research|credit analyst"},
+    {"key": "legal", "exclusive": true, "label": "Legal", "triggers": ["legal", "lawyer", "law", "company secretary"], "title": "\\blegal\\b|\\bcounsel\\b|lawyer|company secretary"},
+    {"key": "strategy", "exclusive": true, "label": "Strategy and consulting", "triggers": ["strategy", "strategist", "consultant", "consulting"], "title": "strategy|strategist|(?:management|business|strategy) consult"},
+    {"key": "operations", "exclusive": true, "label": "Operations and supply chain", "triggers": ["operations", "supply chain", "logistics", "procurement"], "title": "(?<!branches )\\boperations\\b(?! engineer)|supply chain|logistics|procurement"}
   ],
 
   "dealbreaker_expansions": [

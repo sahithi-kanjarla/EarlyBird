@@ -4,7 +4,7 @@ from pathlib import Path
 
 import pytest
 
-from pipeline.match import match, rank, role_keys, title_keys
+from pipeline.match import match, rank, role_keys, title_keys, title_matches
 from pipeline.profile import Profile
 from pipeline.rules import load_rules
 
@@ -32,7 +32,8 @@ def test_title_keys_exclusive_roles():
     assert title_keys("Product Manager, AI", rules) == ["product_manager"]
     assert "backend" in title_keys("Software Engineer, Backend (Growth team)", rules)
     assert "gtm" not in title_keys("Software Engineer, Growth", rules)
-    assert title_keys("Growth Marketing Manager", rules) == ["gtm"]
+    assert title_keys("Growth Marketing Manager", rules) == ["marketing"]
+    assert title_keys("Manager, Platform Software Engineering", rules) == ["people_manager"]
 
 
 def test_founders_office_however_it_is_written():
@@ -69,3 +70,25 @@ def test_startup_facts_fill_only_what_is_missing():
         "a.com": {"name": "A", "stage": "seed", "team_size": 9},
         "b.com": {"name": "B", "stage": "Growth"},
     }
+
+
+# (profile role, titles it means, titles it does not)
+OTHER_ROLES = CASES["roles"]
+
+
+@pytest.mark.parametrize("row", OTHER_ROLES, ids=lambda r: r["role"])
+def test_roles_beyond_software(row):
+    rules = load_rules()
+    for title in row["yes"]:
+        assert title_matches(title, row["role"], rules), title
+    for title in row["no"]:
+        assert not title_matches(title, row["role"], rules), title
+
+
+@pytest.mark.parametrize("row", CASES["people"], ids=lambda r: r["name"])
+def test_other_people(row):
+    m = match(row["job"], {}, Profile.model_validate(row["profile"]), NOW)
+    assert m.ok is row["ok"], m
+    assert (m.why_not or "").startswith(row.get("why_not_starts", ""))
+    assert set(row.get("reasons_include", [])) <= set(m.reasons), m.reasons
+    assert set(row.get("gaps_include", [])) <= set(m.gaps), m.gaps

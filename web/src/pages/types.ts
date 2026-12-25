@@ -11,6 +11,8 @@ import type { Feed, Job } from '../types'
 /** What every page gets from the app. */
 export interface PageProps {
   feed: Feed
+  /** The other pages and widgets show while the big jobs file is still on its way. */
+  feedStatus: 'loading' | 'error' | 'ready'
   now: Date
   saved: StoredSet
   hidden: HiddenJobs

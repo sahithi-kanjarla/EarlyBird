@@ -1,7 +1,8 @@
-import { FlaskConical, Menu, PanelLeftClose, PanelLeftOpen, X } from 'lucide-react'
+import { Menu, PanelLeftClose, PanelLeftOpen, X } from 'lucide-react'
 import { useEffect, useRef } from 'react'
 import { cx } from '../lib/cx'
 import { sinceLabel } from '../lib/fresh'
+import { useDialog } from '../lib/useDialog'
 import { PAGES, type Page } from '../routes'
 import { Logo, LogoMark } from './Logo'
 
@@ -49,35 +50,11 @@ function NavLink({ id, info, collapsed, onNavigate }: { id: Page; info: NavInfo;
   )
 }
 
+/** One quiet line: how new the jobs are. */
 function FeedStatus({ info }: { info: NavInfo }) {
   if (!info.feed) return null
-  const { sample, generatedAt, companies } = info.feed
-  return (
-    <div className="rounded-xl border border-line bg-canvas p-3.5">
-      <div className="flex items-center gap-2 text-[13px] font-semibold text-ink">
-        {sample ? (
-          <FlaskConical className="size-4 text-muted" aria-hidden />
-        ) : (
-          <span className="relative flex size-2">
-            <span className="absolute inline-flex size-full animate-ping rounded-full bg-ink/40" />
-            <span className="relative inline-flex size-2 rounded-full bg-ink" />
-          </span>
-        )}
-        {sample ? 'Sample data' : 'Live feed'}
-      </div>
-      <p className="mt-1 text-xs leading-relaxed text-muted">
-        {sample ? (
-          <>
-            Fictional jobs for a preview. Run <code className="font-medium text-ink-2">python -m pipeline jobs</code> for real ones.
-          </>
-        ) : (
-          <>
-            Checked {sinceLabel(generatedAt, info.now)} across {companies} companies.
-          </>
-        )}
-      </p>
-    </div>
-  )
+  const { sample, generatedAt } = info.feed
+  return <p className="px-3 text-xs leading-relaxed text-muted">{sample ? 'Sample data: these jobs are made up.' : `Jobs checked ${sinceLabel(generatedAt, info.now)}`}</p>
 }
 
 function SidebarBody({ info, collapsed, onNavigate }: { info: NavInfo; collapsed?: boolean; onNavigate?: () => void }) {
@@ -114,7 +91,7 @@ export function Sidebar({ info, collapsed, onToggle }: { info: NavInfo; collapse
             type="button"
             onClick={onToggle}
             aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-            title={`${collapsed ? 'Expand' : 'Collapse'} sidebar  [`}
+            title={collapsed ? 'Show the menu names' : 'Make the menu small'}
             className="group/t grid size-9 place-items-center rounded-lg text-muted hover:bg-subtle hover:text-ink"
           >
             {collapsed ? (
@@ -136,6 +113,8 @@ export function Sidebar({ info, collapsed, onToggle }: { info: NavInfo; collapse
 /** Phones and tablets: a top bar with a menu button that opens the same side panel as a drawer. */
 export function MobileBar({ info, open, setOpen }: { info: NavInfo; open: boolean; setOpen: (o: boolean) => void }) {
   const closeRef = useRef<HTMLButtonElement>(null)
+  const box = useRef<HTMLElement>(null)
+  useDialog(box, open)
   useEffect(() => {
     if (!open) return
     closeRef.current?.focus()
@@ -170,7 +149,7 @@ export function MobileBar({ info, open, setOpen }: { info: NavInfo; open: boolea
       {open && (
         <div className="fixed inset-0 z-50 lg:hidden">
           <div className="animate-fade absolute inset-0 bg-ink/25 backdrop-blur-[2px]" onClick={() => setOpen(false)} aria-hidden />
-          <aside role="dialog" aria-modal="true" aria-label="Menu" className="animate-drawer-left absolute inset-y-0 left-0 flex w-[280px] max-w-[85vw] flex-col bg-surface shadow-pop">
+          <aside ref={box} role="dialog" aria-modal="true" aria-label="Menu" className="animate-drawer-left absolute inset-y-0 left-0 flex w-[280px] max-w-[85vw] flex-col bg-surface shadow-pop">
             <div className="flex h-14 shrink-0 items-center justify-between border-b border-line pr-2 pl-5">
               <span className="text-ink">
                 <Logo className="h-[19px]" />

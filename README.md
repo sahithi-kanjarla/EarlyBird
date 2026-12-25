@@ -63,7 +63,7 @@ SEC filings. Sources, rules and weak spots: [docs/startups.md](docs/startups.md)
 The Opportunities page lists paid programs (GSoC, Outreachy, LFX and more, kept by hand
 in `data/opportunities.yaml`), upcoming MLH hackathons, and good first issues in a short
 list of known projects. Dates come from each official site, never guessed, and anything
-closing within 14 days is flagged on Today. Open ones come first and closed ones last, and
+closing within 14 days is shown on the Overview. Open ones come first and closed ones last, and
 anything we could not confirm says so. The News page shows today first: hiring, job cuts, new
 offices, funding and new tools, each with a plain headline, a short description from the
 publisher's own text and why it matters. Opportunities refresh twice a day, news every 3 hours.
@@ -105,7 +105,7 @@ Install guide: [docs/apply-helper.md](docs/apply-helper.md).
 ## Your profile
 
 Open **Profile** in the app and import your `profile.yaml` (or fill in the form). It
-stays in your browser. Jobs and Today are then ranked for you: hard filters (roles,
+stays in your browser. Jobs and the Overview are then ranked for you: hard filters (roles,
 places, remote scope, level, dealbreakers, pay floor), a score with reasons and gaps,
 a competition estimate and a "Best chances" sort. **Hiring posts** builds LinkedIn and
 X searches from your profile and checks pasted posts against careers pages. How it
