@@ -3,28 +3,13 @@ import { useMemo, useState } from 'react'
 import { ReviewLines } from '../components/ReviewLines'
 import { PageHeader } from '../components/Page'
 import { Badge, Card, CardHeader } from '../components/ui'
-import { handOver } from '../lib/apply'
-import { loadBank, loadTemplate } from '../lib/byok'
-import { candidates, firstTicks, MAX_GROUP, pausedCompanies, suggestions, type Candidate } from '../lib/group'
-import { sendGroup } from '../lib/helper'
-import { savedDescription } from '../lib/details'
-import { tailorFor } from '../lib/makeResume'
-import { jobCountry } from '../lib/places'
-import { readPosting } from '../lib/postings'
-import { hasEmail, loadContact, resumeHeader } from '../lib/resumeHeader'
-import type { ResumePdf } from '../lib/resumePdf'
+import { loadBank } from '../lib/byok'
+import { candidates, firstTicks, MAX_GROUP, suggestions, type Candidate } from '../lib/group'
+import { makeResumes, openInHelper, type Made } from '../lib/groupRun'
 import { useStoredSet } from '../lib/store'
 import type { PageProps } from './types'
 
 const main = 'inline-flex h-10 items-center justify-center gap-1.5 rounded-lg bg-brand px-4 text-sm font-semibold text-white hover:bg-[#27272a] disabled:opacity-50'
-
-interface Made {
-  c: Candidate
-  text: string
-  pdf: ResumePdf | null
-  gaps: string[]
-  problem: string
-}
 
 function openPdf(bytes: Uint8Array) {
   const url = URL.createObjectURL(new Blob([bytes as BlobPart], { type: 'application/pdf' }))
@@ -49,7 +34,6 @@ export function Group({ feed, scored, tracker, saved, profile, openJob }: PagePr
   const more = useMemo(() => suggestions(feed, scored, tracker.data, list), [feed, scored, tracker.data, list])
   const chosen = [...able, ...more].filter((c) => ticks.has(c.job.id))
   const bank = useMemo(() => loadBank(), [])
-  const template = useMemo(() => loadTemplate(), [])
   const names = useMemo(() => new Map(Object.entries(feed.companies).map(([id, c]) => [c.name.toLowerCase(), id])), [feed])
 
   const tick = (id: string) => {
@@ -70,35 +54,19 @@ export function Group({ feed, scored, tracker, saved, profile, openJob }: PagePr
   }
 
   const prepare = async (thenOpen: boolean) => {
-    if (!bank) return
     setMsg('')
     setSent(false)
-    const header = resumeHeader(template, bank, profile, loadContact())
-    if (!hasEmail(header)) return setMsg('Your resume has no email yet. Open one job, press Tailor resume, and add it there.')
-    const out: Made[] = []
     setBusy(`Making ${chosen.length} ${chosen.length === 1 ? 'resume' : 'resumes'}…`)
-    const make = async (c: Candidate): Promise<Made> => {
-      try {
-        const p = await readPosting(c.job.id)
-        const text = p.state === 'open' ? p.text : await savedDescription(c.job)
-        const input = { title: c.job.title, company: c.company, text }
-        const t = await tailorFor(input, bank, template ?? '', header)
-        const problem = p.state === 'closed' ? 'This job is closed' : text.length < 200 ? 'We could not read the full job description. Use Tailor resume on this job' : ''
-        return { c, text, pdf: problem ? null : t.pdf, gaps: t.result.gaps, problem }
-      } catch (e) {
-        return { c, text: '', pdf: null, gaps: [], problem: (e as Error).message }
-      }
+    try {
+      // Every line is the user's own, word for word, so the good ones come ticked.
+      const good = (await makeResumes(chosen, profile, setMade)).filter((m) => m.pdf)
+      setUse(new Set(good.map((m) => m.c.job.id)))
+      if (thenOpen && good.length) await send(good)
+    } catch (e) {
+      setMsg((e as Error).message)
+    } finally {
+      setBusy('')
     }
-    // Three at a time: quick, and still polite to the companies' sites.
-    for (let i = 0; i < chosen.length; i += 3) {
-      out.push(...(await Promise.all(chosen.slice(i, i + 3).map(make))))
-      setMade([...out])
-    }
-    // Every line is the user's own, word for word, so the good ones come ticked.
-    const good = out.filter((m) => m.pdf)
-    setUse(new Set(good.map((m) => m.c.job.id)))
-    setBusy('')
-    if (thenOpen && good.length) await send(good)
   }
 
   const ready = made.filter((m) => m.pdf && use.has(m.c.job.id))
@@ -106,14 +74,7 @@ export function Group({ feed, scored, tracker, saved, profile, openJob }: PagePr
     setBusy('Handing them over…')
     setMsg('')
     try {
-      const who = resumeHeader(template, bank!, profile, loadContact()).name
-      for (const m of ready) {
-        const { job } = m.c
-        const { how } = await handOver({ job: { id: job.id, title: job.title, company: m.c.company, applyUrl: job.apply_url, country: jobCountry(job.locations) }, description: m.text, pdf: m.pdf!.bytes, name: who, letter: '', text: m.pdf!.text })
-        if (how === 'no helper') throw new Error('The Apply Helper is not in this browser, or needs an update.')
-        if (how === 'not supported') throw new Error(`The helper cannot open the form for ${job.title} at ${m.c.company}. Untick it.`)
-      }
-      if (!(await sendGroup({ jobs: ready.map((m) => ({ id: m.c.job.id, score: m.c.score })), paused: pausedCompanies(tracker.data).slice(0, 500) }))) throw new Error('The Apply Helper did not answer.')
+      await openInHelper(ready, profile, tracker.data)
       setSent(true)
     } catch (e) {
       setMsg((e as Error).message)

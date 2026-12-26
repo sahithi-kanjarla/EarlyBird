@@ -72,6 +72,11 @@ while the panel is open. It is off at first, because some sites save what is typ
 
 ## Way 3: a group of jobs
 
+**The quick way:** on the **Jobs** page tick up to 10 jobs, press **Fill applications**, then **Start filling** in the small
+window. Jobs without a box are on systems the helper cannot fill; **Show only jobs with a box** hides them.
+
+Or from your saved jobs:
+
 1. In JobScoop open **Tracker**, then **Apply to a group**. Tick saved jobs. Or add **favourite companies**:
    their good matches come ticked, for you to check. Up to 10 at a time.
 2. Press **Fill applications**. Every job gets its own resume, in your own words. A job that is closed or cannot be read

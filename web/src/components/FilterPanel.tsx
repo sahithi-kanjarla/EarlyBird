@@ -84,6 +84,7 @@ export function FilterPanel({ value, onChange, typeCounts, kindCounts }: { value
 
       <Group title="More">
         <div className="space-y-3">
+          <Switch label="Can be filled for me" on={value.fillable} onChange={(fillable) => set({ fillable })} />
           <Switch label="Remote only" on={value.remoteOnly} onChange={(remoteOnly) => set({ remoteOnly })} />
           <Switch label="Y Combinator companies" on={value.yc} onChange={(yc) => set({ yc })} />
         </div>

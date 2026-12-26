@@ -3,12 +3,12 @@ import type { Feed, Job } from '../types'
 import type { Scored } from '../lib/rank'
 import type { HiddenJobs } from '../lib/notForMe'
 import type { StoredSet } from '../lib/store'
-import { JobRow } from './JobRow'
+import { JobRow, type Tick } from './JobRow'
 
 const PAGE = 30
 
 /** A list of job rows with "Show more" paging. */
-export function JobList({ jobs, feed, now, saved, hidden, openJob, scored, page = PAGE }: {
+export function JobList({ jobs, feed, now, saved, hidden, openJob, scored, tickOf, page = PAGE }: {
   jobs: Job[]
   feed: Feed
   now: Date
@@ -16,6 +16,8 @@ export function JobList({ jobs, feed, now, saved, hidden, openJob, scored, page 
   hidden: HiddenJobs
   openJob: (j: Job) => void
   scored?: Map<string, Scored>
+  /** Shows a tick box where this gives one. */
+  tickOf?: (j: Job) => Tick | null
   page?: number
 }) {
   const [limit, setLimit] = useState(page)
@@ -33,6 +35,7 @@ export function JobList({ jobs, feed, now, saved, hidden, openJob, scored, page 
             onHide={(reason) => hidden.hide(j.id, reason)}
             onOpen={() => openJob(j)}
             scored={scored?.get(j.id)}
+            tick={tickOf?.(j)}
           />
         ))}
       </ul>

@@ -64,5 +64,9 @@ export function suggestions(feed: Feed, scored: Map<string, Scored>, t: TrackerD
   return [...best.values()].sort((a, b) => b.score - a.score).slice(0, MAX_GROUP)
 }
 
+/** The helper can fill this job's form, and the user has not applied to it yet. */
+export const canFill = (job: Job, t: TrackerData): boolean => !!systemOf(job.id) && (t.items[job.id]?.stage ?? 'saved') === 'saved'
+export const asCandidate = (job: Job, feed: Feed, scored: Map<string, Scored>): Candidate => ({ job, company: feed.companies[job.company_id]?.name ?? job.company_id, score: Math.max(0, Math.min(100, Math.round(scored.get(job.id)?.match?.score ?? 0))), favourite: false, blocked: '' })
+
 /** Ticked at first: favourites only, up to the most a group can hold. */
 export const firstTicks = (list: Candidate[]): Set<string> => new Set(list.filter((c) => c.favourite && !c.blocked).slice(0, MAX_GROUP).map((c) => c.job.id))

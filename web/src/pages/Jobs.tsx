@@ -1,5 +1,6 @@
 import { SearchX, Search, SlidersHorizontal, X } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { FillBar } from '../components/FillBar'
 import { FilterPanel } from '../components/FilterPanel'
 import { HiringDrives } from '../components/HiringDrives'
 import { JobList } from '../components/JobList'
@@ -9,10 +10,12 @@ import { Select } from '../components/Select'
 import { OldData } from '../components/Widget'
 import { Card, CardHeader, Kbd } from '../components/ui'
 import { activeFilters, DEFAULT_FILTERS, filterJobs, sectionOf, type Filters, type Section, type TypeFilter, type Window } from '../lib/filter'
+import { asCandidate, canFill, MAX_GROUP } from '../lib/group'
 import { keepMatches, nearMisses, sortJobs, withEveryCompany, type SortMode } from '../lib/rank'
 import { countBy } from '../lib/stats'
 import { useDialog } from '../lib/useDialog'
 import { jobsHref } from '../routes'
+import type { Job } from '../types'
 import type { PageProps } from './types'
 
 const WINDOWS: { id: Window; label: string }[] = [
@@ -35,11 +38,12 @@ function initialSort(hasProfile: boolean): SortMode {
 
 const textButton = 'py-1 font-semibold text-ink underline underline-offset-2 hover:no-underline'
 
-export function Jobs({ feed, now, saved, hidden, openJob, initial, profile, opportunities, scored: scoredAll }: PageProps & { initial: Filters }) {
+export function Jobs({ feed, now, saved, hidden, openJob, initial, profile, opportunities, tracker, scored: scoredAll }: PageProps & { initial: Filters }) {
   const [filters, setFilters] = useState<Filters>(initial)
   const [sheet, setSheet] = useState(false)
   const [sort, setSort] = useState<SortMode>(() => initialSort(!!profile))
   const [showAll, setShowAll] = useState(false)
+  const [ticked, setTicked] = useState<Job[]>([])
   const [review, setReview] = useState(false)
   const search = useRef<HTMLInputElement>(null)
   const sheetBox = useRef<HTMLElement>(null)
@@ -102,6 +106,11 @@ export function Jobs({ feed, now, saved, hidden, openJob, initial, profile, oppo
   }, [])
 
   const set = (patch: Partial<Filters>) => setFilters((f) => ({ ...f, ...patch }))
+  const tickOf = (j: Job) => {
+    if (!canFill(j, tracker.data)) return null
+    const on = ticked.some((t) => t.id === j.id)
+    return { on, disabled: !on && ticked.length >= MAX_GROUP, toggle: () => setTicked((l) => (on ? l.filter((t) => t.id !== j.id) : [...l, j])) }
+  }
   const nFilters = activeFilters(filters)
 
   return (
@@ -161,6 +170,12 @@ export function Jobs({ feed, now, saved, hidden, openJob, initial, profile, oppo
                   <Select label="Order" value={sort} options={profile ? SORTS : SORTS.filter((x) => x.id !== 'match')} onChange={setSort} />
                 </div>
               </div>
+              <p className="text-[13px] text-ink-2">
+                Tick jobs to fill their forms together. No box means you apply on that company's own site.{' '}
+                <button type="button" aria-pressed={filters.fillable} onClick={() => set({ fillable: !filters.fillable })} className={textButton}>
+                  {filters.fillable ? 'Show the others too' : 'Show only jobs with a box'}
+                </button>
+              </p>
               <div className="flex flex-wrap gap-x-4 gap-y-1 text-[13px] empty:hidden">
                 {profile && filteredOut > 0 && (
                   <button type="button" onClick={() => setShowAll((v) => !v)} aria-pressed={showAll} className={textButton}>
@@ -180,7 +195,7 @@ export function Jobs({ feed, now, saved, hidden, openJob, initial, profile, oppo
               </div>
             </div>
             {jobs.length ? (
-              <JobList key={JSON.stringify([filters, sort, showAll])} jobs={jobs} feed={feed} now={now} saved={saved} hidden={hidden} openJob={openJob} scored={scored} />
+              <JobList key={JSON.stringify([filters, sort, showAll])} jobs={jobs} feed={feed} now={now} saved={saved} hidden={hidden} openJob={openJob} scored={scored} tickOf={tickOf} />
             ) : (
               <EmptyState icon={<SearchX className="size-5" />} title={profile && !showAll && filteredOut > 0 ? 'No new job fits you here' : 'No job matches these filters'}>
                 <p>{profile && !showAll && filteredOut > 0 ? `There are ${filteredOut} others that don't fit your profile. Look further back, or see them all.` : 'Look further back, or clear a filter.'}</p>
@@ -212,10 +227,11 @@ export function Jobs({ feed, now, saved, hidden, openJob, initial, profile, oppo
                   <div className="border-b border-line">
                     <CardHeader title={`${s.title} (${s.list.length})`} sub={s.sub} />
                   </div>
-                  <JobList key={JSON.stringify([filters, sort])} page={10} jobs={s.list} feed={feed} now={now} saved={saved} hidden={hidden} openJob={openJob} scored={scored} />
+                  <JobList key={JSON.stringify([filters, sort])} page={10} jobs={s.list} feed={feed} now={now} saved={saved} hidden={hidden} openJob={openJob} scored={scored} tickOf={tickOf} />
                 </Card>
               ),
           )}
+          <FillBar chosen={ticked.map((j) => asCandidate(j, feed, scored))} profile={profile} tracker={tracker.data} onClear={() => setTicked([])} />
         </div>
       </div>
 

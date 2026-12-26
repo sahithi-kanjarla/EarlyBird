@@ -1,4 +1,5 @@
 import type { CompanyInfo, CompanyType, Job, JobType } from '../types'
+import { systemOf } from '../../../shared/job'
 import { isFresh, shownTime } from './fresh'
 import { INDIA, namesPlace } from './places'
 
@@ -18,6 +19,7 @@ export interface Filters {
   places: string[] // any of these; none means anywhere
   yc: boolean // only Y Combinator companies
   remoteOnly: boolean
+  fillable: boolean // only forms the Apply Helper can fill
   hours: Window
   show: 'all' | 'saved'
 }
@@ -29,6 +31,7 @@ export const DEFAULT_FILTERS: Filters = {
   places: [],
   yc: false,
   remoteOnly: false,
+  fillable: false,
   hours: 24,
   show: 'all',
 }
@@ -68,6 +71,7 @@ export function filterJobs(
       if (f.type !== 'all' && j.type !== f.type) return false
       if (f.section !== 'all' && sectionOf(companies[j.company_id]) !== f.section) return false
       if (f.remoteOnly && j.remote !== 'remote') return false
+      if (f.fillable && !systemOf(j.id)) return false
       if (f.yc && !companies[j.company_id]?.yc) return false
       if (!matchesPlaces(j, f.places)) return false
       if (words.length) {
@@ -81,5 +85,5 @@ export function filterJobs(
 
 /** Number of panel filters that differ from the defaults (search and time are shown elsewhere). */
 export function activeFilters(f: Filters): number {
-  return [f.type !== 'all', f.section !== 'all', f.places.length > 0, f.remoteOnly, f.yc].filter(Boolean).length
+  return [f.type !== 'all', f.section !== 'all', f.places.length > 0, f.remoteOnly, f.fillable, f.yc].filter(Boolean).length
 }

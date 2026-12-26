@@ -58,6 +58,7 @@ export function parseRoute(hash: string): Route {
       query: params.get('q') ?? '',
       places: params.getAll('loc').filter(Boolean),
       yc: params.get('yc') === '1',
+      fillable: params.get('fill') === '1',
       remoteOnly: params.get('remote') === '1',
       hours: WINDOWS.includes(hours) ? hours : DEFAULT_FILTERS.hours,
       type: TYPES.includes(type) ? type : 'all',
@@ -76,6 +77,7 @@ export function jobsHref(f: Partial<Filters> = {}): string {
   for (const place of f.places ?? []) p.append('loc', place)
   if (f.yc) p.set('yc', '1')
   if (f.remoteOnly) p.set('remote', '1')
+  if (f.fillable) p.set('fill', '1')
   if (f.query) p.set('q', f.query)
   const q = p.toString()
   return `#/jobs${q ? `?${q}` : ''}`

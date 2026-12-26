@@ -17,13 +17,20 @@ export interface JobActions {
   onOpen: () => void
 }
 
+/** The box that picks a job for the Apply Helper. */
+export interface Tick {
+  on: boolean
+  disabled: boolean
+  toggle: () => void
+}
+
 export function AgeLabel({ job, now }: { job: Job; now: Date }) {
   const recent = (hoursAgo(job, now) ?? 99) < 3
   return <span className={cx('whitespace-nowrap tabular-nums', recent ? 'font-semibold text-ink' : 'text-muted')}>{ageLabel(job, now)}</span>
 }
 
 /** One job. The whole row opens its details. `brief` is the short form on the Overview. */
-export function JobRow({ job, company, now, saved, onSave, onHide, onOpen, scored, brief = false }: { job: Job; company?: CompanyInfo; now: Date; scored?: Scored; brief?: boolean } & JobActions) {
+export function JobRow({ job, company, now, saved, onSave, onHide, onOpen, scored, tick, brief = false }: { job: Job; company?: CompanyInfo; now: Date; scored?: Scored; brief?: boolean; tick?: Tick | null } & JobActions) {
   const name = company?.name ?? job.company_id
   const type = job.type === 'full_time' ? null : TYPE_LABEL[job.type] // most are full-time: only the others say so
   const mode = workMode(job)
@@ -34,6 +41,14 @@ export function JobRow({ job, company, now, saved, onSave, onHide, onOpen, score
 
   return (
     <li className="group relative flex gap-3 border-t border-line px-5 py-3.5 transition-colors first:border-t-0 hover:bg-subtle/60 sm:gap-4">
+      {tick !== undefined &&
+        (tick ? (
+          <label className="relative z-10 -my-1 -ml-3 grid w-10 shrink-0 cursor-pointer place-items-start justify-center pt-4 sm:-mr-2">
+            <input type="checkbox" checked={tick.on} disabled={tick.disabled} onChange={tick.toggle} aria-label={`Pick ${job.title} at ${name} to fill`} className="size-5 accent-[#0a0a0a]" />
+          </label>
+        ) : (
+          <span className="-ml-3 w-10 shrink-0 sm:-mr-2" aria-hidden />
+        ))}
       <CompanyLogo id={job.company_id} name={name} size="md" />
       <div className="min-w-0 flex-1">
         <h3 className="text-[15px] leading-snug font-semibold text-ink">
