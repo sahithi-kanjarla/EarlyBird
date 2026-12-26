@@ -2,7 +2,7 @@
  *  functions; the page itself cannot reach them. */
 import { isPageOf, keyFromUrl } from '../../shared/job.ts'
 import { fillAccount, findAccount } from './account.ts'
-import { fillForm, find, read } from './fill.ts'
+import { addDrafts, fillForm, find, read } from './fill.ts'
 import { findForm, scan } from './scan.ts'
 import type { Row, Status, Store } from './types.ts'
 
@@ -48,6 +48,12 @@ const helper = {
   },
 
   mark,
+
+  /** Drafts from the web app, for this job's form only. */
+  async drafts({ job, list }: { job: { id: string; applyUrl: string }; list: { id: string; answer: string }[] }): Promise<{ id: string; value: string }[]> {
+    const form = findForm(document)
+    return form && isPageOf(location.href, job) ? addDrafts(form, list) : []
+  },
 
   show(id: string): void {
     const form = findForm(document)

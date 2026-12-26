@@ -1,9 +1,10 @@
+import { educationDate } from './education.ts'
 import { clean, exactKey, questionKey } from './scan.ts'
 import type { DetailKey, Details, Question, SavedAnswers, Store } from './types.ts'
 
 /** What to do with a question. `sure` answers are shown green, the others "please check". */
 export type Answer =
-  | { do: 'fill'; value: string; sure: boolean; note: string; /** Other true ways to say it, for lists. */ also?: string[]; /** Saved or approved by the user for this question. */ mine?: boolean; /** True for this job only. */ once?: boolean }
+  | { do: 'fill'; value: string; sure: boolean; note: string; /** Other true ways to say it, for lists. */ also?: string[]; /** Saved or approved by the user for this question. */ mine?: boolean; /** True for this job only. */ once?: boolean; /** Put right what the site guessed from the resume. */ fix?: boolean }
   | { do: 'letter' }
   | { do: 'resume' }
   | { do: 'yours'; note: string }
@@ -30,7 +31,7 @@ const RULES: Rule[] = [
   { key: 'firstName', whole: /(legal |your )?(first|given|fore) ?names?( as per .*)?/ },
   { key: 'lastName', whole: /(legal |your )?(last|family|sur) ?names?( as per .*)?/ },
   { key: 'fullName', whole: /(your |full |legal |candidate |full legal |legal full )*name( as per .*)?/ },
-  { key: 'email', whole: /(your |personal |confirm |contact )*(e ?mail)( address| id)?/ },
+  { key: 'email', whole: /((please )?(enter|provide|share|add|type) )?(your |personal |primary |preferred |best |active |valid |candidate |applicant |confirm |contact )*e ?mail( address| id)*( here)?/ },
   { key: 'phone', whole: /(your |mobile |phone |contact |telephone |cell |whatsapp )*(phone|mobile|number|telephone|cell)( number| no)?/ },
   { key: 'linkedin', whole: /(your |please (provide|share) your )?linke?d ?in( profile)?( url| link)?( profile)?/, part: /^(please )?(share|provide|add|enter|paste) .*\blinke?d ?in (profile|url|link)\b/ },
   { key: 'github', whole: /(your |please (provide|share) your )?git ?hub( git ?lab)?( profile)?( url| link)?/, part: /^(please )?(share|provide|add|enter|paste) .*\bgit ?hub (profile|url|link)\b/ },
@@ -62,7 +63,7 @@ export const NAMES: Record<DetailKey | 'fullName', string> = {
   currentTitle: 'current job title', yearsExperience: 'years of experience', noticePeriod: 'notice period',
   currentPay: 'current pay', expectedPay: 'expected pay', workCountries: 'countries you can work in',
   relocate: 'answer about moving', skills: 'skills', state: 'state', address: 'address', postalCode: 'PIN code',
-  heardFrom: 'place where you find jobs',
+  heardFrom: 'place where you find jobs', eduStart: 'month your course started', eduEnd: 'month your course ends',
 }
 const COUNTRIES: [string, RegExp][] = [
   ['india', /\bindia\b/i],
@@ -211,6 +212,8 @@ export function answerFor(q: Question, store: Pick<Store, 'details' | 'answers' 
     const check = !mine.always && namesCompany(mine, store.company)
     return { do: 'fill', value: mine.answer, sure: !check, mine: true, once: check, note: check ? 'Your saved answer: check it fits this company' : 'Your saved answer' }
   }
+  const edu = educationDate(q, details)
+  if (edu) return 'missing' in edu ? { do: 'leave', note: `Add the ${NAMES[edu.missing]} in Settings` } : { do: 'fill', value: edu.value, also: edu.also, sure: true, note: '', fix: true }
   const known = work ?? experience(q, details) ?? livesIn(q, details)
   if (known) return known
   for (const rule of RULES) {
@@ -232,9 +235,11 @@ export function answerFor(q: Question, store: Pick<Store, 'details' | 'answers' 
 export const maySave = (q: Question): boolean =>
   !['file', 'tick', 'checks', 'other'].includes(q.kind) && !!q.label && !isPersonal(q) && ![LEGAL, CONSENT].some((re) => re.test(q.label))
 
+const ASKS_WORDS = /^(why|describe|tell us|explain|share|briefly|summari[sz]e|walk us|give (us )?an example|in (a few|\d+|one|two|three)\b|how (would|do|have) you|what (interests|excites|motivates|makes|attracts|drives|are you most|is (the|your) (most|biggest|proudest|favou?rite))|(the |a )?(most|project|something|anything))\b/i
+const NOT_WORDS = /\b(salary|ctc|compensation|pay|notice period|hear about|heard about|links?|url)\b/i
 /** A question that wants sentences, which the user can write or draft in the web app. */
 export const isWritten = (q: Question): boolean =>
-  maySave(q) && !LETTER.test(questionKey(q.label)) && (q.kind === 'long' || (q.kind === 'text' && /^(why|describe|tell us|explain|what (interests|excites|motivates|makes|attracts))\b/i.test(q.label)))
+  maySave(q) && !LETTER.test(questionKey(q.label)) && !NOT_WORDS.test(q.label) && (q.kind === 'long' || (q.kind === 'text' && ASKS_WORDS.test(q.label)))
 
 /** Which option says `value`; -1 when none or more than one could. */
 /** Short forms some place lists use for a country (Lever writes "Hyderabad, Telangana, IND"). */

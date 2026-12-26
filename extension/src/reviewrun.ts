@@ -1,5 +1,6 @@
 import { jobKey } from '../../shared/job.ts'
 import type { Group } from '../../shared/messages.ts'
+import { askForDrafts, useDrafts } from './drafts.ts'
 import { fillTab, openAndFill, type Filled, type Item, type Opened } from './openform.ts'
 import { formFrame, run } from './page.ts'
 import { sameForm, sentFrom, toRecord, type Sent } from './record.ts'
@@ -29,6 +30,7 @@ async function took(item: Item, opened: Opened): Promise<void> {
     return
   }
   forms.set(item.id, opened.form)
+  await askForDrafts(item.id, opened.form.pack, opened.form.rows)
   Object.assign(item, { state: 'ready', why: left(opened.form.rows), answers: opened.form.sent.answers })
   await keep(opened.form.at.tabId, opened.form.sent)
 }
@@ -74,10 +76,11 @@ export async function followForms(items: Item[]): Promise<boolean> {
       f.missed = here ? 0 : (f.missed ?? 0) + 1
       if (!sameForm(seen.url, f.where, f.pack) || f.missed >= 3) f.gone = true
       if (f.gone || !here) continue
-      let moved = false
+      let moved = (await useDrafts(f.at, f.pack, f.rows)) > 0
+      const fresh = new Set(moved ? f.rows.filter((r) => r.status === 'check').map((r) => r.id) : [])
       for (const r of f.rows) {
         const now = values[r.id]
-        if (now === undefined || now === r.value) continue
+        if (now === undefined || now === r.value || fresh.has(r.id)) continue
         r.value = now
         if (r.status !== 'yours') r.status = now ? 'kept' : r.required ? 'needs' : 'optional'
         moved = true

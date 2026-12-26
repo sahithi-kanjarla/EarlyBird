@@ -1,5 +1,5 @@
 import { jobKey } from '../../shared/job.ts'
-import { checkRecord, recordKey, type Answered, type AppRecord, type Group, type JobPack, type OpenQuestions } from '../../shared/messages.ts'
+import { checkRecord, recordKey, type Answered, type AppRecord, type Group, type JobPack, type OpenQuestions, type ProfileDetails } from '../../shared/messages.ts'
 import { AUTO_OFF, LIMITS, type Applied } from './auto.ts'
 import { EMPTY, type AutoSettings, type Settings, type Store } from './types.ts'
 
@@ -68,6 +68,26 @@ export async function approve(id: string, list: Answered[]): Promise<void> {
 }
 export const approvedKey = (id: string): string => APPROVED + jobKey(id)
 
+const DRAFT = 'draft:'
+export const draftKey = (id: string): string => DRAFT + jobKey(id)
+/** AI drafts wait here only until the open form has them. */
+export const putDrafts = (id: string, list: Answered[]): Promise<void> => chrome.storage.local.set({ [draftKey(id)]: list })
+export async function takeDrafts(id: string): Promise<Answered[]> {
+  const key = draftKey(id)
+  const list = ((await chrome.storage.local.get(key))[key] as Answered[] | undefined) ?? []
+  if (list.length) await chrome.storage.local.remove(key)
+  return list
+}
+/** Details from the web app fill empty boxes only. The two course dates follow the web app, where
+ *  the user keeps them. */
+export async function addDetails(found: ProfileDetails): Promise<void> {
+  const { details } = await load()
+  const next = { ...details }
+  for (const [k, v] of Object.entries(found) as [keyof ProfileDetails, string][]) if (!next[k] || k === 'eduStart' || k === 'eduEnd') next[k] = v
+  if (JSON.stringify(next) !== JSON.stringify(details)) await save({ details: next })
+}
+
+export const dropOpen = (id: string): Promise<void> => chrome.storage.local.remove(OPEN + jobKey(id))
 export const putOpen = (o: OpenQuestions): Promise<void> => chrome.storage.local.set({ [OPEN + jobKey(o.id)]: o })
 export async function getOpen(id: string): Promise<OpenQuestions | null> {
   const key = OPEN + jobKey(id)
@@ -106,5 +126,5 @@ export const records = async (): Promise<AppRecord[]> =>
 /** The web app has these now: remove them, and what was only needed to apply. */
 export async function clearRecords(keys: string[]): Promise<void> {
   const mine = (await records()).filter((r) => keys.includes(recordKey(r)))
-  await chrome.storage.local.remove(mine.flatMap((r) => [RECORD + recordKey(r), PACK + jobKey(r.id), OPEN + jobKey(r.id), APPROVED + jobKey(r.id)]))
+  await chrome.storage.local.remove(mine.flatMap((r) => [RECORD + recordKey(r), PACK + jobKey(r.id), OPEN + jobKey(r.id), APPROVED + jobKey(r.id), DRAFT + jobKey(r.id)]))
 }

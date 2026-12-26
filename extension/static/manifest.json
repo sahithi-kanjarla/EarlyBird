@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "JobScoop Apply Helper",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAkFkcxD0X1mfEVKO+7+wze6BIc80anomFapBAEkSTk2znlggIExqHwHz/mUAXr2xSCpG3853aDcf0Dg81dLQ0FyQ7F+y5o+O4xIdON8A/JyOug3KYRkhiNsqOEZ22+AsPDFE4oiTsCmLuZVfJlNqFG6ypJEuzH45W45PWqwAG6lR2xsPSj7BT0rfWRBJVjOvdGRYo9M5ECDvb3gadxDkEpNPDcFdiNg7AVT+kE+rSxySJL4+aWaBOSSZJ/4viB03o6JNjf+GCiCBOzXgbEOEzfdl5RNWUPBJ5KMXkQAA+FF8MYQSXMNnnktW/r8pNC2NXPglzo4LpWOY0Llw05dWI6wIDAQAB",
   "description": "Fills job application forms from your own details. You check the form and press Submit.",
   "minimum_chrome_version": "120",

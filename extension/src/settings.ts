@@ -27,6 +27,8 @@ const SECTIONS: { title: string; fields: Field[] }[] = [
     { key: 'college', label: 'College' },
     { key: 'degree', label: 'Degree' },
     { key: 'fieldOfStudy', label: 'Field of study' },
+    { key: 'eduStart', label: 'Course started', hint: 'Month and year, like “Aug 2022”' },
+    { key: 'eduEnd', label: 'Course ends or ended', hint: 'Month and year, like “Jun 2026”' },
     { key: 'gradYear', label: 'Graduation year' },
     { key: 'cgpa', label: 'CGPA' },
   ] },

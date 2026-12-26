@@ -1,12 +1,13 @@
 import { keyFromUrl } from '../../shared/job.ts'
 import type { JobPack } from '../../shared/messages.ts'
 import { byId, el } from './dom.ts'
+import { askForDrafts, useDrafts } from './drafts.ts'
 import { packFor, storeFor } from './forJob.ts'
 import { sameForm, sentFrom, slugOf, toRecord, type Sent } from './record.ts'
 import { formFrame, run } from './page.ts'
 import { exactKey } from './scan.ts'
 import { SITE } from './site.ts'
-import { addRecord, approvedKey, load, putOpen, save, settings } from './store.ts'
+import { addRecord, approvedKey, draftKey, load, putOpen, save, settings } from './store.ts'
 import type { Row, Status } from './types.ts'
 
 const GROUPS: { title: string; has: Status[]; dot: string; open: boolean }[] = [
@@ -59,6 +60,7 @@ async function fill(): Promise<void> {
     if (!rows) return say('The form went away while filling. Reload the page and try again.')
     current = { tabId, frameId, rows, where, pack }
     savedNow.clear()
+    if (pack) await askForDrafts(pack.id, pack, rows)
     await remember()
     await showJob()
     render()
@@ -247,7 +249,18 @@ chrome.tabs.onUpdated.addListener((id, info) => {
 chrome.storage.onChanged.addListener((changes) => {
   const id = current?.pack?.id ?? current?.where.key
   if (id && changes[approvedKey(id)]?.newValue) say('Your approved answers are here. Press Fill this form to add them.')
+  if (current?.pack && changes[draftKey(current.pack.id)]?.newValue) void addDrafts()
   if (!current && Object.keys(changes).some((k) => k.startsWith('pack:'))) void showJob()
 })
+/** Drafts from JobScoop go straight into the empty boxes of the form that is open here. */
+async function addDrafts(): Promise<void> {
+  const at = current
+  if (!at?.pack || busy) return
+  const n = await useDrafts(at, at.pack, at.rows)
+  if (!n || current !== at) return
+  await remember()
+  render()
+  say(`AI wrote ${n} ${n === 1 ? 'answer' : 'answers'} on the form, marked yellow. Read ${n === 1 ? 'it' : 'them'} before you submit.`)
+}
 setInterval(() => void follow(), 1200)
 reset()

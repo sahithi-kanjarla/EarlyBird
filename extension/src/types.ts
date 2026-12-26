@@ -2,7 +2,7 @@
 export const DETAIL_KEYS = [
   'firstName', 'lastName', 'preferredName', 'email', 'phone', 'city', 'state', 'country', 'address', 'postalCode',
   'linkedin', 'github', 'portfolio',
-  'college', 'degree', 'fieldOfStudy', 'gradYear', 'cgpa',
+  'college', 'degree', 'fieldOfStudy', 'eduStart', 'eduEnd', 'gradYear', 'cgpa',
   'currentCompany', 'currentTitle', 'yearsExperience', 'noticePeriod', 'currentPay', 'expectedPay',
   'workCountries', 'relocate', 'skills', 'heardFrom',
 ] as const

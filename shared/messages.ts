@@ -56,6 +56,10 @@ export interface Group {
 }
 export const MAX_GROUP = 10
 
+/** What the web app knows about the user that a form may ask. The helper puts it in its empty boxes. */
+export const PROFILE_KEYS = ['firstName', 'lastName', 'email', 'phone', 'city', 'linkedin', 'github', 'portfolio', 'college', 'degree', 'fieldOfStudy', 'eduStart', 'eduEnd', 'gradYear', 'cgpa', 'skills'] as const
+export type ProfileDetails = Partial<Record<(typeof PROFILE_KEYS)[number], string>>
+
 export type Request =
   | { v: 1; type: 'hello' }
   | { v: 1; type: 'job'; job: JobPack }
@@ -64,6 +68,8 @@ export type Request =
   | { v: 1; type: 'questions'; id: string }
   | { v: 1; type: 'answers'; id: string; answers: Answered[] }
   | { v: 1; type: 'group'; group: Group }
+  | { v: 1; type: 'drafts'; id: string; answers: Answered[] }
+  | { v: 1; type: 'profile'; details: ProfileDetails }
 export interface Refused { ok: false; error: string }
 export interface Replies {
   hello: { ok: true; version: string; ready: boolean }
@@ -73,6 +79,8 @@ export interface Replies {
   questions: { ok: true; open: OpenQuestions | null }
   answers: { ok: true }
   group: { ok: true }
+  drafts: { ok: true }
+  profile: { ok: true }
 }
 export type Reply = Refused | Replies[Request['type']]
 
@@ -205,6 +213,17 @@ function checkGroup(v: unknown): Group {
   return { jobs, paused: list(g.paused, 500, 'companies', (c) => text(c, 200, 'company', 1)) }
 }
 
+function checkProfile(v: unknown): ProfileDetails {
+  if (!v || typeof v !== 'object' || Array.isArray(v)) throw new Bad('details are not an object')
+  const out: ProfileDetails = {}
+  for (const [k, x] of Object.entries(v)) {
+    const key = PROFILE_KEYS.find((p) => p === k)
+    if (!key) throw new Bad('details have an unknown field')
+    out[key] = text(x, key === 'skills' ? 4000 : 500, 'detail', 1)
+  }
+  return out
+}
+
 /** Checks a message from the web app. Throws when anything about it is not as expected. */
 export function checkRequest(v: unknown): Request {
   const type = (v as Obj | null)?.type
@@ -224,12 +243,15 @@ export function checkRequest(v: unknown): Request {
       return { v: 1, type, keep: list(only('keep').keep, 100, 'records', (x) => text(x, 320, 'record', 5)) }
     case 'questions':
       return { v: 1, type, id: formId(only('id').id) }
-    case 'answers': {
+    case 'answers':
+    case 'drafts': {
       const o = only('id', 'answers')
       return { v: 1, type, id: formId(o.id), answers: list(o.answers, 40, 'answers', answered) }
     }
     case 'group':
       return { v: 1, type, group: checkGroup(only('group').group) }
+    case 'profile':
+      return { v: 1, type, details: checkProfile(only('details').details) }
     default:
       throw new Bad('unknown message')
   }
@@ -249,6 +271,8 @@ const REPLIES: { [T in Request['type']]: (v: unknown) => Replies[T] } = {
   gotRecords: done,
   answers: done,
   group: done,
+  drafts: done,
+  profile: done,
 }
 function done(v: unknown): { ok: true } {
   shape(v, ['ok'], 'reply')

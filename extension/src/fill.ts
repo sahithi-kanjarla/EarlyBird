@@ -233,6 +233,7 @@ export async function fillForm(doc: Document, store: Store, rightPage: () => boo
   const has = { resume: !!resume, letter: !!letter }
   const before = new Map(scan(form).map((q) => [q.id, read(q)]))
   const rows = new Map<string, Row>()
+  const fixes = new Set<string>()
   // "If yes, please explain" can be there twice and mean two things.
   const times = new Map<string, number>()
   for (const q of scan(form)) times.set(exactKey(q.label), (times.get(exactKey(q.label)) ?? 0) + 1)
@@ -265,8 +266,11 @@ export async function fillForm(doc: Document, store: Store, rightPage: () => boo
       ? { do: 'fill' as const, value: letter.text, sure: true, note: 'The letter you chose for this job', also: undefined, once: true } : found
     if (!rightPage()) return null
     const old = before.get(id) ?? ''
+    // Sites read "2022 - 2026" in a resume as January to December. The user's own months win.
+    const wrong = !!old && a.do === 'fill' && !!a.fix && ![a.value, ...(a.also ?? [])].some((v) => exactKey(v) === exactKey(old))
+    if (a.do === 'fill' && a.fix) fixes.add(id)
     if (old && a.do === 'yours') rows.set(id, row(q, 'yours', 'You answered this', old))
-    else if (old) {
+    else if (old && !wrong) {
       const same = a.do === 'fill' && exactKey(a.value) === exactKey(old)
       rows.set(id, row(q, same ? 'filled' : 'kept', same ? '' : 'You had filled this: left as it was', old))
     } else if (a.do === 'fill') {
@@ -284,10 +288,12 @@ export async function fillForm(doc: Document, store: Store, rightPage: () => boo
       const now = ok ? read(find(form, id) ?? q) : ''
       // A place list can hold the same city twice, under another state.
       const place = (q.kind === 'combo' || q.kind === 'lookup') && now.includes(',')
-      if (ok) rows.set(id, row(q, a.sure && !place && !fitted.note ? 'filled' : 'check', fitted.note || a.note || (place ? 'Check the state and country' : ''), now, a.do === 'fill' && !a.once))
+      if (ok) rows.set(id, row(q, a.sure && !place && !fitted.note && !wrong ? 'filled' : 'check', (wrong ? `It said “${old}”. Changed to what you told us` : '') || fitted.note || a.note || (place ? 'Check the state and country' : ''), now, a.do === 'fill' && !a.once))
       else rows.set(id, row(q, q.required ? 'needs' : 'optional', `Could not enter "${a.value}" here`))
     } else if (a.do === 'yours' || a.do === 'leave') {
-      rows.set(id, row(q, a.do === 'yours' ? 'yours' : q.required ? 'needs' : 'optional', a.note))
+      const guess = a.do === 'leave' && resume && !['checks', 'other', 'file'].includes(q.kind) ? read(q) : ''
+      if (guess) rows.set(id, row(q, 'check', 'The site filled this in, maybe from your resume: check it', guess))
+      else rows.set(id, row(q, a.do === 'yours' ? 'yours' : q.required ? 'needs' : 'optional', a.note))
     }
   }
 
@@ -305,11 +311,24 @@ export async function fillForm(doc: Document, store: Store, rightPage: () => boo
       await wait(400)
       value = read(find(form, id) ?? q)
     }
+    // The site read the resume after we wrote this: write it once more.
+    if (value && fixes.has(id) && exactKey(value) !== exactKey(r.value) && (await write(q, r.value))) value = read(find(form, id) ?? q)
     if (exactKey(value) !== exactKey(r.value)) {
       rows.set(id, { ...r, value, status: value ? 'check' : 'needs', note: value ? 'The site changed this answer' : 'The site cleared this answer' })
     }
   }
   return [...rows.values()]
+}
+
+/** Write drafted answers into boxes that are still empty. Returns what the page took. */
+export async function addDrafts(form: HTMLElement, drafts: { id: string; answer: string }[]): Promise<{ id: string; value: string }[]> {
+  const done: { id: string; value: string }[] = []
+  for (const d of drafts) {
+    const q = find(form, d.id)
+    if (!q || !isWritten(q) || read(q) || !(await write(q, d.answer))) continue
+    done.push({ id: d.id, value: read(find(form, d.id) ?? q) })
+  }
+  return done
 }
 
 export const find = (form: HTMLElement, id: string): Question | undefined => scan(form).find((q) => q.id === id)
