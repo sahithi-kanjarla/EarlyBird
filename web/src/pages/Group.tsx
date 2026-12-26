@@ -1,12 +1,11 @@
-import { ArrowLeft, ChevronDown, Loader2, Star, X } from 'lucide-react'
+import { ArrowLeft, ArrowUpRight, ChevronDown, Loader2, Star, X } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { ReviewLines } from '../components/ReviewLines'
 import { PageHeader } from '../components/Page'
 import { Badge, Card, CardHeader } from '../components/ui'
 import { handOver } from '../lib/apply'
 import { loadBank, loadTemplate } from '../lib/byok'
-import { cx } from '../lib/cx'
-import { candidates, firstTicks, MAX_GROUP, pausedCompanies, type Candidate } from '../lib/group'
+import { candidates, firstTicks, MAX_GROUP, pausedCompanies, suggestions, type Candidate } from '../lib/group'
 import { sendGroup } from '../lib/helper'
 import { savedDescription } from '../lib/details'
 import { tailorFor } from '../lib/makeResume'
@@ -34,7 +33,7 @@ function openPdf(bytes: Uint8Array) {
 }
 
 /** Tick jobs, look at their resumes, and hand the group to the Apply Helper. */
-export function Group({ feed, scored, tracker, saved, profile }: PageProps) {
+export function Group({ feed, scored, tracker, saved, profile, openJob }: PageProps) {
   const favourites = useStoredSet('jobscoop:favourites')
   const list = useMemo(() => candidates(feed, scored, tracker.data, saved.items, favourites.items), [feed, scored, tracker.data, saved.items, favourites.items])
   const [picked, setPicked] = useState<Set<string> | null>(null)
@@ -45,7 +44,10 @@ export function Group({ feed, scored, tracker, saved, profile }: PageProps) {
   const [sent, setSent] = useState(false)
   const [name, setName] = useState('')
   const ticks = picked ?? firstTicks(list)
-  const chosen = list.filter((c) => ticks.has(c.job.id) && !c.blocked)
+  const able = list.filter((c) => !c.blocked)
+  const not = list.filter((c) => c.blocked)
+  const more = useMemo(() => suggestions(feed, scored, tracker.data, list), [feed, scored, tracker.data, list])
+  const chosen = [...able, ...more].filter((c) => ticks.has(c.job.id))
   const bank = useMemo(() => loadBank(), [])
   const template = useMemo(() => loadTemplate(), [])
   const names = useMemo(() => new Map(Object.entries(feed.companies).map(([id, c]) => [c.name.toLowerCase(), id])), [feed])
@@ -120,6 +122,20 @@ export function Group({ feed, scored, tracker, saved, profile }: PageProps) {
     }
   }
 
+  const row = (c: Candidate) => (
+    <li key={c.job.id} className="px-5 py-3">
+      <label className="flex cursor-pointer items-start gap-3">
+        <input type="checkbox" checked={ticks.has(c.job.id)} disabled={!!busy || (!ticks.has(c.job.id) && chosen.length >= MAX_GROUP)} onChange={() => tick(c.job.id)} className="mt-1 size-4 accent-[#0a0a0a]" />
+        <span className="min-w-0 flex-1">
+          <span className="block text-sm font-semibold break-words text-ink">{c.job.title}</span>
+          <span className="block text-[13px] text-muted">{c.company}</span>
+        </span>
+        {c.favourite && <Star className="mt-1 size-4 shrink-0 fill-ink text-ink" aria-label="Favourite company" />}
+        <Badge>{c.score} match</Badge>
+      </label>
+    </li>
+  )
+
   return (
     <div className="space-y-5">
       <PageHeader
@@ -157,24 +173,15 @@ export function Group({ feed, scored, tracker, saved, profile }: PageProps) {
       <Card>
         <CardHeader title={`Jobs (${chosen.length} ticked)`} sub={`Your saved jobs, and matches at your favourites. Up to ${MAX_GROUP} at a time.`} />
         <ul className="divide-y divide-line border-t border-line">
-          {list.map((c) => (
-            <li key={c.job.id} className="px-5 py-3">
-              <label className={cx('flex items-start gap-3', c.blocked ? 'text-muted' : 'cursor-pointer')}>
-                <input type="checkbox" checked={ticks.has(c.job.id) && !c.blocked} disabled={!!c.blocked || !!busy || (!ticks.has(c.job.id) && chosen.length >= MAX_GROUP)} onChange={() => tick(c.job.id)} className="mt-1 size-4 accent-[#0a0a0a]" />
-                <span className="min-w-0 flex-1">
-                  <span className="block text-sm font-semibold break-words text-ink">{c.job.title}</span>
-                  <span className="block text-[13px] text-muted">
-                    {c.company}
-                    {c.blocked && ` · ${c.blocked}`}
-                  </span>
-                </span>
-                {c.favourite && <Star className="mt-1 size-4 shrink-0 fill-ink text-ink" aria-label="Favourite company" />}
-                <Badge>{c.score} match</Badge>
-              </label>
-            </li>
-          ))}
-          {!list.length && <li className="px-5 py-6 text-sm text-muted">Save some jobs, or add a favourite company, and they show here.</li>}
+          {able.map(row)}
+          {!able.length && <li className="px-5 py-4 text-sm text-ink-2">{not.length ? 'The helper cannot fill the forms of the jobs you saved. They are listed below, with what to do.' : 'Save some jobs, or add a favourite company, and they show here.'}</li>}
         </ul>
+        {more.length > 0 && (
+          <>
+            <h3 className="border-t border-line px-5 pt-4 pb-2 text-sm font-semibold text-ink">Good matches it can fill for you</h3>
+            <ul className="divide-y divide-line">{more.map(row)}</ul>
+          </>
+        )}
         <div className="flex flex-wrap items-center gap-3 border-t border-line px-5 py-4">
           <button type="button" disabled={!chosen.length || !!busy || !bank} onClick={() => void prepare(true)} className={main}>
             Fill {chosen.length || ''} {chosen.length === 1 ? 'application' : 'applications'}
@@ -195,6 +202,26 @@ export function Group({ feed, scored, tracker, saved, profile }: PageProps) {
           {msg && <p role="alert" className="text-sm font-medium text-ink">{msg}</p>}
         </div>
       </Card>
+
+      {not.length > 0 && (
+        <Card>
+          <CardHeader title={`Apply to these yourself (${not.length})`} sub="They cannot join a group. Open one to make its resume, then apply on the company's site." />
+          <ul className="divide-y divide-line border-t border-line">
+            {not.map((c) => (
+              <li key={c.job.id} className="flex flex-wrap items-center gap-3 px-5 py-3">
+                <span className="min-w-0 flex-1 basis-56">
+                  <span className="block text-sm font-semibold break-words text-ink">{c.job.title}</span>
+                  <span className="block text-[13px] text-muted">{c.company}</span>
+                  <span className="block text-[13px] text-ink-2">{c.blocked}</span>
+                </span>
+                <button type="button" onClick={() => openJob(c.job)} className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-line px-3 text-[13px] font-medium text-ink hover:bg-subtle">
+                  Open job <ArrowUpRight className="size-4" aria-hidden />
+                </button>
+              </li>
+            ))}
+          </ul>
+        </Card>
+      )}
 
       {made.length > 0 && (
         <Card>

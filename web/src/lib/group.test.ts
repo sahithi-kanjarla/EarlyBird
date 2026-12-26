@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { Feed, Job } from '../types'
-import { candidates, firstTicks, pausedCompanies } from './group'
+import { candidates, firstTicks, pausedCompanies, suggestions } from './group'
 import type { Scored } from './rank'
 import { emptyTracker, type Stage, type TrackerData } from './tracker'
 
@@ -16,10 +16,17 @@ describe('the group', () => {
     const list = candidates(feed, all, emptyTracker(), new Set(['ashby:b:1', 'oracle:c:1']), new Set(['a', 'c']))
     expect(list.map((c) => c.job.id)).toEqual(['lever:a:1', 'oracle:c:1', 'ashby:b:1'])
     expect([...firstTicks(list)]).toEqual(['lever:a:1'])
-    expect(list[1].blocked).toMatch(/not supported/)
+    expect(list[1].blocked).toMatch(/cannot fill/)
   })
   it('never offers jobs the user did not save at companies they did not pick', () => {
     expect(candidates(feed, all, emptyTracker(), new Set(), new Set())).toEqual([])
+  })
+  it('suggests good matches it can fill, one per company, and nothing already listed or applied to', () => {
+    const list = candidates(feed, all, emptyTracker(), new Set(['oracle:c:1']), new Set())
+    expect(suggestions(feed, all, emptyTracker(), list).map((c) => c.job.id)).toEqual(['lever:a:1', 'lever:d:1', 'ashby:b:1'])
+    const t = track(['lever:a:1', 'Role', 'Acme', 'applied'])
+    expect(suggestions(feed, all, t, []).map((c) => c.job.id)).toEqual(['lever:d:1', 'ashby:b:1'])
+    expect(suggestions(feed, scored({ 'lever:a:2': 40 }), emptyTracker(), [])).toEqual([])
   })
   it('leaves out jobs applied to, and pauses a company at interview stage', () => {
     const t = track(['LEVER:a:1', 'Role lever:a:1', 'Acme', 'applied'], ['x', 'Else', 'beta', 'interview'], ['y', 'Role lever:d:1', 'delta', 'rejected'])
