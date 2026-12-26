@@ -3962,6 +3962,15 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-21T15:28:31.019412Z'
+- id: algoleap.zohorecruit.com.zoho_recruit
+  name: Algoleap Technologies Pvt Ltd
+  ats: zoho_recruit
+  ats_slug: algoleap.zohorecruit.com
+  sources:
+  - briansjobsearch
+  - discovered
+  - no-website
+  first_seen_at: '2026-12-26T09:07:36.519418Z'
 - id: algolia.com
   name: Algolia
   website: http://www.algolia.com/
@@ -5630,6 +5639,16 @@
   - discovered
   - no-website
   first_seen_at: '2026-12-22T18:51:38.936090Z'
+- id: anchanto.com
+  name: Anchanto
+  website: https://anchanto.com/
+  ats: zoho_recruit
+  ats_slug: anchanto.zohorecruit.in
+  ats_linked: true
+  sources:
+  - briansjobsearch
+  - discovered
+  first_seen_at: '2026-12-26T09:07:36.519418Z'
 - id: anchorage.com
   name: Anchorage Digital
   website: https://anchorage.com/
@@ -48266,6 +48285,15 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-22T18:51:38.936090Z'
+- id: indianic.zohorecruit.com.zoho_recruit
+  name: IndiaNIC Infotech Ltd.
+  ats: zoho_recruit
+  ats_slug: indianic.zohorecruit.com
+  sources:
+  - briansjobsearch
+  - discovered
+  - no-website
+  first_seen_at: '2026-12-26T09:07:36.519418Z'
 - id: indiantreeanimalhospital.com
   name: Indian Tree Animal Hospital
   website: https://indiantreeanimalhospital.com/
