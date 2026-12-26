@@ -2,7 +2,12 @@
 // say where the form is. Also used for the group in auto apply.
 import { formUrl, systemOf } from '../../../shared/job'
 import { checkPack, type Country, type JobPack } from '../../../shared/messages'
-import { findHelper, HelperError, sendJob } from './helper'
+import { watchForm } from './autoDrafts'
+import { loadBank, loadTemplate } from './byok'
+import { findHelper, HelperError, sendDetails, sendJob } from './helper'
+import { helperDetails } from './helperDetails'
+import { loadStoredProfile } from './profile'
+import { loadContact, resumeHeader } from './resumeHeader'
 import { letterPdf, toBase64 } from './resumePdf'
 import { putMade } from './vault'
 
@@ -61,6 +66,15 @@ export async function keepOnly(r: Ready, now = new Date()): Promise<JobPack> {
   return pack
 }
 
+/** Fill the helper's empty boxes from the profile. An older helper does not know this: no harm. */
+async function shareDetails() {
+  const bank = loadBank()
+  if (!bank) return
+  const profile = loadStoredProfile()
+  const details = helperDetails(bank, profile, resumeHeader(loadTemplate(), bank, profile, loadContact()))
+  if (Object.keys(details).length) await sendDetails(details).catch(() => false)
+}
+
 export async function handOver(r: Ready, now = new Date()): Promise<{ how: HandOver; form: string }> {
   const pack = await buildPack(r, now)
   await putMade(saved(pack, r.text, 'ready'))
@@ -72,6 +86,8 @@ export async function handOver(r: Ready, now = new Date()): Promise<{ how: HandO
     return { how: 'not supported', form } // for example a form on an address we can't tie to this job
   }
   if (!(await findHelper())) return { how: 'no helper', form }
+  await shareDetails()
   if (!(await sendJob(pack))) throw new HelperError('The Apply Helper did not answer. Please try again.')
+  watchForm(pack.id)
   return { how: 'sent', form }
 }

@@ -11,6 +11,8 @@ import { NO_RULES, SECTION_LABEL, type ResumeRules, type Section } from './resum
 const PAGE = { w: 595.28, h: 841.89, x: 43.2, top: 34, bottom: 34 } // A4, 0.6in sides
 const SIZE = 10
 const LEAD = 12
+/** A page with little on it gets a little more air and slightly larger letters, never more than this. */
+const MORE = { size: 1, lead: 2.4, section: 9, entry: 9, bullet: 2.5 }
 const WIDE = PAGE.w - 2 * PAGE.x
 const ROOM = PAGE.h - PAGE.top - PAGE.bottom
 
@@ -53,9 +55,16 @@ export function runsOf(text: string): Run[] {
 class Layout {
   ops: Op[] = []
   y = 0
+  size: number
+  lead: number
+  air: number
   private fonts: Fonts
   private clean: (s: string) => string
-  constructor(fonts: Fonts, clean: (s: string) => string) {
+  /** `air` 0 = tight, 1 = as open as allowed. */
+  constructor(fonts: Fonts, clean: (s: string) => string, air = 0) {
+    this.air = air
+    this.size = SIZE + MORE.size * air
+    this.lead = LEAD + MORE.lead * air
     this.fonts = fonts
     this.clean = clean
   }
@@ -97,7 +106,7 @@ class Layout {
       x += this.width([run], size)
     }
   }
-  paragraph(runs: Run[], indent = 0, size = SIZE, lead = LEAD, center = false) {
+  paragraph(runs: Run[], indent = 0, size = this.size, lead = this.lead, center = false) {
     for (const line of this.wrap(runs, WIDE - indent, size)) {
       this.y += lead
       this.put(line, PAGE.x + (center ? (WIDE - this.width(line, size)) / 2 : indent), this.y, size)
@@ -105,33 +114,34 @@ class Layout {
   }
   /** One line with something at the left and something at the right; a long left side wraps. */
   row(left: Run[], right: Run[]) {
-    const r = this.width(right, SIZE)
-    const lines = this.wrap(left, Math.max(WIDE * 0.45, WIDE - r - 10), SIZE)
-    this.y += LEAD
-    this.put(lines[0] ?? [], PAGE.x, this.y, SIZE)
-    if (r > WIDE * 0.55) for (const l of this.wrap(right, WIDE, SIZE)) this.put(l, PAGE.x, (this.y += LEAD), SIZE)
-    else this.put(right, PAGE.x + WIDE - r, this.y, SIZE)
-    for (const l of lines.slice(1)) this.put(l, PAGE.x, (this.y += LEAD), SIZE)
+    const r = this.width(right, this.size)
+    const lines = this.wrap(left, Math.max(WIDE * 0.45, WIDE - r - 10), this.size)
+    this.y += this.lead
+    this.put(lines[0] ?? [], PAGE.x, this.y, this.size)
+    if (r > WIDE * 0.55) for (const l of this.wrap(right, WIDE, this.size)) this.put(l, PAGE.x, (this.y += this.lead), this.size)
+    else this.put(right, PAGE.x + WIDE - r, this.y, this.size)
+    for (const l of lines.slice(1)) this.put(l, PAGE.x, (this.y += this.lead), this.size)
   }
   section(title: string) {
-    this.y += 5
-    this.paragraph([{ text: title, bold: true }], 0, 12, 14)
+    this.y += 5 + MORE.section * this.air
+    this.paragraph([{ text: title, bold: true }], 0, 12 + this.air, 14 + this.air)
     this.ops.push({ rule: this.y + 3 })
-    this.y += 5
+    this.y += 5 + 2 * this.air
   }
   bullets(items: string[]) {
     for (const b of items) {
-      this.put([{ text: '• ' }], PAGE.x + 4, this.y + LEAD, SIZE)
+      this.y += MORE.bullet * this.air
+      this.put([{ text: '• ' }], PAGE.x + 4, this.y + this.lead, this.size)
       this.paragraph(runsOf(b), 14)
     }
   }
 }
 
-function layOut(bank: Bank, header: Header, c: Content, fonts: Fonts, clean: (s: string) => string, rules: ResumeRules): Layout {
-  const l = new Layout(fonts, clean)
+function layOut(bank: Bank, header: Header, c: Content, fonts: Fonts, clean: (s: string) => string, rules: ResumeRules, air = 0): Layout {
+  const l = new Layout(fonts, clean, air)
   l.paragraph([{ text: header.name || bank.person?.name || '', bold: true }], 0, 17, 17, true)
-  for (const line of header.lines) l.paragraph(line.map((b) => ({ text: b.text, url: b.url })), 0, SIZE, 13, true)
-  const gap = (i: number) => void (l.y += i ? 3 : 0)
+  for (const line of header.lines) l.paragraph(line.map((b) => ({ text: b.text, url: b.url })), 0, l.size, l.lead + 1, true)
+  const gap = (i: number) => void (l.y += i ? 3 + MORE.entry * air : 0)
   const draw: Record<Section, () => void> = {
     summary: () => {
       if (c.summary) {
@@ -272,9 +282,19 @@ export async function resumePdf(bank: Bank, header: Header, content: Content, ex
   const page = layOut(bank, header, fit.content, pdf.fonts, pdf.clean, rules)
   if (page.y > ROOM) throw new Error(rules.always.length ? 'What you marked “Always” is longer than one page. Mark fewer.' : 'Your summary, education and skills alone are longer than one page. Shorten them on your Profile page.')
   pdf.lost.clear()
-  layOut(bank, header, fit.content, pdf.fonts, pdf.clean, rules)
-  pdf.draw(page)
-  return { bytes: await pdf.doc.save(), content: fit.content, full: fit.full, short: fit.short, lost: [...pdf.lost], text: textOf(page) }
+  // Open the page up until it is full, or as open as it may be.
+  let best = layOut(bank, header, fit.content, pdf.fonts, pdf.clean, rules)
+  for (let low = 0, high = 1, air = 1, i = 0; i < 8; i++) {
+    const roomy = layOut(bank, header, fit.content, pdf.fonts, pdf.clean, rules, air)
+    if (roomy.y <= ROOM) {
+      best = roomy
+      low = air
+    } else high = air
+    if (low === 1) break
+    air = (low + high) / 2
+  }
+  pdf.draw(best)
+  return { bytes: await pdf.doc.save(), content: fit.content, full: fit.full, short: fit.short, lost: [...pdf.lost], text: textOf(best) }
 }
 
 /** A cover letter as a one-page PDF, for forms that ask for a file. */

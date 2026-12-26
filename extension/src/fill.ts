@@ -320,12 +320,20 @@ export async function fillForm(doc: Document, store: Store, rightPage: () => boo
   return [...rows.values()]
 }
 
+/** No longer than the box allows, cut after a whole sentence. */
+export function within(answer: string, max: number): string {
+  if (max <= 0 || answer.length <= max) return answer
+  const cut = answer.slice(0, max)
+  return cut.slice(0, Math.max(cut.lastIndexOf('. '), cut.lastIndexOf('.\n'), cut.endsWith('.') ? cut.length - 1 : -1) + 1)
+}
+
 /** Write drafted answers into boxes that are still empty. Returns what the page took. */
 export async function addDrafts(form: HTMLElement, drafts: { id: string; answer: string }[]): Promise<{ id: string; value: string }[]> {
   const done: { id: string; value: string }[] = []
   for (const d of drafts) {
     const q = find(form, d.id)
-    if (!q || !isWritten(q) || read(q) || !(await write(q, d.answer))) continue
+    const text = within(d.answer, (q?.controls[0] as HTMLTextAreaElement | undefined)?.maxLength ?? -1)
+    if (!q || !text || !isWritten(q) || read(q) || !(await write(q, text))) continue
     done.push({ id: d.id, value: read(find(form, d.id) ?? q) })
   }
   return done

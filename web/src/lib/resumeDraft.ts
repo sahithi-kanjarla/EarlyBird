@@ -2,6 +2,7 @@
 // copied from the resume, a value we are not sure about is marked, and lines we could not place
 // are shown so the person can put them where they belong. Nothing is saved before they agree.
 import type { Bank, BankEntry } from './byok'
+import { courseDates } from './helperDetails'
 import type { Profile } from './profile'
 import type { Contact } from './resumeHeader'
 import type { Line, ResumeText } from './resumeText'
@@ -345,6 +346,18 @@ export function problems(d: Draft): string[] {
   for (const l of d.links) if (l.trim() && !/^(https?:\/\/)?[\w-]+(\.[\w-]+)+(\/\S*)?$/i.test(l.trim())) out.push(`This link does not look right: ${l}`)
   if (![...d.projects, ...d.experience].some((e) => (e.title.trim() || e.org.trim()) && e.bullets.some((b) => b.trim()))) out.push('Add at least one project or job, with a line about what you did.')
   return [...new Set(out)]
+}
+
+/** What would help, without stopping anyone from saving. */
+export function tips(d: Draft): string[] {
+  const out: string[] = []
+  const school = d.education[0]
+  if (school?.dates.trim() && !courseDates(school.dates).start) out.push('Add months to your course dates, like “Aug 2022 - Jun 2026”. Forms ask for them, and guess January when they are missing.')
+  const bare = d.projects.filter((p) => p.title.trim() && p.bullets.some((b) => b.trim()) && !p.bullets.some((b) => /\d/.test(b)))
+  if (bare.length) out.push(`Add one real result to ${bare.slice(0, 3).map((p) => p.title.trim()).join(', ')}: how many users, how fast, how accurate, how much time it saves.`)
+  const noLink = d.projects.filter((p) => p.title.trim() && !p.link.trim())
+  if (noLink.length) out.push(`Add a GitHub or live link to ${noLink.slice(0, 3).map((p) => p.title.trim()).join(', ')}.`)
+  return out
 }
 
 const full = (l: string[]) => l.map((x) => x.trim()).filter(Boolean)

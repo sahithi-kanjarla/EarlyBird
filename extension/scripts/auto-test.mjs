@@ -22,12 +22,23 @@ async function browser(name) {
   b.context.setDefaultTimeout(10_000)
   const strays = []
   const received = []
+  /** A company in the made-up feed can show another kind of page. */
+  const kinds = {}
+  const asked = []
   b.context.on('console', (m) => {
     if (m.text().startsWith('RECEIVED ')) received.push({ url: m.page().url(), ...JSON.parse(m.text().slice(9)) })
   })
   await b.context.route(/^https?:/, (r) => {
     const url = new URL(r.request().url())
     const send = (contentType, body, status = 200) => r.fulfill({ status, contentType, body, headers: { 'access-control-allow-origin': '*' } })
+    if (url.host === 'api.groq.com') {
+      const headers = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*' }
+      if (r.request().method() === 'OPTIONS') return r.fulfill({ status: 204, headers })
+      const q = JSON.parse(JSON.parse(r.request().postData()).messages[1].content).question
+      asked.push(q)
+      const draft = /proud/.test(q) ? 'I built AskDocs. It answers questions from documents, and people can check where each answer came from.' : 'I like tools people open every day. I built AskDocs, a RAG search over documents, and learned most from the questions it got wrong.'
+      return r.fulfill({ status: 200, headers, contentType: 'application/json', body: JSON.stringify({ choices: [{ message: { content: JSON.stringify({ draft }) } }] }) })
+    }
     if (r.request().method() !== 'GET') return strays.push(`${r.request().method()} ${url}`), r.abort()
     if (url.href.startsWith(SITE)) {
       const file = WEB + (url.pathname.slice('/JobScoop/'.length) || 'index.html')
@@ -35,7 +46,7 @@ async function browser(name) {
     }
     if (url.host === 'api.lever.co') return send('application/json', JSON.stringify({ descriptionPlain: JD }))
     // jobs.lever.co/<what should happen>/<number>/apply
-    if (url.host === 'jobs.lever.co') return send('text/html; charset=utf-8', practice.replace("location.hash.slice(1) || 'ok'", JSON.stringify(url.pathname.split('/')[1])))
+    if (url.host === 'jobs.lever.co') return send('text/html; charset=utf-8', practice.replace("location.hash.slice(1) || 'ok'", JSON.stringify(kinds[url.pathname.split('/')[1]] ?? url.pathname.split('/')[1])))
     if (url.host !== '127.0.0.1:8765') strays.push(`GET ${url}`)
     return r.abort()
   })
@@ -60,7 +71,7 @@ async function browser(name) {
   const list = (run) => run.$$eval('#lists section', (ss) => Object.fromEntries(ss.flatMap((s) => [...s.querySelectorAll('ul.jobs > li')].map((li) => [li.querySelector('.title').textContent.split(' ')[1], { in: s.querySelector('h2').textContent.replace(/ \(.*/, ''), why: [...li.querySelectorAll(':scope > .note')].map((n) => n.textContent).join(' | ') }]))))
   const done = (run, ms = 60_000) => run.getByText(/^Done\./).waitFor({ timeout: ms })
   const shot = (page, n, fullPage = false) => page.screenshot({ path: `${SHOTS}${name}-${n}.png`, fullPage })
-  return { ...b, strays, received, store, group, start, list, done, shot }
+  return { ...b, strays, received, kinds, asked, store, group, start, list, done, shot }
 }
 
 const parts = {
@@ -235,11 +246,11 @@ const parts = {
     const box = site.getByRole('checkbox', { name: /Realtime Collaboration/ })
     assert.equal(await box.isChecked(), false, 'a saved job is not ticked by itself')
     await box.check()
-    await site.getByRole('button', { name: 'Make 1 resume' }).click()
-    await site.getByText('Look at each resume').waitFor()
+    await site.getByRole('button', { name: 'Look at the resumes first' }).click()
+    await site.getByText('The resumes', { exact: true }).waitFor()
     const open_ = site.getByRole('button', { name: /in the Apply Helper/ })
-    assert.ok(await open_.isDisabled(), 'each resume is ticked by the user')
-    await site.getByRole('checkbox', { name: /Realtime Collaboration at/ }).check()
+    assert.ok(await site.getByRole('checkbox', { name: /Realtime Collaboration at/ }).isChecked())
+    assert.equal(b.context.pages().filter((p) => p.url().includes('run.html')).length, 0, 'nothing opens before the user says so')
     await b.shot(site, 'group', true)
     const [run] = await Promise.all([b.context.waitForEvent('page'), open_.click()])
     await run.getByText('1 job from JobScoop. Nothing is sent until you press Start.').waitFor()
@@ -267,6 +278,50 @@ const parts = {
     await site.reload()
     await site.getByText('What you sent').click()
     await site.getByRole('button', { name: b.received[0].cv }).waitFor()
+  },
+
+  /** One press for a group: right months, own details, and written answers on the form itself. */
+  async essays(b) {
+    b.kinds.quillmark = 'essay'
+    // The helper knows nothing yet but the common resume: the rest comes from the web app.
+    await b.worker.evaluate(() => chrome.storage.local.set({ details: { linkedin: 'https://www.linkedin.com/in/mine' } }))
+    const site = await b.context.newPage()
+    await site.goto(`${SITE}#/profile`)
+    await site.locator('input[type="file"][multiple]').first().setInputFiles(['profile.yaml', 'projects.yaml', 'resume-template.tex'].map((name) => ({ name, mimeType: 'text/plain', buffer: Buffer.from(readFileSync(at(`../profile.example/${name}`), 'utf8').replace('2022 -- 2026', 'Aug 2022 -- Jun 2026')) })))
+    await site.getByText(/Imported .*projects/).waitFor({ state: 'attached' })
+    await site.evaluate(() => localStorage.setItem('jobscoop:saved', JSON.stringify(['lever:quillmark:f9ebdacc-0cb1-e29c-658c-da1495e60af5'])))
+    await site.goto(`${SITE}#/group`)
+    await site.reload()
+    await site.getByRole('checkbox', { name: /Realtime Collaboration/ }).check()
+    const [run] = await Promise.all([b.context.waitForEvent('page'), site.getByRole('button', { name: 'Fill 1 application' }).click()])
+    await run.getByText(/1 job from JobScoop/).waitFor()
+    await run.locator('#start').click()
+    await run.getByText(/1 form is filled and open/).waitFor({ timeout: 40_000 })
+    const form = b.context.pages().find((p) => p.url().includes('jobs.lever.co/quillmark'))
+    const v = (id) => form.inputValue(`[id="${id}"]`)
+    assert.deepEqual([await v('start-month--0'), await v('start-year--0'), await v('end-month--0'), await v('end-year--0')], ['August', '2022', 'June', '2026'])
+    assert.deepEqual([await v('first'), await v('email'), await v('linkedin')], ['Alex', 'alex@example.com', 'https://www.linkedin.com/in/mine'], 'empty boxes are filled, the user’s own stay')
+    // No AI yet: the web app says what is missing, and nothing is made up.
+    await site.getByText(/has 2 written questions\. Turn on AI/).waitFor()
+    await b.shot(site, 'no-ai')
+    assert.equal(await v('why'), '')
+    await site.evaluate(() => sessionStorage.setItem('jobscoop.byok', JSON.stringify({ baseUrl: 'https://api.groq.com/openai/v1', model: 'openai/gpt-oss-120b', apiKey: 'gsk_pretend' })))
+    await form.waitForFunction(() => document.getElementById('why').value && document.getElementById('proud').value, null, { timeout: 20_000 })
+    assert.match(await v('why'), /^I like tools people open every day/)
+    assert.equal(await v('proud'), 'I built AskDocs.', 'cut after a whole sentence to fit the box')
+    await site.getByText(/2 answers written on the form/).waitFor()
+    await run.getByText(/Why do you want to work here/).first().waitFor({ state: 'attached' })
+    await b.shot(site, 'written')
+    await form.bringToFront()
+    await b.shot(form, 'form', true)
+    await b.shot(run, 'window', true)
+    // The user's own words are never replaced, and nothing is sent.
+    await form.fill('#why', 'My own words')
+    await form.waitForTimeout(4000)
+    assert.equal(await v('why'), 'My own words')
+    assert.equal(b.asked.length, 2)
+    assert.deepEqual(b.received, [])
+    assert.ok(!JSON.stringify(await b.store()).includes('gsk_'), 'the AI key never reaches the helper')
   },
 }
 

@@ -2,7 +2,7 @@
 // our fixed id, and tells that extension which page they come from. Every reply is checked too.
 import { HELPER_ID } from '../../../shared/helperId'
 import { jobKey } from '../../../shared/job'
-import { checkReply, recordKey, type Answered, type AppRecord, type Group, type JobPack, type OpenQuestions, type Refused, type Replies, type Request } from '../../../shared/messages'
+import { checkReply, recordKey, type Answered, type AppRecord, type Group, type JobPack, type OpenQuestions, type ProfileDetails, type Refused, type Replies, type Request } from '../../../shared/messages'
 
 interface Runtime {
   sendMessage(id: string, message: unknown, reply: (r: unknown) => void): void
@@ -67,6 +67,11 @@ export async function openQuestions(id: string): Promise<OpenQuestions | null> {
   return (await send<'questions'>({ v: 1, type: 'questions', id }))?.open ?? null
 }
 export const sendAnswers = async (id: string, answers: Answered[]): Promise<boolean> => (await send<'answers'>({ v: 1, type: 'answers', id, answers })) !== null
+
+/** Drafts for boxes that are still empty on the open form. The user reads them there. */
+export const sendDrafts = async (id: string, answers: Answered[]): Promise<boolean> => (await send<'drafts'>({ v: 1, type: 'drafts', id, answers })) !== null
+/** The user's own details, for empty boxes in the helper's settings. */
+export const sendDetails = async (details: ProfileDetails): Promise<boolean> => (await send<'profile'>({ v: 1, type: 'profile', details })) !== null
 
 /** The helper writes ids in small letters; the feed may not. Use the feed's spelling. */
 export function feedId(id: string, known: Iterable<string>): string {

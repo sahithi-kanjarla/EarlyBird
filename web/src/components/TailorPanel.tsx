@@ -117,7 +117,7 @@ function Next({ how, form, helperAsked }: { how: HandOver; form: string; helperA
       {how === 'sent' ? (
         <>
           <p className="font-semibold text-ink">Your resume is ready for this job</p>
-          <p>On the application form, click the JobScoop icon, then <b>Fill this form</b>. It attaches this resume. Check everything and press Submit yourself.</p>
+          <p>On the application form, click the JobScoop icon, then <b>Fill this form</b>. It attaches this resume and fills your details. Written questions are answered by your AI. Keep this tab open meanwhile. Check everything and press Submit yourself.</p>
         </>
       ) : (
         <>

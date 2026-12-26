@@ -71,7 +71,11 @@ export const approvedKey = (id: string): string => APPROVED + jobKey(id)
 const DRAFT = 'draft:'
 export const draftKey = (id: string): string => DRAFT + jobKey(id)
 /** AI drafts wait here only until the open form has them. */
-export const putDrafts = (id: string, list: Answered[]): Promise<void> => chrome.storage.local.set({ [draftKey(id)]: list })
+export async function putDrafts(id: string, list: Answered[]): Promise<void> {
+  const key = draftKey(id)
+  const before = ((await chrome.storage.local.get(key))[key] as Answered[] | undefined) ?? []
+  await chrome.storage.local.set({ [key]: [...before.filter((b) => !list.some((x) => x.question === b.question)), ...list] })
+}
 export async function takeDrafts(id: string): Promise<Answered[]> {
   const key = draftKey(id)
   const list = ((await chrome.storage.local.get(key))[key] as Answered[] | undefined) ?? []

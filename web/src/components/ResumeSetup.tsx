@@ -3,7 +3,7 @@ import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
 import { loadBank, saveBank, type Bank } from '../lib/byok'
 import { cx } from '../lib/cx'
 import { EMPTY_PROFILE, type ProfileStore } from '../lib/profile'
-import { bankFrom, draftFrom, draftFromSaved, emptyDraft, emptyEntry, onTopOf, problems, profileFrom, type Draft, type DraftEntry } from '../lib/resumeDraft'
+import { bankFrom, draftFrom, draftFromSaved, emptyDraft, emptyEntry, onTopOf, problems, profileFrom, tips, type Draft, type DraftEntry } from '../lib/resumeDraft'
 import { loadContact, saveContact } from '../lib/resumeHeader'
 import { combine, stable, type Json } from '../lib/syncDoc'
 import { TagInput } from './TagInput'
@@ -101,6 +101,7 @@ function Editor({ draft, setDraft, fromPdf, replaces, onSave, onCancel }: { draf
   }
   const d = draft
   const wrong = problems(d)
+  const better = tips(d)
   const left = PARTS.length - ok.length
   const school = (i: number, patch: object) => set('education', { education: d.education.map((e, j) => (j === i ? { ...e, ...patch } : e)) })
   const group = (i: number, patch: object) => set('skills', { skills: d.skills.map((g, j) => (j === i ? { ...g, ...patch } : g)) })
@@ -149,7 +150,7 @@ function Editor({ draft, setDraft, fromPdf, replaces, onSave, onCancel }: { draf
             <div className="grid gap-3 sm:grid-cols-2">
               <Text label="Degree or class" value={e.degree} onChange={(degree) => school(i, { degree })} placeholder="B.Tech in Computer Science" />
               <Text label="College or school" value={e.school} onChange={(s) => school(i, { school: s })} />
-              <Text label="When" value={e.dates} onChange={(dates) => school(i, { dates })} placeholder="2022 - 2026" />
+              <Text label="When" value={e.dates} onChange={(dates) => school(i, { dates })} placeholder="Aug 2022 - Jun 2026" />
               <Text label="Marks (optional)" value={e.detail} onChange={(detail) => school(i, { detail })} placeholder="CGPA: 8.4/10" />
             </div>
             <button type="button" onClick={() => set('education', { education: d.education.filter((_, j) => j !== i) })} className="inline-flex min-h-9 items-center gap-1.5 text-[13px] font-semibold text-muted hover:text-ink">
@@ -188,6 +189,16 @@ function Editor({ draft, setDraft, fromPdf, replaces, onSave, onCancel }: { draf
       </PartCard>
 
       <div className="space-y-3 border-t border-line px-4 py-5 sm:px-6">
+        {better.length > 0 && (
+          <div className="mb-3 text-[13px] text-ink-2">
+            <p className="font-semibold text-ink">To make it stronger</p>
+            <ul className="mt-1 list-disc space-y-1 pl-5">
+              {better.map((t) => (
+                <li key={t}>{t}</li>
+              ))}
+            </ul>
+          </div>
+        )}
         {wrong.length > 0 && (
           <ul className="space-y-1 text-[13px] font-semibold text-ink">
             {wrong.map((w) => (

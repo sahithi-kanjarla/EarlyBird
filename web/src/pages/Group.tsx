@@ -67,33 +67,40 @@ export function Group({ feed, scored, tracker, saved, profile }: PageProps) {
     setPicked(null)
   }
 
-  const prepare = async () => {
+  const prepare = async (thenOpen: boolean) => {
     if (!bank) return
     setMsg('')
     setSent(false)
     const header = resumeHeader(template, bank, profile, loadContact())
     if (!hasEmail(header)) return setMsg('Your resume has no email yet. Open one job, press Tailor resume, and add it there.')
     const out: Made[] = []
-    for (const [i, c] of chosen.entries()) {
-      setBusy(`Making resume ${i + 1} of ${chosen.length}…`)
+    setBusy(`Making ${chosen.length} ${chosen.length === 1 ? 'resume' : 'resumes'}…`)
+    const make = async (c: Candidate): Promise<Made> => {
       try {
         const p = await readPosting(c.job.id)
         const text = p.state === 'open' ? p.text : await savedDescription(c.job)
         const input = { title: c.job.title, company: c.company, text }
         const t = await tailorFor(input, bank, template ?? '', header)
         const problem = p.state === 'closed' ? 'This job is closed' : text.length < 200 ? 'We could not read the full job description. Use Tailor resume on this job' : ''
-        out.push({ c, text, pdf: problem ? null : t.pdf, gaps: t.result.gaps, problem })
+        return { c, text, pdf: problem ? null : t.pdf, gaps: t.result.gaps, problem }
       } catch (e) {
-        out.push({ c, text: '', pdf: null, gaps: [], problem: (e as Error).message })
+        return { c, text: '', pdf: null, gaps: [], problem: (e as Error).message }
       }
+    }
+    // Three at a time: quick, and still polite to the companies' sites.
+    for (let i = 0; i < chosen.length; i += 3) {
+      out.push(...(await Promise.all(chosen.slice(i, i + 3).map(make))))
       setMade([...out])
     }
-    setUse(new Set())
+    // Every line is the user's own, word for word, so the good ones come ticked.
+    const good = out.filter((m) => m.pdf)
+    setUse(new Set(good.map((m) => m.c.job.id)))
     setBusy('')
+    if (thenOpen && good.length) await send(good)
   }
 
   const ready = made.filter((m) => m.pdf && use.has(m.c.job.id))
-  const send = async () => {
+  const send = async (ready: Made[]) => {
     setBusy('Handing them over…')
     setMsg('')
     try {
@@ -117,7 +124,7 @@ export function Group({ feed, scored, tracker, saved, profile }: PageProps) {
     <div className="space-y-5">
       <PageHeader
         title="Apply to a group"
-        sub="Tick jobs and look at each resume. The Apply Helper then fills the forms one by one, for you to check and submit."
+        sub="Tick jobs and press Fill. Each gets its own resume, and the Apply Helper fills the forms for you to check and submit."
         actions={
           <a href="#/tracker" className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-line px-3 text-[13px] font-medium text-ink hover:bg-subtle">
             <ArrowLeft className="size-4" aria-hidden /> Tracker
@@ -169,8 +176,11 @@ export function Group({ feed, scored, tracker, saved, profile }: PageProps) {
           {!list.length && <li className="px-5 py-6 text-sm text-muted">Save some jobs, or add a favourite company, and they show here.</li>}
         </ul>
         <div className="flex flex-wrap items-center gap-3 border-t border-line px-5 py-4">
-          <button type="button" disabled={!chosen.length || !!busy || !bank} onClick={() => void prepare()} className={main}>
-            Make {chosen.length || ''} {chosen.length === 1 ? 'resume' : 'resumes'}
+          <button type="button" disabled={!chosen.length || !!busy || !bank} onClick={() => void prepare(true)} className={main}>
+            Fill {chosen.length || ''} {chosen.length === 1 ? 'application' : 'applications'}
+          </button>
+          <button type="button" disabled={!chosen.length || !!busy || !bank} onClick={() => void prepare(false)} className="h-10 rounded-lg border border-line px-4 text-sm font-medium text-ink hover:bg-subtle disabled:opacity-50">
+            Look at the resumes first
           </button>
           {!bank && (
             <p className="text-sm text-ink-2">
@@ -188,7 +198,7 @@ export function Group({ feed, scored, tracker, saved, profile }: PageProps) {
 
       {made.length > 0 && (
         <Card>
-          <CardHeader title="Look at each resume" sub="Tick the ones you want to send." />
+          <CardHeader title="The resumes" sub="Your own lines, word for word. Untick any you don't want to use." />
           <ul className="divide-y divide-line border-t border-line">
             {made.map((m) => (
               <li key={m.c.job.id} className="px-5 py-3">
@@ -231,11 +241,11 @@ export function Group({ feed, scored, tracker, saved, profile }: PageProps) {
             ))}
           </ul>
           <div className="space-y-2 border-t border-line px-5 py-4">
-            <button type="button" disabled={!ready.length || !!busy} onClick={() => void send()} className={main}>
+            <button type="button" disabled={!ready.length || !!busy} onClick={() => void send(ready)} className={main}>
               Open {ready.length || ''} in the Apply Helper
             </button>
             {sent ? (
-              <p role="status" className="text-sm font-medium text-ink">Ready in the helper’s own window. Choose there who presses Submit, you or the helper.</p>
+              <p role="status" className="text-sm font-medium text-ink">Ready in the helper’s own window. Press Start filling there. Keep this tab open: it writes the answers to written questions.</p>
             ) : (
               <p className="text-[13px] text-muted">This sends nothing. You choose what happens next in the helper’s own window.</p>
             )}

@@ -1,7 +1,7 @@
 <!doctype html>
 <!-- A made-up application page that behaves like a hiring system's: it checks the required
      questions and answers a submit. The part after # picks what happens:
-     ok | reject | unclear | captcha | latecaptcha | consent | personal | unknown | login | closed | two -->
+     ok | reject | unclear | captcha | latecaptcha | consent | personal | unknown | login | closed | two | essay -->
 <meta charset="utf-8" />
 <title>Apply | Practice Company</title>
 <style>
@@ -28,6 +28,10 @@
       <div class="field"><label for="year">Graduation year *</label><select id="year" name="year" required><option value="">Select</option><option>2025</option><option>2026</option></select></div>
       ${field('heard', 'How did you hear about us? *', 'required')}
       ${mode === 'ok' ? '<div class="field"><label for="why">Why do you want to work here?</label><textarea id="why" name="why"></textarea></div>' : ''}
+      ${mode === 'essay' ? `<div class="education--container"><h2>Education</h2>
+        ${['start', 'end'].map((w) => `<div class="field"><label for="${w}-month--0">${w === 'start' ? 'Start' : 'End'} date month *</label><select id="${w}-month--0" name="${w}Month" required><option value="">Select</option>${['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'].map((m) => `<option>${m}</option>`).join('')}</select></div>${field(`${w}-year--0`, `${w === 'start' ? 'Start' : 'End'} date year *`, 'type="number" required')}`).join('')}</div>
+        <div class="field"><label for="why">Why do you want to work here? *</label><textarea id="why" name="why" required></textarea></div>
+        <div class="field"><label for="proud">Describe a project you are proud of (one line)</label><input id="proud" name="proud" maxlength="60" /></div>` : ''}
       ${mode === 'unknown' ? field('fav', 'What is your favourite database? *', 'required') : ''}
       ${mode === 'consent' ? '<div class="field"><label><input type="checkbox" id="agree" required /> I agree to the privacy policy *</label></div>' : ''}
       ${mode === 'personal' ? yesNo('disabled', 'Do you have a disability?', true) : yesNo('disabled', 'Do you have a disability?', false)}
@@ -35,6 +39,10 @@
       <p class="error" role="alert" id="error"></p>
       <button type="submit">Submit application</button>
       ${mode === 'two' ? '<button type="submit">Submit and join our talent pool</button>' : ''}</form>`
+    // Like real sites: it reads the attached resume and guesses January to December.
+    if (mode === 'essay') document.getElementById('cv').addEventListener('change', () => setTimeout(() => {
+      for (const [id, v] of [['start-month--0', 'January'], ['start-year--0', '2022'], ['end-month--0', 'December'], ['end-year--0', '2026']]) document.getElementById(id).value = v
+    }, 150))
     document.getElementById('form').addEventListener('submit', (e) => {
       e.preventDefault()
       const f = e.target

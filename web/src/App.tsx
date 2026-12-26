@@ -26,6 +26,7 @@ import { Startups } from './pages/Startups'
 import { Today } from './pages/Today'
 import { PAGES, parseRoute, type Page } from './routes'
 import { AnswerQuestions } from './components/AnswerQuestions'
+import { AutoDrafts } from './components/AutoDrafts'
 import { ApplyPrompt } from './components/ApplyPrompt'
 import { feedId, pullRecords } from './lib/helper'
 import { readPosting } from './lib/postings'
@@ -365,6 +366,7 @@ export default function App() {
         skills={profileStore.profile?.skills}
       />
       {route.answersFor && <AnswerQuestions key={route.answersFor} id={route.answersFor} onClose={() => (window.location.hash = '#/tracker')} />}
+      <AutoDrafts />
       <Notices sync={sync} onProfile={route.page === 'profile'} />
       {undo && <UndoToast item={undo} onClose={closeUndo} onUndo={() => (notForMe.remove(undo.id), setUndo(null))} />}
       {askApplied && (

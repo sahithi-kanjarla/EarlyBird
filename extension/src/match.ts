@@ -31,7 +31,7 @@ const RULES: Rule[] = [
   { key: 'firstName', whole: /(legal |your )?(first|given|fore) ?names?( as per .*)?/ },
   { key: 'lastName', whole: /(legal |your )?(last|family|sur) ?names?( as per .*)?/ },
   { key: 'fullName', whole: /(your |full |legal |candidate |full legal |legal full )*name( as per .*)?/ },
-  { key: 'email', whole: /((please )?(enter|provide|share|add|type) )?(your |personal |primary |preferred |best |active |valid |candidate |applicant |confirm |contact )*e ?mail( address| id)*( here)?/ },
+  { key: 'email', whole: /((please )?(enter|provide|share|add|type) )?(your |personal |primary |preferred |best |active |valid |candidate |applicant |confirm |contact )*e ?mail( address| id)*( here| for (further |all |official )?(communication|correspondence|contact|updates))?/ },
   { key: 'phone', whole: /(your |mobile |phone |contact |telephone |cell |whatsapp )*(phone|mobile|number|telephone|cell)( number| no)?/ },
   { key: 'linkedin', whole: /(your |please (provide|share) your )?linke?d ?in( profile)?( url| link)?( profile)?/, part: /^(please )?(share|provide|add|enter|paste) .*\blinke?d ?in (profile|url|link)\b/ },
   { key: 'github', whole: /(your |please (provide|share) your )?git ?hub( git ?lab)?( profile)?( url| link)?/, part: /^(please )?(share|provide|add|enter|paste) .*\bgit ?hub (profile|url|link)\b/ },

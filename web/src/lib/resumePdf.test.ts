@@ -36,6 +36,16 @@ const huge: Bank = {
 const sparse: Bank = { person: { name: 'Alex Example' }, projects: [entry('only', 1, false)] }
 
 describe('the resume PDF', () => {
+  it('opens up a page that is not full, and stays tight when it is', async () => {
+    const two: Bank = { ...bank, experience: [], achievements: [], projects: [entry('a', 3, true), entry('b', 3, true)] }
+    const items = async (b: Bank) => (await read((await make(ai, b)).bytes)).items.filter((i) => i.str.trim())
+    const tallest = (all: Awaited<ReturnType<typeof items>>) => Math.max(...all.filter((i) => i.str.includes('Built part')).map((i) => i.height as number))
+    const [open, tight] = [tallest(await items(two)), await items(huge)]
+    expect(open).toBeGreaterThan(10.5)
+    expect(open).toBeLessThanOrEqual(11.01)
+    expect(tallest(tight)).toBeLessThan(10.3)
+    expect(Math.min(...tight.map((i) => i.transform[5] as number))).toBeLessThan(60)
+  }, 20_000)
   it.each([['example, AI', ai, bank], ['example, web', web, bank], ['huge', ai, huge], ['sparse', web, sparse]] as const)('%s: exactly one page, nothing outside it', async (_n, job, b) => {
     const r = await make(job, b)
     const got = await read(r.bytes)
