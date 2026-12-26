@@ -15,7 +15,7 @@ needs a server; there are no analytics and no remote code.
 | 8 | A page tricks the helper into clicking | The helper has one click function, which refuses submit buttons, links and anything named submit or apply |
 | 9 | Hidden boxes collect data | Boxes a person cannot see are skipped |
 | 10 | Passwords and email codes | Those boxes are skipped before anything is read. No message, storage key or screen has a place for them |
-| 11 | Text on a page or in a job description gives orders to the AI | It is sent as data, with a rule not to follow it. Drafts are checked against your files, and do nothing until you tick them |
+| 11 | Text on a page or in a job description gives orders to the AI | It is sent as data, with a rule not to follow it. Drafts are checked against your files: one that claims more is not put on a form. The others go into empty boxes of a form you opened, marked yellow, and are never sent by themselves |
 | 12 | The AI key leaks | It stays in the web app, for one tab or locked with a passphrase ([ai-key.md](ai-key.md)). It is never sent to the helper, to Google Drive or in an export |
 | 13 | Page text runs as code | It is only ever shown as text. The helper's pages allow no outside scripts and no network at all |
 | 14 | Personal answers are kept | Questions known as personal or legal, by their words or their list of choices, are never copied; the record says only that you answered. An unusual wording could still be missed |
@@ -27,6 +27,8 @@ needs a server; there are no analytics and no remote code.
 | 20 | "I'll review and submit" submits anyway | That way and all code it uses has no part that can press Submit; a test checks what gets built. The choice starts at "review" for every group |
 | 21 | The helper gets a whole hiring system's addresses | Keka and Zoho give each company its own. Chrome asks for the one address of a job you ticked, when you press Start |
 | 22 | Another tab, or Drive, brings bad data | The same checks as an imported file; nothing is changed when they fail |
+| 23 | An AI draft is sent without being read | "Submit for me" never uses drafts, only answers you saved or approved, and stops at a required question without one. A draft never replaces what is in a box |
+| 24 | The site changes your details in the helper | A message can fill boxes that are still empty, and update the two course dates. It cannot change or read anything else |
 
 ## What is left
 

@@ -12,7 +12,7 @@ const PAGE = { w: 595.28, h: 841.89, x: 43.2, top: 34, bottom: 34 } // A4, 0.6in
 const SIZE = 10
 const LEAD = 12
 /** A page with little on it gets a little more air and slightly larger letters, never more than this. */
-const MORE = { size: 1, lead: 2.4, section: 9, entry: 9, bullet: 2.5 }
+const MORE = { size: 1, lead: 3.4, section: 15, entry: 14, bullet: 3.5 }
 const WIDE = PAGE.w - 2 * PAGE.x
 const ROOM = PAGE.h - PAGE.top - PAGE.bottom
 

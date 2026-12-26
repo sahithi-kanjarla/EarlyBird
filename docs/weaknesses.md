@@ -298,3 +298,11 @@ have in mind. Tick items off here as they are done.
 - [ ] **25 random new companies were read by hand**: no scams, no staffing agencies. An agency that
   neither says so in its name nor writes "our client" still gets through (GeekSoft Consulting
   might be one).
+
+## Quicker applying (2026-12-26)
+
+- [ ] **Answers on the form were tried on practice forms with a pretend AI only.** How human they sound depends on the
+  model; the words most typical of AI are asked to be rewritten once, not blocked.
+- [ ] **The JobScoop tab must stay open** while answers are written, because the AI key lives only there. Chrome slows a
+  hidden tab after five minutes, so late answers can take up to a minute.
+- [ ] **Only the first school on a form gets dates.** Workday-style forms are still not supported.

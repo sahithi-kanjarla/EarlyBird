@@ -33,7 +33,7 @@ export function AutoDrafts() {
   }[now.kind]
   const link = now.kind === 'setup' ? { href: '#/profile?ai', label: 'Turn on' } : now.kind === 'you' || now.kind === 'error' ? { href: `#/tracker?answers=${encodeURIComponent(now.id)}`, label: 'Write' } : null
   return (
-    <div role="status" className="fixed inset-x-3 bottom-20 z-50 mx-auto flex max-w-md items-center gap-3 rounded-xl border border-line bg-surface p-3 text-[13px] text-ink-2 shadow-pop">
+    <div role="status" className="fixed inset-x-3 bottom-20 z-50 mx-auto flex max-w-md sm:right-4 sm:left-auto sm:mx-0 items-center gap-3 rounded-xl border border-line bg-surface p-3 text-[13px] text-ink-2 shadow-pop">
       {now.kind === 'writing' && <Loader2 className="size-4 shrink-0 animate-spin" aria-hidden />}
       <span className="flex-1">{text}</span>
       {link && (

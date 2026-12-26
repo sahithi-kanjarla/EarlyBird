@@ -38,10 +38,13 @@ Later updates are easy: `npm run build`, then the reload arrow on `chrome://exte
    asks for that you do not have. Nothing is ever added for you.
 3. Want a cover letter too? Open that tab, replace the [brackets], and tick the box.
 4. Press **Use this resume**. The application form opens.
-5. Click the JobScoop icon, then **Fill this form**. It attaches the resume made for this job.
+5. Click the JobScoop icon, then **Fill this form**. It attaches the resume made for this job. Your name, email, phone,
+   links, college and course dates come from your JobScoop profile, into any box that is still empty in the helper's settings.
 6. Green is filled, yellow is "please check", red needs you. Click a question to jump to it.
-7. **Write the answers in JobScoop** opens the written questions there. Write them yourself, or ask for
-   an AI draft if you set a key. Only answers you tick as true are used, and only for this job.
+7. **Written questions** ("Why do you want to work here?"): with AI turned on, the answers are written straight on the
+   form, marked yellow. Keep the JobScoop tab open meanwhile. Read each one and change what is not you. They use only
+   your own projects; when your profile does not say enough, the box stays empty and JobScoop tells you.
+   Without AI, **Write the answers in JobScoop** opens the questions there. Those you tick as true are used for this job.
 8. Read the whole form and press Submit yourself. Then press **Yes, mark as applied**.
 
 In the **Tracker**, **What you sent** shows the resume, letter, answers and job description, also after
@@ -71,12 +74,13 @@ while the panel is open. It is off at first, because some sites save what is typ
 
 1. In JobScoop open **Tracker**, then **Apply to a group**. Tick saved jobs. Or add **favourite companies**:
    their good matches come ticked, for you to check. Up to 10 at a time.
-2. Press **Make resumes** and look at each one. Tick the ones you want to use.
-3. Press **Open in the Apply Helper**. A small window opens and asks who presses Submit:
+2. Press **Fill applications**. Every job gets its own resume, in your own words. A job that is closed or cannot be read
+   is left out, with the reason. Want to see the resumes first? Press **Look at the resumes first**.
+3. A small window opens and asks who presses Submit. Choose, then press **Start filling**:
 
 **I'll review and submit** (the first choice, every time). The helper fills every form and leaves it open. It never
 presses Submit. Look at each form, submit it yourself, then press **I submitted it** in the window. Only then does it
-go to your Tracker. If a site wants a login, or its own apply button first, do that; the helper then fills the form.
+go to your Tracker. Written questions are answered on the forms by your AI, marked yellow, while the JobScoop tab is open. If a site wants a login, or its own apply button first, do that; the helper then fills the form.
 
 **Submit for me.** The helper presses Submit on the forms it is sure about. Companies may flag applications sent by a
 tool, and may turn them down for it. The first time, read what it does and turn it on. Before each submit you get
@@ -120,6 +124,8 @@ form shows, the helper goes on by itself. It never reads, asks for or keeps pass
   from your total years. Anything else is left to you. It never says yes just to pass.
 - Work permission is answered only when the question names one country, or JobScoop knows the job is in
   India. It is always "please check".
+- Course dates: when a site reads your resume and guesses January to December, the helper puts your own months back.
+  It needs them once, like “Aug 2022 - Jun 2026”, under Education in your resume on the Profile page. It never guesses a month.
 - A saved answer that may be about one company is "please check".
 
 ## How well it fills
